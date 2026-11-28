@@ -8,6 +8,7 @@
         <System.Diagnostics.DebuggerNonUserCode()>
         Protected Overrides Sub Dispose(ByVal disposing As Boolean)
             Try
+                If disposing AndAlso Not Me.IsDisposed Then Me.SaveColumnOrderToSettings()
                 If disposing AndAlso components IsNot Nothing Then
                     components.Dispose()
                     Me._entryImageList?.Dispose()

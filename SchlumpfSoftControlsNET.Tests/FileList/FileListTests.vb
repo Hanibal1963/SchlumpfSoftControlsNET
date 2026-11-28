@@ -15,6 +15,23 @@ Imports SchlumpfSoft.ControlsNET.FileListControl
 Namespace SchlumpfSoftControlsNET.Tests.FileListControl
     <TestClass>
     Public Class FileListTests
+        ''' <summary>Bewahrt die ursprüngliche Benutzereinstellung während eines Tests auf.</summary>
+        Private _originalColumnOrder As String
+
+        ''' <summary>Erfasst die Einstellung vor jedem Test, da Controls sie beim Freigeben speichern.</summary>
+        <TestInitialize>
+        Public Sub CaptureColumnOrderSetting()
+            Me._originalColumnOrder = SchlumpfSoft.ControlsNET.My.MySettings.Default.ListViewColumnOrder
+        End Sub
+
+        ''' <summary>Stellt die vor dem Test vorhandene Einstellung wieder her.</summary>
+        <TestCleanup>
+        Public Sub RestoreColumnOrderSetting()
+            Dim settings = SchlumpfSoft.ControlsNET.My.MySettings.Default
+            settings.ListViewColumnOrder = Me._originalColumnOrder
+            settings.Save()
+        End Sub
+
         ''' <summary>Stellt ein wiederverwendbares, mit null initialisiertes 1024-Byte-Array bereit.</summary>
         Private Shared ReadOnly _1024ZeroBytes As Byte() = New Byte(1023) {}
 
@@ -46,6 +63,33 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                 Assert.IsTrue(lv.AllowColumnReorder)
                 Assert.AreEqual(6, lv.Columns.Count)
             End Using
+        End Sub
+
+        ''' <summary>Eine Benutzerumordnung wird erst nach Übernahme der neuen Anzeigeposition gespeichert.</summary>
+        <STATestMethod>
+        Public Sub ColumnOrderState_ReorderingPersistsFinalOrder()
+            Dim settings = SchlumpfSoft.ControlsNET.My.MySettings.Default
+            Dim original As String = settings.ListViewColumnOrder
+            Try
+                settings.ListViewColumnOrder = String.Empty
+                Using form As New Form(), control As New FileList()
+                    form.Controls.Add(control)
+                    form.Show()
+                    Dim list As ListView = FindControl(Of ListView)(control, "listViewEntries")
+                    Dim onReordered = GetType(ListView).GetMethod("OnColumnReordered", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
+                    Dim unused = onReordered.Invoke(list, {New ColumnReorderedEventArgs(0, 1, list.Columns(0))})
+                    list.Columns(0).DisplayIndex = 1
+                    Application.DoEvents()
+                    Dim expected As String = "v1;Type;Name;Size;Created;LastAccess;LastWrite"
+                    Assert.AreEqual(expected, settings.ListViewColumnOrder)
+                    Dim recreate = GetType(Control).GetMethod("RecreateHandle", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
+                    unused = recreate.Invoke(list, Nothing)
+                    Assert.AreEqual(expected, control.ColumnOrderState)
+                End Using
+            Finally
+                settings.ListViewColumnOrder = original
+                settings.Save()
+            End Try
         End Sub
 
         ''' <summary>Prüft typisierte Sortierung und Auswahl in beiden Darstellungsmodi.</summary>
@@ -212,9 +256,17 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 
         <TestMethod>
         Public Sub ColumnOrderState_DefaultValue_ReturnsExpectedColumns()
-            Using control As New FileList()
-                Assert.AreEqual("Name;Type;Size;Created;LastAccess;LastWrite", control.ColumnOrderState)
-            End Using
+            Dim settings = SchlumpfSoft.ControlsNET.My.MySettings.Default
+            Dim original As String = settings.ListViewColumnOrder
+            Try
+                settings.ListViewColumnOrder = String.Empty
+                Using control As New FileList()
+                    Assert.AreEqual("v1;Name;Type;Size;Created;LastAccess;LastWrite", control.ColumnOrderState)
+                End Using
+            Finally
+                settings.ListViewColumnOrder = original
+                settings.Save()
+            End Try
         End Sub
 
         <TestMethod>
@@ -223,12 +275,64 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                 Dim targetOrder As String = "Type;Name;Size;Created;LastAccess;LastWrite"
                 control.ColumnOrderState = targetOrder
 
-                Assert.AreEqual(targetOrder, control.ColumnOrderState)
+                Assert.AreEqual("v1;" & targetOrder, control.ColumnOrderState)
 
                 Dim lv As ListView = FindControl(Of ListView)(control, "listViewEntries")
                 Assert.AreEqual(0, lv.Columns(1).DisplayIndex) ' HeaderType
                 Assert.AreEqual(1, lv.Columns(0).DisplayIndex) ' HeaderName
             End Using
+        End Sub
+
+        ''' <summary>Versionierte, alte und fehlerhafte Zustände werden atomar und rückwärtskompatibel behandelt.</summary>
+        <STATestMethod>
+        Public Sub ColumnOrderState_ValidatesVersionsAndRetainsLastValidState()
+            Using form As New Form(), control As New FileList()
+                form.Controls.Add(control)
+                Dim expected As String = "v1;Type;Name;Size;Created;LastAccess;LastWrite"
+                control.ColumnOrderState = expected
+                Dim invalidStates As String() = {
+                    "v2;Name;Type;Size;Created;LastAccess;LastWrite",
+                    "v1;Name;Type;Size;Created;LastAccess",
+                    "v1;Name;Type;Size;Created;LastAccess;Name",
+                    "v1;Name;Type;Size;Created;LastAccess;Other",
+                    "v1;Name;;Type;Size;Created;LastAccess;LastWrite",
+                    "Name;Type;Size;Created;LastAccess;LastWrite;",
+                    "v1;Name;Type;Size;Created;LastAccess;LastWrite;"}
+                For Each invalid In invalidStates
+                    control.ColumnOrderState = invalid
+                    Assert.AreEqual(expected, control.ColumnOrderState, invalid)
+                Next
+                form.Show()
+                Assert.AreEqual(expected, control.ColumnOrderState)
+                Dim list As ListView = FindControl(Of ListView)(control, "listViewEntries")
+                Dim recreate = GetType(Control).GetMethod("RecreateHandle", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
+                Dim unused = recreate.Invoke(list, Nothing)
+                Assert.AreEqual(expected, control.ColumnOrderState)
+            End Using
+        End Sub
+
+        ''' <summary>Gespeicherte Altwerte werden beim Laden übernommen und versioniert zurückgeschrieben.</summary>
+        <STATestMethod>
+        Public Sub ColumnOrderState_LoadsLegacyAndPersistsVersionedState()
+            Dim settings = SchlumpfSoft.ControlsNET.My.MySettings.Default
+            Dim original As String = settings.ListViewColumnOrder
+            Try
+                settings.ListViewColumnOrder = "Type;Name;Size;Created;LastAccess;LastWrite"
+                Using control As New FileList()
+                    Assert.AreEqual("v1;Type;Name;Size;Created;LastAccess;LastWrite", control.ColumnOrderState)
+                End Using
+                Assert.AreEqual("v1;Type;Name;Size;Created;LastAccess;LastWrite", settings.ListViewColumnOrder)
+                Using control As New FileList()
+                    Assert.AreEqual("v1;Type;Name;Size;Created;LastAccess;LastWrite", control.ColumnOrderState)
+                End Using
+                settings.ListViewColumnOrder = "v9;Name;Type;Size;Created;LastAccess;LastWrite"
+                Using control As New FileList()
+                    Assert.AreEqual("v1;Name;Type;Size;Created;LastAccess;LastWrite", control.ColumnOrderState)
+                End Using
+            Finally
+                settings.ListViewColumnOrder = original
+                settings.Save()
+            End Try
         End Sub
 
         <TestMethod>

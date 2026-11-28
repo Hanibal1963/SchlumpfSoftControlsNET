@@ -42,7 +42,7 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 
 - `VirtualModeEnabled`: Aktiviert die bedarfsgerechte Darstellung über den virtuellen ListView-Modus. Standardmäßig ist die Eigenschaft `False`. Ein Wechsel übernimmt die vorhandenen Einträge und die Auswahl ohne erneutes Laden.
 
-- `ColumnOrderState`: Ruft den aktuellen Zustand der Spaltenreihenfolge als Zeichenfolge ab oder legt ihn fest.
+- `ColumnOrderState`: Ruft die Spaltenreihenfolge im Format `v1;Name;Type;Size;Created;LastAccess;LastWrite` ab oder legt sie fest. Frühere unversionierte Listen werden übernommen und beim Speichern auf `v1` umgestellt. Ungültige, unvollständige, doppelte oder nicht unterstützte Zustände lassen die aktuelle Reihenfolge unverändert; beim erstmaligen Laden bleibt gegebenenfalls die Standardreihenfolge erhalten. `Nothing` und leere Zeichenfolgen werden ignoriert. Ungültige nichtleere Zustände werden über `System.Diagnostics.Trace` gemeldet.
 
 ---
 
@@ -65,6 +65,8 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 - Ordnergrößen werden nach der Anzeige der Einträge asynchron berechnet; bis dahin erscheint „Wird berechnet…“. Bei einem Fehler erscheint „Nicht verfügbar“ und der Fehler wird über `System.Diagnostics.Trace` gemeldet. Ein Ordnerwechsel oder die Freigabe des Controls bricht die laufende Berechnung ab.
 
 - Im virtuellen Modus werden die Anzeigedaten im Speicher gehalten und ListView-Einträge bei Bedarf erzeugt. Die Sortierregeln entsprechen denen des normalen Modus.
+
+- Die Spaltenreihenfolge wird nach einer Benutzerumordnung und beim Freigeben in den Benutzereinstellungen gespeichert. Lade- und Speicherfehler werden über `System.Diagnostics.Trace` gemeldet.
 
 ---
 
@@ -102,13 +104,7 @@ Große Verzeichnisse performant laden und bedienen.
 
 ### 7.5. Persistenz robuster machen
 
-**Status:** &#x1F4A1; offen
-
-**Umsetzung:**
-
-- `ColumnOrderState` versionieren.
-
-- Ungültige/alte Zustände beim Laden validieren und fallbacken.
+**Status:** &#x2705; Umgesetzt
 
 **Nutzen:** Weniger Fehler nach Updates.
 
@@ -130,8 +126,7 @@ Große Verzeichnisse performant laden und bedienen.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Persistenz
-2. Fehlerbehandlung
+1. Fehlerbehandlung
 
 ---
 

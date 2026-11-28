@@ -30,6 +30,8 @@ Namespace FileListControl
 
         Private Const FolderImageKey As String = "__folder"
         Private Const DefaultFileImageKey As String = "__file"
+        ''' <summary>Kennzeichnet das aktuelle Speicherformat der Spaltenreihenfolge.</summary>
+        Private Const ColumnOrderVersion As String = "v1"
 
 #End Region
 
@@ -43,6 +45,8 @@ Namespace FileListControl
 
         ''' <summary>Speichert die gewünschte Spaltenreihenfolge, die angewendet werden soll, sobald das Handle des Controls erstellt wurde.</summary>
         Private _pendingColumnOrder As String = String.Empty
+        ''' <summary>Unterdrückt Speichervorgänge während einer programmgesteuerten Umordnung.</summary>
+        Private _applyingColumnOrder As Boolean
 
         ''' <summary>Steuert den Abbruch des jeweils aktuellen Ladevorgangs.</summary>
         Private _loadCancellation As CancellationTokenSource
@@ -160,19 +164,24 @@ Namespace FileListControl
         ''' <summary>
         ''' Ruft den aktuellen Zustand der Spaltenreihenfolge als Zeichenfolge ab oder legt ihn fest.
         ''' </summary>
-        ''' <value>Ein String mit der Spaltenreihenfolge (z.B. "Name;Type;Size;...").</value>
-        ''' <remarks>Das Format ist eine durch Semikolons getrennte Liste von Spaltenschlüsseln.</remarks>
+        ''' <value>Ein versionierter String mit der Spaltenreihenfolge, beginnend mit <c>v1;</c>.</value>
+        ''' <remarks>Unversionierte ältere Zustände werden übernommen. Ungültige Zustände lassen die aktuelle Reihenfolge unverändert und werden über Trace gemeldet.</remarks>
         <Description("Ruft den aktuellen Zustand der Spaltenreihenfolge als Zeichenfolge ab oder legt ihn fest.")>
         <Category("Layout")>
         <Browsable(True)>
-        <DefaultValue("Name;Type;Size;Created;LastAccess;LastWrite")>
+        <DefaultValue("v1;Name;Type;Size;Created;LastAccess;LastWrite")>
         Public Property ColumnOrderState As String
             Get
                 Return Me.GetColumnOrderState()
             End Get
             Set(value As String)
-                Me._pendingColumnOrder = If(value, String.Empty).Trim()
-                Me.ApplyColumnOrderState(Me._pendingColumnOrder)
+                Dim targetOrder As System.Collections.Generic.List(Of ColumnHeader) = Nothing
+                If Not Me.TryGetColumnOrder(value, targetOrder) Then
+                    If Not String.IsNullOrWhiteSpace(value) Then System.Diagnostics.Trace.TraceWarning("Ungültiger oder nicht unterstützter Spaltenzustand; die aktuelle Reihenfolge bleibt erhalten.")
+                    Return
+                End If
+                Me.ApplyColumnOrder(targetOrder)
+                Me._pendingColumnOrder = Me.GetColumnOrderState()
             End Set
         End Property
 #End Region
@@ -192,6 +201,15 @@ Namespace FileListControl
             ' Stellt ggf. die zuletzt gespeicherte Spaltenreihenfolge wieder her.
             Me.LoadColumnOrderFromSettings()
 
+        End Sub
+
+        ''' <summary>Merkt die aktuelle Reihenfolge vor einer erneuten Handle-Erzeugung.</summary>
+        ''' <param name="sender">Der ListView, dessen Handle freigegeben wird.</param>
+        ''' <param name="e">Die Ereignisdaten.</param>
+        Private Sub ListViewEntries_HandleDestroyed(sender As Object, e As System.EventArgs) Handles listViewEntries.HandleDestroyed
+            If Not Me.Disposing AndAlso Not Me.IsDisposed AndAlso Not Me._applyingColumnOrder Then
+                Me._pendingColumnOrder = Me.GetColumnOrderState()
+            End If
         End Sub
 
         ''' <summary>
@@ -287,12 +305,11 @@ Namespace FileListControl
         End Sub
 
         ''' <summary>
-        ''' Behandelt das Disposed-Event des Controls. Speichert die aktuelle Spaltenreihenfolge in den Einstellungen.
+        ''' Bricht laufende Ladevorgänge ab, nachdem das Control freigegeben wurde.
         ''' </summary>
         Private Sub FileList_Disposed(sender As Object, e As System.EventArgs) Handles Me.Disposed
 
             If Me._loadCancellation IsNot Nothing Then Me._loadCancellation.Cancel()
-            Me.SaveColumnOrderToSettings()
 
         End Sub
 
@@ -327,56 +344,52 @@ Namespace FileListControl
             End If
 
             ' Hole alle Spalten, sortiere sie nach ihrem DisplayIndex und erstelle einen String
-            Return String.Join(";", Enumerable.Range(0, Me.listViewEntries.Columns.Count).Select(Function(i) Me.listViewEntries.Columns(i)).OrderBy(Function(column) column.DisplayIndex).Select(Function(column) Me.GetColumnKey(column)))
+            Return ColumnOrderVersion & ";" & String.Join(";", Enumerable.Range(0, Me.listViewEntries.Columns.Count).Select(Function(i) Me.listViewEntries.Columns(i)).OrderBy(Function(column) column.DisplayIndex).Select(Function(column) Me.GetColumnKey(column)))
 
         End Function
 
         ''' <summary>
-        ''' Wendet einen gespeicherten Zustand der Spaltenreihenfolge auf den ListView an. Validiert, dass alle Spalten
-        ''' in der richtigen Anzahl vorhanden sind.
+        ''' Validiert einen aktuellen oder unversionierten Zustand vollständig vor der Anwendung.
         ''' </summary>
-        ''' <param name="orderState">Ein String mit der Spaltenreihenfolge (durch Semikolons getrennt).</param>
-        Private Sub ApplyColumnOrderState(orderState As String)
-
-            ' Prüfe auf leere Eingabe oder fehlende Spalten
+        ''' <param name="orderState">Der gespeicherte Zustand mit optionaler Versionskennung.</param>
+        ''' <param name="targetOrder">Die validierten Spalten oder Nothing bei ungültigem Zustand.</param>
+        ''' <returns>True, wenn der Zustand vollständig und unterstützt ist.</returns>
+        Private Function TryGetColumnOrder(orderState As String, ByRef targetOrder As System.Collections.Generic.List(Of ColumnHeader)) As Boolean
+            targetOrder = Nothing
             If String.IsNullOrWhiteSpace(orderState) OrElse Me.listViewEntries.Columns.Count = 0 Then
-                Return
+                Return False
             End If
 
-            ' Teile den String auf und entferne leere Einträge
-            Dim tokens As String() = orderState.Split(";"c).Select(Function(token) token.Trim()).Where(Function(token) token.Length > 0).
-            ToArray()
-
-            ' Prüfe, ob die Anzahl der Tokens mit der Spaltenanzahl übereinstimmt
+            Dim tokens As String() = orderState.Split(";"c).Select(Function(token) token.Trim()).ToArray()
+            If tokens.Length = Me.listViewEntries.Columns.Count + 1 Then
+                If Not String.Equals(tokens(0), ColumnOrderVersion, System.StringComparison.Ordinal) Then Return False
+                tokens = tokens.Skip(1).ToArray()
+            End If
             If tokens.Length <> Me.listViewEntries.Columns.Count Then
-                Return
+                Return False
             End If
 
-            ' Erstelle eine Liste mit den Spalten in der neuen Reihenfolge
-            Dim targetOrder As New System.Collections.Generic.List(Of ColumnHeader)(tokens.Length)
+            Dim columns As New System.Collections.Generic.List(Of ColumnHeader)(tokens.Length)
             For Each token As String In tokens
-
-                ' Hole die Spalte anhand ihres Schlüssels
                 Dim column As ColumnHeader = Me.GetColumnByKey(token)
-
-                ' Wenn die Spalte nicht gefunden wird oder duplikat ist, abbrechen
-                If column Is Nothing Then
-                    Return
-                End If
-
-                If targetOrder.Contains(column) Then
-                    Return
-                End If
-
-                targetOrder.Add(column)
-
+                If column Is Nothing OrElse columns.Contains(column) Then Return False
+                columns.Add(column)
             Next
+            targetOrder = columns
+            Return True
+        End Function
 
-            ' Setze die DisplayIndex-Werte in der neuen Reihenfolge
-            For displayIndex As System.Int32 = 0 To targetOrder.Count - 1
-                targetOrder(displayIndex).DisplayIndex = displayIndex
-            Next
-
+        ''' <summary>Wendet eine vollständig validierte Spaltenreihenfolge ohne Zwischenpersistenz an.</summary>
+        ''' <param name="targetOrder">Die Spalten in der gewünschten Anzeigereihenfolge.</param>
+        Private Sub ApplyColumnOrder(targetOrder As System.Collections.Generic.List(Of ColumnHeader))
+            Me._applyingColumnOrder = True
+            Try
+                For displayIndex As System.Int32 = 0 To targetOrder.Count - 1
+                    targetOrder(displayIndex).DisplayIndex = displayIndex
+                Next
+            Finally
+                Me._applyingColumnOrder = False
+            End Try
         End Sub
 
         ''' <summary>
@@ -395,8 +408,14 @@ Namespace FileListControl
                 ' Wende die gespeicherte Reihenfolge an
                 Me.ColumnOrderState = savedState
 
-            Catch
-                ' Fehlerbehandlung - still bei fehlerhaften Einstellungen
+            Catch ex As System.Configuration.ConfigurationErrorsException
+                System.Diagnostics.Trace.TraceError("Spaltenreihenfolge konnte nicht geladen werden: {0}", ex)
+            Catch ex As System.IO.IOException
+                System.Diagnostics.Trace.TraceError("Spaltenreihenfolge konnte nicht geladen werden: {0}", ex)
+            Catch ex As System.UnauthorizedAccessException
+                System.Diagnostics.Trace.TraceError("Spaltenreihenfolge konnte nicht geladen werden: {0}", ex)
+            Catch ex As System.Security.SecurityException
+                System.Diagnostics.Trace.TraceError("Spaltenreihenfolge konnte nicht geladen werden: {0}", ex)
             End Try
 
         End Sub
@@ -416,8 +435,14 @@ Namespace FileListControl
                 My.Settings.ListViewColumnOrder = Me.GetColumnOrderState()
                 My.Settings.Save()
 
-            Catch
-                ' Fehlerbehandlung - still bei Speicherfehlern
+            Catch ex As System.Configuration.ConfigurationErrorsException
+                System.Diagnostics.Trace.TraceError("Spaltenreihenfolge konnte nicht gespeichert werden: {0}", ex)
+            Catch ex As System.IO.IOException
+                System.Diagnostics.Trace.TraceError("Spaltenreihenfolge konnte nicht gespeichert werden: {0}", ex)
+            Catch ex As System.UnauthorizedAccessException
+                System.Diagnostics.Trace.TraceError("Spaltenreihenfolge konnte nicht gespeichert werden: {0}", ex)
+            Catch ex As System.Security.SecurityException
+                System.Diagnostics.Trace.TraceError("Spaltenreihenfolge konnte nicht gespeichert werden: {0}", ex)
             End Try
 
         End Sub
@@ -847,7 +872,8 @@ Namespace FileListControl
         Private Sub ListViewEntries_HandleCreated(sender As Object, e As System.EventArgs) Handles listViewEntries.HandleCreated
 
             ' Dieser Schritt ist nötig, falls die Reihenfolge vor der Handle-Erzeugung gesetzt wurde.
-            Me.ApplyColumnOrderState(Me._pendingColumnOrder)
+            Dim targetOrder As System.Collections.Generic.List(Of ColumnHeader) = Nothing
+            If Me.TryGetColumnOrder(Me._pendingColumnOrder, targetOrder) Then Me.ApplyColumnOrder(targetOrder)
 
         End Sub
 
@@ -856,8 +882,13 @@ Namespace FileListControl
         ''' </summary>
         Private Sub ListViewEntries_ColumnReordered(sender As Object, e As ColumnReorderedEventArgs) Handles listViewEntries.ColumnReordered
 
-            ' Speichere die neue Spaltenreihenfolge sofort
-            Me.SaveColumnOrderToSettings()
+            If Me._applyingColumnOrder Then Return
+            ' ColumnReordered wird ausgelöst, bevor der neue DisplayIndex übernommen wurde.
+            Dim unused = Me.listViewEntries.BeginInvoke(New MethodInvoker(Sub()
+                                                                             If Me.IsDisposed OrElse Me.Disposing Then Return
+                                                                             Me._pendingColumnOrder = Me.GetColumnOrderState()
+                                                                             Me.SaveColumnOrderToSettings()
+                                                                         End Sub))
 
         End Sub
 

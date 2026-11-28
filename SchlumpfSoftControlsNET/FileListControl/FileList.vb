@@ -44,6 +44,26 @@ Namespace FileListControl
         Private ReadOnly _entryImageList As New ImageList()
         ''' <summary>Steuert den Abbruch des jeweils aktuellen Ladevorgangs.</summary>
         Private _loadCancellation As CancellationTokenSource
+        ''' <summary>Enthält die angezeigten Daten unabhängig von ListViewItem-Instanzen.</summary>
+        Private ReadOnly _entries As New System.Collections.Generic.List(Of FileEntry)()
+        ''' <summary>Ordnet den Daten im nichtvirtuellen Modus ihre Listeneinträge zu.</summary>
+        Private ReadOnly _items As New System.Collections.Generic.Dictionary(Of FileEntry, ListViewItem)()
+
+        ''' <summary>Speichert die Anzeigedaten eines Datei- oder Ordnereintrags.</summary>
+        Private NotInheritable Class FileEntry
+            ''' <summary>Enthält die Texte in der Reihenfolge der ListView-Spalten.</summary>
+            Public ReadOnly Texts As String()
+            ''' <summary>Bezeichnet das Symbol in der gemeinsamen ImageList.</summary>
+            Public ReadOnly ImageKey As String
+
+            ''' <summary>Erstellt einen Eintrag mit den bereits formatierten Anzeigedaten.</summary>
+            ''' <param name="texts">Die Texte der sechs Spalten.</param>
+            ''' <param name="imageKey">Der Schlüssel des Symbols.</param>
+            Public Sub New(texts As String(), imageKey As String)
+                Me.Texts = texts
+                Me.ImageKey = imageKey
+            End Sub
+        End Class
 
 #End Region
 
@@ -54,6 +74,46 @@ Namespace FileListControl
 #End Region
 
 #Region "Öffentliche Eigenschaften"
+
+        ''' <summary>Aktiviert oder deaktiviert den virtuellen ListView-Modus.</summary>
+        ''' <value>True für bedarfsgerecht erzeugte Listeneinträge; standardmäßig False.</value>
+        ''' <remarks>Ein Wechsel übernimmt die vorhandenen Daten und die aktuelle Auswahl ohne erneutes Laden.</remarks>
+        <Description("Aktiviert die bedarfsgerechte Erstellung von Listeneinträgen.")>
+        <Category("Behavior")>
+        <DefaultValue(False)>
+        Public Property VirtualModeEnabled As Boolean
+            Get
+                Return Me.listViewEntries.VirtualMode
+            End Get
+            Set(value As Boolean)
+                If value = Me.listViewEntries.VirtualMode Then Return
+                Dim selected As System.Collections.Generic.List(Of FileEntry) = Me.GetSelectedEntries()
+                Me.listViewEntries.BeginUpdate()
+                Try
+                    If Me.listViewEntries.VirtualMode Then
+                        Me.listViewEntries.VirtualListSize = 0
+                    Else
+                        Me.listViewEntries.Items.Clear()
+                        Me.listViewEntries.ListViewItemSorter = Nothing
+                    End If
+                    Me._items.Clear()
+                    Me.listViewEntries.VirtualMode = value
+                    If value Then
+                        Me.ApplyCurrentSort()
+                        Me.listViewEntries.VirtualListSize = Me._entries.Count
+                    Else
+                        For Each entry In Me._entries
+                            Me.AddListViewItem(entry)
+                        Next
+                        Me.ApplyCurrentSort()
+                    End If
+                    Me.RestoreSelection(selected)
+                    If Me._autoResizeColumnsEnabled Then Me.AdjustColumnWidths()
+                Finally
+                    Me.listViewEntries.EndUpdate()
+                End Try
+            End Set
+        End Property
 
         ''' <summary>
         ''' Ruft den Pfad des Startordners ab oder legt ihn fest.
@@ -158,7 +218,7 @@ Namespace FileListControl
 #Region "Interne Methoden"
 
         ''' <summary>
-        ''' Fügt einen neuen Eintrag (Datei oder Ordner) zum ListView hinzu.
+        ''' Fügt einen neuen Eintrag zur Datenquelle und gegebenenfalls zum ListView hinzu.
         ''' </summary>
         ''' <param name="name">Der Name des Eintrags.</param>
         ''' <param name="created">Das Erstellungsdatum.</param>
@@ -167,26 +227,74 @@ Namespace FileListControl
         ''' <param name="sizeText">Die Größe als formatierter Text.</param>
         ''' <param name="typeText">Der Dateityp als Text.</param>
         ''' <param name="imageKey">Der Bildschlüssel aus der ImageList.</param>
-        ''' <returns>Der hinzugefügte Eintrag für spätere Aktualisierungen.</returns>
+        ''' <returns>Der Dateneintrag für spätere Aktualisierungen.</returns>
         Private Function AddItem(
                        name As String, created As System.DateTime, lastAccess As System.DateTime, lastWrite As System.DateTime,
-                       sizeText As String, typeText As String, imageKey As String) As ListViewItem
+                       sizeText As String, typeText As String, imageKey As String) As FileEntry
 
-            ' Erstelle ein neues ListViewItem mit Name und zugehörigem Bild
-            Dim item As New ListViewItem(name) With {.ImageKey = imageKey}
-
-            ' Füge die weiteren Spalteneinträge hinzu: Erstellt, Letzter Zugriff, Letzte Änderung, Größe, Typ
-            item.SubItems.AddRange(
-            {typeText, sizeText,
-             created.ToString("g", Globalization.CultureInfo.CurrentCulture),
-             lastAccess.ToString("g", Globalization.CultureInfo.CurrentCulture),
-             lastWrite.ToString("g", Globalization.CultureInfo.CurrentCulture)})
-
-            ' Füge das Item zur ListView hinzu
-            Dim unused = Me.listViewEntries.Items.Add(item)
-            Return item
+            Dim entry As New FileEntry({name, typeText, sizeText,
+                created.ToString("g", Globalization.CultureInfo.CurrentCulture),
+                lastAccess.ToString("g", Globalization.CultureInfo.CurrentCulture),
+                lastWrite.ToString("g", Globalization.CultureInfo.CurrentCulture)}, imageKey)
+            Me._entries.Add(entry)
+            If Not Me.listViewEntries.VirtualMode Then Me.AddListViewItem(entry)
+            Return entry
 
         End Function
+
+        ''' <summary>Erzeugt einen ListView-Eintrag aus den gespeicherten Anzeigedaten.</summary>
+        ''' <param name="entry">Der darzustellende Dateneintrag.</param>
+        ''' <returns>Ein neuer ListView-Eintrag.</returns>
+        Private Shared Function CreateListViewItem(entry As FileEntry) As ListViewItem
+            Dim item As New ListViewItem(entry.Texts(0)) With {.ImageKey = entry.ImageKey}
+            item.SubItems.AddRange(entry.Texts.Skip(1).ToArray())
+            Return item
+        End Function
+
+        ''' <summary>Fügt im nichtvirtuellen Modus eine Darstellung hinzu.</summary>
+        ''' <param name="entry">Der darzustellende Dateneintrag.</param>
+        Private Sub AddListViewItem(entry As FileEntry)
+            Dim item As ListViewItem = CreateListViewItem(entry)
+            Me._items.Add(entry, item)
+            Me.listViewEntries.Items.Add(item)
+        End Sub
+
+        ''' <summary>Ermittelt die ausgewählten Dateneinträge vor einer Neuordnung.</summary>
+        ''' <returns>Die aktuell ausgewählten Einträge.</returns>
+        Private Function GetSelectedEntries() As System.Collections.Generic.List(Of FileEntry)
+            If Me.listViewEntries.VirtualMode Then
+                Return Me.listViewEntries.SelectedIndices.Cast(Of Integer)().Select(Function(index) Me._entries(index)).ToList()
+            End If
+            Return Me._items.Where(Function(pair) pair.Value.Selected).Select(Function(pair) pair.Key).ToList()
+        End Function
+
+        ''' <summary>Stellt die Auswahl anhand der Dateneinträge wieder her.</summary>
+        ''' <param name="selected">Die zuvor ausgewählten Einträge.</param>
+        Private Sub RestoreSelection(selected As System.Collections.Generic.List(Of FileEntry))
+            If selected.Count = 0 Then Return
+            If Me.listViewEntries.VirtualMode Then
+                Dim selectedSet As New System.Collections.Generic.HashSet(Of FileEntry)(selected)
+                For index As Integer = 0 To Me._entries.Count - 1
+                    If selectedSet.Contains(Me._entries(index)) Then Me.listViewEntries.Items(index).Selected = True
+                Next
+            Else
+                For Each entry In selected
+                    Me._items(entry).Selected = True
+                Next
+            End If
+        End Sub
+
+        ''' <summary>Aktualisiert die Größenanzeige in der Datenquelle und im aktiven Darstellungsmodus.</summary>
+        ''' <param name="entry">Der zu aktualisierende Ordner.</param>
+        ''' <param name="sizeText">Der formatierte Größen- oder Fehlertext.</param>
+        Private Sub UpdateEntrySize(entry As FileEntry, sizeText As String)
+            entry.Texts(2) = sizeText
+            If Me.listViewEntries.VirtualMode Then
+                Me.listViewEntries.Invalidate()
+            Else
+                Me._items(entry).SubItems(2).Text = sizeText
+            End If
+        End Sub
 
         ''' <summary>
         ''' Behandelt das Disposed-Event des Controls. Speichert die aktuelle Spaltenreihenfolge in den Einstellungen.
@@ -203,11 +311,16 @@ Namespace FileListControl
         ''' </summary>
         Private Sub ApplyCurrentSort()
 
-            ' Erstelle den Comparer mit der aktuellen Spalten- und Sortierreihenfolge
-            Me.listViewEntries.ListViewItemSorter = New ListViewColumnComparer(Me._sortColumn, Me._sortOrder)
-
-            ' Führe die Sortierung durch
-            Me.listViewEntries.Sort()
+            If Me.listViewEntries.VirtualMode Then
+                Dim selected As System.Collections.Generic.List(Of FileEntry) = Me.GetSelectedEntries()
+                Me.listViewEntries.SelectedIndices.Clear()
+                Me._entries.Sort(Function(left, right) ListViewColumnComparer.CompareText(left.Texts(Me._sortColumn), right.Texts(Me._sortColumn), Me._sortOrder))
+                Me.RestoreSelection(selected)
+                Me.listViewEntries.Invalidate()
+            Else
+                Me.listViewEntries.ListViewItemSorter = New ListViewColumnComparer(Me._sortColumn, Me._sortOrder)
+                Me.listViewEntries.Sort()
+            End If
 
         End Sub
 
@@ -602,7 +715,13 @@ Namespace FileListControl
         Private Async Sub FileList_StartFolderChanged(sender As Object, e As System.EventArgs) Handles Me.StartFolderChanged
 
             If Me._loadCancellation IsNot Nothing Then Me._loadCancellation.Cancel()
-            Me.listViewEntries.Items.Clear()
+            If Me.listViewEntries.VirtualMode Then
+                Me.listViewEntries.VirtualListSize = 0
+            Else
+                Me.listViewEntries.Items.Clear()
+            End If
+            Me._entries.Clear()
+            Me._items.Clear()
             If Not Me.IsHandleCreated OrElse Me.IsDisposed OrElse String.IsNullOrWhiteSpace(Me._startFolder) OrElse Not System.IO.Directory.Exists(Me._startFolder) Then Return
 
             Dim cancellation As New CancellationTokenSource()
@@ -620,17 +739,18 @@ Namespace FileListControl
                                                          Select(Function(f) New With {.Info = f, .Created = f.CreationTime, .LastAccess = f.LastAccessTime, .LastWrite = f.LastWriteTime, .Size = f.Length}).ToArray()}
                                              End Function, token)
                 token.ThrowIfCancellationRequested()
-                Dim directoryItems As New System.Collections.Generic.List(Of System.Collections.Generic.KeyValuePair(Of System.IO.DirectoryInfo, ListViewItem))()
+                Dim directoryItems As New System.Collections.Generic.List(Of System.Collections.Generic.KeyValuePair(Of System.IO.DirectoryInfo, FileEntry))()
                 Me.listViewEntries.BeginUpdate()
                 Try
                     For Each entry In entries.Directories
-                        Dim item As ListViewItem = Me.AddItem(entry.Info.Name, entry.Created, entry.LastAccess, entry.LastWrite, "Wird berechnet…", "Ordner", FolderImageKey)
-                        directoryItems.Add(New System.Collections.Generic.KeyValuePair(Of System.IO.DirectoryInfo, ListViewItem)(entry.Info, item))
+                        Dim item As FileEntry = Me.AddItem(entry.Info.Name, entry.Created, entry.LastAccess, entry.LastWrite, "Wird berechnet…", "Ordner", FolderImageKey)
+                        directoryItems.Add(New System.Collections.Generic.KeyValuePair(Of System.IO.DirectoryInfo, FileEntry)(entry.Info, item))
                     Next
                     For Each entry In entries.Files
                         Me.AddItem(entry.Info.Name, entry.Created, entry.LastAccess, entry.LastWrite, FormatSize(entry.Size), GetFileType(entry.Info), Me.GetFileImageKey(entry.Info))
                     Next
                     Me.ApplyCurrentSort()
+                    If Me.listViewEntries.VirtualMode Then Me.listViewEntries.VirtualListSize = Me._entries.Count
                     If Me._autoResizeColumnsEnabled Then Me.AdjustColumnWidths()
                 Finally
                     Me.listViewEntries.EndUpdate()
@@ -641,15 +761,15 @@ Namespace FileListControl
                     Try
                         Dim size As System.Int64 = Await Task.Run(Function() GetDirectorySizeSafe(entry.Key, token), token)
                         token.ThrowIfCancellationRequested()
-                        entry.Value.SubItems(2).Text = FormatSize(size)
+                        Me.UpdateEntrySize(entry.Value, FormatSize(size))
                     Catch ex As System.IO.IOException
                         token.ThrowIfCancellationRequested()
                         System.Diagnostics.Trace.TraceError("Ordnergröße für '{0}' konnte nicht berechnet werden: {1}", entry.Key.FullName, ex)
-                        entry.Value.SubItems(2).Text = "Nicht verfügbar"
+                        Me.UpdateEntrySize(entry.Value, "Nicht verfügbar")
                     Catch ex As System.UnauthorizedAccessException
                         token.ThrowIfCancellationRequested()
                         System.Diagnostics.Trace.TraceError("Ordnergröße für '{0}' konnte nicht berechnet werden: {1}", entry.Key.FullName, ex)
-                        entry.Value.SubItems(2).Text = "Nicht verfügbar"
+                        Me.UpdateEntrySize(entry.Value, "Nicht verfügbar")
                     End Try
                 Next
                 Me.ApplyCurrentSort()
@@ -675,6 +795,34 @@ Namespace FileListControl
         ''' <summary>Verhindert Aktualisierungen für ein nicht mehr vorhandenes Fensterhandle.</summary>
         Private Sub FileList_HandleDestroyed(sender As Object, e As System.EventArgs) Handles Me.HandleDestroyed
             If Me._loadCancellation IsNot Nothing Then Me._loadCancellation.Cancel()
+        End Sub
+
+        ''' <summary>Erzeugt im virtuellen Modus nur den vom ListView angeforderten Eintrag.</summary>
+        ''' <param name="sender">Der anfordernde ListView.</param>
+        ''' <param name="e">Enthält den angeforderten Index und das Ergebnis.</param>
+        Private Sub ListViewEntries_RetrieveVirtualItem(sender As Object, e As RetrieveVirtualItemEventArgs) Handles listViewEntries.RetrieveVirtualItem
+            e.Item = CreateListViewItem(Me._entries(e.ItemIndex))
+        End Sub
+
+        ''' <summary>Ermöglicht die Textsuche in der virtuellen Datenquelle.</summary>
+        ''' <param name="sender">Der suchende ListView.</param>
+        ''' <param name="e">Beschreibt Suchtext, Startposition und Suchoptionen.</param>
+        Private Sub ListViewEntries_SearchForVirtualItem(sender As Object, e As SearchForVirtualItemEventArgs) Handles listViewEntries.SearchForVirtualItem
+            If Not e.IsTextSearch Then Return
+            For index As Integer = e.StartIndex To Me._entries.Count - 1
+                Dim texts As String() = Me._entries(index).Texts
+                Dim lastColumn As Integer = If(e.IncludeSubItemsInSearch, texts.Length - 1, 0)
+                For column As Integer = 0 To lastColumn
+                    Dim comparison As Globalization.CompareInfo = Globalization.CultureInfo.CurrentCulture.CompareInfo
+                    Dim matches As Boolean = If(e.IsPrefixSearch,
+                        comparison.IsPrefix(texts(column), e.Text, Globalization.CompareOptions.IgnoreCase),
+                        comparison.Compare(texts(column), e.Text, Globalization.CompareOptions.IgnoreCase) = 0)
+                    If matches Then
+                        e.Index = index
+                        Return
+                    End If
+                Next
+            Next
         End Sub
 
         ''' <summary>

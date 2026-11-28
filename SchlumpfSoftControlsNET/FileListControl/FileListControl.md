@@ -52,6 +52,7 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 ## 6. Hinweise
 
 - Sortierung und Spaltenreihenfolge werden über den ListView-Zustand gesteuert und können benutzerspezifisch variieren.
+- Ordnergrößen werden nach der Anzeige der Einträge asynchron berechnet; bis dahin erscheint „Wird berechnet…“. Bei einem Fehler erscheint „Nicht verfügbar“ und der Fehler wird über `System.Diagnostics.Trace` gemeldet. Ein Ordnerwechsel oder die Freigabe des Controls bricht die laufende Berechnung ab.
 
 ---
 
@@ -79,13 +80,7 @@ Große Verzeichnisse performant laden und bedienen.
 
 ### 7.3. Ordnergrößenberechnung entkoppeln
 
-**Status:** &#x1F4A1; offen
-
-**Umsetzung:**
-
-- Größe zunächst als „wird berechnet“ anzeigen.
-
-- Berechnung asynchron pro Eintrag, mit Abbruchtoken bei Ordnerwechsel.
+**Status:** &#x2705; Umgesetzt
 
 **Nutzen:** Sofortige Anzeige ohne UI-Blockade.
 
@@ -135,11 +130,10 @@ Große Verzeichnisse performant laden und bedienen.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Async-Ladepfad
-2. Virtueller Modus
-3. Sortierlogik
-4. Persistenz
-5. Fehlerbehandlung
+1. Virtueller Modus
+2. Sortierlogik
+3. Persistenz
+4. Fehlerbehandlung
 
 ---
 

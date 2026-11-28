@@ -96,6 +96,68 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
             End Using
         End Sub
 
+        ''' <summary>Prüft die asynchrone Größenberechnung ohne Einbeziehung von Unterordnern.</summary>
+        <STATestMethod>
+        Public Sub StartFolder_LoadsDirectorySizeWithoutNestedFiles()
+            Dim root As String = IO.Path.Combine(IO.Path.GetTempPath(), Guid.NewGuid().ToString())
+            Dim folder As String = IO.Path.Combine(root, "Ordner")
+            Try
+                IO.Directory.CreateDirectory(IO.Path.Combine(folder, "Unterordner"))
+                IO.File.WriteAllBytes(IO.Path.Combine(folder, "datei.bin"), New Byte(9) {})
+                IO.File.WriteAllBytes(IO.Path.Combine(folder, "Unterordner", "datei.bin"), New Byte(19) {})
+                Using control As New FileList()
+                    control.AutoResizeColumnsEnabled = False
+                    control.StartFolder = root
+                    Dim handle As IntPtr = control.Handle
+                    Dim list As ListView = FindControl(Of ListView)(control, "listViewEntries")
+                    Dim expected As String = 10.0.ToString("N2", Globalization.CultureInfo.CurrentCulture) & " B"
+                    Dim timer As Diagnostics.Stopwatch = Diagnostics.Stopwatch.StartNew()
+                    While timer.Elapsed < TimeSpan.FromSeconds(10) AndAlso (list.Items.Count <> 1 OrElse list.Items(0).SubItems(2).Text <> expected)
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(10)
+                    End While
+                    Assert.AreEqual(1, list.Items.Count)
+                    Assert.AreEqual("Ordner", list.Items(0).Text)
+                    Assert.AreEqual(expected, list.Items(0).SubItems(2).Text)
+                End Using
+            Finally
+                If IO.Directory.Exists(root) Then IO.Directory.Delete(root, True)
+            End Try
+        End Sub
+
+        ''' <summary>Ein überholter Ladevorgang darf die Anzeige des neuen Ordners nicht überschreiben.</summary>
+        <STATestMethod>
+        Public Sub StartFolder_ChangeKeepsLatestEntries()
+            Dim root As String = IO.Path.Combine(IO.Path.GetTempPath(), Guid.NewGuid().ToString())
+            Dim first As String = IO.Path.Combine(root, "first")
+            Dim second As String = IO.Path.Combine(root, "second")
+            Try
+                IO.Directory.CreateDirectory(first)
+                IO.Directory.CreateDirectory(second)
+                IO.File.WriteAllText(IO.Path.Combine(first, "old.txt"), "old")
+                IO.File.WriteAllText(IO.Path.Combine(second, "new.txt"), "new")
+                Using control As New FileList()
+                    control.AutoResizeColumnsEnabled = False
+                    Dim handle As IntPtr = control.Handle
+                    control.StartFolder = first
+                    control.StartFolder = second
+                    Dim list As ListView = FindControl(Of ListView)(control, "listViewEntries")
+                    Dim timer As Diagnostics.Stopwatch = Diagnostics.Stopwatch.StartNew()
+                    While timer.Elapsed < TimeSpan.FromSeconds(10) AndAlso list.Items.Count = 0
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(10)
+                    End While
+                    Assert.AreEqual(1, list.Items.Count)
+                    Assert.AreEqual("new.txt", list.Items(0).Text)
+                    control.StartFolder = String.Empty
+                    Application.DoEvents()
+                    Assert.AreEqual(0, list.Items.Count)
+                End Using
+            Finally
+                If IO.Directory.Exists(root) Then IO.Directory.Delete(root, True)
+            End Try
+        End Sub
+
         Private Shared Function FindControl(Of T As Control)(root As Control, controlName As String) As T
             Dim result As T = TryFindControl(Of T)(root, controlName)
             If result IsNot Nothing Then

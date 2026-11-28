@@ -24,6 +24,37 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
             Me._originalColumnOrder = SchlumpfSoft.ControlsNET.My.MySettings.Default.ListViewColumnOrder
         End Sub
 
+        ''' <summary>Ein ungültiger Pfad darf einen anschließenden gültigen Ladevorgang nicht verhindern.</summary>
+        ''' <param name="virtualMode">Gibt den zu prüfenden Darstellungsmodus an.</param>
+        <STATestMethod>
+        <DataRow(False)>
+        <DataRow(True)>
+        Public Sub StartFolder_InvalidPathAllowsSubsequentLoad(virtualMode As Boolean)
+            Dim root As String = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString())
+            Try
+                Dim unused = Directory.CreateDirectory(root)
+                File.WriteAllText(Path.Combine(root, "available.txt"), "ok")
+                Using form As New Form(), control As New FileList()
+                    form.Controls.Add(control)
+                    control.AutoResizeColumnsEnabled = False
+                    control.VirtualModeEnabled = virtualMode
+                    form.Show()
+                    control.StartFolder = root & ChrW(0)
+                    control.StartFolder = root
+                    Dim list As ListView = FindControl(Of ListView)(control, "listViewEntries")
+                    Dim timer As Diagnostics.Stopwatch = Diagnostics.Stopwatch.StartNew()
+                    While timer.Elapsed < TimeSpan.FromSeconds(10) AndAlso list.Items.Count = 0
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(10)
+                    End While
+                    Assert.AreEqual(1, list.Items.Count)
+                    Assert.AreEqual("available.txt", list.Items(0).Text)
+                End Using
+            Finally
+                If Directory.Exists(root) Then Directory.Delete(root, True)
+            End Try
+        End Sub
+
         ''' <summary>Stellt die vor dem Test vorhandene Einstellung wieder her.</summary>
         <TestCleanup>
         Public Sub RestoreColumnOrderSetting()

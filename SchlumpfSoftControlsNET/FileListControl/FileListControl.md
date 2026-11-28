@@ -63,6 +63,7 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 - Die Sortierung verwendet für Größe und Datum die ursprünglichen Byte- beziehungsweise Zeitwerte, für Name und Typ kulturabhängige Textvergleiche ohne Beachtung der Groß-/Kleinschreibung. Bei gleichem Spaltenwert folgt eine aufsteigende Namenssortierung; bei gleichem Namen entscheidet zusätzlich der ordinale Vergleich. Unbekannte Ordnergrößen stehen bei beiden Sortierrichtungen zuletzt. Nach Abschluss der Größenberechnungen wird erneut sortiert.
 
 - Ordnergrößen werden nach der Anzeige der Einträge asynchron berechnet; bis dahin erscheint „Wird berechnet…“. Bei einem Fehler erscheint „Nicht verfügbar“ und der Fehler wird über `System.Diagnostics.Trace` gemeldet. Ein Ordnerwechsel oder die Freigabe des Controls bricht die laufende Berechnung ab.
+- Dateien und Ordner werden getrennt aufgezählt. Nicht lesbare oder zwischenzeitlich entfernte Einträge werden übersprungen; bei einem Aufzählungsfehler bleiben bis dahin gelesene Einträge erhalten. Fehler und ungültige Startpfade werden über `System.Diagnostics.Trace` gemeldet. Eine fehlgeschlagene Aufzählung kann keine danach liegenden Einträge liefern.
 
 - Im virtuellen Modus werden die Anzeigedaten im Speicher gehalten und ListView-Einträge bei Bedarf erzeugt. Die Sortierregeln entsprechen denen des normalen Modus.
 
@@ -112,13 +113,7 @@ Große Verzeichnisse performant laden und bedienen.
 
 ### 7.6. Dateisystemfehler abfangen
 
-**Status:** &#x1F4A1; offen
-
-**Umsetzung:**
-
-- Zugriffsfehler je Eintrag behandeln.
-
-- Teilresultate anzeigen statt Abbruch.
+**Status:** &#x2705; Umgesetzt
 
 **Nutzen:** Stabile Anzeige auch bei geschützten Pfaden.
 
@@ -126,7 +121,7 @@ Große Verzeichnisse performant laden und bedienen.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Fehlerbehandlung
+Alle vorgesehenen Optimierungen sind umgesetzt.
 
 ---
 

@@ -5,13 +5,34 @@
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System
+Imports System.IO
 Imports System.Windows.Forms
+
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
+
 Imports SchlumpfSoft.ControlsNET.FileListControl
 
 Namespace SchlumpfSoftControlsNET.Tests.FileListControl
     <TestClass>
     Public Class FileListTests
+        ''' <summary>Stellt ein wiederverwendbares, mit null initialisiertes 1024-Byte-Array bereit.</summary>
+        Private Shared ReadOnly _1024ZeroBytes As Byte() = New Byte(1023) {}
+
+        ''' <summary>Stellt ein wiederverwendbares, mit null initialisiertes 10-Byte-Array bereit.</summary>
+        Private Shared ReadOnly _10ZeroBytes As Byte() = New Byte(9) {}
+
+        ''' <summary>Stellt ein wiederverwendbares, mit null initialisiertes 20-Byte-Array bereit.</summary>
+        Private Shared ReadOnly _20ZeroBytes As Byte() = New Byte(19) {}
+
+        ''' <summary>Stellt ein wiederverwendbares, mit null initialisiertes 999-Byte-Array bereit.</summary>
+        Private Shared ReadOnly _999ZeroBytes As Byte() = New Byte(998) {}
+
+        ''' <summary>Stellt das erwartete Ergebnis mit „b.txt, a.txt, z.txt“ bereit.</summary>
+        Private Shared ReadOnly _expectedBAZ As String() = {"b.txt", "a.txt", "z.txt"}
+
+        ''' <summary>Stellt das erwartete Ergebnis mit „a.txt, z.txt, b.txt“ bereit.</summary>
+        Private Shared ReadOnly _expectedAZB As String() = {"a.txt", "z.txt", "b.txt"}
+
         <TestMethod>
         Public Sub Constructor_SetsExpectedDefaults()
             Using control As New FileList()
@@ -27,17 +48,67 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
             End Using
         End Sub
 
+        ''' <summary>Prüft typisierte Sortierung und Auswahl in beiden Darstellungsmodi.</summary>
+        ''' <param name="virtualMode">Gibt den zu prüfenden Darstellungsmodus an.</param>
+        <STATestMethod>
+        <DataRow(False)>
+        <DataRow(True)>
+        Public Sub Sorting_UsesTypedValuesAndNameTieBreakers(virtualMode As Boolean)
+            Dim root As String = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString())
+            Try
+                Dim unused4 = Directory.CreateDirectory(root)
+                File.WriteAllBytes(Path.Combine(root, "a.txt"), _1024ZeroBytes)
+                File.WriteAllBytes(Path.Combine(root, "z.txt"), _1024ZeroBytes)
+                File.WriteAllBytes(Path.Combine(root, "b.txt"), _999ZeroBytes)
+                Dim earlier As New DateTime(2023, 12, 31, 12, 0, 0)
+                Dim later As New DateTime(2024, 1, 1, 12, 0, 0)
+                File.SetLastWriteTime(Path.Combine(root, "a.txt"), later)
+                File.SetLastWriteTime(Path.Combine(root, "z.txt"), later)
+                File.SetLastWriteTime(Path.Combine(root, "b.txt"), earlier)
+                Using form As New Form(), control As New FileList()
+                    form.Controls.Add(control)
+                    control.AutoResizeColumnsEnabled = False
+                    control.VirtualModeEnabled = virtualMode
+                    form.Show()
+                    control.StartFolder = root
+                    Dim list As ListView = FindControl(Of ListView)(control, "listViewEntries")
+                    Dim timer As Diagnostics.Stopwatch = Diagnostics.Stopwatch.StartNew()
+                    While timer.Elapsed < TimeSpan.FromSeconds(10) AndAlso list.Items.Count <> 3
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(10)
+                    End While
+                    Assert.AreEqual(3, list.Items.Count)
+                    Dim onColumnClick = GetType(ListView).GetMethod("OnColumnClick", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
+                    Dim unused3 = onColumnClick.Invoke(list, {New ColumnClickEventArgs(2)})
+                    CollectionAssert.AreEqual(_expectedBAZ, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
+                    list.Items(1).Selected = True
+                    Dim unused2 = onColumnClick.Invoke(list, {New ColumnClickEventArgs(2)})
+                    CollectionAssert.AreEqual(_expectedAZB, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
+                    Assert.AreEqual(1, list.SelectedIndices.Count)
+                    Assert.AreEqual("a.txt", list.Items(list.SelectedIndices(0)).Text)
+                    Dim unused1 = onColumnClick.Invoke(list, {New ColumnClickEventArgs(5)})
+                    CollectionAssert.AreEqual(_expectedBAZ, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
+                    Dim unused = onColumnClick.Invoke(list, {New ColumnClickEventArgs(5)})
+                    CollectionAssert.AreEqual(_expectedAZB, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
+                    control.VirtualModeEnabled = Not virtualMode
+                    CollectionAssert.AreEqual(_expectedAZB, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
+                End Using
+            Finally
+                If Directory.Exists(root) Then Directory.Delete(root, True)
+            End Try
+        End Sub
+
         ''' <summary>Prüft automatisches Spaltenanpassen sowie Ordnerwechsel und Aktualisierung im virtuellen Modus.</summary>
         <STATestMethod>
         Public Sub VirtualMode_RefreshAndFolderChangeShowCurrentEntries()
-            Dim root As String = IO.Path.Combine(IO.Path.GetTempPath(), Guid.NewGuid().ToString())
-            Dim first As String = IO.Path.Combine(root, "first")
-            Dim second As String = IO.Path.Combine(root, "second")
+            Dim root As String = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString())
+            Dim first As String = Path.Combine(root, "first")
+            Dim second As String = Path.Combine(root, "second")
             Try
-                IO.Directory.CreateDirectory(first)
-                IO.Directory.CreateDirectory(second)
-                IO.File.WriteAllText(IO.Path.Combine(first, "old.txt"), "old")
-                IO.File.WriteAllText(IO.Path.Combine(second, "new.txt"), "new")
+                Dim unused1 = Directory.CreateDirectory(first)
+                Dim unused = Directory.CreateDirectory(second)
+                File.WriteAllText(Path.Combine(first, "old.txt"), "old")
+                File.WriteAllText(Path.Combine(second, "new.txt"), "new")
                 Using form As New Form(), control As New FileList()
                     form.Controls.Add(control)
                     control.VirtualModeEnabled = True
@@ -57,19 +128,19 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                     Assert.AreEqual("new.txt", list.Items(0).Text)
                 End Using
             Finally
-                If IO.Directory.Exists(root) Then IO.Directory.Delete(root, True)
+                If Directory.Exists(root) Then Directory.Delete(root, True)
             End Try
         End Sub
 
         ''' <summary>Prüft virtuelle Darstellung, Sortierung, Größenaktualisierung und den Wechsel beider Modi.</summary>
         <STATestMethod>
         Public Sub VirtualMode_LoadsSortsAndSwitchesWithoutReload()
-            Dim root As String = IO.Path.Combine(IO.Path.GetTempPath(), Guid.NewGuid().ToString())
+            Dim root As String = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString())
             Try
-                IO.Directory.CreateDirectory(IO.Path.Combine(root, "Ordner"))
-                IO.File.WriteAllBytes(IO.Path.Combine(root, "Ordner", "inhalt.bin"), New Byte(9) {})
-                IO.File.WriteAllText(IO.Path.Combine(root, "z.txt"), "z")
-                IO.File.WriteAllText(IO.Path.Combine(root, "a.txt"), "a")
+                Dim unused1 = Directory.CreateDirectory(Path.Combine(root, "Ordner"))
+                File.WriteAllBytes(Path.Combine(root, "Ordner", "inhalt.bin"), _10ZeroBytes)
+                File.WriteAllText(Path.Combine(root, "z.txt"), "z")
+                File.WriteAllText(Path.Combine(root, "a.txt"), "a")
                 Using form As New Form(), control As New FileList()
                     form.Controls.Add(control)
                     control.AutoResizeColumnsEnabled = False
@@ -84,11 +155,11 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                         Threading.Thread.Sleep(10)
                     End While
                     Assert.AreEqual(3, list.VirtualListSize)
-                    Dim folderIndex As Integer = Enumerable.Range(0, list.VirtualListSize).Single(Function(i) list.Items(i).Text = "Ordner")
+                    Dim folderIndex As Int32 = Enumerable.Range(0, list.VirtualListSize).Single(Function(i) list.Items(i).Text = "Ordner")
                     Assert.AreEqual(expected, list.Items(folderIndex).SubItems(2).Text)
                     list.Items(folderIndex).Selected = True
                     Dim onColumnClick = GetType(ListView).GetMethod("OnColumnClick", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
-                    onColumnClick.Invoke(list, {New ColumnClickEventArgs(0)})
+                    Dim unused = onColumnClick.Invoke(list, {New ColumnClickEventArgs(0)})
                     Assert.AreEqual("a.txt", list.Items(0).Text)
                     Assert.AreEqual("Ordner", list.Items(1).Text)
                     Assert.AreEqual("z.txt", list.Items(2).Text)
@@ -110,7 +181,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                     Assert.AreEqual(0, list.VirtualListSize)
                 End Using
             Finally
-                If IO.Directory.Exists(root) Then IO.Directory.Delete(root, True)
+                If Directory.Exists(root) Then Directory.Delete(root, True)
             End Try
         End Sub
 
@@ -187,12 +258,12 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
         ''' <summary>Prüft die asynchrone Größenberechnung ohne Einbeziehung von Unterordnern.</summary>
         <STATestMethod>
         Public Sub StartFolder_LoadsDirectorySizeWithoutNestedFiles()
-            Dim root As String = IO.Path.Combine(IO.Path.GetTempPath(), Guid.NewGuid().ToString())
-            Dim folder As String = IO.Path.Combine(root, "Ordner")
+            Dim root As String = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString())
+            Dim folder As String = Path.Combine(root, "Ordner")
             Try
-                IO.Directory.CreateDirectory(IO.Path.Combine(folder, "Unterordner"))
-                IO.File.WriteAllBytes(IO.Path.Combine(folder, "datei.bin"), New Byte(9) {})
-                IO.File.WriteAllBytes(IO.Path.Combine(folder, "Unterordner", "datei.bin"), New Byte(19) {})
+                Dim unused = Directory.CreateDirectory(Path.Combine(folder, "Unterordner"))
+                File.WriteAllBytes(Path.Combine(folder, "datei.bin"), _10ZeroBytes)
+                File.WriteAllBytes(Path.Combine(folder, "Unterordner", "datei.bin"), _20ZeroBytes)
                 Using control As New FileList()
                     control.AutoResizeColumnsEnabled = False
                     control.StartFolder = root
@@ -209,21 +280,21 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                     Assert.AreEqual(expected, list.Items(0).SubItems(2).Text)
                 End Using
             Finally
-                If IO.Directory.Exists(root) Then IO.Directory.Delete(root, True)
+                If Directory.Exists(root) Then Directory.Delete(root, True)
             End Try
         End Sub
 
         ''' <summary>Ein überholter Ladevorgang darf die Anzeige des neuen Ordners nicht überschreiben.</summary>
         <STATestMethod>
         Public Sub StartFolder_ChangeKeepsLatestEntries()
-            Dim root As String = IO.Path.Combine(IO.Path.GetTempPath(), Guid.NewGuid().ToString())
-            Dim first As String = IO.Path.Combine(root, "first")
-            Dim second As String = IO.Path.Combine(root, "second")
+            Dim root As String = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString())
+            Dim first As String = Path.Combine(root, "first")
+            Dim second As String = Path.Combine(root, "second")
             Try
-                IO.Directory.CreateDirectory(first)
-                IO.Directory.CreateDirectory(second)
-                IO.File.WriteAllText(IO.Path.Combine(first, "old.txt"), "old")
-                IO.File.WriteAllText(IO.Path.Combine(second, "new.txt"), "new")
+                Dim unused1 = Directory.CreateDirectory(first)
+                Dim unused = Directory.CreateDirectory(second)
+                File.WriteAllText(Path.Combine(first, "old.txt"), "old")
+                File.WriteAllText(Path.Combine(second, "new.txt"), "new")
                 Using control As New FileList()
                     control.AutoResizeColumnsEnabled = False
                     Dim handle As IntPtr = control.Handle
@@ -242,7 +313,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                     Assert.AreEqual(0, list.Items.Count)
                 End Using
             Finally
-                If IO.Directory.Exists(root) Then IO.Directory.Delete(root, True)
+                If Directory.Exists(root) Then Directory.Delete(root, True)
             End Try
         End Sub
 

@@ -6,22 +6,23 @@
 
 Imports System
 Imports System.Collections
+Imports System.Collections.Generic
 Imports System.Windows.Forms
 
 Namespace FileListControl
 
     ''' <summary>
-    ''' Vergleicht zwei <see cref="ListViewItem"/>-Objekte anhand einer definierten Spalte,
-    ''' damit eine sortierte Anzeige im <see cref="ListView"/> möglich ist.
+    ''' Vergleicht Dateieinträge anhand ihrer typisierten Werte in beiden ListView-Modi.
     ''' </summary>
     Friend NotInheritable Class ListViewColumnComparer
 
         Implements IComparer
+        Implements IComparer(Of FileList.FileEntry)
 
 #Region "Variablen"
 
         ''' <summary>
-        ''' Index der Spalte, deren Textwerte für den Vergleich verwendet werden.
+        ''' Index der für den Vergleich verwendeten Spalte.
         ''' </summary>
         Private ReadOnly _column As Int32
 
@@ -54,57 +55,42 @@ Namespace FileListControl
         ''' <returns>
         ''' Kleiner 0, wenn <paramref name="x"/> vor <paramref name="y"/> sortiert wird;
         ''' größer 0 im umgekehrten Fall; 0 bei Gleichheit.
-        ''' Bei <see cref="SortOrder.Descending"/> wird das Ergebnis invertiert.
+        ''' Gleichwertige Einträge werden aufsteigend nach Namen sortiert.
         ''' </returns>
         Public Function Compare(x As Object, y As Object) As Int32 Implements IComparer.Compare
 
-            ' Die übergebene IComparer-Signatur liefert Object; hier wird auf ListViewItem konkretisiert.
             Dim leftItem As ListViewItem = DirectCast(x, ListViewItem)
             Dim rightItem As ListViewItem = DirectCast(y, ListViewItem)
-
-            ' Die zu vergleichenden Texte stammen aus derselben Zielspalte.
-            Dim leftText As String = GetSubItemText(leftItem, Me._column)
-            Dim rightText As String = GetSubItemText(rightItem, Me._column)
-
-            Return CompareText(leftText, rightText, Me._order)
+            Return Me.Compare(DirectCast(leftItem.Tag, FileList.FileEntry), DirectCast(rightItem.Tag, FileList.FileEntry))
 
         End Function
 
-        ''' <summary>Vergleicht Spaltentexte für normale und virtuelle Listeneinträge einheitlich.</summary>
-        ''' <param name="leftText">Der erste Spaltentext.</param>
-        ''' <param name="rightText">Der zweite Spaltentext.</param>
-        ''' <param name="order">Die gewünschte Sortierreihenfolge.</param>
-        ''' <returns>Das richtungsabhängige Vergleichsergebnis.</returns>
-        Friend Shared Function CompareText(leftText As String, rightText As String, order As SortOrder) As Int32
+        ''' <summary>Vergleicht die ursprünglichen Werte und löst Gleichstände anhand des Namens auf.</summary>
+        ''' <param name="left">Der erste Dateneintrag.</param>
+        ''' <param name="right">Der zweite Dateneintrag.</param>
+        ''' <returns>Das Vergleichsergebnis für die aktuelle Spalte und Reihenfolge.</returns>
+        Public Function Compare(left As FileList.FileEntry, right As FileList.FileEntry) As Int32 Implements IComparer(Of FileList.FileEntry).Compare
 
-            Dim result As Int32 = StringComparer.CurrentCultureIgnoreCase.Compare(leftText, rightText)
+            Dim result As Int32
+            Select Case Me._column
+                Case 2
+                    ' Unbekannte Größen bleiben unabhängig von der Sortierrichtung am Ende.
+                    If left.Size.HasValue <> right.Size.HasValue Then Return If(left.Size.HasValue, -1, 1)
+                    result = If(left.Size.HasValue, left.Size.GetValueOrDefault().CompareTo(right.Size.GetValueOrDefault()), 0)
+                Case 3
+                    result = left.Created.CompareTo(right.Created)
+                Case 4
+                    result = left.LastAccess.CompareTo(right.LastAccess)
+                Case 5
+                    result = left.LastWrite.CompareTo(right.LastWrite)
+                Case Else
+                    result = StringComparer.CurrentCultureIgnoreCase.Compare(left.Texts(Me._column), right.Texts(Me._column))
+            End Select
 
-            ' Gleichheit (0) bleibt unabhängig von der Sortierrichtung unverändert.
-            ' Für absteigende Sortierung wird das Vergleichsergebnis invertiert.
-            If order = SortOrder.Descending Then
-                result = -result
-            End If
-
-            Return result
-
-        End Function
-
-#End Region
-
-#Region "Interne Methoden"
-
-        ''' <summary>
-        ''' Liefert den Text eines SubItems und schützt gegen ungültige Spaltenindizes.
-        ''' </summary>
-        ''' <param name="item">Der ListView-Eintrag, aus dem gelesen wird.</param>
-        ''' <param name="index">Der gewünschte SubItem-Index.</param>
-        ''' <returns>
-        ''' Text des SubItems; bei ungültigem Index wird ein leerer String zurückgegeben.
-        ''' </returns>
-        Private Shared Function GetSubItemText(item As ListViewItem, index As Int32) As String
-
-            ' Robuste Absicherung: Bei fehlender Spalte kein Fehler, sondern neutraler Vergleichswert.
-            Return If(index < 0 OrElse index >= item.SubItems.Count, String.Empty, item.SubItems(index).Text)
+            If result <> 0 Then Return If(Me._order = SortOrder.Descending, -result, result)
+            result = StringComparer.CurrentCultureIgnoreCase.Compare(left.Texts(0), right.Texts(0))
+            If result <> 0 Then Return result
+            Return StringComparer.Ordinal.Compare(left.Texts(0), right.Texts(0))
 
         End Function
 

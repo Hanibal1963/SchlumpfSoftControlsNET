@@ -39,31 +39,19 @@ Namespace FileListControl
         Private _sortColumn As System.Int32 = 1
         Private _sortOrder As SortOrder = SortOrder.Descending
         Private _autoResizeColumnsEnabled As Boolean = True
-        ' Zwischenspeicher für den Fall, dass die Spaltenreihenfolge gesetzt wird, bevor das Handle existiert.
-        Private _pendingColumnOrder As String = String.Empty
         Private ReadOnly _entryImageList As New ImageList()
+
+        ''' <summary>Speichert die gewünschte Spaltenreihenfolge, die angewendet werden soll, sobald das Handle des Controls erstellt wurde.</summary>
+        Private _pendingColumnOrder As String = String.Empty
+
         ''' <summary>Steuert den Abbruch des jeweils aktuellen Ladevorgangs.</summary>
         Private _loadCancellation As CancellationTokenSource
+
         ''' <summary>Enthält die angezeigten Daten unabhängig von ListViewItem-Instanzen.</summary>
         Private ReadOnly _entries As New System.Collections.Generic.List(Of FileEntry)()
+
         ''' <summary>Ordnet den Daten im nichtvirtuellen Modus ihre Listeneinträge zu.</summary>
         Private ReadOnly _items As New System.Collections.Generic.Dictionary(Of FileEntry, ListViewItem)()
-
-        ''' <summary>Speichert die Anzeigedaten eines Datei- oder Ordnereintrags.</summary>
-        Private NotInheritable Class FileEntry
-            ''' <summary>Enthält die Texte in der Reihenfolge der ListView-Spalten.</summary>
-            Public ReadOnly Texts As String()
-            ''' <summary>Bezeichnet das Symbol in der gemeinsamen ImageList.</summary>
-            Public ReadOnly ImageKey As String
-
-            ''' <summary>Erstellt einen Eintrag mit den bereits formatierten Anzeigedaten.</summary>
-            ''' <param name="texts">Die Texte der sechs Spalten.</param>
-            ''' <param name="imageKey">Der Schlüssel des Symbols.</param>
-            Public Sub New(texts As String(), imageKey As String)
-                Me.Texts = texts
-                Me.ImageKey = imageKey
-            End Sub
-        End Class
 
 #End Region
 
@@ -871,6 +859,25 @@ Namespace FileListControl
         End Sub
 
 #End Region
+
+        ''' <summary>Speichert die Anzeigedaten eines Datei- oder Ordnereintrags.</summary>
+        Private NotInheritable Class FileEntry
+
+            ''' <summary>Enthält die Texte in der Reihenfolge der ListView-Spalten.</summary>
+            Public ReadOnly Texts As String()
+
+            ''' <summary>Bezeichnet das Symbol in der gemeinsamen ImageList.</summary>
+            Public ReadOnly ImageKey As String
+
+            ''' <summary>Erstellt einen Eintrag mit den bereits formatierten Anzeigedaten.</summary>
+            ''' <param name="texts">Die Texte der sechs Spalten.</param>
+            ''' <param name="imageKey">Der Schlüssel des Symbols.</param>
+            Public Sub New(texts As String(), imageKey As String)
+                Me.Texts = texts
+                Me.ImageKey = imageKey
+            End Sub
+
+        End Class
 
     End Class
 

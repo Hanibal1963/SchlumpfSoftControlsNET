@@ -249,6 +249,46 @@ Namespace FileListControl
 
         End Function
 
+        ''' <summary>Liest verfügbare Einträge einzeln und behält Ergebnisse bei Aufzählungs- oder Zugriffsfehlern.</summary>
+        ''' <typeparam name="TInfo">Der Dateisystemtyp der aufzuzählenden Einträge.</typeparam>
+        ''' <typeparam name="TResult">Der Typ der aufbereiteten Metadaten.</typeparam>
+        ''' <param name="source">Erzeugt die Dateisystemaufzählung.</param>
+        ''' <param name="readEntry">Liest die Metadaten eines einzelnen Eintrags.</param>
+        ''' <param name="path">Der Pfad der aufgezählten Quelle für die Fehlerdiagnose.</param>
+        ''' <param name="cancellationToken">Bricht die Verarbeitung bei einem Ordnerwechsel ab.</param>
+        ''' <returns>Alle bis zum Abbruch der Aufzählung erfolgreich gelesenen Einträge.</returns>
+        Friend Shared Function ReadAvailableEntries(Of TInfo As System.IO.FileSystemInfo, TResult)(
+            source As System.Func(Of System.Collections.Generic.IEnumerable(Of TInfo)),
+            readEntry As System.Func(Of TInfo, TResult), path As String,
+            cancellationToken As CancellationToken) As System.Collections.Generic.List(Of TResult)
+
+            Dim results As New System.Collections.Generic.List(Of TResult)()
+            Try
+                cancellationToken.ThrowIfCancellationRequested()
+                For Each entry As TInfo In source()
+                    cancellationToken.ThrowIfCancellationRequested()
+                    Try
+                        results.Add(readEntry(entry))
+                    Catch ex As System.Exception When TypeOf ex Is System.IO.IOException OrElse TypeOf ex Is System.UnauthorizedAccessException OrElse TypeOf ex Is System.Security.SecurityException
+                        cancellationToken.ThrowIfCancellationRequested()
+                        System.Diagnostics.Trace.TraceError("Eintrag '{0}' konnte nicht gelesen werden: {1}", entry.FullName, ex)
+                    End Try
+                Next
+            Catch ex As System.Exception When TypeOf ex Is System.IO.IOException OrElse TypeOf ex Is System.UnauthorizedAccessException OrElse TypeOf ex Is System.Security.SecurityException
+                cancellationToken.ThrowIfCancellationRequested()
+                System.Diagnostics.Trace.TraceError("Einträge in '{0}' konnten nicht vollständig aufgezählt werden: {1}", path, ex)
+            End Try
+            Return results
+        End Function
+
+        ''' <summary>Aktualisiert einen Dateisystemeintrag und meldet zwischenzeitlich entfernte Einträge.</summary>
+        ''' <param name="entry">Der vor dem Lesen zu aktualisierende Eintrag.</param>
+        ''' <exception cref="System.IO.FileNotFoundException">Der Eintrag ist nicht mehr verfügbar.</exception>
+        Private Shared Sub RefreshFileSystemEntry(entry As System.IO.FileSystemInfo)
+            entry.Refresh()
+            If Not entry.Exists Then Throw New System.IO.FileNotFoundException("Der Dateisystemeintrag ist nicht verfügbar.", entry.FullName)
+        End Sub
+
         ''' <summary>Erzeugt einen ListView-Eintrag aus den gespeicherten Anzeigedaten.</summary>
         ''' <param name="entry">Der darzustellende Dateneintrag.</param>
         ''' <returns>Ein neuer ListView-Eintrag.</returns>
@@ -738,21 +778,32 @@ Namespace FileListControl
             End If
             Me._entries.Clear()
             Me._items.Clear()
-            If Not Me.IsHandleCreated OrElse Me.IsDisposed OrElse String.IsNullOrWhiteSpace(Me._startFolder) OrElse Not System.IO.Directory.Exists(Me._startFolder) Then Return
+            If Not Me.IsHandleCreated OrElse Me.IsDisposed OrElse String.IsNullOrWhiteSpace(Me._startFolder) Then Return
 
             Dim cancellation As New CancellationTokenSource()
             Me._loadCancellation = cancellation
             Dim token As CancellationToken = cancellation.Token
-            Dim directory As New System.IO.DirectoryInfo(Me._startFolder)
+            Dim path As String = Me._startFolder
 
             Try
+                Dim directory As New System.IO.DirectoryInfo(path)
                 Dim entries = Await Task.Run(Function()
                                                  token.ThrowIfCancellationRequested()
+                                                 Dim directories = ReadAvailableEntries(
+                                                     Function() directory.EnumerateDirectories(),
+                                                     Function(d)
+                                                         RefreshFileSystemEntry(d)
+                                                         Return New With {.Info = d, .Created = d.CreationTime, .LastAccess = d.LastAccessTime, .LastWrite = d.LastWriteTime}
+                                                     End Function, path, token)
+                                                 Dim files = ReadAvailableEntries(
+                                                     Function() directory.EnumerateFiles(),
+                                                     Function(f)
+                                                         RefreshFileSystemEntry(f)
+                                                         Return New With {.Info = f, .Created = f.CreationTime, .LastAccess = f.LastAccessTime, .LastWrite = f.LastWriteTime, .Size = f.Length}
+                                                     End Function, path, token)
                                                  Return New With {
-                                                     .Directories = directory.GetDirectories().OrderBy(Function(d) d.Name, System.StringComparer.CurrentCultureIgnoreCase).
-                                                         Select(Function(d) New With {.Info = d, .Created = d.CreationTime, .LastAccess = d.LastAccessTime, .LastWrite = d.LastWriteTime}).ToArray(),
-                                                     .Files = directory.GetFiles().OrderBy(Function(f) f.Name, System.StringComparer.CurrentCultureIgnoreCase).
-                                                         Select(Function(f) New With {.Info = f, .Created = f.CreationTime, .LastAccess = f.LastAccessTime, .LastWrite = f.LastWriteTime, .Size = f.Length}).ToArray()}
+                                                     .Directories = directories.OrderBy(Function(d) d.Info.Name, System.StringComparer.CurrentCultureIgnoreCase).ToArray(),
+                                                     .Files = files.OrderBy(Function(f) f.Info.Name, System.StringComparer.CurrentCultureIgnoreCase).ToArray()}
                                              End Function, token)
                 token.ThrowIfCancellationRequested()
                 Dim directoryItems As New System.Collections.Generic.List(Of System.Collections.Generic.KeyValuePair(Of System.IO.DirectoryInfo, FileEntry))()
@@ -786,6 +837,10 @@ Namespace FileListControl
                         token.ThrowIfCancellationRequested()
                         System.Diagnostics.Trace.TraceError("Ordnergröße für '{0}' konnte nicht berechnet werden: {1}", entry.Key.FullName, ex)
                         Me.UpdateEntrySize(entry.Value, "Nicht verfügbar", Nothing)
+                    Catch ex As System.Security.SecurityException
+                        token.ThrowIfCancellationRequested()
+                        System.Diagnostics.Trace.TraceError("Ordnergröße für '{0}' konnte nicht berechnet werden: {1}", entry.Key.FullName, ex)
+                        Me.UpdateEntrySize(entry.Value, "Nicht verfügbar", Nothing)
                     End Try
                 Next
                 Me.ApplyCurrentSort()
@@ -793,9 +848,15 @@ Namespace FileListControl
             Catch ex As OperationCanceledException When token.IsCancellationRequested
                 ' Ein neuer Ladevorgang ersetzt die Ergebnisse des vorherigen.
             Catch ex As System.IO.IOException
-                System.Diagnostics.Trace.TraceError("Ordner '{0}' konnte nicht geladen werden: {1}", directory.FullName, ex)
+                System.Diagnostics.Trace.TraceError("Ordner '{0}' konnte nicht geladen werden: {1}", path, ex)
             Catch ex As System.UnauthorizedAccessException
-                System.Diagnostics.Trace.TraceError("Ordner '{0}' konnte nicht geladen werden: {1}", directory.FullName, ex)
+                System.Diagnostics.Trace.TraceError("Ordner '{0}' konnte nicht geladen werden: {1}", path, ex)
+            Catch ex As System.Security.SecurityException
+                System.Diagnostics.Trace.TraceError("Ordner '{0}' konnte nicht geladen werden: {1}", path, ex)
+            Catch ex As System.ArgumentException
+                System.Diagnostics.Trace.TraceError("Ungültiger Ordnerpfad '{0}': {1}", path, ex)
+            Catch ex As System.NotSupportedException
+                System.Diagnostics.Trace.TraceError("Nicht unterstützter Ordnerpfad '{0}': {1}", path, ex)
             Finally
                 If Me._loadCancellation Is cancellation Then Me._loadCancellation = Nothing
                 cancellation.Dispose()

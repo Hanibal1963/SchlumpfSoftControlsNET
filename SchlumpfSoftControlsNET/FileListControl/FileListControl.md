@@ -60,11 +60,11 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 
 ## 6. Hinweise
 
-- Sortierung und Spaltenreihenfolge werden über den ListView-Zustand gesteuert und können benutzerspezifisch variieren.
+- Die Sortierung verwendet für Größe und Datum die ursprünglichen Byte- beziehungsweise Zeitwerte, für Name und Typ kulturabhängige Textvergleiche ohne Beachtung der Groß-/Kleinschreibung. Bei gleichem Spaltenwert folgt eine aufsteigende Namenssortierung; bei gleichem Namen entscheidet zusätzlich der ordinale Vergleich. Unbekannte Ordnergrößen stehen bei beiden Sortierrichtungen zuletzt. Nach Abschluss der Größenberechnungen wird erneut sortiert.
 
 - Ordnergrößen werden nach der Anzeige der Einträge asynchron berechnet; bis dahin erscheint „Wird berechnet…“. Bei einem Fehler erscheint „Nicht verfügbar“ und der Fehler wird über `System.Diagnostics.Trace` gemeldet. Ein Ordnerwechsel oder die Freigabe des Controls bricht die laufende Berechnung ab.
 
-- Im virtuellen Modus werden die Anzeigedaten im Speicher gehalten und ListView-Einträge bei Bedarf erzeugt. Die Sortierung verwendet bis zur Umsetzung von 7.4 wie im normalen Modus die formatierten Spaltentexte.
+- Im virtuellen Modus werden die Anzeigedaten im Speicher gehalten und ListView-Einträge bei Bedarf erzeugt. Die Sortierregeln entsprechen denen des normalen Modus.
 
 ---
 
@@ -94,13 +94,7 @@ Große Verzeichnisse performant laden und bedienen.
 
 ### 7.4. Sortierung stabilisieren
 
-**Status:** &#x1F4A1; offen
-
-**Umsetzung:**
-
-- Typisierte Sortierung pro Spalte (Datum/Größe/Text).
-
-- Sekundärsortierung (Name) für reproduzierbare Reihenfolge.
+**Status:** &#x2705; Umgesetzt
 
 **Nutzen:** Erwartbares Sortierverhalten.
 
@@ -136,9 +130,8 @@ Große Verzeichnisse performant laden und bedienen.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Sortierlogik
-2. Persistenz
-3. Fehlerbehandlung
+1. Persistenz
+2. Fehlerbehandlung
 
 ---
 

@@ -213,17 +213,18 @@ Namespace FileListControl
         ''' <param name="lastAccess">Das Datum des letzten Zugriffs.</param>
         ''' <param name="lastWrite">Das Datum der letzten Änderung.</param>
         ''' <param name="sizeText">Die Größe als formatierter Text.</param>
+        ''' <param name="size">Die Größe in Bytes oder Nothing, solange sie unbekannt ist.</param>
         ''' <param name="typeText">Der Dateityp als Text.</param>
         ''' <param name="imageKey">Der Bildschlüssel aus der ImageList.</param>
         ''' <returns>Der Dateneintrag für spätere Aktualisierungen.</returns>
         Private Function AddItem(
                        name As String, created As System.DateTime, lastAccess As System.DateTime, lastWrite As System.DateTime,
-                       sizeText As String, typeText As String, imageKey As String) As FileEntry
+                       sizeText As String, size As System.Nullable(Of System.Int64), typeText As String, imageKey As String) As FileEntry
 
             Dim entry As New FileEntry({name, typeText, sizeText,
                 created.ToString("g", Globalization.CultureInfo.CurrentCulture),
                 lastAccess.ToString("g", Globalization.CultureInfo.CurrentCulture),
-                lastWrite.ToString("g", Globalization.CultureInfo.CurrentCulture)}, imageKey)
+                lastWrite.ToString("g", Globalization.CultureInfo.CurrentCulture)}, imageKey, created, lastAccess, lastWrite, size)
             Me._entries.Add(entry)
             If Not Me.listViewEntries.VirtualMode Then Me.AddListViewItem(entry)
             Return entry
@@ -234,7 +235,7 @@ Namespace FileListControl
         ''' <param name="entry">Der darzustellende Dateneintrag.</param>
         ''' <returns>Ein neuer ListView-Eintrag.</returns>
         Private Shared Function CreateListViewItem(entry As FileEntry) As ListViewItem
-            Dim item As New ListViewItem(entry.Texts(0)) With {.ImageKey = entry.ImageKey}
+            Dim item As New ListViewItem(entry.Texts(0)) With {.ImageKey = entry.ImageKey, .Tag = entry}
             item.SubItems.AddRange(entry.Texts.Skip(1).ToArray())
             Return item
         End Function
@@ -244,16 +245,15 @@ Namespace FileListControl
         Private Sub AddListViewItem(entry As FileEntry)
             Dim item As ListViewItem = CreateListViewItem(entry)
             Me._items.Add(entry, item)
-            Me.listViewEntries.Items.Add(item)
+            Dim unused = Me.listViewEntries.Items.Add(item)
         End Sub
 
         ''' <summary>Ermittelt die ausgewählten Dateneinträge vor einer Neuordnung.</summary>
         ''' <returns>Die aktuell ausgewählten Einträge.</returns>
         Private Function GetSelectedEntries() As System.Collections.Generic.List(Of FileEntry)
-            If Me.listViewEntries.VirtualMode Then
-                Return Me.listViewEntries.SelectedIndices.Cast(Of Integer)().Select(Function(index) Me._entries(index)).ToList()
-            End If
-            Return Me._items.Where(Function(pair) pair.Value.Selected).Select(Function(pair) pair.Key).ToList()
+            Return If(Me.listViewEntries.VirtualMode,
+                Me.listViewEntries.SelectedIndices.Cast(Of Int32)().Select(Function(index) Me._entries(index)).ToList(),
+                Me._items.Where(Function(pair) pair.Value.Selected).Select(Function(pair) pair.Key).ToList())
         End Function
 
         ''' <summary>Stellt die Auswahl anhand der Dateneinträge wieder her.</summary>
@@ -262,7 +262,7 @@ Namespace FileListControl
             If selected.Count = 0 Then Return
             If Me.listViewEntries.VirtualMode Then
                 Dim selectedSet As New System.Collections.Generic.HashSet(Of FileEntry)(selected)
-                For index As Integer = 0 To Me._entries.Count - 1
+                For index As Int32 = 0 To Me._entries.Count - 1
                     If selectedSet.Contains(Me._entries(index)) Then Me.listViewEntries.Items(index).Selected = True
                 Next
             Else
@@ -275,8 +275,10 @@ Namespace FileListControl
         ''' <summary>Aktualisiert die Größenanzeige in der Datenquelle und im aktiven Darstellungsmodus.</summary>
         ''' <param name="entry">Der zu aktualisierende Ordner.</param>
         ''' <param name="sizeText">Der formatierte Größen- oder Fehlertext.</param>
-        Private Sub UpdateEntrySize(entry As FileEntry, sizeText As String)
+        ''' <param name="size">Die Größe in Bytes oder Nothing bei einem Fehler.</param>
+        Private Sub UpdateEntrySize(entry As FileEntry, sizeText As String, size As System.Nullable(Of System.Int64))
             entry.Texts(2) = sizeText
+            entry.Size = size
             If Me.listViewEntries.VirtualMode Then
                 Me.listViewEntries.Invalidate()
             Else
@@ -299,14 +301,15 @@ Namespace FileListControl
         ''' </summary>
         Private Sub ApplyCurrentSort()
 
+            Dim comparer As New ListViewColumnComparer(Me._sortColumn, Me._sortOrder)
             If Me.listViewEntries.VirtualMode Then
                 Dim selected As System.Collections.Generic.List(Of FileEntry) = Me.GetSelectedEntries()
                 Me.listViewEntries.SelectedIndices.Clear()
-                Me._entries.Sort(Function(left, right) ListViewColumnComparer.CompareText(left.Texts(Me._sortColumn), right.Texts(Me._sortColumn), Me._sortOrder))
+                Me._entries.Sort(comparer)
                 Me.RestoreSelection(selected)
                 Me.listViewEntries.Invalidate()
             Else
-                Me.listViewEntries.ListViewItemSorter = New ListViewColumnComparer(Me._sortColumn, Me._sortOrder)
+                Me.listViewEntries.ListViewItemSorter = comparer
                 Me.listViewEntries.Sort()
             End If
 
@@ -731,11 +734,11 @@ Namespace FileListControl
                 Me.listViewEntries.BeginUpdate()
                 Try
                     For Each entry In entries.Directories
-                        Dim item As FileEntry = Me.AddItem(entry.Info.Name, entry.Created, entry.LastAccess, entry.LastWrite, "Wird berechnet…", "Ordner", FolderImageKey)
+                        Dim item As FileEntry = Me.AddItem(entry.Info.Name, entry.Created, entry.LastAccess, entry.LastWrite, "Wird berechnet…", Nothing, "Ordner", FolderImageKey)
                         directoryItems.Add(New System.Collections.Generic.KeyValuePair(Of System.IO.DirectoryInfo, FileEntry)(entry.Info, item))
                     Next
                     For Each entry In entries.Files
-                        Me.AddItem(entry.Info.Name, entry.Created, entry.LastAccess, entry.LastWrite, FormatSize(entry.Size), GetFileType(entry.Info), Me.GetFileImageKey(entry.Info))
+                        Dim unused = Me.AddItem(entry.Info.Name, entry.Created, entry.LastAccess, entry.LastWrite, FormatSize(entry.Size), entry.Size, GetFileType(entry.Info), Me.GetFileImageKey(entry.Info))
                     Next
                     Me.ApplyCurrentSort()
                     If Me.listViewEntries.VirtualMode Then Me.listViewEntries.VirtualListSize = Me._entries.Count
@@ -749,15 +752,15 @@ Namespace FileListControl
                     Try
                         Dim size As System.Int64 = Await Task.Run(Function() GetDirectorySizeSafe(entry.Key, token), token)
                         token.ThrowIfCancellationRequested()
-                        Me.UpdateEntrySize(entry.Value, FormatSize(size))
+                        Me.UpdateEntrySize(entry.Value, FormatSize(size), size)
                     Catch ex As System.IO.IOException
                         token.ThrowIfCancellationRequested()
                         System.Diagnostics.Trace.TraceError("Ordnergröße für '{0}' konnte nicht berechnet werden: {1}", entry.Key.FullName, ex)
-                        Me.UpdateEntrySize(entry.Value, "Nicht verfügbar")
+                        Me.UpdateEntrySize(entry.Value, "Nicht verfügbar", Nothing)
                     Catch ex As System.UnauthorizedAccessException
                         token.ThrowIfCancellationRequested()
                         System.Diagnostics.Trace.TraceError("Ordnergröße für '{0}' konnte nicht berechnet werden: {1}", entry.Key.FullName, ex)
-                        Me.UpdateEntrySize(entry.Value, "Nicht verfügbar")
+                        Me.UpdateEntrySize(entry.Value, "Nicht verfügbar", Nothing)
                     End Try
                 Next
                 Me.ApplyCurrentSort()
@@ -797,10 +800,10 @@ Namespace FileListControl
         ''' <param name="e">Beschreibt Suchtext, Startposition und Suchoptionen.</param>
         Private Sub ListViewEntries_SearchForVirtualItem(sender As Object, e As SearchForVirtualItemEventArgs) Handles listViewEntries.SearchForVirtualItem
             If Not e.IsTextSearch Then Return
-            For index As Integer = e.StartIndex To Me._entries.Count - 1
+            For index As Int32 = e.StartIndex To Me._entries.Count - 1
                 Dim texts As String() = Me._entries(index).Texts
-                Dim lastColumn As Integer = If(e.IncludeSubItemsInSearch, texts.Length - 1, 0)
-                For column As Integer = 0 To lastColumn
+                Dim lastColumn As Int32 = If(e.IncludeSubItemsInSearch, texts.Length - 1, 0)
+                For column As Int32 = 0 To lastColumn
                     Dim comparison As Globalization.CompareInfo = Globalization.CultureInfo.CurrentCulture.CompareInfo
                     Dim matches As Boolean = If(e.IsPrefixSearch,
                         comparison.IsPrefix(texts(column), e.Text, Globalization.CompareOptions.IgnoreCase),
@@ -861,7 +864,7 @@ Namespace FileListControl
 #End Region
 
         ''' <summary>Speichert die Anzeigedaten eines Datei- oder Ordnereintrags.</summary>
-        Private NotInheritable Class FileEntry
+        Friend NotInheritable Class FileEntry
 
             ''' <summary>Enthält die Texte in der Reihenfolge der ListView-Spalten.</summary>
             Public ReadOnly Texts As String()
@@ -869,12 +872,29 @@ Namespace FileListControl
             ''' <summary>Bezeichnet das Symbol in der gemeinsamen ImageList.</summary>
             Public ReadOnly ImageKey As String
 
+            ''' <summary>Enthält die unformatierten Zeitwerte für die chronologische Sortierung.</summary>
+            Public ReadOnly Created As System.DateTime
+            ''' <summary>Enthält den letzten Zugriff für die chronologische Sortierung.</summary>
+            Public ReadOnly LastAccess As System.DateTime
+            ''' <summary>Enthält die letzte Änderung für die chronologische Sortierung.</summary>
+            Public ReadOnly LastWrite As System.DateTime
+            ''' <summary>Enthält die Größe in Bytes oder Nothing bei ausstehender beziehungsweise fehlgeschlagener Berechnung.</summary>
+            Public Size As System.Nullable(Of System.Int64)
+
             ''' <summary>Erstellt einen Eintrag mit den bereits formatierten Anzeigedaten.</summary>
             ''' <param name="texts">Die Texte der sechs Spalten.</param>
             ''' <param name="imageKey">Der Schlüssel des Symbols.</param>
-            Public Sub New(texts As String(), imageKey As String)
+            ''' <param name="created">Der unformatierte Erstellungszeitpunkt.</param>
+            ''' <param name="lastAccess">Der unformatierte letzte Zugriffszeitpunkt.</param>
+            ''' <param name="lastWrite">Der unformatierte letzte Änderungszeitpunkt.</param>
+            ''' <param name="size">Die Größe in Bytes oder Nothing bei unbekannter Größe.</param>
+            Public Sub New(texts As String(), imageKey As String, created As System.DateTime, lastAccess As System.DateTime, lastWrite As System.DateTime, size As System.Nullable(Of System.Int64))
                 Me.Texts = texts
                 Me.ImageKey = imageKey
+                Me.Created = created
+                Me.LastAccess = lastAccess
+                Me.LastWrite = lastWrite
+                Me.Size = size
             End Sub
 
         End Class

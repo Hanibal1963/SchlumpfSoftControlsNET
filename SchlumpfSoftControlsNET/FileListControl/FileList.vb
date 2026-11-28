@@ -8,6 +8,7 @@ Imports System.Linq
 Imports System.Windows.Forms
 Imports System.ComponentModel
 Imports System.Drawing
+Imports System.Threading
 Imports System.Threading.Tasks
 
 Namespace FileListControl
@@ -41,6 +42,8 @@ Namespace FileListControl
         ' Zwischenspeicher für den Fall, dass die Spaltenreihenfolge gesetzt wird, bevor das Handle existiert.
         Private _pendingColumnOrder As String = String.Empty
         Private ReadOnly _entryImageList As New ImageList()
+        ''' <summary>Steuert den Abbruch des jeweils aktuellen Ladevorgangs.</summary>
+        Private _loadCancellation As CancellationTokenSource
 
 #End Region
 
@@ -164,9 +167,10 @@ Namespace FileListControl
         ''' <param name="sizeText">Die Größe als formatierter Text.</param>
         ''' <param name="typeText">Der Dateityp als Text.</param>
         ''' <param name="imageKey">Der Bildschlüssel aus der ImageList.</param>
-        Private Sub AddItem(
+        ''' <returns>Der hinzugefügte Eintrag für spätere Aktualisierungen.</returns>
+        Private Function AddItem(
                        name As String, created As System.DateTime, lastAccess As System.DateTime, lastWrite As System.DateTime,
-                       sizeText As String, typeText As String, imageKey As String)
+                       sizeText As String, typeText As String, imageKey As String) As ListViewItem
 
             ' Erstelle ein neues ListViewItem mit Name und zugehörigem Bild
             Dim item As New ListViewItem(name) With {.ImageKey = imageKey}
@@ -180,14 +184,16 @@ Namespace FileListControl
 
             ' Füge das Item zur ListView hinzu
             Dim unused = Me.listViewEntries.Items.Add(item)
+            Return item
 
-        End Sub
+        End Function
 
         ''' <summary>
         ''' Behandelt das Disposed-Event des Controls. Speichert die aktuelle Spaltenreihenfolge in den Einstellungen.
         ''' </summary>
         Private Sub FileList_Disposed(sender As Object, e As System.EventArgs) Handles Me.Disposed
 
+            If Me._loadCancellation IsNot Nothing Then Me._loadCancellation.Cancel()
             Me.SaveColumnOrderToSettings()
 
         End Sub
@@ -459,48 +465,18 @@ Namespace FileListControl
         End Function
 
         ''' <summary>
-        ''' Holt die Größe eines Verzeichnisses sicher, ohne Fehler zu verursachen. Gibt 0 zurück, wenn ein Fehler
-        ''' auftritt.
+        ''' Berechnet die Größe der unmittelbar im Verzeichnis enthaltenen Dateien.
         ''' </summary>
         ''' <param name="directory">Das DirectoryInfo-Objekt des Verzeichnisses.</param>
-        ''' <returns>Die Größe des Verzeichnisses in Bytes, oder 0 bei Fehler.</returns>
-        Private Shared Function GetDirectorySizeSafe(directory As System.IO.DirectoryInfo) As System.Int64
-
-            Try
-
-                Return GetDirectorySize(directory)
-
-            Catch
-
-                ' Fehlerbehandlung - gebe 0 zurück
-                Return 0
-
-            End Try
-
-        End Function
-
-        ''' <summary>
-        ''' Berechnet die Gesamtgröße eines Verzeichnisses rekursiv. Berücksichtigt alle Dateien und Unterverzeichnisse.
-        ''' </summary>
-        ''' <param name="directory">Das DirectoryInfo-Objekt des Verzeichnisses.</param>
-        ''' <returns>Die Gesamtgröße in Bytes.</returns>
-        Private Shared Function GetDirectorySize(directory As System.IO.DirectoryInfo) As System.Int64
+        ''' <param name="cancellationToken">Bricht die Berechnung beim Wechsel des Startordners ab.</param>
+        ''' <returns>Die Größe der unmittelbar enthaltenen Dateien in Bytes.</returns>
+        Private Shared Function GetDirectorySizeSafe(directory As System.IO.DirectoryInfo, cancellationToken As CancellationToken) As System.Int64
 
             Dim total As System.Int64 = 0
-            ' Hole alle Dateien im Verzeichnis
-            Dim files As System.IO.FileInfo() = System.Array.Empty(Of System.IO.FileInfo)()
-
-            Try
-                files = directory.GetFiles()
-            Catch
-                ' Fehlerbehandlung - fehlerhafte Verzeichnisse überspringen
-            End Try
-
-            ' Addiere die Größe aller Dateien
-            For Each file In files
+            For Each file In directory.EnumerateFiles()
+                cancellationToken.ThrowIfCancellationRequested()
                 total += file.Length
             Next
-
             Return total
 
         End Function
@@ -623,80 +599,82 @@ Namespace FileListControl
         ''' Behandelt das StartFolderChanged-Event und lädt die Einträge aus dem Startordner. Sortiert die Einträge und
         ''' passt die Spaltenbreiten an.
         ''' </summary>
-        Private Sub FileList_StartFolderChanged(sender As Object, e As System.EventArgs) Handles Me.StartFolderChanged
+        Private Async Sub FileList_StartFolderChanged(sender As Object, e As System.EventArgs) Handles Me.StartFolderChanged
 
-            ' Prüfe, ob der Startordner gültig ist
-            If String.IsNullOrWhiteSpace(Me._startFolder) OrElse Not System.IO.Directory.Exists(Me._startFolder) Then
-                ' Leere UI auf UI-Thread
-                If Me.listViewEntries.InvokeRequired Then
-                    Dim unused1 = Me.listViewEntries.BeginInvoke(
-                        New MethodInvoker(
-                        Sub()
-                            Me.listViewEntries.Items.Clear()
-                        End Sub))
-                Else
-                    Me.listViewEntries.Items.Clear()
-                End If
-                Return
-            End If
+            If Me._loadCancellation IsNot Nothing Then Me._loadCancellation.Cancel()
+            Me.listViewEntries.Items.Clear()
+            If Not Me.IsHandleCreated OrElse Me.IsDisposed OrElse String.IsNullOrWhiteSpace(Me._startFolder) OrElse Not System.IO.Directory.Exists(Me._startFolder) Then Return
 
-            Dim directoryInfo As New System.IO.DirectoryInfo(Me._startFolder)
+            Dim cancellation As New CancellationTokenSource()
+            Me._loadCancellation = cancellation
+            Dim token As CancellationToken = cancellation.Token
+            Dim directory As New System.IO.DirectoryInfo(Me._startFolder)
 
-            ' Enumeration im Hintergrund durchführen
-            Dim unused = Task.Run(Sub()
-                                      Dim directories As System.IO.DirectoryInfo() = System.Array.Empty(Of System.IO.DirectoryInfo)()
-                                      Dim files As System.IO.FileInfo() = System.Array.Empty(Of System.IO.FileInfo)()
-                                      Try
-                                          directories = directoryInfo.GetDirectories().OrderBy(Function(d) d.Name, System.StringComparer.CurrentCultureIgnoreCase).ToArray()
-                                      Catch
-                                      End Try
-                                      Try
-                                          files = directoryInfo.GetFiles().OrderBy(Function(f) f.Name, System.StringComparer.CurrentCultureIgnoreCase).ToArray()
-                                      Catch
-                                      End Try
+            Try
+                Dim entries = Await Task.Run(Function()
+                                                 token.ThrowIfCancellationRequested()
+                                                 Return New With {
+                                                     .Directories = directory.GetDirectories().OrderBy(Function(d) d.Name, System.StringComparer.CurrentCultureIgnoreCase).
+                                                         Select(Function(d) New With {.Info = d, .Created = d.CreationTime, .LastAccess = d.LastAccessTime, .LastWrite = d.LastWriteTime}).ToArray(),
+                                                     .Files = directory.GetFiles().OrderBy(Function(f) f.Name, System.StringComparer.CurrentCultureIgnoreCase).
+                                                         Select(Function(f) New With {.Info = f, .Created = f.CreationTime, .LastAccess = f.LastAccessTime, .LastWrite = f.LastWriteTime, .Size = f.Length}).ToArray()}
+                                             End Function, token)
+                token.ThrowIfCancellationRequested()
+                Dim directoryItems As New System.Collections.Generic.List(Of System.Collections.Generic.KeyValuePair(Of System.IO.DirectoryInfo, ListViewItem))()
+                Me.listViewEntries.BeginUpdate()
+                Try
+                    For Each entry In entries.Directories
+                        Dim item As ListViewItem = Me.AddItem(entry.Info.Name, entry.Created, entry.LastAccess, entry.LastWrite, "Wird berechnet…", "Ordner", FolderImageKey)
+                        directoryItems.Add(New System.Collections.Generic.KeyValuePair(Of System.IO.DirectoryInfo, ListViewItem)(entry.Info, item))
+                    Next
+                    For Each entry In entries.Files
+                        Me.AddItem(entry.Info.Name, entry.Created, entry.LastAccess, entry.LastWrite, FormatSize(entry.Size), GetFileType(entry.Info), Me.GetFileImageKey(entry.Info))
+                    Next
+                    Me.ApplyCurrentSort()
+                    If Me._autoResizeColumnsEnabled Then Me.AdjustColumnWidths()
+                Finally
+                    Me.listViewEntries.EndUpdate()
+                End Try
 
-                                      ' Bereite die Einträge vor (leichte Struktur, um UI-Thread zu entlasten)
-                                      Dim dirData = (From d In directories Select New With {d.Name, Key .Created = d.CreationTime, Key .LastAccess = d.LastAccessTime, Key .LastWrite = d.LastWriteTime, Key .Size = GetDirectorySizeSafe(d)}).ToArray()
-                                      Dim fileData = (From f In files Select New With {f.Name, Key .Created = f.CreationTime, Key .LastAccess = f.LastAccessTime, Key .LastWrite = f.LastWriteTime, Key .Size = f.Length, Key .Type = GetFileType(f), Key .ImageKey = Me.GetFileImageKey(f)}).ToArray()
+                For Each entry In directoryItems
+                    token.ThrowIfCancellationRequested()
+                    Try
+                        Dim size As System.Int64 = Await Task.Run(Function() GetDirectorySizeSafe(entry.Key, token), token)
+                        token.ThrowIfCancellationRequested()
+                        entry.Value.SubItems(2).Text = FormatSize(size)
+                    Catch ex As System.IO.IOException
+                        token.ThrowIfCancellationRequested()
+                        System.Diagnostics.Trace.TraceError("Ordnergröße für '{0}' konnte nicht berechnet werden: {1}", entry.Key.FullName, ex)
+                        entry.Value.SubItems(2).Text = "Nicht verfügbar"
+                    Catch ex As System.UnauthorizedAccessException
+                        token.ThrowIfCancellationRequested()
+                        System.Diagnostics.Trace.TraceError("Ordnergröße für '{0}' konnte nicht berechnet werden: {1}", entry.Key.FullName, ex)
+                        entry.Value.SubItems(2).Text = "Nicht verfügbar"
+                    End Try
+                Next
+                Me.ApplyCurrentSort()
+                If Me._autoResizeColumnsEnabled Then Me.AdjustColumnWidths()
+            Catch ex As OperationCanceledException When token.IsCancellationRequested
+                ' Ein neuer Ladevorgang ersetzt die Ergebnisse des vorherigen.
+            Catch ex As System.IO.IOException
+                System.Diagnostics.Trace.TraceError("Ordner '{0}' konnte nicht geladen werden: {1}", directory.FullName, ex)
+            Catch ex As System.UnauthorizedAccessException
+                System.Diagnostics.Trace.TraceError("Ordner '{0}' konnte nicht geladen werden: {1}", directory.FullName, ex)
+            Finally
+                If Me._loadCancellation Is cancellation Then Me._loadCancellation = Nothing
+                cancellation.Dispose()
+            End Try
 
-                                      ' Marshal zurück auf UI-Thread und aktualisiere ListView
-                                      If Me.InvokeRequired Then
-                                          Dim unused2 = Me.BeginInvoke(
-                                          New MethodInvoker(
-                                          Sub()
-                                              Me.listViewEntries.BeginUpdate()
-                                              Try
-                                                  Me.listViewEntries.Items.Clear()
-                                                  For Each d In dirData
-                                                      Me.AddItem(d.Name, d.Created, d.LastAccess, d.LastWrite, FormatSize(d.Size), "Ordner", FolderImageKey)
-                                                  Next
-                                                  For Each f In fileData
-                                                      Me.AddItem(f.Name, f.Created, f.LastAccess, f.LastWrite, FormatSize(f.Size), f.Type, f.ImageKey)
-                                                  Next
-                                                  Me.ApplyCurrentSort()
-                                                  If Me._autoResizeColumnsEnabled Then Me.AdjustColumnWidths()
-                                              Finally
-                                                  Me.listViewEntries.EndUpdate()
-                                              End Try
-                                          End Sub))
-                                      Else
-                                          Me.listViewEntries.BeginUpdate()
-                                          Try
-                                              Me.listViewEntries.Items.Clear()
-                                              For Each d In dirData
-                                                  Me.AddItem(d.Name, d.Created, d.LastAccess, d.LastWrite, FormatSize(d.Size), "Ordner", FolderImageKey)
-                                              Next
-                                              For Each f In fileData
-                                                  Me.AddItem(f.Name, f.Created, f.LastAccess, f.LastWrite, FormatSize(f.Size), f.Type, f.ImageKey)
-                                              Next
-                                              Me.ApplyCurrentSort()
-                                              If Me._autoResizeColumnsEnabled Then Me.AdjustColumnWidths()
-                                          Finally
-                                              Me.listViewEntries.EndUpdate()
-                                          End Try
-                                      End If
-                                  End Sub)
+        End Sub
 
+        ''' <summary>Lädt einen vor der Handle-Erzeugung gesetzten Startordner.</summary>
+        Private Sub FileList_HandleCreated(sender As Object, e As System.EventArgs) Handles Me.HandleCreated
+            If Not String.IsNullOrWhiteSpace(Me._startFolder) Then RaiseEvent StartFolderChanged(Me, System.EventArgs.Empty)
+        End Sub
+
+        ''' <summary>Verhindert Aktualisierungen für ein nicht mehr vorhandenes Fensterhandle.</summary>
+        Private Sub FileList_HandleDestroyed(sender As Object, e As System.EventArgs) Handles Me.HandleDestroyed
+            If Me._loadCancellation IsNot Nothing Then Me._loadCancellation.Cancel()
         End Sub
 
         ''' <summary>

@@ -19,11 +19,99 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 
                 Assert.AreEqual(String.Empty, control.StartFolder)
                 Assert.IsTrue(control.AutoResizeColumnsEnabled)
+                Assert.IsFalse(control.VirtualModeEnabled)
                 Assert.IsNotNull(lv)
                 Assert.AreEqual(View.Details, lv.View)
                 Assert.IsTrue(lv.AllowColumnReorder)
                 Assert.AreEqual(6, lv.Columns.Count)
             End Using
+        End Sub
+
+        ''' <summary>Prüft automatisches Spaltenanpassen sowie Ordnerwechsel und Aktualisierung im virtuellen Modus.</summary>
+        <STATestMethod>
+        Public Sub VirtualMode_RefreshAndFolderChangeShowCurrentEntries()
+            Dim root As String = IO.Path.Combine(IO.Path.GetTempPath(), Guid.NewGuid().ToString())
+            Dim first As String = IO.Path.Combine(root, "first")
+            Dim second As String = IO.Path.Combine(root, "second")
+            Try
+                IO.Directory.CreateDirectory(first)
+                IO.Directory.CreateDirectory(second)
+                IO.File.WriteAllText(IO.Path.Combine(first, "old.txt"), "old")
+                IO.File.WriteAllText(IO.Path.Combine(second, "new.txt"), "new")
+                Using form As New Form(), control As New FileList()
+                    form.Controls.Add(control)
+                    control.VirtualModeEnabled = True
+                    control.StartFolder = first
+                    form.Show()
+                    control.StartFolder = second
+                    control.RefreshEntries()
+                    Dim list As ListView = FindControl(Of ListView)(control, "listViewEntries")
+                    Dim timer As Diagnostics.Stopwatch = Diagnostics.Stopwatch.StartNew()
+                    While timer.Elapsed < TimeSpan.FromSeconds(10) AndAlso list.VirtualListSize = 0
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(10)
+                    End While
+                    Assert.AreEqual(1, list.VirtualListSize)
+                    Assert.AreEqual("new.txt", list.Items(0).Text)
+                    control.VirtualModeEnabled = False
+                    Assert.AreEqual("new.txt", list.Items(0).Text)
+                End Using
+            Finally
+                If IO.Directory.Exists(root) Then IO.Directory.Delete(root, True)
+            End Try
+        End Sub
+
+        ''' <summary>Prüft virtuelle Darstellung, Sortierung, Größenaktualisierung und den Wechsel beider Modi.</summary>
+        <STATestMethod>
+        Public Sub VirtualMode_LoadsSortsAndSwitchesWithoutReload()
+            Dim root As String = IO.Path.Combine(IO.Path.GetTempPath(), Guid.NewGuid().ToString())
+            Try
+                IO.Directory.CreateDirectory(IO.Path.Combine(root, "Ordner"))
+                IO.File.WriteAllBytes(IO.Path.Combine(root, "Ordner", "inhalt.bin"), New Byte(9) {})
+                IO.File.WriteAllText(IO.Path.Combine(root, "z.txt"), "z")
+                IO.File.WriteAllText(IO.Path.Combine(root, "a.txt"), "a")
+                Using form As New Form(), control As New FileList()
+                    form.Controls.Add(control)
+                    control.AutoResizeColumnsEnabled = False
+                    control.VirtualModeEnabled = True
+                    form.Show()
+                    control.StartFolder = root
+                    Dim list As ListView = FindControl(Of ListView)(control, "listViewEntries")
+                    Dim expected As String = 10.0.ToString("N2", Globalization.CultureInfo.CurrentCulture) & " B"
+                    Dim timer As Diagnostics.Stopwatch = Diagnostics.Stopwatch.StartNew()
+                    While timer.Elapsed < TimeSpan.FromSeconds(10) AndAlso (list.VirtualListSize <> 3 OrElse Not Enumerable.Range(0, list.VirtualListSize).Any(Function(i) list.Items(i).Text = "Ordner" AndAlso list.Items(i).SubItems(2).Text = expected))
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(10)
+                    End While
+                    Assert.AreEqual(3, list.VirtualListSize)
+                    Dim folderIndex As Integer = Enumerable.Range(0, list.VirtualListSize).Single(Function(i) list.Items(i).Text = "Ordner")
+                    Assert.AreEqual(expected, list.Items(folderIndex).SubItems(2).Text)
+                    list.Items(folderIndex).Selected = True
+                    Dim onColumnClick = GetType(ListView).GetMethod("OnColumnClick", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
+                    onColumnClick.Invoke(list, {New ColumnClickEventArgs(0)})
+                    Assert.AreEqual("a.txt", list.Items(0).Text)
+                    Assert.AreEqual("Ordner", list.Items(1).Text)
+                    Assert.AreEqual("z.txt", list.Items(2).Text)
+                    Assert.AreEqual("z.txt", list.FindItemWithText("Z.").Text)
+                    Assert.IsNull(list.FindItemWithText("z.", False, 0, False))
+                    Assert.AreEqual("z.txt", list.FindItemWithText("z.txt", False, 0, False).Text)
+                    Assert.AreEqual(1, list.SelectedIndices.Count)
+                    Assert.AreEqual("Ordner", list.Items(list.SelectedIndices(0)).Text)
+
+                    control.VirtualModeEnabled = False
+                    Assert.AreEqual(3, list.Items.Count)
+                    Assert.AreEqual(1, list.SelectedItems.Count)
+                    Assert.AreEqual("Ordner", list.SelectedItems(0).Text)
+                    control.VirtualModeEnabled = True
+                    Assert.AreEqual(3, list.VirtualListSize)
+                    Assert.AreEqual(1, list.SelectedIndices.Count)
+                    Assert.AreEqual("Ordner", list.Items(list.SelectedIndices(0)).Text)
+                    control.StartFolder = String.Empty
+                    Assert.AreEqual(0, list.VirtualListSize)
+                End Using
+            Finally
+                If IO.Directory.Exists(root) Then IO.Directory.Delete(root, True)
+            End Try
         End Sub
 
         <TestMethod>

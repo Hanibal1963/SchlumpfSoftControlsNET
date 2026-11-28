@@ -33,6 +33,7 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 
 - `StartFolder`: Ruft den Pfad des Startordners ab oder legt ihn fest.
 - `AutoResizeColumnsEnabled`: Gibt an, ob die automatische Größenanpassung von Spalten aktiviert ist.
+- `VirtualModeEnabled`: Aktiviert die bedarfsgerechte Darstellung über den virtuellen ListView-Modus. Standardmäßig ist die Eigenschaft `False`. Ein Wechsel übernimmt die vorhandenen Einträge und die Auswahl ohne erneutes Laden.
 - `ColumnOrderState`: Ruft den aktuellen Zustand der Spaltenreihenfolge als Zeichenfolge ab oder legt ihn fest.
 
 ---
@@ -53,6 +54,7 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 
 - Sortierung und Spaltenreihenfolge werden über den ListView-Zustand gesteuert und können benutzerspezifisch variieren.
 - Ordnergrößen werden nach der Anzeige der Einträge asynchron berechnet; bis dahin erscheint „Wird berechnet…“. Bei einem Fehler erscheint „Nicht verfügbar“ und der Fehler wird über `System.Diagnostics.Trace` gemeldet. Ein Ordnerwechsel oder die Freigabe des Controls bricht die laufende Berechnung ab.
+- Im virtuellen Modus werden die Anzeigedaten im Speicher gehalten und ListView-Einträge bei Bedarf erzeugt. Die Sortierung verwendet bis zur Umsetzung von 7.4 wie im normalen Modus die formatierten Spaltentexte.
 
 ---
 
@@ -66,13 +68,7 @@ Große Verzeichnisse performant laden und bedienen.
 
 ### 7.2. Virtuellen ListView-Modus prüfen
 
-**Status:** &#x1F4A1; offen
-
-**Umsetzung:**
-
-- Optional `VirtualMode` einführen.
-
-- Datenquelle getrennt halten (Model statt direkter Item-Objekte).
+**Status:** &#x2705; Umgesetzt
 
 **Nutzen:** Deutlich bessere Performance bei vielen Dateien.
 
@@ -130,10 +126,9 @@ Große Verzeichnisse performant laden und bedienen.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Virtueller Modus
-2. Sortierlogik
-3. Persistenz
-4. Fehlerbehandlung
+1. Sortierlogik
+2. Persistenz
+3. Fehlerbehandlung
 
 ---
 

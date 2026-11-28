@@ -66,12 +66,22 @@ Namespace FileListControl
             Dim leftText As String = GetSubItemText(leftItem, Me._column)
             Dim rightText As String = GetSubItemText(rightItem, Me._column)
 
-            ' Kulturabhängiger, nicht case-sensitiver Textvergleich für benutzerfreundliche Sortierung.
+            Return CompareText(leftText, rightText, Me._order)
+
+        End Function
+
+        ''' <summary>Vergleicht Spaltentexte für normale und virtuelle Listeneinträge einheitlich.</summary>
+        ''' <param name="leftText">Der erste Spaltentext.</param>
+        ''' <param name="rightText">Der zweite Spaltentext.</param>
+        ''' <param name="order">Die gewünschte Sortierreihenfolge.</param>
+        ''' <returns>Das richtungsabhängige Vergleichsergebnis.</returns>
+        Friend Shared Function CompareText(leftText As String, rightText As String, order As SortOrder) As Int32
+
             Dim result As Int32 = StringComparer.CurrentCultureIgnoreCase.Compare(leftText, rightText)
 
             ' Gleichheit (0) bleibt unabhängig von der Sortierrichtung unverändert.
             ' Für absteigende Sortierung wird das Vergleichsergebnis invertiert.
-            If Me._order = SortOrder.Descending Then
+            If order = SortOrder.Descending Then
                 result = -result
             End If
 

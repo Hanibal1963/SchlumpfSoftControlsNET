@@ -26,6 +26,8 @@
 
 - Vermeide IDE0049: Verwende gemäß `.editorconfig` Frameworktypen wie `Int32` statt sprachspezifischer Schlüsselwörter wie `Integer`, sowohl bei Deklarationen als auch bei Memberzugriffen.
 
+- Vermeide IDE0058: Weise absichtlich nicht verwendete Rückgabewerte gemäß `.editorconfig` einer lokalen Variable zu, auch bei `Assert.ThrowsExactly` und bei Funktionsaufrufen innerhalb von Test-Lambdas. Behalte die geprüfte Operation und das Ausnahmeverhalten bei.
+
 - Arbeite bei größeren Änderungen schrittweise und gib nach jedem Schritt explizit frei, bevor der nächste Schritt ausgeführt wird. **Im Guided-Modus vor jedem größeren Schritt Rückfrage/Freigabe einholen.**
 
 - Führe zusätzliche Detailprüfungen nur auf Nachfrage und fundweise mit vorheriger Rückfrage/Freigabe durch.

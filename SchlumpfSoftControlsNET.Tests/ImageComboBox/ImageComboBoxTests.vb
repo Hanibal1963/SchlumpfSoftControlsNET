@@ -30,6 +30,80 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
             End Using
         End Sub
 
+        ''' <summary>
+        ''' Das Bild folgt bei rechtsläufiger Darstellung der rechten Eintragskante.
+        ''' </summary>
+        <TestMethod>
+        Public Sub DrawItem_RightToLeftPlacesImageAtRightEdge()
+            Using control As New TestImageComboBox(),
+                  image As New Bitmap(4, 4),
+                  canvas As New Bitmap(120, 40),
+                  graphics As Graphics = Graphics.FromImage(canvas),
+                  item As New ImageComboBoxItem("Text", image)
+                control.ItemHeight = 20
+                control.RightToLeft = RightToLeft.Yes
+                control.Elements.Add(item)
+                Using imageGraphics As Graphics = Graphics.FromImage(image)
+                    imageGraphics.Clear(Color.Blue)
+                End Using
+                Dim bounds As New Rectangle(10, 10, 80, 20)
+                Dim args As New DrawItemEventArgs(graphics, control.Font, bounds, 0, DrawItemState.None, Color.Black, Color.White)
+
+                control.Draw(args)
+
+                Assert.AreEqual(Color.Blue.ToArgb(), canvas.GetPixel(bounds.Right - 10, bounds.Top + 10).ToArgb())
+                Assert.AreEqual(Color.White.ToArgb(), canvas.GetPixel(bounds.Left + 2, bounds.Top + 2).ToArgb())
+            End Using
+        End Sub
+
+        ''' <summary>
+        ''' Die Messung übernimmt die konfigurierte Höhe unabhängig von der Originalbildgröße.
+        ''' </summary>
+        <TestMethod>
+        Public Sub MeasureItem_UsesConfiguredHeightForLargeImage()
+            Using control As New TestImageComboBox(),
+                  image As New Bitmap(100, 100),
+                  canvas As New Bitmap(200, 80),
+                  graphics As Graphics = Graphics.FromImage(canvas),
+                  item As New ImageComboBoxItem("Eintrag", image)
+                control.ItemHeight = 24
+                control.Elements.Add(item)
+                Dim args As New MeasureItemEventArgs(graphics, 0)
+
+                control.Measure(args)
+
+                Assert.AreEqual(24, args.ItemHeight)
+                Assert.IsGreaterThanOrEqualTo(control.Width, control.DropDownWidth)
+            End Using
+        End Sub
+
+        ''' <summary>
+        ''' Text und Bild bleiben auch bei schmalen Einträgen innerhalb ihrer Zeichenfläche.
+        ''' </summary>
+        <TestMethod>
+        Public Sub DrawItem_DoesNotDrawOutsideBounds()
+            Using control As New TestImageComboBox(),
+                  image As New Bitmap(40, 40),
+                  canvas As New Bitmap(160, 60),
+                  graphics As Graphics = Graphics.FromImage(canvas),
+                  item As New ImageComboBoxItem("Ein sehr langer Text für die ComboBox", image)
+                control.ItemHeight = 20
+                control.Elements.Add(item)
+                graphics.Clear(Color.Magenta)
+                Using imageGraphics As Graphics = Graphics.FromImage(image)
+                    imageGraphics.Clear(Color.Blue)
+                End Using
+                Dim bounds As New Rectangle(10, 10, 35, 20)
+                Dim args As New DrawItemEventArgs(graphics, control.Font, bounds, 0, DrawItemState.None, Color.Black, Color.White)
+
+                control.Draw(args)
+
+                Assert.AreEqual(Color.Magenta.ToArgb(), canvas.GetPixel(bounds.Right, bounds.Top).ToArgb())
+                Assert.AreEqual(Color.Magenta.ToArgb(), canvas.GetPixel(bounds.Right + 10, bounds.Top + 10).ToArgb())
+                Assert.AreEqual(Color.Blue.ToArgb(), canvas.GetPixel(bounds.Left + 2, bounds.Top + 2).ToArgb())
+            End Using
+        End Sub
+
         <TestMethod>
         Public Sub ImageComboBoxItem_ConstructorsAndToString_WorkAsExpected()
             Using defaultItem As New ImageComboBoxItem(),
@@ -187,6 +261,23 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
         Private Shared Function BaseItemsCount(control As ImageComboBox) As Int32
             Return DirectCast(control, ComboBox).Items.Count
         End Function
+
+        ''' <summary>
+        ''' Macht die regulären Owner-Draw-Ereignisse für Layouttests zugänglich.
+        ''' </summary>
+        Private NotInheritable Class TestImageComboBox
+            Inherits ImageComboBox
+
+            ''' <summary>Führt die Messung über den normalen Ereignispfad aus.</summary>
+            Public Sub Measure(e As MeasureItemEventArgs)
+                MyBase.OnMeasureItem(e)
+            End Sub
+
+            ''' <summary>Führt das Zeichnen über den normalen Ereignispfad aus.</summary>
+            Public Sub Draw(e As DrawItemEventArgs)
+                MyBase.OnDrawItem(e)
+            End Sub
+        End Class
 
         Private NotInheritable Class TestImageComboBoxCollectionEditor
             Inherits ImageComboBoxCollectionEditor

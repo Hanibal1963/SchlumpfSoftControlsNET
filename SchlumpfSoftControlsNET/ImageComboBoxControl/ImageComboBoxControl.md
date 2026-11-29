@@ -106,6 +106,8 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 - Die Dokumentation fasst mehrere öffentliche Typen (`ImageComboBox`, `ImageComboBoxItem`, `ImageComboBoxCollection`, `ImageComboBoxCollectionEditor`) in einer Datei zusammen.
 
+- Die Eintragshöhe richtet sich nach `ItemHeight`, das standardmäßig von der Schrift abhängt und auch ausdrücklich gesetzt werden kann. Bilder werden darin quadratisch skaliert; ihre Originalgröße verändert die Höhe nicht. Bei begrenztem Platz wird Text einzeilig mit Auslassungspunkten dargestellt. Bei `RightToLeft.Yes` steht das Bild rechts; die Textfarbe folgt dem Zeichenereignis, einschließlich ausgewählter Einträge.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -118,17 +120,17 @@ Schnelle Darstellung vieler Einträge mit konsistenter Bildqualität.
 
 ### 7.2. Draw-/Measure-Logik vereinheitlichen
 
-**Umsetzung:**
+**Status:** &#x2705; Umgesetzt.
 
-- Itemhöhe aus Font und Bildgröße zentral berechnen.
-
-- Trunkierung/Alignment konsistent in DrawItem anwenden.
+Messung und Darstellung verwenden dasselbe einzeilige Textformat. Die bestehende, schriftabhängige beziehungsweise explizit gesetzte `ItemHeight` bleibt maßgeblich; Bilder werden passend skaliert. Text und Bild werden auf den verfügbaren Eintragsbereich begrenzt; die Darstellung berücksichtigt auch rechtsläufige Anordnung.
 
 **Nutzen:** Vorhersagbares Layout bei unterschiedlichen DPI.
 
 ---
 
 ### 7.3. Bildhandling optimieren
+
+**Status:** &#x1F4A1; offen.
 
 **Umsetzung:**
 
@@ -142,6 +144,8 @@ Schnelle Darstellung vieler Einträge mit konsistenter Bildqualität.
 
 ### 7.4. Collectionsynchronisation härten
 
+**Status:** &#x1F4A1; offen.
+
 **Umsetzung:**
 
 - `Elements` und `Items` bidirektional konsistent halten.
@@ -154,6 +158,8 @@ Schnelle Darstellung vieler Einträge mit konsistenter Bildqualität.
 
 ### 7.5. Ressourcenbereinigung verbessern
 
+**Status:** &#x1F4A1; offen.
+
 **Umsetzung:**
 
 - Eigene Image-Ressourcen optional durch Control entsorgen lassen (Ownership-Flag).
@@ -163,6 +169,8 @@ Schnelle Darstellung vieler Einträge mit konsistenter Bildqualität.
 ---
 
 ### 7.6. Keyboard/Accessibility optimieren
+
+**Status:** &#x1F4A1; offen.
 
 **Umsetzung:**
 
@@ -176,15 +184,10 @@ Schnelle Darstellung vieler Einträge mit konsistenter Bildqualität.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Draw-/Measure-Konsistenz
-
-2. Collection-Synchronisierung
-
-3. Bildcache
-
-4. Cleanup
-
-5. Accessibility
+1. Collection-Synchronisierung
+2. Bildcache
+3. Cleanup
+4. Accessibility
 
 ---
 
@@ -192,35 +195,50 @@ Schnelle Darstellung vieler Einträge mit konsistenter Bildqualität.
 
 ### 8.1. Datenbindung verbessern
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Starke Binding-Unterstützung (`DataSource`, `DisplayMember`, `ValueMember`) mit Bildzuordnung.
+
 **Umsetzung:** Interne Mapping-Schicht zwischen Datenobjekt und `ImageComboBoxItem`.
 
 ---
 
 ### 8.2. Async-Bildladen
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Bilder aus Pfad/URL asynchron laden.
+
 **Umsetzung:** Platzhalterbild, CancellationToken und Cache.
 
 ---
 
 ### 8.3. Gruppierte Einträge
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Kategorien/Separatoren in Dropdownliste.
+
 **Umsetzung:** Virtuelle Gruppeneinträge mit eigener Zeichenlogik.
 
 ---
 
 ### 8.4. AutoComplete mit Symbolen
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Symbolunterstützte Vorschlagsliste beim Tippen.
+
 **Umsetzung:** Benutzerdefiniertes Popup mit gefilterten Items.
 
 ---
 
 ### 8.5. Theme-Unterstützung
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Light/Dark-Renderingprofile.
+
 **Umsetzung:** Theme-Objekt für Farben, Padding und Highlight.
 
 ---
@@ -228,11 +246,7 @@ Schnelle Darstellung vieler Einträge mit konsistenter Bildqualität.
 ### 8.6. Empfohlene Reihenfolge
 
 1. Datenbindung verbessern
-
 2. Async-Bildladen
-
 3. Gruppierte Einträge
-
 4. AutoComplete mit Symbolen
-
 5. Theme-Unterstützung

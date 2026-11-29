@@ -31,8 +31,8 @@
     <RepositoryUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</PackageProjectUrl>
-    <AssemblyVersion>1.2026.1129.5</AssemblyVersion>
-    <FileVersion>1.2026.1129.5</FileVersion>
+    <AssemblyVersion>1.2026.1129.6</AssemblyVersion>
+    <FileVersion>1.2026.1129.6</FileVersion>
   </PropertyGroup>
 	
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">

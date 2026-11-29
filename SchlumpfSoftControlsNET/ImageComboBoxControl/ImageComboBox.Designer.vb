@@ -9,10 +9,15 @@
         Protected Overrides Sub Dispose(ByVal disposing As Boolean)
             Try
                 If disposing Then
-                    Me.ReleaseImageCache()
-                    If components IsNot Nothing Then
-                        components.Dispose()
-                    End If
+                    Try
+                        Me.ReleaseImageCache()
+                    Finally
+                        Try
+                            Me.ReleaseOwnedItemImages()
+                        Finally
+                            If components IsNot Nothing Then components.Dispose()
+                        End Try
+                    End Try
                 End If
             Finally
                 MyBase.Dispose(disposing)

@@ -16,6 +16,25 @@ Imports SchlumpfSoft.ControlsNET.IniFileControl
 Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
     <TestClass>
     Public Class IniFileTests
+        ''' <summary>Erwartete Kommentare und Namen aus der Beispiel-INI-Datei.</summary>
+        Private Shared ReadOnly _sampleHeader As String() = {"Header comment", "Second header line"}
+        ''' <summary>Erwartete Abschnittsnamen der Beispiel-INI-Datei.</summary>
+        Private Shared ReadOnly _sampleSections As String() = {"General", "Other"}
+        ''' <summary>Erwarteter Kommentar des Beispielabschnitts.</summary>
+        Private Shared ReadOnly _sampleSectionComment As String() = {"Section comment"}
+        ''' <summary>Erwartete Eintragsnamen des Beispielabschnitts.</summary>
+        Private Shared ReadOnly _sampleEntryNames As String() = {"Name", "Connection", "Blank"}
+        ''' <summary>Inhalt und erwarteter Abschnitt der Ersatzdatei.</summary>
+        Private Shared ReadOnly _replacementFileLines As String() = {"[Replacement]", "Key = new"}
+        ''' <summary>Erwarteter Abschnitt nach Laden der Ersatzdatei.</summary>
+        Private Shared ReadOnly _replacementSections As String() = {"Replacement"}
+        ''' <summary>Kommentarzeilen für den Test der Kommentaränderung.</summary>
+        Private Shared ReadOnly _updatedHeader As String() = {"Updated header", "Second line"}
+        ''' <summary>Abschnittskommentar für den Test der Kommentaränderung.</summary>
+        Private Shared ReadOnly _updatedSection As String() = {"Updated section"}
+        ''' <summary>Erwartete Einträge für den ListEdit-Test.</summary>
+        Private Shared ReadOnly _expectedListItems As String() = {"General", "Database"}
+
         Private _tempDirectory As String = String.Empty
 
         <TestInitialize>
@@ -35,7 +54,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Dim handler As IniFile.StructureChangedEventHandler = Sub(sender, e)
                                                                           Assert.IsTrue(ini.FileSaved)
                                                                           Assert.IsFalse(ini.IsSectionDirty("Saved"))
-                                                                          StringAssert.Contains(File.ReadAllText(filePath), "[Saved]")
+                                                                          Assert.Contains("[Saved]", File.ReadAllText(filePath))
                                                                           Throw New InvalidOperationException("structure handler")
                                                                       End Sub
                 AddHandler ini.StructureChanged, handler
@@ -136,7 +155,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.IsFalse(ini.FileSaved)
                 Assert.HasCount(1, Directory.GetFiles(Me._tempDirectory))
                 ini.SaveFile()
-                StringAssert.Contains(File.ReadAllText(path), "value = changed")
+                Assert.Contains("value = changed", File.ReadAllText(path))
                 Assert.IsFalse(ini.IsEntryDirty("S", "value"))
                 Assert.HasCount(1, Directory.GetFiles(Me._tempDirectory))
             End Using
@@ -162,8 +181,14 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 ini.LoadFile(path)
                 Assert.IsFalse(ini.IsSectionDirty("New"))
                 Assert.IsFalse(ini.IsSectionDirty("Datenbank"))
-                Dim unused = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() ini.IsSectionDirty(Nothing))
-                Dim unused2 = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() ini.IsEntryDirty("New", Nothing))
+                Dim unused = Assert.ThrowsExactly(Of ArgumentNullException)(
+                    Sub()
+                        Dim unusedResult = ini.IsSectionDirty(Nothing)
+                    End Sub)
+                Dim unused2 = Assert.ThrowsExactly(Of ArgumentNullException)(
+                    Sub()
+                        Dim unusedResult = ini.IsEntryDirty("New", Nothing)
+                    End Sub)
             End Using
         End Sub
 
@@ -378,12 +403,10 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.AreEqual(Me._tempDirectory, ini.FilePath)
                 Assert.AreEqual("sample.ini", ini.FileName)
 
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-                CollectionAssert.AreEqual(New String() {"Header comment", "Second header line"}, ini.GetFileComment())
-                CollectionAssert.AreEqual(New String() {"General", "Other"}, ini.GetSectionNames())
-                CollectionAssert.AreEqual(New String() {"Section comment"}, ini.GetSectionComment("General"))
-                CollectionAssert.AreEqual(New String() {"Name", "Connection", "Blank"}, ini.GetEntryNames("General"))
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+                CollectionAssert.AreEqual(_sampleHeader, ini.GetFileComment())
+                CollectionAssert.AreEqual(_sampleSections, ini.GetSectionNames())
+                CollectionAssert.AreEqual(_sampleSectionComment, ini.GetSectionComment("General"))
+                CollectionAssert.AreEqual(_sampleEntryNames, ini.GetEntryNames("General"))
 
                 Assert.AreEqual("value", ini.GetEntryValue("General", "Name"))
                 Assert.AreEqual("server=local;port=1433", ini.GetEntryValue("General", "Connection"))
@@ -398,9 +421,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
         Public Sub LoadFile_ReplacesPreviouslyLoadedStateAndRaisesChangeEvent()
             Dim filePath As String = Path.Combine(Me._tempDirectory, "replacement.ini")
 
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-            File.WriteAllLines(filePath, New String() {"[Replacement]", "Key = new"})
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+            File.WriteAllLines(filePath, _replacementFileLines)
 
             Using ini As New IniFile()
                 ini.CreateNewFile()
@@ -411,9 +432,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
 
                 ini.LoadFile(filePath)
 
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-                CollectionAssert.AreEqual(New String() {"Replacement"}, ini.GetSectionNames())
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+                CollectionAssert.AreEqual(_replacementSections, ini.GetSectionNames())
 
                 Assert.AreEqual("new", ini.GetEntryValue("Replacement", "Key"))
                 Assert.IsTrue(ini.FileSaved)
@@ -591,12 +610,10 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                                                        changeCount += 1
                                                    End Sub
 
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-                ini.SetFileComment(New String() {"Updated header", "Second line"})
-                ini.SetSectionComment("Allgemein", New String() {"Updated section"})
-                CollectionAssert.AreEqual(New String() {"Updated header", "Second line"}, ini.GetFileComment())
-                CollectionAssert.AreEqual(New String() {"Updated section"}, ini.GetSectionComment("Allgemein"))
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+                ini.SetFileComment(_updatedHeader)
+                ini.SetSectionComment("Allgemein", _updatedSection)
+                CollectionAssert.AreEqual(_updatedHeader, ini.GetFileComment())
+                CollectionAssert.AreEqual(_updatedSection, ini.GetSectionComment("Allgemein"))
 
                 Assert.Contains("# Updated header", ini.GetFileContent())
                 Assert.Contains("# Updated section", ini.GetFileContent())
@@ -781,9 +798,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
 
                 Assert.AreEqual("Abschnitte", groupBox.Text)
 
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-                CollectionAssert.AreEqual(New String() {"General", "Database"}, control.ListItems)
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+                CollectionAssert.AreEqual(_expectedListItems, control.ListItems)
 
                 Assert.AreEqual(2, listBox.Items.Count)
                 Assert.AreEqual(String.Empty, control.SelectedElement)

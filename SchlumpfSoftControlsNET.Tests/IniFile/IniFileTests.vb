@@ -6,6 +6,7 @@
 
 Imports System
 Imports System.IO
+Imports System.Text
 Imports System.Windows.Forms
 
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
@@ -21,6 +22,57 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
         Public Sub CreateTemporaryDirectory()
             Me._tempDirectory = Path.Combine(Path.GetTempPath(), $"IniFileTests_{Guid.NewGuid():N}")
             Dim unused = Directory.CreateDirectory(Me._tempDirectory)
+        End Sub
+
+        ''' <summary>Prüft Warnungen und die deterministische Behandlung problematischer Eingabezeilen.</summary>
+        <TestMethod>
+        Public Sub LoadFile_ReportsInvalidAndDuplicateLinesWithoutLosingFirstValue()
+            Dim filePath As String = Path.Combine(Me._tempDirectory, "warnings.ini")
+            Dim content As String = String.Join(vbCrLf, "", "orphan=value", "[General]", "path=C:\temp\file", "path=second", "=empty", "[General]", "other=a=b", "[broken", "ignored=value", "[Next]", "key=ok")
+            File.WriteAllText(filePath, content)
+
+            Using ini As New IniFile()
+                ini.LoadFile(filePath)
+
+                Assert.AreEqual("C:\temp\file", ini.GetEntryValue("General", "path"))
+                Assert.AreEqual("a=b", ini.GetEntryValue("General", "other"))
+                Assert.AreEqual("ok", ini.GetEntryValue("Next", "key"))
+                Assert.HasCount(6, ini.ParseWarnings)
+                Assert.Contains("Zeile 2:", ini.ParseWarnings(0))
+                Assert.Contains("Zeile 5:", ini.ParseWarnings(1))
+                Assert.Contains("Zeile 6:", ini.ParseWarnings(2))
+                Assert.Contains("Zeile 7:", ini.ParseWarnings(3))
+                Assert.Contains("Zeile 9:", ini.ParseWarnings(4))
+                Assert.Contains("Zeile 10:", ini.ParseWarnings(5))
+            End Using
+        End Sub
+
+        ''' <summary>Prüft BOM-Erkennung und das Zurücksetzen von Warnungen bei erneuter Analyse.</summary>
+        <TestMethod>
+        Public Sub LoadFile_DetectsUnicodeBomAndReplacesWarnings()
+            Dim filePath As String = Path.Combine(Me._tempDirectory, "unicode.ini")
+            Using ini As New IniFile()
+                File.WriteAllText(filePath, "[S]" & vbCrLf & "a=1" & vbCrLf & "a=2", New UTF8Encoding(True))
+                ini.LoadFile(filePath)
+                Assert.HasCount(1, ini.ParseWarnings)
+                Dim copy As String() = ini.ParseWarnings
+                copy(0) = "changed"
+                Assert.Contains("Zeile 3:", ini.ParseWarnings(0))
+
+                File.WriteAllText(filePath, "[Grün]" & vbCrLf & "Wert=ä", Encoding.Unicode)
+                ini.LoadFile(filePath)
+                Assert.AreEqual("ä", ini.GetEntryValue("Grün", "Wert"))
+                Assert.IsEmpty(ini.ParseWarnings)
+
+                ini.SetEntryValue("Grün", "Wert", "ö")
+                ini.SaveFile()
+                Dim bytes As Byte() = File.ReadAllBytes(filePath)
+                Assert.AreEqual(&HD, CInt(bytes(0)))
+                Assert.Contains("Wert = ö", Encoding.UTF8.GetString(bytes))
+
+                ini.CreateNewFile()
+                Assert.IsEmpty(ini.ParseWarnings)
+            End Using
         End Sub
 
         <TestCleanup>

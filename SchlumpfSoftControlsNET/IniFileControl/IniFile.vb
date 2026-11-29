@@ -35,6 +35,8 @@ Namespace IniFileControl
         Private _SectionsComments As New Dictionary(Of String, List(Of String)) ' Abschnittskommentare: Abschnittsname -> Liste der Kommentarzeilen (ohne Prefix)
         Private _CurrentSectionName As String = $"" ' Name des Abschnitts, der beim Parsen gerade verarbeitet wird (Parserzustand)
         Private _FileSaved As Boolean  ' Status, ob der aktuelle Zustand auf Datenträger gespeichert ist
+        ''' <summary>Warnungen der letzten abgeschlossenen Analyse mit einbasierten Zeilennummern.</summary>
+        Private _ParseWarnings As New List(Of String)
 
         Public Sub New()
             'Me.InitializeComponent()
@@ -70,6 +72,17 @@ Namespace IniFileControl
 #End Region
 
 #Region "Eigenschaften"
+
+        ''' <summary>
+        ''' Gibt eine unabhängige Kopie der Warnungen der letzten Analyse zurück.
+        ''' </summary>
+        ''' <remarks>Warnungen werden bei jedem erfolgreichen Laden und beim Erzeugen einer neuen Datei ersetzt.</remarks>
+        <Browsable(False)>
+        Public ReadOnly Property ParseWarnings As String()
+            Get
+                Return Me._ParseWarnings.ToArray()
+            End Get
+        End Property
 
         ''' <summary>
         ''' Gibt an, ob der aktuelle Zustand bereits gespeichert wurde.
@@ -742,9 +755,9 @@ Namespace IniFileControl
             Me._CurrentSectionName = $""
 
             ' Zeilenweise analysieren und in die interne Struktur überführen.
-            For Each line As String In Me._FileContent
-                line = line.Trim
-                Me.LineAnalyse(line) ' aktuelle Zeile analysieren
+            For index As Integer = 0 To Me._FileContent.Length - 1
+                Dim line As String = Me._FileContent(index).Trim()
+                Me.LineAnalyse(line, index + 1)
             Next
 
         End Sub
@@ -752,18 +765,41 @@ Namespace IniFileControl
         ''' <summary>
         ''' Analysiert eine einzelne Zeile und überführt sie in die interne Abschnitts-/Eintragsstruktur.
         ''' </summary>
-        ''' <param name="LineContent"></param>
-        Private Sub LineAnalyse(LineContent As String)
+        ''' <param name="LineContent">Bereinigte Eingabezeile.</param>
+        ''' <param name="lineNumber">Einbasierte Zeilennummer für Warnungen.</param>
+        Private Sub LineAnalyse(LineContent As String, lineNumber As Integer)
 
             ' Je nach Parserzustand und Präfix den Zeilentyp bestimmen.
-            If String.IsNullOrEmpty(Me._CurrentSectionName) AndAlso LineContent.Length > 0 AndAlso LineContent.Chars(0) = Me.CommentPrefix Then
+            If LineContent.Length = 0 Then
+                Return
+            ElseIf LineContent.Chars(0) = Me.CommentPrefix AndAlso String.IsNullOrEmpty(Me._CurrentSectionName) Then
                 Me.AddFileCommentLine(LineContent)
-            ElseIf LineContent.Length >= 2 AndAlso LineContent.Chars(0) = "["c AndAlso LineContent.Chars(LineContent.Length - 1) = "]"c Then
-                Me.AddSectionNameLine(LineContent)
+            ElseIf LineContent.Chars(0) = "["c Then
+                If LineContent.Length < 2 OrElse LineContent.Chars(LineContent.Length - 1) <> "]"c OrElse String.IsNullOrWhiteSpace(LineContent.Substring(1, LineContent.Length - 2)) Then
+                    Me._CurrentSectionName = String.Empty
+                    Me._ParseWarnings.Add($"Zeile {lineNumber}: Ungültiger Abschnitt; folgende Einträge werden bis zum nächsten Abschnitt ignoriert.")
+                Else
+                    Dim sectionName As String = LineContent.Substring(1, LineContent.Length - 2).Trim()
+                    If Me._Sections.ContainsKey(sectionName) Then
+                        Me._CurrentSectionName = sectionName
+                        Me._ParseWarnings.Add($"Zeile {lineNumber}: Abschnitt '{sectionName}' ist doppelt; Einträge werden zusammengeführt.")
+                    Else
+                        Me.AddSectionNameLine(LineContent)
+                    End If
+                End If
             ElseIf (Not String.IsNullOrEmpty(Me._CurrentSectionName)) AndAlso LineContent.Length > 0 AndAlso LineContent.Chars(0) = Me.CommentPrefix Then
                 Me.AddSectionCommentLine(LineContent)
-            ElseIf (Not String.IsNullOrEmpty(Me._CurrentSectionName)) And LineContent.Contains("="c) Then
-                Me.AddEntryLine(LineContent)
+            ElseIf Not String.IsNullOrEmpty(Me._CurrentSectionName) AndAlso LineContent.Contains("="c) Then
+                Dim name As String = LineContent.Substring(0, LineContent.IndexOf("="c)).Trim()
+                If name.Length = 0 Then
+                    Me._ParseWarnings.Add($"Zeile {lineNumber}: Eintrag ohne Namen wird ignoriert.")
+                ElseIf Me._Sections.Item(Me._CurrentSectionName).ContainsKey(name) Then
+                    Me._ParseWarnings.Add($"Zeile {lineNumber}: Eintrag '{name}' ist doppelt; der erste Wert bleibt erhalten.")
+                Else
+                    Me.AddEntryLine(LineContent)
+                End If
+            Else
+                Me._ParseWarnings.Add($"Zeile {lineNumber}: Nicht erkannte Zeile wird ignoriert.")
             End If
 
         End Sub
@@ -831,6 +867,7 @@ Namespace IniFileControl
             Me._FileComment = New List(Of String)
             Me._Sections = New Dictionary(Of String, Dictionary(Of String, String))
             Me._SectionsComments = New Dictionary(Of String, List(Of String))
+            Me._ParseWarnings = New List(Of String)
 
         End Sub
 

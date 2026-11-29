@@ -9,6 +9,9 @@ Imports System.Drawing
 Imports System.Drawing.Design
 Imports System.Windows.Forms
 Imports System.ComponentModel
+Imports System.Collections.Generic
+Imports System.Drawing.Drawing2D
+Imports System.Drawing.Imaging
 
 Namespace ImageComboBoxControl
 
@@ -26,6 +29,121 @@ Namespace ImageComboBoxControl
 
         ''' <summary>Merkt die von diesem Control zuletzt an Elements gebundene Basissammlung.</summary>
         Private _boundItems As ComboBox.ObjectCollection
+
+        ''' <summary>Begrenzt die Anzahl und den ungefähren Pixeldatenbedarf eigener Vorschaubilder.</summary>
+        Private Const MaxCacheEntries As Integer = 64
+        Private Const MaxCacheBytes As Long = 8L * 1024L * 1024L
+
+        ''' <summary>Speichert ausschließlich vom Control erzeugte Vorschaubilder.</summary>
+        Private ReadOnly _imageCache As New List(Of CacheEntry)()
+        ''' <summary>Merkt beobachtete Elemente anhand ihrer Identität.</summary>
+        Private ReadOnly _observedItems As New List(Of ImageComboBoxItem)()
+        ''' <summary>Hält während eines verschachtelten Zeichenvorgangs freizugebende Bilder zurück.</summary>
+        Private ReadOnly _pendingDisposal As New List(Of Bitmap)()
+        ''' <summary>Erfasst aktive Zeichenvorgänge und die aktuelle Cachegeneration.</summary>
+        Private _drawingCacheDepth As Integer
+        Private _cacheGeneration As Integer
+        ''' <summary>Erfasst den ungefähren Speicherbedarf der aktiven Pixeldaten.</summary>
+        Private _cacheBytes As Long
+        ''' <summary>Speichert die opt-in Einstellung für Vorschaubilder.</summary>
+        Private _imageCacheEnabled As Boolean
+        ''' <summary>Speichert die opt-in Einstellung für fehlende Bilder.</summary>
+        Private _showMissingImagePlaceholder As Boolean
+
+        ''' <summary>Enthält Bildidentität, Renderparameter und das zugehörige eigene Vorschaubild.</summary>
+        Private NotInheritable Class CacheEntry
+            ''' <summary>Vom Aufrufer verwaltete Bildreferenz; niemals vom Cache freigegeben.</summary>
+            Public Source As Image
+            ''' <summary>Vom Control erzeugtes und verwaltetes Vorschaubild.</summary>
+            Public Preview As Bitmap
+            ''' <summary>Kantenlänge der quadratischen Vorschau in Pixeln.</summary>
+            Public Size As Integer
+            ''' <summary>Horizontale DPI des ursprünglichen Graphics-Objekts.</summary>
+            Public DpiX As Single
+            ''' <summary>Vertikale DPI des ursprünglichen Graphics-Objekts.</summary>
+            Public DpiY As Single
+            ''' <summary>Für die Skalierung verwendeter Interpolationsmodus.</summary>
+            Public Interpolation As InterpolationMode
+            ''' <summary>Für die Skalierung verwendeter Pixelversatz.</summary>
+            Public PixelOffset As PixelOffsetMode
+            ''' <summary>Für die Skalierung verwendete Kompositionsqualität.</summary>
+            Public CompositingQuality As CompositingQuality
+        End Class
+
+        ''' <summary>Aktiviert die begrenzte Wiederverwendung skalierter Vorschaubilder; standardmäßig deaktiviert.</summary>
+        ''' <remarks>Änderungen an Pixeln oder Animationsframes fremder Bilder sind nicht beobachtbar. Danach muss <see cref="ClearImageCache"/> aufgerufen werden. Wie bei WinForms üblich muss der Zugriff auf dem UI-Thread erfolgen.</remarks>
+        <DefaultValue(False)>
+        <Category("Appearance")>
+        Public Property ImageCacheEnabled As Boolean
+            Get
+                Return Me._imageCacheEnabled
+            End Get
+            Set(value As Boolean)
+                If Me._imageCacheEnabled = value Then Return
+                Me._imageCacheEnabled = value
+                Me.ClearImageCache()
+            End Set
+        End Property
+
+        ''' <summary>Zeigt für fehlende Bilder einen neutralen Platzhalter; standardmäßig deaktiviert.</summary>
+        <DefaultValue(False)>
+        <Category("Appearance")>
+        Public Property ShowMissingImagePlaceholder As Boolean
+            Get
+                Return Me._showMissingImagePlaceholder
+            End Get
+            Set(value As Boolean)
+                If Me._showMissingImagePlaceholder = value Then Return
+                Me._showMissingImagePlaceholder = value
+                ' OwnerDrawVariable misst die Breite beim Erstellen des nativen Handles erneut.
+                If Me.IsHandleCreated AndAlso Not Me.Disposing AndAlso Not Me.IsDisposed Then Me.RecreateHandle()
+                Me.Invalidate()
+            End Set
+        End Property
+
+        ''' <summary>Verwirft eigene Vorschaubilder und fordert eine erneute Darstellung an.</summary>
+        ''' <remarks>Nach fremder Mutation einer Bitmap oder eines Animationsframes ist dieser Aufruf erforderlich; übergebene Bilder werden nicht freigegeben. Der Aufruf muss auf dem UI-Thread erfolgen.</remarks>
+        Public Sub ClearImageCache()
+            Me.ReleaseImageCache()
+            If Not Me.IsDisposed AndAlso Not Me.Disposing Then Me.Invalidate()
+        End Sub
+
+        ''' <summary>Entfernt Beobachter und gibt eigene Bilder sofort oder nach dem aktuellen Zeichenvorgang frei.</summary>
+        Private Sub ReleaseImageCache()
+            Me._cacheGeneration = If(Me._cacheGeneration = Integer.MaxValue, 0, Me._cacheGeneration + 1)
+            For Each item As ImageComboBoxItem In Me._observedItems
+                RemoveHandler item.ImageChanged, AddressOf Me.ItemImageChanged
+            Next
+            Me._observedItems.Clear()
+            For Each entry As CacheEntry In Me._imageCache
+                Me.DisposePreview(entry.Preview)
+            Next
+            Me._imageCache.Clear()
+            Me._cacheBytes = 0
+        End Sub
+
+        ''' <summary>Verwirft den Cache nach Austausch einer beobachteten Bildreferenz.</summary>
+        Private Sub ItemImageChanged(sender As Object, e As EventArgs)
+            Me.ClearImageCache()
+        End Sub
+
+        ''' <summary>Beobachtet ein gezeichnetes Element höchstens einmal, auch bei mehrfacher Verwendung.</summary>
+        Private Sub ObserveItem(item As ImageComboBoxItem)
+            For Each observed As ImageComboBoxItem In Me._observedItems
+                If observed Is item Then Return
+            Next
+            Me._observedItems.Add(item)
+            AddHandler item.ImageChanged, AddressOf Me.ItemImageChanged
+        End Sub
+
+        ''' <summary>Verzögert die Freigabe, solange ein verschachtelter Zeichenvorgang das Bild verwenden kann.</summary>
+        Private Sub DisposePreview(preview As Bitmap)
+            If Me._drawingCacheDepth > 0 Then
+                Me._pendingDisposal.Add(preview)
+            Else
+                preview.Dispose()
+            End If
+        End Sub
 
         ''' <summary>
         ''' Ruft die Elemente der ComboBox ab.
@@ -102,6 +220,7 @@ Namespace ImageComboBoxControl
             If Me._items Is Nothing Then
                 Me._items = New ImageComboBoxCollection(Of ImageComboBoxItem)()
                 Me._items.ValidateBinding = AddressOf Me.ValidateItemsBinding
+                Me._items.CollectionChanged = AddressOf Me.ItemsCollectionChanged
                 AddHandler Me._items.UpdateItems, AddressOf Me.UpdateItems
             End If
 
@@ -128,6 +247,11 @@ Namespace ImageComboBoxControl
             Me.Invalidate()
         End Sub
 
+        ''' <summary>Verwirft Vorschaubilder unmittelbar nach einer Sammlungsänderung, auch bei gebündelten Updates.</summary>
+        Private Sub ItemsCollectionChanged()
+            If Me._imageCacheEnabled Then Me.ReleaseImageCache()
+        End Sub
+
         ''' <summary>
         ''' Ermittelt die Höhe und Breite der Einträge in der ComboBox, um die Anzeige korrekt zu gestalten.
         ''' </summary>
@@ -147,7 +271,7 @@ Namespace ImageComboBoxControl
                     If comboItem IsNot Nothing Then
                         itemText = If(comboItem.Value, String.Empty)
 
-                        If comboItem.Image IsNot Nothing Then
+                        If comboItem.Image IsNot Nothing OrElse Me._showMissingImagePlaceholder Then
                             imageWidth = Me.ItemHeight
                         End If
                     End If
@@ -196,14 +320,20 @@ Namespace ImageComboBoxControl
             If e.Index >= 0 AndAlso e.Index < Me.Elements.Count Then
                 Dim comboboxItem As ImageComboBoxItem = Me.Elements(e.Index)
                 If comboboxItem IsNot Nothing Then
+                    If Me._imageCacheEnabled Then Me.ObserveItem(comboboxItem)
 
                     Dim imageWidth As Int32 = Math.Min(Me.ItemHeight, Math.Min(e.Bounds.Width, e.Bounds.Height))
                     Dim textBounds As Rectangle = e.Bounds
 
-                    If comboboxItem.Image IsNot Nothing AndAlso imageWidth > 0 Then
+                    If (comboboxItem.Image IsNot Nothing OrElse Me._showMissingImagePlaceholder) AndAlso imageWidth > 0 Then
 
                         Dim imageLeft As Int32 = If(Me.RightToLeft = RightToLeft.Yes, e.Bounds.Right - imageWidth, e.Bounds.X)
-                        e.Graphics.DrawImage(comboboxItem.Image, imageLeft, e.Bounds.Y, imageWidth, imageWidth)
+                        Dim imageBounds As New Rectangle(imageLeft, e.Bounds.Y, imageWidth, imageWidth)
+                        If comboboxItem.Image IsNot Nothing Then
+                            Me.DrawItemImage(e.Graphics, comboboxItem.Image, imageBounds)
+                        Else
+                            DrawMissingImagePlaceholder(e.Graphics, imageBounds)
+                        End If
                         If Me.RightToLeft <> RightToLeft.Yes Then
                             textBounds.X += imageWidth
                         End If
@@ -225,6 +355,85 @@ Namespace ImageComboBoxControl
 
             e.DrawFocusRectangle()
 
+        End Sub
+
+        ''' <summary>Zeichnet ein Bild unmittelbar oder mit einer anhand von Identität, Größe, DPI und Renderqualität passenden Vorschau.</summary>
+        Private Sub DrawItemImage(graphics As Graphics, source As Image, bounds As Rectangle)
+            If Not Me._imageCacheEnabled OrElse CLng(bounds.Width) * bounds.Height > MaxCacheBytes \ 4 Then
+                graphics.DrawImage(source, bounds.X, bounds.Y, bounds.Width, bounds.Height)
+                Return
+            End If
+
+            Me._drawingCacheDepth += 1
+            Try
+                Dim entry As CacheEntry = Nothing
+                For Each candidate As CacheEntry In Me._imageCache
+                    If candidate.Source Is source AndAlso candidate.Size = bounds.Width AndAlso
+                        candidate.DpiX = graphics.DpiX AndAlso candidate.DpiY = graphics.DpiY AndAlso
+                        candidate.Interpolation = graphics.InterpolationMode AndAlso candidate.PixelOffset = graphics.PixelOffsetMode AndAlso
+                        candidate.CompositingQuality = graphics.CompositingQuality Then
+                        entry = candidate
+                        Exit For
+                    End If
+                Next
+                If entry Is Nothing Then
+                    Dim generation As Integer = Me._cacheGeneration
+                    Dim preview As Bitmap = Nothing
+                    Try
+                        preview = New Bitmap(bounds.Width, bounds.Height, PixelFormat.Format32bppPArgb)
+                        preview.SetResolution(graphics.DpiX, graphics.DpiY)
+                        Using previewGraphics As Graphics = Graphics.FromImage(preview)
+                            previewGraphics.InterpolationMode = graphics.InterpolationMode
+                            previewGraphics.PixelOffsetMode = graphics.PixelOffsetMode
+                            previewGraphics.CompositingQuality = graphics.CompositingQuality
+                            previewGraphics.CompositingMode = CompositingMode.SourceCopy
+                            previewGraphics.DrawImage(source, 0, 0, bounds.Width, bounds.Height)
+                        End Using
+                        ' Bei Wiedereintritt darf eine inzwischen verworfene Generation nicht wieder eingefügt werden.
+                        If generation <> Me._cacheGeneration OrElse Not Me._imageCacheEnabled OrElse Me.IsDisposed OrElse Me.Disposing Then
+                            graphics.DrawImage(source, bounds.X, bounds.Y, bounds.Width, bounds.Height)
+                            Return
+                        End If
+                        Dim bytes As Long = CLng(bounds.Width) * bounds.Height * 4
+                        While Me._imageCache.Count >= MaxCacheEntries OrElse Me._cacheBytes + bytes > MaxCacheBytes
+                            Dim oldest As CacheEntry = Me._imageCache(0)
+                            Me._imageCache.RemoveAt(0)
+                            Me._cacheBytes -= CLng(oldest.Size) * oldest.Size * 4
+                            Me.DisposePreview(oldest.Preview)
+                        End While
+                        entry = New CacheEntry With {
+                            .Source = source, .Preview = preview, .Size = bounds.Width,
+                            .DpiX = graphics.DpiX, .DpiY = graphics.DpiY,
+                            .Interpolation = graphics.InterpolationMode, .PixelOffset = graphics.PixelOffsetMode,
+                            .CompositingQuality = graphics.CompositingQuality
+                        }
+                        Me._imageCache.Add(entry)
+                        Me._cacheBytes += bytes
+                        preview = Nothing
+                    Finally
+                        If preview IsNot Nothing Then preview.Dispose()
+                    End Try
+                End If
+                graphics.DrawImage(entry.Preview, bounds, 0, 0, entry.Size, entry.Size, GraphicsUnit.Pixel)
+            Finally
+                Me._drawingCacheDepth -= 1
+                If Me._drawingCacheDepth = 0 Then
+                    For Each preview As Bitmap In Me._pendingDisposal
+                        preview.Dispose()
+                    Next
+                    Me._pendingDisposal.Clear()
+                End If
+            End Try
+        End Sub
+
+        ''' <summary>Zeichnet einen neutralen Rahmen innerhalb des für ein fehlendes Bild reservierten Bereichs.</summary>
+        Private Shared Sub DrawMissingImagePlaceholder(graphics As Graphics, bounds As Rectangle)
+            Dim inset As Integer = Math.Max(1, bounds.Width \ 5)
+            Dim size As Integer = bounds.Width - 2 * inset
+            If size <= 0 Then Return
+            Using pen As New Pen(SystemColors.GrayText)
+                graphics.DrawRectangle(pen, bounds.X + inset, bounds.Y + inset, size - 1, size - 1)
+            End Using
         End Sub
 
     End Class

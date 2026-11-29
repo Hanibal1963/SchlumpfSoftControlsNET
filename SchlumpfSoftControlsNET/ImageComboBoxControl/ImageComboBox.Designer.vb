@@ -8,8 +8,11 @@
         <System.Diagnostics.DebuggerNonUserCode()>
         Protected Overrides Sub Dispose(ByVal disposing As Boolean)
             Try
-                If disposing AndAlso components IsNot Nothing Then
-                    components.Dispose()
+                If disposing Then
+                    Me.ReleaseImageCache()
+                    If components IsNot Nothing Then
+                        components.Dispose()
+                    End If
                 End If
             Finally
                 MyBase.Dispose(disposing)

@@ -21,6 +21,23 @@ Namespace ImageComboBoxControl
         Private _image As Image
         Private _disposed As Boolean
 
+        ''' <summary>Enthält nicht serialisierte Beobachter der Bildreferenz.</summary>
+        <NonSerialized>
+        Private _imageChanged As EventHandler
+
+        ''' <summary>Benachrichtigt Controls über den Austausch der Bildreferenz.</summary>
+        Friend Custom Event ImageChanged As EventHandler
+            AddHandler(value As EventHandler)
+                Me._imageChanged = DirectCast([Delegate].Combine(Me._imageChanged, value), EventHandler)
+            End AddHandler
+            RemoveHandler(value As EventHandler)
+                Me._imageChanged = DirectCast([Delegate].Remove(Me._imageChanged, value), EventHandler)
+            End RemoveHandler
+            RaiseEvent(sender As Object, e As EventArgs)
+                Me._imageChanged?.Invoke(sender, e)
+            End RaiseEvent
+        End Event
+
         ''' <summary>
         ''' Ruft den anzuzeigenden Textwert des Elements ab oder legt ihn fest.
         ''' </summary>
@@ -47,7 +64,9 @@ Namespace ImageComboBoxControl
                 Return Me._image
             End Get
             Set(value As Image)
+                If Me._image Is value Then Return
                 Me._image = value
+                RaiseEvent ImageChanged(Me, EventArgs.Empty)
             End Set
         End Property
 
@@ -115,6 +134,7 @@ Namespace ImageComboBoxControl
                     Me._image?.Dispose()
                 End If
                 Me._disposed = True
+                If disposing Then RaiseEvent ImageChanged(Me, EventArgs.Empty)
             End If
         End Sub
 

@@ -46,6 +46,10 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 - `ImageComboBox.Elements`: Ruft die designbare Elementekollektion der ComboBox ab.
 
+- `ImageComboBox.ImageCacheEnabled As Boolean`: Aktiviert die Wiederverwendung skalierter Vorschaubilder. Standardwert ist `False`.
+
+- `ImageComboBox.ShowMissingImagePlaceholder As Boolean`: Zeigt bei `Image = Nothing` einen neutralen Platzhalter an. Standardwert ist `False`; ohne Platzhalter wird kein Bildbereich reserviert.
+
 - `ImageComboBoxItem.Value`: Ruft den anzuzeigenden Textwert des Elements ab oder legt ihn fest.
 
 - `ImageComboBoxItem.Image`: Ruft das dem Element zugeordnete Bild ab oder legt es fest.
@@ -67,6 +71,8 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 ## 4. Funktionen
 
 - `ImageComboBox.CreateControlsInstance() As ControlCollection` (geschützt): Erstellt die Steuerelementsammlung und stellt sicher, dass die Elementekollektion initialisiert ist.
+
+- `ImageComboBox.ClearImageCache()`: Gibt eigene Vorschaubilder frei und fordert eine erneute Darstellung an. Nach Änderungen an Pixeln oder Animationsframes eines bereits zugewiesenen Bildes muss die Anwendung diese Methode aufrufen, wenn der Cache aktiviert ist.
 
 - `ImageComboBoxItem.ToString() As String`: Gibt den Textwert des Elements zurück.
 
@@ -114,6 +120,8 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 - Die Eintragshöhe richtet sich nach `ItemHeight`, das standardmäßig von der Schrift abhängt und auch ausdrücklich gesetzt werden kann. Bilder werden darin quadratisch skaliert; ihre Originalgröße verändert die Höhe nicht. Bei begrenztem Platz wird Text einzeilig mit Auslassungspunkten dargestellt. Bei `RightToLeft.Yes` steht das Bild rechts; die Textfarbe folgt dem Zeichenereignis, einschließlich ausgewählter Einträge.
 
+- Der optionale Bildcache berücksichtigt Bildreferenz, Zielgröße, DPI und Zeichenqualität. Er enthält höchstens 64 Vorschaubilder und ungefähr 8 MiB Pixeldaten; größere Bilder werden direkt gezeichnet. Sammlungsänderungen, ein Austausch der Bildreferenz und die Freigabe des Elements verwerfen den Cache. Änderungen innerhalb einer vorhandenen Bitmap und Animationsframes sind nicht automatisch erkennbar: Dafür ist `ClearImageCache()` nötig. Der Cache kann die Darstellung gegenüber direkter Skalierung verändern. Zugriff und Cacheverwaltung erfolgen auf dem UI-Thread. Nur die vom Control erzeugten Vorschaubilder werden vom Cache freigegeben; das bestehende `ImageComboBoxItem.Dispose()` gibt weiterhin sein zugewiesenes Bild frei.
+
 - Änderungen an `Elements` beziehungsweise am verdeckten `Items` werden auch über `IList` mit der gebundenen Basissammlung synchronisiert. `Nothing` und Elemente eines falschen Typs werden abgewiesen. Direkte Änderungen an den geerbten `ComboBox.Items` sind nicht unterstützt; erkannte Abweichungen werden bei der nächsten Änderung gemeldet. Sortierung und Datenbindung des Controls sind für diese Synchronisierung nicht unterstützt. Der Austausch der WinForms-Basissammlung wird erkannt; für die Wiederherstellung muss eine passende Basissammlung erneut zugewiesen werden.
 
 - Während einer Synchronisierung oder Benachrichtigung sind erneute Sammlungsänderungen nicht zulässig. Bei Einzeländerungen wird nach einem Fehler einschließlich eines `UpdateItems`-Handlerfehlers die Wiederherstellung versucht. Falls auch sie fehlschlägt, meldet `AggregateException` beide Fehler und weitere Änderungen werden bis zur erneuten Zuweisung von `ItemsBase` abgewiesen. Externe Nebenwirkungen von Handlern können nicht zurückgesetzt werden.
@@ -140,13 +148,9 @@ Messung und Darstellung verwenden dasselbe einzeilige Textformat. Die bestehende
 
 ### 7.3. Bildhandling optimieren
 
-**Status:** &#x1F4A1; offen.
+**Status:** &#x2705; Umgesetzt.
 
-**Umsetzung:**
-
-- Thumbnails bzw. skalierte Caches pro DPI-Stufe erzeugen.
-
-- Null-Bilder mit Platzhalter behandeln.
+Ein begrenzter, optionaler Cache hält skalierte Vorschaubilder unter anderem getrennt nach DPI vor. Für fehlende Bilder kann ein neutraler Platzhalter aktiviert werden; beide Optionen sind standardmäßig deaktiviert. Details zur Freigabe und zu veränderbaren Bildern stehen in Abschnitt 6.
 
 **Nutzen:** Weniger Rendering-Artefakte und bessere Performance.
 
@@ -188,10 +192,8 @@ Messung und Darstellung verwenden dasselbe einzeilige Textformat. Die bestehende
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Collection-Synchronisierung
-2. Bildcache
-3. Cleanup
-4. Accessibility
+1. Cleanup
+2. Accessibility
 
 ---
 

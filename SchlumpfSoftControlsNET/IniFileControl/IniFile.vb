@@ -755,7 +755,7 @@ Namespace IniFileControl
             Me._CurrentSectionName = $""
 
             ' Zeilenweise analysieren und in die interne Struktur überführen.
-            For index As Integer = 0 To Me._FileContent.Length - 1
+            For index As Int32 = 0 To Me._FileContent.Length - 1
                 Dim line As String = Me._FileContent(index).Trim()
                 Me.LineAnalyse(line, index + 1)
             Next
@@ -767,7 +767,7 @@ Namespace IniFileControl
         ''' </summary>
         ''' <param name="LineContent">Bereinigte Eingabezeile.</param>
         ''' <param name="lineNumber">Einbasierte Zeilennummer für Warnungen.</param>
-        Private Sub LineAnalyse(LineContent As String, lineNumber As Integer)
+        Private Sub LineAnalyse(LineContent As String, lineNumber As Int32)
 
             ' Je nach Parserzustand und Präfix den Zeilentyp bestimmen.
             If LineContent.Length = 0 Then

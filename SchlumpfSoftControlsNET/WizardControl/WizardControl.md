@@ -1,4 +1,4 @@
-# WizardControl
+﻿# WizardControl
 
 Ein Control zum Erstellen eines Assistenten.
 
@@ -156,42 +156,55 @@ Vorhersagbarer Seitenfluss mit sauberer Validierung und performanter UI.
 
 ### 8.1. Bedingte Seitenflüsse
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Verzweigungen abhängig von Eingaben.
+
 **Umsetzung:** Navigationsregeln als deklaratives Rule-Set.
 
 ---
 
 ### 8.2. Asynchrone Schrittverarbeitung
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Lange Prüfungen/Operationen im Seitenwechsel unterstützen.
+
 **Umsetzung:** Async-Events (`BeforeSwitchPagesAsync`) mit Cancel/Progress.
 
 ---
 
 ### 8.3. Validierungsframework pro Seite
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Einheitliches Interface für Seitenvalidierung.
+
 **Umsetzung:** `IWizardPageValidation` mit Ergebnisobjekt.
 
 ---
 
 ### 8.4. Persistenter Wizard-State
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Wiederaufnahme nach Abbruch.
+
 **Umsetzung:** Serialisierung von Seitenindex + Eingabedaten.
 
 ---
 
 ### 8.5. Lokalisierungsunterstützung ausbauen
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Ressourcenbasierte Texte für Buttons und Seitenelemente.
+
 **Umsetzung:** ResourceManager-Integration und Laufzeitwechsel der Kultur.
 
 ---
 
 ### 8.6. Reihenfolge zur Durchführung
-
-Die ursprüngliche Vorschlagsdatei enthielt keine gesonderte Priorisierung; die folgende Reihenfolge entspricht ihrer Auflistung:
 
 1. Bedingte Seitenflüsse
 2. Asynchrone Schrittverarbeitung

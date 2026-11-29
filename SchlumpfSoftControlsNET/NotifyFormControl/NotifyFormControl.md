@@ -1,4 +1,4 @@
-# NotifyFormControl
+﻿# NotifyFormControl
 
 Ein Control zum Anzeigen von Benachrichtigungsfenstern.
 
@@ -137,35 +137,50 @@ Ressourcenschonende, flüssige Benachrichtigungen mit konsistentem Verhalten.
 
 ### 8.1. Queue-Manager für Benachrichtigungen
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Mehrere Meldungen seriell/parallel verwalten.
+
 **Umsetzung:** `NotificationManager` mit Priorität und Ablaufsteuerung.
 
 ---
 
 ### 8.2. Interaktive Aktionen
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Buttons/Links im Notification-Fenster.
+
 **Umsetzung:** Action-Collection mit Callback-Ereignissen.
 
 ---
 
 ### 8.3. Positionierungsoptionen
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Ecke/Monitor frei wählbar (`TopRight`, `BottomLeft`, ...).
+
 **Umsetzung:** Enum + Berechnung relativ zur WorkingArea.
 
 ---
 
 ### 8.4. Vorlagen und Themes
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Wiederverwendbare Design-Presets.
+
 **Umsetzung:** Theme-Objekte für Farben, Schrift, Icon-Sets.
 
 ---
 
 ### 8.5. Fortschritts-Notification
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Optionaler Progressbalken innerhalb der Benachrichtigung.
+
 **Umsetzung:** Property `ProgressValue` + animiertes Repaint.
 
 ---

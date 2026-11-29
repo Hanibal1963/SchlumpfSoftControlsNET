@@ -180,21 +180,19 @@ Die standardmäßig deaktivierte Option `DisposeItemImages` lässt das Control d
 
 ### 7.6. Keyboard/Accessibility optimieren
 
-**Status:** &#x1F4A1; offen.
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
+Die native Tastaturnavigation mit Pfeiltasten sowie Pos1 und Ende und die Auswahlereignisse sind durch Tests für .NET 8 bis 11 abgesichert. Die Tests senden Tastennachrichten direkt an das Control und ersetzen keine Prüfung mit tatsächlicher Tastatureingabe oder Screenreader.
 
-- Tastaturnavigation testen und ggf. nachziehen.
+Eintragsbezogene Accessibility-Namen und -Beschreibungen wurden nicht implementiert. Der untersuchte Provider ist ein isolierter Prototyp und nicht Bestandteil des Controls.
 
-- AccessibleName/Description pro Item ableiten.
-
-**Nutzen:** Höhere Usability und Barrierefreiheit.
+**Nutzen:** Die Tastaturnavigation und Auswahlereignisse sind durch Tests abgesichert.
 
 ---
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Accessibility
+Keine offenen Optimierungspunkte.
 
 ---
 

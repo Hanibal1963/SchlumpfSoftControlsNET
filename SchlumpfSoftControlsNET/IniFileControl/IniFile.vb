@@ -40,6 +40,12 @@ Namespace IniFileControl
         ''' <summary>Darstellungsunabhängiges Modell und INI-Verarbeitung.</summary>
         Private _core As New IniFileCore()
 
+        ''' <summary>Seit dem letzten erfolgreichen Laden oder Speichern betroffene Abschnittsnamen.</summary>
+        Private ReadOnly _dirtySections As New HashSet(Of String)(StringComparer.Ordinal)
+
+        ''' <summary>Betroffene Eintragsnamen je Abschnitt, einschließlich gelöschter Namen.</summary>
+        Private ReadOnly _dirtyEntries As New Dictionary(Of String, HashSet(Of String))(StringComparer.Ordinal)
+
         ''' <summary>Kommentare des aktuellen Core-Modells.</summary>
         Private ReadOnly Property FileComment As List(Of String)
             Get
@@ -176,6 +182,36 @@ Namespace IniFileControl
 
 #Region "Öffentliche Methoden"
 
+        ''' <summary>Prüft, ob ein Abschnitt seit dem letzten erfolgreichen Laden oder Speichern betroffen war.</summary>
+        ''' <param name="sectionName">Abschnittsname, auch eines gelöschten oder umbenannten Abschnitts.</param>
+        ''' <returns>True, wenn der Name von einer Änderung betroffen ist.</returns>
+        ''' <exception cref="ArgumentNullException">Der Abschnittsname ist Nothing.</exception>
+        Public Function IsSectionDirty(sectionName As String) As Boolean
+#If NET6_0_OR_GREATER Then
+            ArgumentNullException.ThrowIfNull(sectionName, NameOf(sectionName))
+#Else
+            If sectionName Is Nothing Then Throw New ArgumentNullException(NameOf(sectionName))
+#End If
+            Return Me._dirtySections.Contains(sectionName)
+        End Function
+
+        ''' <summary>Prüft, ob ein Eintrag seit dem letzten erfolgreichen Laden oder Speichern betroffen war.</summary>
+        ''' <param name="sectionName">Abschnittsname, auch eines gelöschten oder umbenannten Abschnitts.</param>
+        ''' <param name="entryName">Eintragsname, auch eines gelöschten oder umbenannten Eintrags.</param>
+        ''' <returns>True, wenn der Eintrag von einer Änderung betroffen ist.</returns>
+        ''' <exception cref="ArgumentNullException">Ein Name ist Nothing.</exception>
+        Public Function IsEntryDirty(sectionName As String, entryName As String) As Boolean
+#If NET6_0_OR_GREATER Then
+            ArgumentNullException.ThrowIfNull(sectionName, NameOf(sectionName))
+            ArgumentNullException.ThrowIfNull(entryName, NameOf(entryName))
+#Else
+            If sectionName Is Nothing Then Throw New ArgumentNullException(NameOf(sectionName))
+            If entryName Is Nothing Then Throw New ArgumentNullException(NameOf(entryName))
+#End If
+            Dim entries As HashSet(Of String) = Nothing
+            Return Me._dirtyEntries.TryGetValue(sectionName, entries) AndAlso entries.Contains(entryName)
+        End Function
+
         ''' <summary>
         ''' Erzeugt eine neue INI-Datei mit Beispielinhalt und verwendet das Standard-Präfix für Kommentare.
         ''' </summary>
@@ -220,6 +256,14 @@ Namespace IniFileControl
             ' Zeilenpuffer erzeugen und direkt in die internen Strukturen einlesen.
             Me._Content = content.Split({vbCrLf}, StringSplitOptions.None)
             Me.ParseFileContent()
+
+            Me.ClearDirtyTracking()
+            For Each section As KeyValuePair(Of String, Dictionary(Of String, String)) In Me.Sections
+                Me.MarkSectionDirty(section.Key)
+                For Each entryName As String In section.Value.Keys
+                    Me.MarkEntryDirty(section.Key, entryName)
+                Next
+            Next
 
             ' Neue Datei wurde erzeugt, aber noch nicht persistiert.
             Me._FileSaved = False
@@ -269,6 +313,7 @@ Namespace IniFileControl
                 Me.ParseFileContent()
 
                 ' Erfolgreich geladen bedeutet: aktueller Zustand entspricht Datenträgerstand.
+                Me.ClearDirtyTracking()
                 Me._FileSaved = True
                 RaiseEvent FileContentChanged(Me, EventArgs.Empty)
             Catch ex As IOException
@@ -315,6 +360,7 @@ Namespace IniFileControl
             IniFileCore.WriteLines(filepathandname, Me._Content)
 
             ' Nach erfolgreichem Schreiben ist der Zustand synchron zum Datenträger.
+            Me.ClearDirtyTracking()
             Me._FileSaved = True
             RaiseEvent FileContentChanged(Me, EventArgs.Empty)
 
@@ -426,6 +472,7 @@ Namespace IniFileControl
 
             ' Abschnitt anlegen und Dateiabbild neu erzeugen.
             Me.AddNewSection(Name)
+            Me.MarkSectionDirty(Name)
             Me.ChangeFileContent()
 
         End Sub
@@ -451,6 +498,7 @@ Namespace IniFileControl
 
             ' Eintrag anlegen und Dateiabbild neu erzeugen.
             Me.AddNewEntry(Section, Name)
+            Me.MarkEntryDirty(Section, Name)
             Me.ChangeFileContent()
 
         End Sub
@@ -475,6 +523,12 @@ Namespace IniFileControl
             ' Abschnittsinhalt und Abschnittskommentar unter neuem Namen ablegen.
             Me.RenameSectionValue(OldName, NewName)
             Me.RenameSectionComment(OldName, NewName)
+            Me.MarkSectionDirty(OldName)
+            Me.MarkSectionDirty(NewName)
+            For Each entryName As String In Me.Sections.Item(NewName).Keys
+                Me.MarkEntryDirty(OldName, entryName)
+                Me.MarkEntryDirty(NewName, entryName)
+            Next
             Me.ChangeFileContent()
 
         End Sub
@@ -498,6 +552,8 @@ Namespace IniFileControl
 
             ' Eintragsname ändern und Dateiabbild neu erzeugen.
             Me.RenameEntryvalue(Section, Oldname, NewName)
+            Me.MarkEntryDirty(Section, Oldname)
+            Me.MarkEntryDirty(Section, NewName)
             Me.ChangeFileContent()
 
         End Sub
@@ -512,6 +568,13 @@ Namespace IniFileControl
         Public Sub DeleteSection(Name As String)
 
             ' Abschnittsdaten und Kommentarcontainer unabhängig voneinander entfernen.
+            Dim entries As Dictionary(Of String, String) = Nothing
+            If Me.Sections.TryGetValue(Name, entries) Then
+                Me.MarkSectionDirty(Name)
+                For Each entryName As String In entries.Keys
+                    Me.MarkEntryDirty(Name, entryName)
+                Next
+            End If
             Dim unused = Me.Sections.Remove(Name)
             Dim unused1 = Me.SectionsComments.Remove(Name)
 
@@ -531,6 +594,7 @@ Namespace IniFileControl
 
             ' Eintrag aus dem Zielabschnitt entfernen.
             Dim unused = Me.Sections.Item(Section).Remove(Entry)
+            If unused Then Me.MarkEntryDirty(Section, Entry)
 
             ' Persistierbares Dateiabbild aktualisieren.
             Me.ChangeFileContent()
@@ -606,6 +670,7 @@ Namespace IniFileControl
             ' Vorhandene Kommentarzeilen ersetzen.
             Me.SectionsComments.Item(Name).Clear()
             Me.SectionsComments.Item(Name).AddRange(CommentLines)
+            Me.MarkSectionDirty(Name)
 
             ' Persistierbares Dateiabbild aktualisieren.
             Me.ChangeFileContent()
@@ -637,6 +702,7 @@ Namespace IniFileControl
 
             ' Neuen Wert schreiben und Dateiabbild aktualisieren.
             Me.Sections.Item(Section).Item(Entry) = Value
+            Me.MarkEntryDirty(Section, Entry)
 
             Me.ChangeFileContent()
 
@@ -646,6 +712,31 @@ Namespace IniFileControl
 
 #Region "Interne Methoden"
 
+        ''' <summary>Markiert einen Abschnitt, auch wenn dieser inzwischen entfernt wurde.</summary>
+        ''' <param name="sectionName">Betroffener Abschnittsname.</param>
+        Private Sub MarkSectionDirty(sectionName As String)
+            Dim unused = Me._dirtySections.Add(sectionName)
+        End Sub
+
+        ''' <summary>Markiert einen Eintrag und den zugehörigen Abschnitt.</summary>
+        ''' <param name="sectionName">Betroffener Abschnittsname.</param>
+        ''' <param name="entryName">Betroffener Eintragsname.</param>
+        Private Sub MarkEntryDirty(sectionName As String, entryName As String)
+            Me.MarkSectionDirty(sectionName)
+            Dim entries As HashSet(Of String) = Nothing
+            If Not Me._dirtyEntries.TryGetValue(sectionName, entries) Then
+                entries = New HashSet(Of String)(StringComparer.Ordinal)
+                Me._dirtyEntries.Add(sectionName, entries)
+            End If
+            Dim unused = entries.Add(entryName)
+        End Sub
+
+        ''' <summary>Verwirft die Änderungsmarkierungen nach erfolgreichem Laden oder Speichern.</summary>
+        Private Sub ClearDirtyTracking()
+            Me._dirtySections.Clear()
+            Me._dirtyEntries.Clear()
+        End Sub
+
         ''' <summary>
         ''' Erzeugt den aktuellen Dateiinhalt aus der internen Struktur und speichert ihn ggf. auf Datenträger.
         ''' </summary>
@@ -653,6 +744,7 @@ Namespace IniFileControl
 
             ' Aus der internen Struktur immer zuerst den aktuellen Zeilenpuffer erzeugen.
             Me.CreateFileContent()
+            Me._FileSaved = False
 
             ' Abhängig von AutoSave sofort schreiben oder als "ungespeichert" markieren.
             If Me.AutoSave Then

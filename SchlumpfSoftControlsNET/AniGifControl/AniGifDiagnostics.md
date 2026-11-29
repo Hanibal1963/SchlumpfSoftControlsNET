@@ -40,7 +40,7 @@ Die Klasse definiert keine eigenen öffentlichen Hilfstypen oder Strukturen.
 - Die Messung verwendet `System.Diagnostics.Stopwatch`. Die Frame- und Operationszähler verwenden `Int64`; die Zeitangaben und die Bildrate verwenden `Double`.
 - Das Control und der Abruf der Momentaufnahme müssen auf dessen UI-Thread verwendet werden. Bereits abgerufene Momentaufnahmen ändern sich nicht, wenn weitere Messwerte erfasst werden.
 
-## 7. Optimierungsvorschläge
+## 7. geplante Optimierungen
 
 Keine.
 

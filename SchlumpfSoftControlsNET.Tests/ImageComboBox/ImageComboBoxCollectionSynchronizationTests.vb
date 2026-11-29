@@ -105,7 +105,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
         <TestMethod>
         Public Sub Batch_NestedUpdatesRaiseOneEvent()
             Using control As New ImageComboBox(), first As New ImageComboBoxItem("A"), second As New ImageComboBoxItem("B")
-                Dim events As Integer = 0
+                Dim events As Int32 = 0
                 AddHandler control.Elements.UpdateItems, Sub(sender, e) events += 1
                 control.Elements.BeginUpdate()
                 control.Elements.BeginUpdate()

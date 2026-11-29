@@ -42,7 +42,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                   item As New ImageComboBoxItem("Text", image)
                 control.ItemHeight = 20
                 control.RightToLeft = RightToLeft.Yes
-                control.Elements.Add(item)
+                Dim unused = control.Elements.Add(item)
                 Using imageGraphics As Graphics = Graphics.FromImage(image)
                     imageGraphics.Clear(Color.Blue)
                 End Using
@@ -67,7 +67,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                   graphics As Graphics = Graphics.FromImage(canvas),
                   item As New ImageComboBoxItem("Eintrag", image)
                 control.ItemHeight = 24
-                control.Elements.Add(item)
+                Dim unused = control.Elements.Add(item)
                 Dim args As New MeasureItemEventArgs(graphics, 0)
 
                 control.Measure(args)
@@ -88,7 +88,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                   graphics As Graphics = Graphics.FromImage(canvas),
                   item As New ImageComboBoxItem("Ein sehr langer Text für die ComboBox", image)
                 control.ItemHeight = 20
-                control.Elements.Add(item)
+                Dim unused = control.Elements.Add(item)
                 graphics.Clear(Color.Magenta)
                 Using imageGraphics As Graphics = Graphics.FromImage(image)
                     imageGraphics.Clear(Color.Blue)

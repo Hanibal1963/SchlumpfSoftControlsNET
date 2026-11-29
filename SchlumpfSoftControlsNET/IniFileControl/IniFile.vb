@@ -25,18 +25,41 @@ Namespace IniFileControl
     <Description("Ein Set von Controls zum Verwalten und bearbeiten von INI - Dateien.")>
     <ToolboxBitmap(GetType(IniFile), "IniFileControl.IniFile.bmp")>
     <ToolboxItem(True)>
-    Public Class IniFile : Inherits Component
+    Public Class IniFile
+
+        Inherits Component
 
 #Region "Variablen"
 
-        Private _FileContent() As String = {$""} ' Aktueller Dateiinhalt als Zeilenpuffer (so, wie er gespeichert/geladen wird)
-        Private _FileComment As New List(Of String) ' Kommentarzeilen am Anfang der Datei (ohne Prefixzeichen)
-        Private _Sections As New Dictionary(Of String, Dictionary(Of String, String)) ' Abschnitte mit Einträgen: Abschnittsname -> (Eintragsname -> Wert)
-        Private _SectionsComments As New Dictionary(Of String, List(Of String)) ' Abschnittskommentare: Abschnittsname -> Liste der Kommentarzeilen (ohne Prefix)
-        Private _CurrentSectionName As String = $"" ' Name des Abschnitts, der beim Parsen gerade verarbeitet wird (Parserzustand)
-        Private _FileSaved As Boolean  ' Status, ob der aktuelle Zustand auf Datenträger gespeichert ist
-        ''' <summary>Warnungen der letzten abgeschlossenen Analyse mit einbasierten Zeilennummern.</summary>
-        Private _ParseWarnings As New List(Of String)
+        ''' <summary>Hält den aktuellen Dateiinhalt als Zeilenpuffer (so, wie er gespeichert/geladen wird).</summary>
+        Private _Content() As String = {$""}
+
+        ''' <summary>Gibt an, ob der aktuelle Zustand bereits auf Datenträger gespeichert wurde.</summary>
+        Private _FileSaved As Boolean
+
+        ''' <summary>Darstellungsunabhängiges Modell und INI-Verarbeitung.</summary>
+        Private _core As New IniFileCore()
+
+        ''' <summary>Kommentare des aktuellen Core-Modells.</summary>
+        Private ReadOnly Property FileComment As List(Of String)
+            Get
+                Return Me._core.FileComments
+            End Get
+        End Property
+
+        ''' <summary>Abschnitte des aktuellen Core-Modells.</summary>
+        Private ReadOnly Property Sections As Dictionary(Of String, Dictionary(Of String, String))
+            Get
+                Return Me._core.Sections
+            End Get
+        End Property
+
+        ''' <summary>Abschnittskommentare des aktuellen Core-Modells.</summary>
+        Private ReadOnly Property SectionsComments As Dictionary(Of String, List(Of String))
+            Get
+                Return Me._core.SectionComments
+            End Get
+        End Property
 
         Public Sub New()
             'Me.InitializeComponent()
@@ -80,7 +103,7 @@ Namespace IniFileControl
         <Browsable(False)>
         Public ReadOnly Property ParseWarnings As String()
             Get
-                Return Me._ParseWarnings.ToArray()
+                Return Me._core.Warnings.ToArray()
             End Get
         End Property
 
@@ -195,7 +218,7 @@ Namespace IniFileControl
                 $"LogDatei = logs / app.log{vbCrLf}"
 
             ' Zeilenpuffer erzeugen und direkt in die internen Strukturen einlesen.
-            Me._FileContent = content.Split({vbCrLf}, StringSplitOptions.None)
+            Me._Content = content.Split({vbCrLf}, StringSplitOptions.None)
             Me.ParseFileContent()
 
             ' Neue Datei wurde erzeugt, aber noch nicht persistiert.
@@ -242,7 +265,7 @@ Namespace IniFileControl
 
             Try
                 ' Datei vollständig lesen und in die Arbeitsstruktur übernehmen.
-                Me._FileContent = File.ReadAllLines(filepathandname)
+                Me._Content = IniFileCore.ReadLines(filepathandname)
                 Me.ParseFileContent()
 
                 ' Erfolgreich geladen bedeutet: aktueller Zustand entspricht Datenträgerstand.
@@ -289,7 +312,7 @@ Namespace IniFileControl
 
             ' Vollständigen Zielpfad bilden und aktuellen Zeilenpuffer schreiben.
             Dim filepathandname As String = Path.Combine(Me.FilePath, Me.FileName)
-            File.WriteAllLines(filepathandname, Me._FileContent)
+            IniFileCore.WriteLines(filepathandname, Me._Content)
 
             ' Nach erfolgreichem Schreiben ist der Zustand synchron zum Datenträger.
             Me._FileSaved = True
@@ -305,7 +328,7 @@ Namespace IniFileControl
         ''' </remarks>
         Public Function GetFileContent() As String()
 
-            Return Me._FileContent
+            Return Me._Content
 
         End Function
 
@@ -318,7 +341,7 @@ Namespace IniFileControl
         ''' </remarks>
         Public Function GetFileComment() As String()
 
-            Return Me._FileComment.ToArray
+            Return Me.FileComment.ToArray
 
         End Function
 
@@ -333,8 +356,8 @@ Namespace IniFileControl
         Public Sub SetFileComment(CommentLines() As String)
 
             ' Vorhandene Kopfkommentare verwerfen und neue Zeilen übernehmen.
-            Me._FileComment.Clear()
-            Me._FileComment.AddRange(CommentLines)
+            Me.FileComment.Clear()
+            Me.FileComment.AddRange(CommentLines)
 
             ' Serialisierten Inhalt und Status aktualisieren.
             Me.ChangeFileContent()
@@ -349,7 +372,7 @@ Namespace IniFileControl
 
             ' Keys der Abschnittsverwaltung in ein stabiles Array kopieren.
             Dim names As New List(Of String)
-            For Each name As String In Me._Sections.Keys
+            For Each name As String In Me.Sections.Keys
                 names.Add(name)
             Next
             Return names.ToArray
@@ -369,7 +392,7 @@ Namespace IniFileControl
             Dim result() As String = Nothing
             Dim sectionEntries As Dictionary(Of String, String) = Nothing
 
-            If Me._Sections.TryGetValue(SectionName, sectionEntries) Then
+            If Me.Sections.TryGetValue(SectionName, sectionEntries) Then
 
                 ' Eintragsnamen in ein neues Array materialisieren.
                 Dim names As New List(Of String)
@@ -396,7 +419,7 @@ Namespace IniFileControl
         Public Sub AddSection(Name As String)
 
             ' Doppelte Abschnittsnamen sind nicht erlaubt.
-            If Me._Sections.ContainsKey(Name) Then
+            If Me.Sections.ContainsKey(Name) Then
                 RaiseEvent SectionNameExist(Me, EventArgs.Empty)
                 Exit Sub
             End If
@@ -421,7 +444,7 @@ Namespace IniFileControl
         Public Sub AddEntry(Section As String, Name As String)
 
             ' Doppelte Eintragsnamen innerhalb des Abschnitts verhindern.
-            If Me._Sections.Item(Section).ContainsKey(Name) Then
+            If Me.Sections.Item(Section).ContainsKey(Name) Then
                 RaiseEvent EntryNameExist(Me, EventArgs.Empty)
                 Exit Sub
             End If
@@ -444,7 +467,7 @@ Namespace IniFileControl
         Public Sub RenameSection(OldName As String, NewName As String)
 
             ' Zielname darf nicht bereits existieren.
-            If Me._Sections.ContainsKey(NewName) Then
+            If Me.Sections.ContainsKey(NewName) Then
                 RaiseEvent SectionNameExist(Me, EventArgs.Empty)
                 Exit Sub
             End If
@@ -468,7 +491,7 @@ Namespace IniFileControl
         Public Sub RenameEntry(Section As String, Oldname As String, NewName As String)
 
             ' Zielname darf im Abschnitt noch nicht belegt sein.
-            If Me._Sections.Item(Section).ContainsKey(NewName) Then
+            If Me.Sections.Item(Section).ContainsKey(NewName) Then
                 RaiseEvent EntryNameExist(Me, EventArgs.Empty)
                 Exit Sub
             End If
@@ -489,8 +512,8 @@ Namespace IniFileControl
         Public Sub DeleteSection(Name As String)
 
             ' Abschnittsdaten und Kommentarcontainer unabhängig voneinander entfernen.
-            Dim unused = Me._Sections.Remove(Name)
-            Dim unused1 = Me._SectionsComments.Remove(Name)
+            Dim unused = Me.Sections.Remove(Name)
+            Dim unused1 = Me.SectionsComments.Remove(Name)
 
             ' Persistierbares Dateiabbild aktualisieren.
             Me.ChangeFileContent()
@@ -507,7 +530,7 @@ Namespace IniFileControl
         Public Sub DeleteEntry(Section As String, Entry As String)
 
             ' Eintrag aus dem Zielabschnitt entfernen.
-            Dim unused = Me._Sections.Item(Section).Remove(Entry)
+            Dim unused = Me.Sections.Item(Section).Remove(Entry)
 
             ' Persistierbares Dateiabbild aktualisieren.
             Me.ChangeFileContent()
@@ -527,7 +550,7 @@ Namespace IniFileControl
             Dim result() As String = Nothing
             Dim sectionComments As List(Of String) = Nothing
 
-            If Me._SectionsComments.TryGetValue(SectionName, sectionComments) Then
+            If Me.SectionsComments.TryGetValue(SectionName, sectionComments) Then
                 result = sectionComments.ToArray
             End If
 
@@ -555,7 +578,7 @@ Namespace IniFileControl
             Dim result = If(
                 String.IsNullOrEmpty(Section) AndAlso String.IsNullOrEmpty(Entry),
                 String.Empty,
-                Me._Sections.Item(Section).Item(Entry))
+                Me.Sections.Item(Section).Item(Entry))
             Return result
 
         End Function
@@ -581,8 +604,8 @@ Namespace IniFileControl
             End If
 
             ' Vorhandene Kommentarzeilen ersetzen.
-            Me._SectionsComments.Item(Name).Clear()
-            Me._SectionsComments.Item(Name).AddRange(CommentLines)
+            Me.SectionsComments.Item(Name).Clear()
+            Me.SectionsComments.Item(Name).AddRange(CommentLines)
 
             ' Persistierbares Dateiabbild aktualisieren.
             Me.ChangeFileContent()
@@ -613,7 +636,7 @@ Namespace IniFileControl
             End If
 
             ' Neuen Wert schreiben und Dateiabbild aktualisieren.
-            Me._Sections.Item(Section).Item(Entry) = Value
+            Me.Sections.Item(Section).Item(Entry) = Value
 
             Me.ChangeFileContent()
 
@@ -649,8 +672,8 @@ Namespace IniFileControl
         Private Sub AddNewSection(Name As String)
 
             ' Abschnittscontainer für Werte und Kommentare parallel anlegen.
-            Me._Sections.Add(Name, New Dictionary(Of String, String))
-            Me._SectionsComments.Add(Name, New List(Of String))
+            Me.Sections.Add(Name, New Dictionary(Of String, String))
+            Me.SectionsComments.Add(Name, New List(Of String))
 
         End Sub
 
@@ -662,7 +685,7 @@ Namespace IniFileControl
         Private Sub AddNewEntry(Section As String, Name As String)
 
             ' Neue Einträge werden mit leerem Wert initialisiert.
-            Me._Sections.Item(Section).Add(Name, $"")
+            Me.Sections.Item(Section).Add(Name, $"")
 
         End Sub
 
@@ -674,9 +697,9 @@ Namespace IniFileControl
         Private Sub RenameSectionComment(OldName As String, newName As String)
 
             ' Kommentar-Liste vom alten Namen lösen und unter neuem Namen registrieren.
-            Dim oldcomment = Me._SectionsComments.Item(OldName)
-            Dim unused1 = Me._SectionsComments.Remove(OldName)
-            Me._SectionsComments.Add(newName, oldcomment)
+            Dim oldcomment = Me.SectionsComments.Item(OldName)
+            Dim unused1 = Me.SectionsComments.Remove(OldName)
+            Me.SectionsComments.Add(newName, oldcomment)
 
         End Sub
 
@@ -688,18 +711,18 @@ Namespace IniFileControl
         Private Sub RenameSectionValue(OldName As String, NewName As String)
 
             ' Abschnittswerte vom alten Namen lösen und unter neuem Namen registrieren.
-            Dim oldvalue = Me._Sections.Item(OldName)
-            Dim unused = Me._Sections.Remove(OldName)
-            Me._Sections.Add(NewName, oldvalue)
+            Dim oldvalue = Me.Sections.Item(OldName)
+            Dim unused = Me.Sections.Remove(OldName)
+            Me.Sections.Add(NewName, oldvalue)
 
         End Sub
 
         Private Sub RenameEntryvalue(Section As String, OldName As String, NewName As String)
 
             ' Bestehenden Wert merken, alten Schlüssel entfernen, neuen Schlüssel mit altem Wert anlegen.
-            Dim oldvalue = Me._Sections.Item(Section).Item(OldName)
-            Dim unused = Me._Sections.Item(Section).Remove(OldName)
-            Me._Sections.Item(Section).Add(NewName, oldvalue)
+            Dim oldvalue = Me.Sections.Item(Section).Item(OldName)
+            Dim unused = Me.Sections.Item(Section).Remove(OldName)
+            Me.Sections.Item(Section).Add(NewName, oldvalue)
 
         End Sub
 
@@ -707,41 +730,7 @@ Namespace IniFileControl
         ''' Erzeugt den aktuellen Dateiinhalt aus der internen Abschnitts-/Eintragsstruktur.
         ''' </summary>
         Private Sub CreateFileContent()
-
-            ' Zeilenliste als serialisierbares Abbild der internen Struktur aufbauen.
-            Dim filecontent As New List(Of String)
-
-            ' Dateikommentare am Anfang der Datei ausgeben.
-            For Each line As String In Me._FileComment
-                filecontent.Add(Me.CommentPrefix & $" " & line)
-            Next
-
-            ' Leerzeile zwischen Dateikopf und erstem Abschnitt.
-            filecontent.Add($"")
-
-            ' Alle Abschnitte mit Kommentaren und Einträgen in Datei-Reihenfolge schreiben.
-            For Each sectionname As String In Me._Sections.Keys
-
-                filecontent.Add($"[" & sectionname & $"]")
-
-                For Each commentline As String In Me._SectionsComments.Item(sectionname) ' Zeilen des Abschnittskommentars durchlaufen
-                    filecontent.Add(Me.CommentPrefix & $" " & commentline) ' Kommentarzeile einfügen
-                Next
-
-                Dim entryline As String
-
-                For Each entryname As String In Me._Sections.Item(sectionname).Keys ' alle Eintragszeilen durchlaufen
-                    entryline = entryname & $" = " & Me._Sections.Item(sectionname).Item(entryname)  ' Eintragszeile erzeugen und einfügen
-                    filecontent.Add(entryline)
-                Next
-
-                ' Leerzeile trennt Abschnitte voneinander.
-                filecontent.Add($"")
-
-            Next
-
-            Me._FileContent = filecontent.ToArray ' Dateiinhalt erzeugen
-
+            Me._Content = Me._core.Serialize(Me.CommentPrefix)
         End Sub
 
         ''' <summary>
@@ -749,130 +738,8 @@ Namespace IniFileControl
         ''' Abschnitts-/Eintragsstruktur.
         ''' </summary>
         Private Sub ParseFileContent()
-
-            ' Parserzustand vor jeder Analyse komplett zurücksetzen.
-            Me.InitParseVariables()
-            Me._CurrentSectionName = $""
-
-            ' Zeilenweise analysieren und in die interne Struktur überführen.
-            For index As Int32 = 0 To Me._FileContent.Length - 1
-                Dim line As String = Me._FileContent(index).Trim()
-                Me.LineAnalyse(line, index + 1)
-            Next
-
+            Me._core = IniFileCore.Parse(Me._Content, Me.CommentPrefix)
         End Sub
-
-        ''' <summary>
-        ''' Analysiert eine einzelne Zeile und überführt sie in die interne Abschnitts-/Eintragsstruktur.
-        ''' </summary>
-        ''' <param name="LineContent">Bereinigte Eingabezeile.</param>
-        ''' <param name="lineNumber">Einbasierte Zeilennummer für Warnungen.</param>
-        Private Sub LineAnalyse(LineContent As String, lineNumber As Int32)
-
-            ' Je nach Parserzustand und Präfix den Zeilentyp bestimmen.
-            If LineContent.Length = 0 Then
-                Return
-            ElseIf LineContent.Chars(0) = Me.CommentPrefix AndAlso String.IsNullOrEmpty(Me._CurrentSectionName) Then
-                Me.AddFileCommentLine(LineContent)
-            ElseIf LineContent.Chars(0) = "["c Then
-                If LineContent.Length < 2 OrElse LineContent.Chars(LineContent.Length - 1) <> "]"c OrElse String.IsNullOrWhiteSpace(LineContent.Substring(1, LineContent.Length - 2)) Then
-                    Me._CurrentSectionName = String.Empty
-                    Me._ParseWarnings.Add($"Zeile {lineNumber}: Ungültiger Abschnitt; folgende Einträge werden bis zum nächsten Abschnitt ignoriert.")
-                Else
-                    Dim sectionName As String = LineContent.Substring(1, LineContent.Length - 2).Trim()
-                    If Me._Sections.ContainsKey(sectionName) Then
-                        Me._CurrentSectionName = sectionName
-                        Me._ParseWarnings.Add($"Zeile {lineNumber}: Abschnitt '{sectionName}' ist doppelt; Einträge werden zusammengeführt.")
-                    Else
-                        Me.AddSectionNameLine(LineContent)
-                    End If
-                End If
-            ElseIf (Not String.IsNullOrEmpty(Me._CurrentSectionName)) AndAlso LineContent.Length > 0 AndAlso LineContent.Chars(0) = Me.CommentPrefix Then
-                Me.AddSectionCommentLine(LineContent)
-            ElseIf Not String.IsNullOrEmpty(Me._CurrentSectionName) AndAlso LineContent.Contains("="c) Then
-                Dim name As String = LineContent.Substring(0, LineContent.IndexOf("="c)).Trim()
-                If name.Length = 0 Then
-                    Me._ParseWarnings.Add($"Zeile {lineNumber}: Eintrag ohne Namen wird ignoriert.")
-                ElseIf Me._Sections.Item(Me._CurrentSectionName).ContainsKey(name) Then
-                    Me._ParseWarnings.Add($"Zeile {lineNumber}: Eintrag '{name}' ist doppelt; der erste Wert bleibt erhalten.")
-                Else
-                    Me.AddEntryLine(LineContent)
-                End If
-            Else
-                Me._ParseWarnings.Add($"Zeile {lineNumber}: Nicht erkannte Zeile wird ignoriert.")
-            End If
-
-        End Sub
-
-        ''' <summary>
-        ''' Erkennt eine Eintragszeile im Format "Name = Wert" und fügt sie dem aktuellen Abschnitt hinzu.
-        ''' </summary>
-        ''' <param name="LineContent"></param>
-        Private Sub AddEntryLine(LineContent As String)
-
-            ' Zeile im Format "Name = Wert" aufteilen und in den aktuellen Abschnitt schreiben.
-            Dim separatorIndex As Int32 = LineContent.IndexOf("="c)
-            Dim name As String = LineContent.Substring(0, separatorIndex).Trim
-            Dim value As String = LineContent.Substring(separatorIndex + 1).Trim
-            Me._Sections.Item(Me._CurrentSectionName).Add(name, value)
-
-        End Sub
-
-        ''' <summary>
-        ''' Erkennt eine Kommentarzeile im aktuellen Abschnitt und fügt sie der Abschnittskommentarliste hinzu.
-        ''' </summary>
-        ''' <param name="LineContent"></param>
-        Private Sub AddSectionCommentLine(LineContent As String)
-
-            ' Präfix entfernen und Kommentarzeile dem aktuellen Abschnitt zuordnen.
-            Dim line As String = LineContent.Substring(1).Trim
-            Me._SectionsComments.Item(Me._CurrentSectionName).Add(line)
-
-        End Sub
-
-        ''' <summary>
-        ''' Erkennt eine Abschnittszeile im Format "[Name]" und legt einen neuen Abschnitt an.
-        ''' </summary>
-        ''' <param name="LineContent"></param>
-        Private Sub AddSectionNameLine(LineContent As String)
-
-            ' Abschnittsnamen aus "[Name]" extrahieren.
-            Dim line = LineContent.Substring(1, LineContent.Length - 2).Trim
-
-            ' Neue Zielcontainer für den erkannten Abschnitt anlegen.
-            Me._CurrentSectionName = line
-            Me._Sections.Add(Me._CurrentSectionName, New Dictionary(Of String, String))
-            Me._SectionsComments.Add(Me._CurrentSectionName, New List(Of String))
-
-        End Sub
-
-        ''' <summary>
-        ''' Erkennt eine Kommentarzeile im Dateikopf und fügt sie der Kopfkommentarliste hinzu.
-        ''' </summary>
-        ''' <param name="LineContent"></param>
-        Private Sub AddFileCommentLine(LineContent As String)
-
-            ' Präfix entfernen und als Dateikopf-Kommentarzeile speichern.
-            Dim line = LineContent.Substring(1).Trim
-            Me._FileComment.Add(line)
-
-        End Sub
-
-        ''' <summary>
-        ''' Initialisiert die Parserzustandsvariablen vor jeder Analyse.
-        ''' </summary>
-        Private Sub InitParseVariables()
-
-            ' Alle Parser-Zielcontainer leeren, damit keine Altzustände erhalten bleiben.
-            Me._FileComment = New List(Of String)
-            Me._Sections = New Dictionary(Of String, Dictionary(Of String, String))
-            Me._SectionsComments = New Dictionary(Of String, List(Of String))
-            Me._ParseWarnings = New List(Of String)
-
-        End Sub
-
-        'Private Sub InitializeComponent()
-        'End Sub
 
 #End Region
 

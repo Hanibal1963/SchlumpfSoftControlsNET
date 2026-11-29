@@ -50,6 +50,8 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 - `ImageComboBox.ShowMissingImagePlaceholder As Boolean`: Zeigt bei `Image = Nothing` einen neutralen Platzhalter an. Standardwert ist `False`; ohne Platzhalter wird kein Bildbereich reserviert.
 
+- `ImageComboBox.DisposeItemImages As Boolean`: Gibt bei `True` die zum Zeitpunkt von `Dispose()` aktuell zugewiesenen Elementbilder frei. Der Standardwert `False` belässt sie beim Aufrufer. Bei `True` dürfen die Bilder nicht anderweitig benötigt werden; gemeinsam mehrfach zugewiesene Bildreferenzen werden vom Control nur einmal freigegeben.
+
 - `ImageComboBoxItem.Value`: Ruft den anzuzeigenden Textwert des Elements ab oder legt ihn fest.
 
 - `ImageComboBoxItem.Image`: Ruft das dem Element zugeordnete Bild ab oder legt es fest.
@@ -122,6 +124,8 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 - Der optionale Bildcache berücksichtigt Bildreferenz, Zielgröße, DPI und Zeichenqualität. Er enthält höchstens 64 Vorschaubilder und ungefähr 8 MiB Pixeldaten; größere Bilder werden direkt gezeichnet. Sammlungsänderungen, ein Austausch der Bildreferenz und die Freigabe des Elements verwerfen den Cache. Änderungen innerhalb einer vorhandenen Bitmap und Animationsframes sind nicht automatisch erkennbar: Dafür ist `ClearImageCache()` nötig. Der Cache kann die Darstellung gegenüber direkter Skalierung verändern. Zugriff und Cacheverwaltung erfolgen auf dem UI-Thread. Nur die vom Control erzeugten Vorschaubilder werden vom Cache freigegeben; das bestehende `ImageComboBoxItem.Dispose()` gibt weiterhin sein zugewiesenes Bild frei.
 
+- Mit `DisposeItemImages = True` übernimmt das Control ausschließlich die beim eigenen `Dispose()` noch zugewiesenen Bilder. Vorher entfernte oder ersetzte Bilder bleiben in der Verantwortung des Aufrufers. Das Control entsorgt keine `ImageComboBoxItem`-Instanzen; deren eigenes `Dispose()` gibt weiterhin das jeweils zugewiesene Bild frei. Werden Bilder oder Elemente an anderer Stelle verwendet, muss der Aufrufer deren Lebensdauer entsprechend koordinieren.
+
 - Änderungen an `Elements` beziehungsweise am verdeckten `Items` werden auch über `IList` mit der gebundenen Basissammlung synchronisiert. `Nothing` und Elemente eines falschen Typs werden abgewiesen. Direkte Änderungen an den geerbten `ComboBox.Items` sind nicht unterstützt; erkannte Abweichungen werden bei der nächsten Änderung gemeldet. Sortierung und Datenbindung des Controls sind für diese Synchronisierung nicht unterstützt. Der Austausch der WinForms-Basissammlung wird erkannt; für die Wiederherstellung muss eine passende Basissammlung erneut zugewiesen werden.
 
 - Während einer Synchronisierung oder Benachrichtigung sind erneute Sammlungsänderungen nicht zulässig. Bei Einzeländerungen wird nach einem Fehler einschließlich eines `UpdateItems`-Handlerfehlers die Wiederherstellung versucht. Falls auch sie fehlschlägt, meldet `AggregateException` beide Fehler und weitere Änderungen werden bis zur erneuten Zuweisung von `ItemsBase` abgewiesen. Externe Nebenwirkungen von Handlern können nicht zurückgesetzt werden.
@@ -166,11 +170,9 @@ Ein begrenzter, optionaler Cache hält skalierte Vorschaubilder unter anderem ge
 
 ### 7.5. Ressourcenbereinigung verbessern
 
-**Status:** &#x1F4A1; offen.
+**Status:** &#x2705; Umgesetzt.
 
-**Umsetzung:**
-
-- Eigene Image-Ressourcen optional durch Control entsorgen lassen (Ownership-Flag).
+Die standardmäßig deaktivierte Option `DisposeItemImages` lässt das Control die aktuell zugewiesenen Bilder beim eigenen `Dispose()` freigeben. Die Grenzen der Eigentumsübernahme stehen in Abschnitt 6.
 
 **Nutzen:** Reduziert Memory-Leaks bei dynamischen Bildern.
 
@@ -192,8 +194,7 @@ Ein begrenzter, optionaler Cache hält skalierte Vorschaubilder unter anderem ge
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Cleanup
-2. Accessibility
+1. Accessibility
 
 ---
 

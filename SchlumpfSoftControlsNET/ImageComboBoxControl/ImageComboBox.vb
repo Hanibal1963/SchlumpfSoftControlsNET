@@ -30,6 +30,56 @@ Namespace ImageComboBoxControl
         ''' <summary>Merkt die von diesem Control zuletzt an Elements gebundene Basissammlung.</summary>
         Private _boundItems As ComboBox.ObjectCollection
 
+        ''' <summary>Legt fest, ob beim Freigeben aktuelle Elementbilder dem Control gehören.</summary>
+        Private _disposeItemImages As Boolean
+
+        ''' <summary>Verhindert die wiederholte Freigabe über mehrfaches Dispose.</summary>
+        Private _itemImagesDisposed As Boolean
+
+        ''' <summary>Bestimmt, ob das Control die aktuell zugewiesenen Elementbilder beim eigenen Dispose freigibt.</summary>
+        ''' <remarks>Standardmäßig bleiben die Bilder im Besitz des Aufrufers. Bei aktivierter Option dürfen die Bilder nicht anderweitig benötigt werden. Entfernte oder ersetzte Bilder bleiben in der Verantwortung des Aufrufers.</remarks>
+        <DefaultValue(False)>
+        <Category("Behavior")>
+        Public Property DisposeItemImages As Boolean
+            Get
+                Return Me._disposeItemImages
+            End Get
+            Set(value As Boolean)
+                Me._disposeItemImages = value
+            End Set
+        End Property
+
+        ''' <summary>Gibt jedes aktuell zugewiesene Bild höchstens einmal frei, ohne Elemente zu entsorgen.</summary>
+        Private Sub ReleaseOwnedItemImages()
+            If Me._itemImagesDisposed Then Return
+            Me._itemImagesDisposed = True
+            If Not Me._disposeItemImages OrElse Me._items Is Nothing Then Return
+            Dim images As New HashSet(Of Image)(New ImageIdentityComparer())
+            For Each item As ImageComboBoxItem In Me._items
+                If item IsNot Nothing AndAlso item.Image IsNot Nothing Then
+                    Dim unused As Boolean = images.Add(item.Image)
+                End If
+            Next
+            For Each image As Image In images
+                image.Dispose()
+            Next
+        End Sub
+
+        ''' <summary>Vergleicht Bildreferenzen unabhängig von einer überschriebenen Wertgleichheit.</summary>
+        Private NotInheritable Class ImageIdentityComparer
+            Implements IEqualityComparer(Of Image)
+
+            ''' <summary>Prüft, ob beide Referenzen dasselbe Bild bezeichnen.</summary>
+            Public Overloads Function Equals(first As Image, second As Image) As Boolean Implements IEqualityComparer(Of Image).Equals
+                Return first Is second
+            End Function
+
+            ''' <summary>Liefert den identitätsbasierten Hashcode eines Bildes.</summary>
+            Public Overloads Function GetHashCode(image As Image) As Integer Implements IEqualityComparer(Of Image).GetHashCode
+                Return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(image)
+            End Function
+        End Class
+
         ''' <summary>Begrenzt die Anzahl und den ungefähren Pixeldatenbedarf eigener Vorschaubilder.</summary>
         Private Const MaxCacheEntries As Integer = 64
         Private Const MaxCacheBytes As Long = 8L * 1024L * 1024L

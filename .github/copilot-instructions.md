@@ -18,7 +18,7 @@
 
 - Vermeide bei Codeänderungen neue Compiler- und Analyzerwarnungen. Prüfe die betroffenen Zielplattformen mit dem passenden Build und behebe durch die Änderung verursachte Warnungen an ihrer Ursache, ohne bestehendes Verhalten unnötig zu ändern. Unterdrücke Warnungen nicht pauschal; falls eine Unterdrückung wegen fehlender plattformspezifischer APIs oder aus anderen Gründen unvermeidbar ist, begründe und begrenze sie ausdrücklich. Melde verbleibende oder nicht überprüfbare Warnungen.
 
-- Vermeide CA1861: Verwende für wiederverwendbare konstante Arrayargumente benannte `Shared ReadOnly`-Felder statt Arrayliteralen in Aufrufen, wenn das Array nicht verändert wird. Unterlasse diese Optimierung nur, wenn das Array absichtlich pro Aufruf oder Methodenausführung variieren muss.
+- Vermeide CA1861: Verwende für wiederverwendbare konstante Arrayargumente benannte `Shared ReadOnly`-Felder statt Arrayliteralen in Aufrufen, wenn das Array nicht verändert wird. Dies gilt auch für erwartete Arraywerte in Test-Assertions; gleiche Erwartungswerte können ein gemeinsames Feld verwenden. Unterlasse diese Optimierung nur, wenn das Array absichtlich pro Aufruf oder Methodenausführung variieren muss.
 
 - Vermeide MSTEST0037: Verwende `Assert.IsTrue` und `Assert.IsFalse` nur für echte boolesche Bedingungen. Nutze für Vergleiche `Assert.IsGreaterThan`, `Assert.IsLessThan` oder `Assert.IsInRange`, für Null-/String-Prüfungen die spezifischen `Assert`-Methoden und für Sammlungen `Assert.Contains`, `Assert.DoesNotContain`, `Assert.IsEmpty` oder `Assert.IsNotEmpty`, sofern sie die gleiche Bedingung ausdrücken.
 

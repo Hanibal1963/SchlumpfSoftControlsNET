@@ -86,6 +86,15 @@ Namespace IniFileControl
         <Description("Wird ausgelöst wenn sich der Dateiinhalt geändert hat.")>
         Public Event FileContentChanged(sender As Object, e As EventArgs)
 
+        ''' <summary>Wird nach einer durchgeführten Änderung an einem Abschnitt oder Eintrag ausgelöst.</summary>
+        ''' <remarks>
+        ''' Das Ereignis folgt auf <see cref="FileContentChanged"/>. Bei Konflikten, nicht vorhandenen Löschzielen
+        ''' oder wenn Speichern beziehungsweise ein vorheriger Ereignishandler fehlschlägt, wird es nicht ausgelöst.
+        ''' Handlerausnahmen werden weitergegeben; bereits durchgeführte Änderungen werden nicht zurückgesetzt.
+        ''' Verschachtelte Änderungen aus Ereignishandlern können die Ereignisfolge verschachteln.
+        ''' </remarks>
+        Public Event StructureChanged(sender As Object, e As IniStructureChangedEventArgs)
+
         ''' <summary>
         ''' Wird ausgelöst, wenn beim Anlegen oder Umbenennen eines Abschnitts der Name bereits vorhanden ist.
         ''' </summary>
@@ -474,6 +483,7 @@ Namespace IniFileControl
             Me.AddNewSection(Name)
             Me.MarkSectionDirty(Name)
             Me.ChangeFileContent()
+            RaiseEvent StructureChanged(Me, New IniStructureChangedEventArgs(IniStructureChangeAction.Added, IniStructureElementType.Section, Nothing, Nothing, Name))
 
         End Sub
 
@@ -500,6 +510,7 @@ Namespace IniFileControl
             Me.AddNewEntry(Section, Name)
             Me.MarkEntryDirty(Section, Name)
             Me.ChangeFileContent()
+            RaiseEvent StructureChanged(Me, New IniStructureChangedEventArgs(IniStructureChangeAction.Added, IniStructureElementType.Entry, Section, Nothing, Name))
 
         End Sub
 
@@ -530,6 +541,7 @@ Namespace IniFileControl
                 Me.MarkEntryDirty(NewName, entryName)
             Next
             Me.ChangeFileContent()
+            RaiseEvent StructureChanged(Me, New IniStructureChangedEventArgs(IniStructureChangeAction.Renamed, IniStructureElementType.Section, Nothing, OldName, NewName))
 
         End Sub
 
@@ -555,6 +567,7 @@ Namespace IniFileControl
             Me.MarkEntryDirty(Section, Oldname)
             Me.MarkEntryDirty(Section, NewName)
             Me.ChangeFileContent()
+            RaiseEvent StructureChanged(Me, New IniStructureChangedEventArgs(IniStructureChangeAction.Renamed, IniStructureElementType.Entry, Section, Oldname, NewName))
 
         End Sub
 
@@ -580,6 +593,9 @@ Namespace IniFileControl
 
             ' Persistierbares Dateiabbild aktualisieren.
             Me.ChangeFileContent()
+            If unused Then
+                RaiseEvent StructureChanged(Me, New IniStructureChangedEventArgs(IniStructureChangeAction.Deleted, IniStructureElementType.Section, Nothing, Name, Nothing))
+            End If
 
         End Sub
 
@@ -598,6 +614,9 @@ Namespace IniFileControl
 
             ' Persistierbares Dateiabbild aktualisieren.
             Me.ChangeFileContent()
+            If unused Then
+                RaiseEvent StructureChanged(Me, New IniStructureChangedEventArgs(IniStructureChangeAction.Deleted, IniStructureElementType.Entry, Section, Entry, Nothing))
+            End If
 
         End Sub
 

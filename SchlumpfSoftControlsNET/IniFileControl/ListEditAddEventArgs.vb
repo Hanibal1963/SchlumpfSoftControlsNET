@@ -8,19 +8,13 @@ Imports System
 
 Namespace IniFileControl
 
-    ''' <summary>
-    ''' Stellt Ereignisdaten für das Hinzufügen eines neuen Listeneintrags bereit.
-    ''' </summary>
+    ''' <summary>Stellt Ereignisdaten für das Hinzufügen eines neuen Listeneintrags bereit.</summary>
     Public Class ListEditAddEventArgs : Inherits EventArgs
 
-        ''' <summary>
-        ''' Enthält den neu hinzugefügten Eintrag.
-        ''' </summary>
+        ''' <summary>Enthält den neu hinzugefügten Eintrag.</summary>
         Public Property ItemToAdd As String
 
-        ''' <summary>
-        ''' Initialisiert eine neue Instanz der <see cref="ListEditAddEventArgs"/>-Klasse.
-        ''' </summary>
+        ''' <summary> Initialisiert eine neue Instanz der <see cref="ListEditAddEventArgs"/>-Klasse.</summary>
         ''' <param name="ItemToAdd">Der Textwert des neu angelegten Eintrags.</param>
         Public Sub New(ItemToAdd As String)
             ' Der vom auslösenden Steuerelement übergebene Wert wird in der Property gespeichert,

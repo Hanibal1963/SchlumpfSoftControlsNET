@@ -24,6 +24,106 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
             Dim unused = Directory.CreateDirectory(Me._tempDirectory)
         End Sub
 
+        ''' <summary>Prüft, dass ein fehlgeschlagenes Ersetzen das Original und die Änderungsmarkierung erhält.</summary>
+        <TestMethod>
+        Public Sub SaveFile_LockedDestinationPreservesOriginalAndCleansTemporaryFile()
+            Dim path As String = System.IO.Path.Combine(Me._tempDirectory, "locked.ini")
+            File.WriteAllText(path, "[S]" & vbCrLf & "value=original")
+            Using ini As New IniFile()
+                ini.LoadFile(path)
+                ini.SetEntryValue("S", "value", "changed")
+                Using locked As New FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None)
+                    Dim unused = Assert.ThrowsExactly(Of IOException)(Sub() ini.SaveFile())
+                End Using
+                Assert.AreEqual("[S]" & vbCrLf & "value=original", File.ReadAllText(path))
+                Assert.IsTrue(ini.IsEntryDirty("S", "value"))
+                Assert.IsFalse(ini.FileSaved)
+                Assert.HasCount(1, Directory.GetFiles(Me._tempDirectory))
+                ini.SaveFile()
+                StringAssert.Contains(File.ReadAllText(path), "value = changed")
+                Assert.IsFalse(ini.IsEntryDirty("S", "value"))
+                Assert.HasCount(1, Directory.GetFiles(Me._tempDirectory))
+            End Using
+        End Sub
+
+        ''' <summary>Prüft Markierungen beim Hinzufügen, Löschen, bei Kommentaren und erneutem Laden.</summary>
+        <TestMethod>
+        Public Sub DirtyTracking_AddDeleteCommentAndLoad()
+            Dim path As String = System.IO.Path.Combine(Me._tempDirectory, "tracking.ini")
+            Using ini As New IniFile()
+                ini.CreateNewFile()
+                ini.SaveFileAs(path)
+                ini.AddSection("New")
+                ini.AddEntry("New", "Value")
+                Assert.IsTrue(ini.IsSectionDirty("New"))
+                Assert.IsTrue(ini.IsEntryDirty("New", "Value"))
+                ini.DeleteEntry("New", "Value")
+                Assert.IsTrue(ini.IsEntryDirty("New", "Value"))
+                Dim comments As String() = {"changed"}
+                ini.SetSectionComment("Datenbank", comments)
+                Assert.IsTrue(ini.IsSectionDirty("Datenbank"))
+                Assert.IsFalse(ini.IsEntryDirty("Datenbank", "Server"))
+                ini.LoadFile(path)
+                Assert.IsFalse(ini.IsSectionDirty("New"))
+                Assert.IsFalse(ini.IsSectionDirty("Datenbank"))
+                Dim unused = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() ini.IsSectionDirty(Nothing))
+                Dim unused2 = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() ini.IsEntryDirty("New", Nothing))
+            End Using
+        End Sub
+
+        ''' <summary>Prüft Änderungsmarkierungen für neue, umbenannte und gelöschte Namen.</summary>
+        <TestMethod>
+        Public Sub DirtyTracking_TracksSectionAndEntryChangesUntilSave()
+            Using ini As New IniFile()
+                ini.CreateNewFile()
+                Assert.IsTrue(ini.IsSectionDirty("Allgemein"))
+                Assert.IsTrue(ini.IsEntryDirty("Allgemein", "AppName"))
+                ini.SaveFileAs(Path.Combine(Me._tempDirectory, "dirty.ini"))
+                Assert.IsFalse(ini.IsSectionDirty("Allgemein"))
+                Assert.IsFalse(ini.IsEntryDirty("Allgemein", "AppName"))
+
+                ini.RenameEntry("Allgemein", "AppName", "NewName")
+                Assert.IsTrue(ini.IsSectionDirty("Allgemein"))
+                Assert.IsTrue(ini.IsEntryDirty("Allgemein", "AppName"))
+                Assert.IsTrue(ini.IsEntryDirty("Allgemein", "NewName"))
+                ini.RenameSection("Allgemein", "Renamed")
+                Assert.IsTrue(ini.IsSectionDirty("Renamed"))
+                Assert.IsTrue(ini.IsEntryDirty("Allgemein", "Version"))
+                Assert.IsTrue(ini.IsEntryDirty("Renamed", "Version"))
+                ini.DeleteSection("Renamed")
+                Assert.IsTrue(ini.IsEntryDirty("Renamed", "NewName"))
+                Assert.IsFalse(ini.IsSectionDirty("Datenbank"))
+                Assert.IsFalse(ini.IsEntryDirty("Datenbank", "Server"))
+
+                ini.SaveFile()
+                Assert.IsFalse(ini.IsSectionDirty("Allgemein"))
+                Assert.IsFalse(ini.IsSectionDirty("Renamed"))
+                Assert.IsFalse(ini.IsEntryDirty("Renamed", "NewName"))
+            End Using
+        End Sub
+
+        ''' <summary>Prüft Fehler- und AutoSave-Verhalten des Änderungszustands.</summary>
+        <TestMethod>
+        Public Sub DirtyTracking_FailedSaveRetainsChangesAndAutoSaveClearsThem()
+            Using ini As New IniFile()
+                ini.CreateNewFile()
+                ini.SaveFileAs(Path.Combine(Me._tempDirectory, "autosave-dirty.ini"))
+                ini.FilePath = Path.Combine(Me._tempDirectory, "missing")
+                ini.AutoSave = True
+                Dim unused = Assert.ThrowsExactly(Of DirectoryNotFoundException)(Sub() ini.SetEntryValue("Allgemein", "AppName", "changed"))
+                Assert.IsFalse(ini.FileSaved)
+                Assert.IsTrue(ini.IsEntryDirty("Allgemein", "AppName"))
+
+                ini.FilePath = Me._tempDirectory
+                ini.SaveFile()
+                Assert.IsTrue(ini.FileSaved)
+                Assert.IsFalse(ini.IsEntryDirty("Allgemein", "AppName"))
+                ini.SetEntryValue("Allgemein", "AppName", "saved")
+                Assert.IsTrue(ini.FileSaved)
+                Assert.IsFalse(ini.IsEntryDirty("Allgemein", "AppName"))
+            End Using
+        End Sub
+
         ''' <summary>Prüft, dass getrennte Komponenteninstanzen ihre Modelle unabhängig bearbeiten und speichern.</summary>
         <TestMethod>
         Public Sub SeparateInstances_LoadModifyAndSaveIndependentModels()

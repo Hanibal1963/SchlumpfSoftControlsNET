@@ -73,6 +73,10 @@ Das Set beinhaltet die folgenden Controls:
 
 - `IniFile.GetFileContent() As String()`: Gibt den aktuellen Dateiinhalt als Zeilenarray zurück.
 
+- `IniFile.IsSectionDirty(sectionName As String) As Boolean`: Gibt an, ob der Abschnittsname seit der letzten erfolgreichen Analyse oder Speicherung durch eine Änderung betroffen war; `Nothing` löst `ArgumentNullException` aus.
+
+- `IniFile.IsEntryDirty(sectionName As String, entryName As String) As Boolean`: Gibt an, ob der Eintragsname im Abschnitt seit der letzten erfolgreichen Analyse oder Speicherung betroffen war; `Nothing` als Name löst `ArgumentNullException` aus.
+
 - `IniFile.GetFileComment() As String()`: Gibt die Kommentarzeilen im Dateikopf zurück.
 
 - `IniFile.SetFileComment(CommentLines() As String)`: Ersetzt den Dateikopf-Kommentar vollständig.
@@ -128,6 +132,10 @@ Das Set beinhaltet die folgenden Controls:
 
 - Der geladene Zeilenpuffer bleibt zunächst unverändert. Ein direktes `SaveFile()` schreibt daher auch ignorierte oder doppelte Zeilen; nach einer Modelländerung wird der Inhalt aus dem analysierten Modell neu erzeugt und solche Zeilen gehen verloren.
 
+- Die Änderungsmarkierungen erfassen betroffene Namen, nicht den Vergleich mit früheren Werten: Auch das erneute Setzen desselben Werts markiert den Eintrag. Einträge markieren auch ihren Abschnitt; Änderungen am Abschnittskommentar markieren nur den Abschnitt. Beim Umbenennen sind alte und neue Namen, beim Löschen auch die betroffenen Eintragsnamen markiert. `CreateNewFile` markiert alle erzeugten Abschnitte und Einträge; erfolgreiches Laden oder Speichern setzt die Markierungen zurück. Ein fehlgeschlagenes Speichern erhält sie. Änderungen am Dateikommentar betreffen keinen Abschnitt. Direktes Verändern des von `GetFileContent()` gelieferten Arrays wird nicht verfolgt.
+
+- `AutoSave` bleibt unmittelbar und synchron. Gespeichert wird über eine neue temporäre Datei im Zielverzeichnis und anschließendes Ersetzen eines vorhandenen Ziels beziehungsweise Umbenennen für ein neues Ziel. Das erfordert ein Dateisystem, das diese Operationen unterstützt; Fehler werden weitergegeben. Der atomische Dateiaustausch garantiert keine dauerhafte Speicherung bei Stromausfall und kann gegenüber direktem Überschreiben andere Anforderungen an Verzeichnisrechte und Dateifreigaben haben.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -160,13 +168,9 @@ Warnungen mit Zeilennummern melden ungültige Zeilen und Duplikate. Die Regeln f
 
 ### 7.4. Änderungsverfolgung verbessern
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Dirty-Tracking pro Abschnitt/Eintrag einführen.
-
-- `AutoSave` entprellen (Debounce) und atomisch speichern.
+Abschnitts- und Eintragsänderungen werden bis zum erfolgreichen Laden oder Speichern verfolgt; die Speicherung erfolgt über einen atomischen Dateiaustausch. Das Entprellen von `AutoSave` wurde auf Wunsch aus dem Umfang genommen.
 
 **Nutzen:** Weniger I/O-Spitzen, geringeres Datenverlustrisiko.
 
@@ -202,9 +206,8 @@ Warnungen mit Zeilennummern melden ungültige Zeilen und Duplikate. Die Regeln f
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Dirty-Tracking/Save
-2. Lookup-Optimierung
-3. Eventkonsolidierung
+1. Lookup-Optimierung
+2. Eventkonsolidierung
 
 ---
 

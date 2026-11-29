@@ -79,7 +79,10 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
                 Assert.AreEqual(text, control.Text)
                 Assert.IsFalse(control.LoadRtfOrPlainText(String.Empty))
                 Assert.AreEqual(String.Empty, control.Text)
-                Dim ex = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() control.LoadRtfOrPlainText(CType(Nothing, String)))
+                Dim ex = Assert.ThrowsExactly(Of ArgumentNullException)(
+                    Sub()
+                        Dim unused = control.LoadRtfOrPlainText(CType(Nothing, String))
+                    End Sub)
                 Assert.AreEqual("content", ex.ParamName)
             End Using
         End Sub
@@ -118,12 +121,21 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
         Public Sub LoadRtfOrPlainText_InvalidEncodingPreservesExistingText()
             Using control As New ExtendedRTF()
                 control.Text = "vorher"
-                Dim ex = Assert.ThrowsExactly(Of DecoderFallbackException)(Sub() control.LoadRtfOrPlainText(New Byte() {&HFF}, Encoding.UTF8))
+                Dim ex = Assert.ThrowsExactly(Of DecoderFallbackException)(
+                    Sub()
+                        Dim unused2 = control.LoadRtfOrPlainText(New Byte() {&HFF}, Encoding.UTF8)
+                    End Sub)
                 Assert.IsNotNull(ex)
                 Assert.AreEqual("vorher", control.Text)
-                Dim nullContent = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() control.LoadRtfOrPlainText(CType(Nothing, Byte()), Encoding.UTF8))
+                Dim nullContent = Assert.ThrowsExactly(Of ArgumentNullException)(
+                    Sub()
+                        Dim unused1 = control.LoadRtfOrPlainText(CType(Nothing, Byte()), Encoding.UTF8)
+                    End Sub)
                 Assert.AreEqual("content", nullContent.ParamName)
-                Dim nullEncoding = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() control.LoadRtfOrPlainText(Array.Empty(Of Byte)(), Nothing))
+                Dim nullEncoding = Assert.ThrowsExactly(Of ArgumentNullException)(
+                    Sub()
+                        Dim unused = control.LoadRtfOrPlainText(Array.Empty(Of Byte)(), Nothing)
+                    End Sub)
                 Assert.AreEqual("plainTextEncoding", nullEncoding.ParamName)
                 Assert.AreEqual("vorher", control.Text)
             End Using

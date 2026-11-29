@@ -37,6 +37,7 @@ Das Set beinhaltet die folgenden Controls:
 ## 3. Eigenschaften
 
 - `IniFile.FileSaved`: Gibt an, ob der aktuelle Zustand bereits gespeichert wurde.
+- `IniFile.ParseWarnings As String()`: Unabhängige Kopie der Warnungen der letzten Analyse mit einbasierten Zeilennummern; zunächst leer und bei erfolgreichem Laden oder `CreateNewFile` ersetzt.
 - `IniFile.CommentPrefix`: Gibt das Präfixzeichen für Kommentare zurück oder legt es fest.
 - `IniFile.FileName`: Gibt den aktuellen Dateinamen zurück oder legt ihn fest.
 - `IniFile.FilePath`: Gibt den Pfad zur INI-Datei zurück oder legt ihn fest.
@@ -119,6 +120,12 @@ Das Set beinhaltet die folgenden Controls:
 
 - Die Dokumentation fasst mehrere öffentliche Controls des IniFile-Sets in einer Datei zusammen.
 
+- Beim Laden werden BOM-markierte Unicode-Dateien erkannt; ohne BOM wird UTF-8 verwendet. Das bestehende Speicherverhalten verwendet UTF-8 und übernimmt die Eingabekodierung nicht. Das BOM-Verhalten beim Schreiben hängt vom Zielframework ab.
+
+- Leerzeilen werden ignoriert. Backslashes und weitere `=` im Wert bleiben unverändert; es findet keine Escape-Auswertung statt. Abschnitts- und Eintragsnamen werden wie bisher ohne Unterscheidung nach Kultur, aber mit Beachtung der Groß-/Kleinschreibung verglichen. Bei doppelten Einträgen bleibt der erste Wert erhalten; doppelte Abschnitte werden zusammengeführt. Ungültige Zeilen und Duplikate werden in `ParseWarnings` gemeldet. Nach einer ungültigen Abschnittszeile werden Einträge bis zum nächsten gültigen Abschnitt ignoriert und gemeldet.
+
+- Der geladene Zeilenpuffer bleibt zunächst unverändert. Ein direktes `SaveFile()` schreibt daher auch ignorierte oder doppelte Zeilen; nach einer Modelländerung wird der Inhalt aus dem analysierten Modell neu erzeugt und solche Zeilen gehen verloren.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -145,13 +152,9 @@ Konsistente, robuste INI-Verarbeitung und reaktive UI-Teilcontrols.
 
 ### 7.3. Parser robuster machen
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Edge-Cases abdecken: leere Zeilen, Escaping, doppelte Keys, BOM/Encoding.
-
-- Fehler- und Warnmodell (z. B. ParseWarnings) ergänzen.
+Warnungen mit Zeilennummern melden ungültige Zeilen und Duplikate. Die Regeln für doppelte Schlüssel, literale Backslashes und Kodierungen sind in Abschnitt 6 beschrieben.
 
 **Nutzen:** Stabileres Verhalten bei realen INI-Varianten.
 
@@ -201,11 +204,10 @@ Konsistente, robuste INI-Verarbeitung und reaktive UI-Teilcontrols.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Parser-Härtung
-2. Datenmodell-Trennung
-3. Dirty-Tracking/Save
-4. Lookup-Optimierung
-5. Eventkonsolidierung
+1. Datenmodell-Trennung
+2. Dirty-Tracking/Save
+3. Lookup-Optimierung
+4. Eventkonsolidierung
 
 ---
 

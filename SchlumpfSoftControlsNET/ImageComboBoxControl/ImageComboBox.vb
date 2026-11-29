@@ -24,6 +24,9 @@ Namespace ImageComboBoxControl
 
         Private _items As ImageComboBoxCollection(Of ImageComboBoxItem)
 
+        ''' <summary>Merkt die von diesem Control zuletzt an Elements gebundene Basissammlung.</summary>
+        Private _boundItems As ComboBox.ObjectCollection
+
         ''' <summary>
         ''' Ruft die Elemente der ComboBox ab.
         ''' </summary>
@@ -98,12 +101,22 @@ Namespace ImageComboBoxControl
 
             If Me._items Is Nothing Then
                 Me._items = New ImageComboBoxCollection(Of ImageComboBoxItem)()
+                Me._items.ValidateBinding = AddressOf Me.ValidateItemsBinding
                 AddHandler Me._items.UpdateItems, AddressOf Me.UpdateItems
             End If
 
             ' Die Basis-Items werden bei jeder Initialisierung neu zugewiesen, damit Designer und Laufzeit synchron bleiben.
-            Me._items.ItemsBase = MyBase.Items
+            Me._boundItems = MyBase.Items
+            Me._items.ItemsBase = Me._boundItems
 
+        End Sub
+
+        ''' <summary>Erkennt den Austausch der Control-Sammlung sowie nicht unterstützte Betriebsarten.</summary>
+        Private Sub ValidateItemsBinding()
+            If Me._items.ItemsBase Is Me._boundItems AndAlso
+                (Me.Sorted OrElse Me.DataSource IsNot Nothing OrElse Me._boundItems IsNot MyBase.Items) Then
+                Throw New InvalidOperationException("Sortierung, Datenbindung oder ein Austausch der Basissammlung werden nicht unterstützt.")
+            End If
         End Sub
 
         ''' <summary>

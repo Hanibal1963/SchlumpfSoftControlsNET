@@ -29,6 +29,9 @@ Namespace ImageComboBoxControl
         ''' <summary>Prüft bei einem Control die weiterhin gültige Zuordnung seiner Basissammlung.</summary>
         Friend Property ValidateBinding As Action
 
+        ''' <summary>Informiert das Control unmittelbar über erfolgreiche Sammlungsänderungen, auch innerhalb von BeginUpdate.</summary>
+        Friend Property CollectionChanged As Action
+
         ''' <summary>Verhindert Änderungen während Synchronisierung und Benachrichtigung.</summary>
         Private _synchronizing As Boolean
 
@@ -327,6 +330,7 @@ Namespace ImageComboBoxControl
                             Throw New InvalidOperationException("ItemsBase hat die Änderung nicht in der erwarteten Reihenfolge übernommen.")
                         End If
                     End If
+                    Me.CollectionChanged?.Invoke()
                     If Me._updateDepth > 0 Then
                         Me._updatePending = True
                     Else

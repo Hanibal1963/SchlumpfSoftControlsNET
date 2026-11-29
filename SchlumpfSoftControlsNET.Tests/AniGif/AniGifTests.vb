@@ -2800,7 +2800,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         <STATestMethod>
         Public Sub PartialFrameInvalidation_ExposedBitmapForcesFullUntilReplacement()
             Dim root As String = FindSolutionRoot(AppContext.BaseDirectory)
-            Dim gifPath As String = Path.Combine(root, "SchlumpfsoftControlsNETDemo", "Resources", "AniGif_Anim108.gif")
+            Dim gifPath As String = Path.Combine(root, "SchlumpfsoftControlsNET.Demo", "Resources", "AniGif_Anim108.gif")
             Using source As New Bitmap(gifPath)
                 Using control As New FrameInvalidationProbe()
                     control.ClientSize = New Size(160, 120)
@@ -3403,7 +3403,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         Public Sub PartialFrameInvalidation_VariedSizesAndZoomsPreservePixels(fileName As String, width As Int32, height As Int32,
             mode As ImageSizeMode, zoom As Int32, x As Int32, y As Int32, updateWidth As Int32, updateHeight As Int32)
             Dim root As String = FindSolutionRoot(AppContext.BaseDirectory)
-            Dim gifPath As String = Path.Combine(root, "SchlumpfsoftControlsNETDemo", "Resources", fileName)
+            Dim gifPath As String = Path.Combine(root, "SchlumpfsoftControlsNET.Demo", "Resources", fileName)
             Using source As New Bitmap(gifPath)
                 For Each quality As GifScalingQualityPreset In New GifScalingQualityPreset() {GifScalingQualityPreset.Photo, GifScalingQualityPreset.PixelArt}
                     AssertFrameSequenceMatchesFull(source, New Size(width, height), mode, CDec(zoom), quality, False,

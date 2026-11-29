@@ -36,7 +36,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                 Dim unused2 = control.Elements.Add(second)
                 control.Dispose()
                 control.Dispose()
-                Assert.ThrowsExactly(Of ArgumentException)(Sub() GetImageWidth(image))
+                Dim unusedException = Assert.ThrowsExactly(Of ArgumentException)(Sub() GetImageWidth(image))
             End Using
         End Sub
 
@@ -53,7 +53,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                 End Using
                 Assert.AreEqual(3, oldImage.Width)
                 Assert.AreEqual(7, removedImage.Width)
-                Assert.ThrowsExactly(Of ArgumentException)(Sub() GetImageWidth(newImage))
+                Dim unusedException = Assert.ThrowsExactly(Of ArgumentException)(Sub() GetImageWidth(newImage))
             End Using
         End Sub
 

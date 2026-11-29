@@ -44,7 +44,10 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
         Public Sub SortedBase_ChangeIsRejected()
             Using control As New ImageComboBox(), first As New ImageComboBoxItem("B")
                 control.Sorted = True
-                Assert.ThrowsExactly(Of InvalidOperationException)(Sub() control.Elements.Add(first))
+                Dim unusedException = Assert.ThrowsExactly(Of InvalidOperationException)(
+                    Sub()
+                        Dim unusedIndex = control.Elements.Add(first)
+                    End Sub)
                 Assert.HasCount(0, control.Elements)
                 Assert.HasCount(0, DirectCast(control, ComboBox).Items)
             End Using
@@ -56,7 +59,10 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
             Using control As New ImageComboBox(), first As New ImageComboBoxItem("A"), second As New ImageComboBoxItem("B")
                 Dim unused = control.Elements.Add(first)
                 DirectCast(control, ComboBox).Items.Clear()
-                Assert.ThrowsExactly(Of InvalidOperationException)(Sub() control.Elements.Add(second))
+                Dim unusedException = Assert.ThrowsExactly(Of InvalidOperationException)(
+                    Sub()
+                        Dim unusedIndex = control.Elements.Add(second)
+                    End Sub)
                 Assert.HasCount(1, control.Elements)
             End Using
         End Sub
@@ -68,7 +74,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                 control.Elements.BeginUpdate()
                 Dim unused = control.Elements.Add(item)
                 AddHandler control.Elements.UpdateItems, Sub(sender, e) Throw New InvalidOperationException("Test")
-                Assert.ThrowsExactly(Of InvalidOperationException)(Sub() control.Elements.EndUpdate())
+                Dim unusedException = Assert.ThrowsExactly(Of InvalidOperationException)(Sub() control.Elements.EndUpdate())
                 Assert.AreSame(item, control.Elements(0))
                 Assert.AreSame(item, DirectCast(control, ComboBox).Items(0))
             End Using
@@ -83,9 +89,15 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                                                              control.DataSource = New String() {"Extern"}
                                                              Throw New InvalidOperationException("Handlerfehler")
                                                          End Sub
-                Dim failure As AggregateException = Assert.ThrowsExactly(Of AggregateException)(Sub() control.Elements.Add(second))
+                Dim failure As AggregateException = Assert.ThrowsExactly(Of AggregateException)(
+                    Sub()
+                        Dim unusedIndex = control.Elements.Add(second)
+                    End Sub)
                 Assert.HasCount(2, failure.InnerExceptions)
-                Assert.ThrowsExactly(Of InvalidOperationException)(Sub() control.Elements.Add(second))
+                Dim unusedException = Assert.ThrowsExactly(Of InvalidOperationException)(
+                    Sub()
+                        Dim unusedIndex = control.Elements.Add(second)
+                    End Sub)
             End Using
         End Sub
 
@@ -95,7 +107,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
             Using control As New ImageComboBox(), item As New ImageComboBoxItem("A")
                 Dim unused = control.Elements.Add(item)
                 AddHandler control.Elements.UpdateItems, Sub(sender, e) Throw New InvalidOperationException("Test")
-                Assert.ThrowsExactly(Of InvalidOperationException)(Sub() control.Elements.Clear())
+                Dim unusedException = Assert.ThrowsExactly(Of InvalidOperationException)(Sub() control.Elements.Clear())
                 Assert.AreSame(item, control.Elements(0))
                 Assert.AreSame(item, DirectCast(control, ComboBox).Items(0))
             End Using
@@ -109,14 +121,14 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                 AddHandler control.Elements.UpdateItems, Sub(sender, e) events += 1
                 control.Elements.BeginUpdate()
                 control.Elements.BeginUpdate()
-                Dim unused = control.Elements.Add(first)
+                Dim unusedIndex = control.Elements.Add(first)
                 Dim unused2 = control.Elements.Add(second)
                 control.Elements.EndUpdate()
                 Assert.AreEqual(0, events)
                 control.Elements.EndUpdate()
                 Assert.AreEqual(1, events)
                 Assert.HasCount(2, DirectCast(control, ComboBox).Items)
-                Assert.ThrowsExactly(Of InvalidOperationException)(Sub() control.Elements.EndUpdate())
+                Dim unusedException = Assert.ThrowsExactly(Of InvalidOperationException)(Sub() control.Elements.EndUpdate())
             End Using
         End Sub
 
@@ -127,7 +139,10 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                 AddHandler control.Elements.UpdateItems, Sub(sender, e)
                                                              Dim unused = control.Elements.Add(second)
                                                          End Sub
-                Assert.ThrowsExactly(Of InvalidOperationException)(Sub() control.Elements.Add(first))
+                Dim unusedException = Assert.ThrowsExactly(Of InvalidOperationException)(
+                    Sub()
+                        Dim unused = control.Elements.Add(first)
+                    End Sub)
                 Assert.HasCount(0, control.Elements)
                 Assert.HasCount(0, DirectCast(control, ComboBox).Items)
             End Using
@@ -138,7 +153,10 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
         Public Sub NonGenericList_InvalidTypeIsRejected()
             Using control As New ImageComboBox()
                 Dim list As IList = DirectCast(control.Elements, IList)
-                Assert.ThrowsExactly(Of ArgumentException)(Sub() list.Add("ungueltig"))
+                Dim unusedException = Assert.ThrowsExactly(Of ArgumentException)(
+                    Sub()
+                        Dim unusedIndex = list.Add("ungueltig")
+                    End Sub)
                 Assert.HasCount(0, control.Elements)
                 Assert.HasCount(0, DirectCast(control, ComboBox).Items)
             End Using
@@ -150,7 +168,10 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
             Using control As New ImageComboBox(), item As New ImageComboBoxItem("A")
                 Dim list As IList = DirectCast(control.Elements, IList)
                 AddHandler control.Elements.UpdateItems, Sub(sender, e) Throw New InvalidOperationException("Test")
-                Assert.ThrowsExactly(Of InvalidOperationException)(Sub() list.Add(item))
+                Dim unusedException = Assert.ThrowsExactly(Of InvalidOperationException)(
+                    Sub()
+                        Dim unusedIndex = list.Add(item)
+                    End Sub)
                 Assert.HasCount(0, control.Elements)
                 Assert.HasCount(0, DirectCast(control, ComboBox).Items)
             End Using

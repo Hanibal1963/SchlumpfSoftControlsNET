@@ -60,6 +60,8 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 - `ImageComboBoxCollectionEditor`: Keine öffentlichen oder geschützten Eigenschaften dokumentiert.
 
+- `ImageComboBoxCollection.ItemsBase` kann auch auf `Nothing` gesetzt werden. Bei Zuweisung einer Sammlung wird diese aus `Elements` aufgebaut; bei einem Fehler wird ihre Wiederherstellung versucht. Schlagen Änderung und Wiederherstellung fehl, enthält eine `AggregateException` beide Fehler.
+
 ---
 
 ## 4. Funktionen
@@ -86,6 +88,10 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 - `ImageComboBoxCollection.CopyTo(array() As ImageComboBoxItem, arrayIndex As Integer)`: Kopiert die Elemente ab dem angegebenen Arrayindex.
 
+- `ImageComboBoxCollection.BeginUpdate()`: Beginnt einen verschachtelbaren Abschnitt, in dem Änderungen unmittelbar erfolgen, aber `UpdateItems` gebündelt wird.
+
+- `ImageComboBoxCollection.EndUpdate()`: Beendet einen solchen Abschnitt. Beim äußersten Abschluss wird nach mindestens einer Änderung ein Ereignis ausgelöst. Ohne passendes `BeginUpdate` wird `InvalidOperationException` ausgelöst. Ein Handlerfehler beim Abschluss setzt die Änderungen nicht zurück; Stapelupdates sind keine Transaktionen.
+
 - `ImageComboBoxCollectionEditor.CreateCollectionItemType() As Type` (geschützt): Gibt den Typ der bearbeitbaren Sammlungselemente zurück.
 
 - `ImageComboBoxCollectionEditor.CreateNewItemTypes() As Type()` (geschützt): Gibt die im Collection-Editor zulässigen neuen Elementtypen zurück.
@@ -107,6 +113,10 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 - Die Dokumentation fasst mehrere öffentliche Typen (`ImageComboBox`, `ImageComboBoxItem`, `ImageComboBoxCollection`, `ImageComboBoxCollectionEditor`) in einer Datei zusammen.
 
 - Die Eintragshöhe richtet sich nach `ItemHeight`, das standardmäßig von der Schrift abhängt und auch ausdrücklich gesetzt werden kann. Bilder werden darin quadratisch skaliert; ihre Originalgröße verändert die Höhe nicht. Bei begrenztem Platz wird Text einzeilig mit Auslassungspunkten dargestellt. Bei `RightToLeft.Yes` steht das Bild rechts; die Textfarbe folgt dem Zeichenereignis, einschließlich ausgewählter Einträge.
+
+- Änderungen an `Elements` beziehungsweise am verdeckten `Items` werden auch über `IList` mit der gebundenen Basissammlung synchronisiert. `Nothing` und Elemente eines falschen Typs werden abgewiesen. Direkte Änderungen an den geerbten `ComboBox.Items` sind nicht unterstützt; erkannte Abweichungen werden bei der nächsten Änderung gemeldet. Sortierung und Datenbindung des Controls sind für diese Synchronisierung nicht unterstützt. Der Austausch der WinForms-Basissammlung wird erkannt; für die Wiederherstellung muss eine passende Basissammlung erneut zugewiesen werden.
+
+- Während einer Synchronisierung oder Benachrichtigung sind erneute Sammlungsänderungen nicht zulässig. Bei Einzeländerungen wird nach einem Fehler einschließlich eines `UpdateItems`-Handlerfehlers die Wiederherstellung versucht. Falls auch sie fehlschlägt, meldet `AggregateException` beide Fehler und weitere Änderungen werden bis zur erneuten Zuweisung von `ItemsBase` abgewiesen. Externe Nebenwirkungen von Handlern können nicht zurückgesetzt werden.
 
 ---
 
@@ -144,13 +154,7 @@ Messung und Darstellung verwenden dasselbe einzeilige Textformat. Die bestehende
 
 ### 7.4. Collectionsynchronisation härten
 
-**Status:** &#x1F4A1; offen.
-
-**Umsetzung:**
-
-- `Elements` und `Items` bidirektional konsistent halten.
-
-- Bei Batch-Änderungen Update-Events bündeln.
+**Status:** &#x2705; Umgesetzt.
 
 **Nutzen:** Verhindert Inkonsistenzen im Designer und zur Laufzeit.
 

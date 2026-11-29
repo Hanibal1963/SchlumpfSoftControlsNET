@@ -75,14 +75,14 @@ Namespace ImageComboBoxControl
             End Function
 
             ''' <summary>Liefert den identitätsbasierten Hashcode eines Bildes.</summary>
-            Public Overloads Function GetHashCode(image As Image) As Integer Implements IEqualityComparer(Of Image).GetHashCode
+            Public Overloads Function GetHashCode(image As Image) As Int32 Implements IEqualityComparer(Of Image).GetHashCode
                 Return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(image)
             End Function
         End Class
 
         ''' <summary>Begrenzt die Anzahl und den ungefähren Pixeldatenbedarf eigener Vorschaubilder.</summary>
-        Private Const MaxCacheEntries As Integer = 64
-        Private Const MaxCacheBytes As Long = 8L * 1024L * 1024L
+        Private Const MaxCacheEntries As Int32 = 64
+        Private Const MaxCacheBytes As Int64 = 8L * 1024L * 1024L
 
         ''' <summary>Speichert ausschließlich vom Control erzeugte Vorschaubilder.</summary>
         Private ReadOnly _imageCache As New List(Of CacheEntry)()
@@ -91,10 +91,10 @@ Namespace ImageComboBoxControl
         ''' <summary>Hält während eines verschachtelten Zeichenvorgangs freizugebende Bilder zurück.</summary>
         Private ReadOnly _pendingDisposal As New List(Of Bitmap)()
         ''' <summary>Erfasst aktive Zeichenvorgänge und die aktuelle Cachegeneration.</summary>
-        Private _drawingCacheDepth As Integer
-        Private _cacheGeneration As Integer
+        Private _drawingCacheDepth As Int32
+        Private _cacheGeneration As Int32
         ''' <summary>Erfasst den ungefähren Speicherbedarf der aktiven Pixeldaten.</summary>
-        Private _cacheBytes As Long
+        Private _cacheBytes As Int64
         ''' <summary>Speichert die opt-in Einstellung für Vorschaubilder.</summary>
         Private _imageCacheEnabled As Boolean
         ''' <summary>Speichert die opt-in Einstellung für fehlende Bilder.</summary>
@@ -107,7 +107,7 @@ Namespace ImageComboBoxControl
             ''' <summary>Vom Control erzeugtes und verwaltetes Vorschaubild.</summary>
             Public Preview As Bitmap
             ''' <summary>Kantenlänge der quadratischen Vorschau in Pixeln.</summary>
-            Public Size As Integer
+            Public Size As Int32
             ''' <summary>Horizontale DPI des ursprünglichen Graphics-Objekts.</summary>
             Public DpiX As Single
             ''' <summary>Vertikale DPI des ursprünglichen Graphics-Objekts.</summary>
@@ -160,7 +160,7 @@ Namespace ImageComboBoxControl
 
         ''' <summary>Entfernt Beobachter und gibt eigene Bilder sofort oder nach dem aktuellen Zeichenvorgang frei.</summary>
         Private Sub ReleaseImageCache()
-            Me._cacheGeneration = If(Me._cacheGeneration = Integer.MaxValue, 0, Me._cacheGeneration + 1)
+            Me._cacheGeneration = If(Me._cacheGeneration = Int32.MaxValue, 0, Me._cacheGeneration + 1)
             For Each item As ImageComboBoxItem In Me._observedItems
                 RemoveHandler item.ImageChanged, AddressOf Me.ItemImageChanged
             Next
@@ -268,9 +268,10 @@ Namespace ImageComboBoxControl
         Private Sub InitializeItemsCollection()
 
             If Me._items Is Nothing Then
-                Me._items = New ImageComboBoxCollection(Of ImageComboBoxItem)()
-                Me._items.ValidateBinding = AddressOf Me.ValidateItemsBinding
-                Me._items.CollectionChanged = AddressOf Me.ItemsCollectionChanged
+                Me._items = New ImageComboBoxCollection(Of ImageComboBoxItem) With {
+                    .ValidateBinding = AddressOf Me.ValidateItemsBinding,
+                    .CollectionChanged = AddressOf Me.ItemsCollectionChanged
+                }
                 AddHandler Me._items.UpdateItems, AddressOf Me.UpdateItems
             End If
 
@@ -427,7 +428,7 @@ Namespace ImageComboBoxControl
                     End If
                 Next
                 If entry Is Nothing Then
-                    Dim generation As Integer = Me._cacheGeneration
+                    Dim generation As Int32 = Me._cacheGeneration
                     Dim preview As Bitmap = Nothing
                     Try
                         preview = New Bitmap(bounds.Width, bounds.Height, PixelFormat.Format32bppPArgb)
@@ -444,7 +445,7 @@ Namespace ImageComboBoxControl
                             graphics.DrawImage(source, bounds.X, bounds.Y, bounds.Width, bounds.Height)
                             Return
                         End If
-                        Dim bytes As Long = CLng(bounds.Width) * bounds.Height * 4
+                        Dim bytes As Int64 = CLng(bounds.Width) * bounds.Height * 4
                         While Me._imageCache.Count >= MaxCacheEntries OrElse Me._cacheBytes + bytes > MaxCacheBytes
                             Dim oldest As CacheEntry = Me._imageCache(0)
                             Me._imageCache.RemoveAt(0)
@@ -478,8 +479,8 @@ Namespace ImageComboBoxControl
 
         ''' <summary>Zeichnet einen neutralen Rahmen innerhalb des für ein fehlendes Bild reservierten Bereichs.</summary>
         Private Shared Sub DrawMissingImagePlaceholder(graphics As Graphics, bounds As Rectangle)
-            Dim inset As Integer = Math.Max(1, bounds.Width \ 5)
-            Dim size As Integer = bounds.Width - 2 * inset
+            Dim inset As Int32 = Math.Max(1, bounds.Width \ 5)
+            Dim size As Int32 = bounds.Width - (2 * inset)
             If size <= 0 Then Return
             Using pen As New Pen(SystemColors.GrayText)
                 graphics.DrawRectangle(pen, bounds.X + inset, bounds.Y + inset, size - 1, size - 1)

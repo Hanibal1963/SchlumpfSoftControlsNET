@@ -38,7 +38,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                 Dim unused2 = control.Elements.Add(second)
                 Dim unused3 = control.Elements.Add(third)
                 control.SelectedIndex = 1
-                Dim changes As Integer = 0
+                Dim changes As Int32 = 0
                 AddHandler control.SelectedIndexChanged, Sub(sender, e) changes += 1
                 Dim handle As IntPtr = control.Handle
                 Dim ignored = SendMessage(handle, &H100, New IntPtr(CInt(Keys.End)), IntPtr.Zero)
@@ -51,7 +51,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
 
         ''' <summary>Sendet eine native Nachricht unmittelbar an das Test-Control.</summary>
         <DllImport("user32.dll", CharSet:=CharSet.Auto)>
-        Private Shared Function SendMessage(handle As IntPtr, message As Integer, wParam As IntPtr, lParam As IntPtr) As IntPtr
+        Private Shared Function SendMessage(handle As IntPtr, message As Int32, wParam As IntPtr, lParam As IntPtr) As IntPtr
         End Function
     End Class
 End Namespace

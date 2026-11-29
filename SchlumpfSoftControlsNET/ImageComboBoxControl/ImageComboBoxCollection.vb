@@ -42,7 +42,7 @@ Namespace ImageComboBoxControl
         Private _beforeChange As Object()
 
         ''' <summary>Erfasst verschachtelte Abschnitte mit gebündelter Benachrichtigung.</summary>
-        Private _updateDepth As Integer
+        Private _updateDepth As Int32
 
         ''' <summary>Merkt eine Änderung bis zum Ende des äußersten Abschnitts.</summary>
         Private _updatePending As Boolean
@@ -80,8 +80,8 @@ Namespace ImageComboBoxControl
         ''' <summary>Erhöht den Verschachtelungszähler mit Überlaufprüfung.</summary>
         ''' <param name="value">Bisherige Tiefe.</param>
         ''' <returns>Erhöhte Tiefe.</returns>
-        Private Shared Function CheckedIncrement(value As Integer) As Integer
-            If value = Integer.MaxValue Then Throw New InvalidOperationException("Zu viele verschachtelte Aktualisierungen.")
+        Private Shared Function CheckedIncrement(value As Int32) As Int32
+            If value = Int32.MaxValue Then Throw New InvalidOperationException("Zu viele verschachtelte Aktualisierungen.")
             Return value + 1
         End Function
 
@@ -236,7 +236,7 @@ Namespace ImageComboBoxControl
         Protected Overrides Sub OnValidate(value As Object)
             Me.EnsureConsistent()
             MyBase.OnValidate(value)
-            If Not TypeOf value Is TComboBoxItem Then
+            If TypeOf value IsNot TComboBoxItem Then
                 Throw New ArgumentException("Das Element hat einen ungültigen Typ.", NameOf(value))
             End If
         End Sub
@@ -244,14 +244,14 @@ Namespace ImageComboBoxControl
         ''' <summary>Merkt den Zustand vor dem Einfügen.</summary>
         ''' <param name="index">Einfügeposition.</param>
         ''' <param name="value">Einzufügendes Element.</param>
-        Protected Overrides Sub OnInsert(index As Integer, value As Object)
+        Protected Overrides Sub OnInsert(index As Int32, value As Object)
             Me.PrepareChange()
         End Sub
 
         ''' <summary>Synchronisiert ein eingefügtes Element.</summary>
         ''' <param name="index">Einfügeposition.</param>
         ''' <param name="value">Eingefügtes Element.</param>
-        Protected Overrides Sub OnInsertComplete(index As Integer, value As Object)
+        Protected Overrides Sub OnInsertComplete(index As Int32, value As Object)
             Me.CompleteChange(Sub() Me._itemsBase.Insert(index, value), False)
         End Sub
 
@@ -259,7 +259,7 @@ Namespace ImageComboBoxControl
         ''' <param name="index">Position des Elements.</param>
         ''' <param name="oldValue">Bisheriges Element.</param>
         ''' <param name="newValue">Neues Element.</param>
-        Protected Overrides Sub OnSet(index As Integer, oldValue As Object, newValue As Object)
+        Protected Overrides Sub OnSet(index As Int32, oldValue As Object, newValue As Object)
             Me.PrepareChange()
         End Sub
 
@@ -267,21 +267,21 @@ Namespace ImageComboBoxControl
         ''' <param name="index">Position des Elements.</param>
         ''' <param name="oldValue">Bisheriges Element.</param>
         ''' <param name="newValue">Neues Element.</param>
-        Protected Overrides Sub OnSetComplete(index As Integer, oldValue As Object, newValue As Object)
+        Protected Overrides Sub OnSetComplete(index As Int32, oldValue As Object, newValue As Object)
             Me.CompleteChange(Sub() Me._itemsBase(index) = newValue, False)
         End Sub
 
         ''' <summary>Merkt den Zustand vor dem Entfernen.</summary>
         ''' <param name="index">Position des Elements.</param>
         ''' <param name="value">Zu entfernendes Element.</param>
-        Protected Overrides Sub OnRemove(index As Integer, value As Object)
+        Protected Overrides Sub OnRemove(index As Int32, value As Object)
             Me.PrepareChange()
         End Sub
 
         ''' <summary>Synchronisiert ein entferntes Element.</summary>
         ''' <param name="index">Position des Elements.</param>
         ''' <param name="value">Entferntes Element.</param>
-        Protected Overrides Sub OnRemoveComplete(index As Integer, value As Object)
+        Protected Overrides Sub OnRemoveComplete(index As Int32, value As Object)
             Me.CompleteChange(Sub() Me._itemsBase.RemoveAt(index), False)
         End Sub
 
@@ -386,7 +386,7 @@ Namespace ImageComboBoxControl
         ''' <returns>True bei identischem Inhalt und identischer Reihenfolge.</returns>
         Private Shared Function Matches(items As ComboBox.ObjectCollection, expected As Object()) As Boolean
             If items.Count <> expected.Length Then Return False
-            For index As Integer = 0 To expected.Length - 1
+            For index As Int32 = 0 To expected.Length - 1
                 If items(index) IsNot expected(index) Then Return False
             Next
             Return True
@@ -399,7 +399,7 @@ Namespace ImageComboBoxControl
             If Matches(items, expected) Then Return
             items.Clear()
             For Each item As Object In expected
-                Dim unused As Integer = items.Add(item)
+                Dim unused As Int32 = items.Add(item)
             Next
             If Not Matches(items, expected) Then
                 Throw New InvalidOperationException("ItemsBase konnte nicht in der erwarteten Reihenfolge wiederhergestellt werden.")

@@ -110,7 +110,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
         End Sub
 
         ''' <summary>Zeichnet einen Eintrag und liest die Farbe in der Bildmitte.</summary>
-        Private Shared Function DrawCenter(control As TestImageComboBox, Optional dpi As Single = 96) As Integer
+        Private Shared Function DrawCenter(control As TestImageComboBox, Optional dpi As Single = 96) As Int32
             Using canvas As New Bitmap(100, 30)
                 canvas.SetResolution(dpi, dpi)
                 Using graphics As Graphics = Graphics.FromImage(canvas)

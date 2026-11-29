@@ -23,6 +23,7 @@ Das Set beinhaltet die folgenden Controls:
 ## 2. Ereignisse
 
 - `IniFile.FileContentChanged`: Wird ausgelöst, wenn sich der Dateiinhalt geändert hat.
+- `IniFile.StructureChanged(sender, e As IniStructureChangedEventArgs)`: Meldet hinzugefügte, umbenannte oder gelöschte Abschnitte und Einträge nach `FileContentChanged`; Einzelheiten zur Reihenfolge und zu Fehlerfällen stehen in Abschnitt 6.
 - `IniFile.SectionNameExist`: Wird ausgelöst, wenn ein Abschnittsname bereits vorhanden ist.
 - `IniFile.EntryNameExist`: Wird ausgelöst, wenn ein Eintragsname bereits vorhanden ist.
 - `CommentEdit.CommentChanged`: Wird ausgelöst, wenn der bearbeitete Kommentar übernommen wurde.
@@ -110,6 +111,9 @@ Das Set beinhaltet die folgenden Controls:
 ## 5. Hilfstypen/Strukturen
 
 - `IniFile`: Kernkomponente für Laden, Speichern und Bearbeiten von INI-Dateien.
+- `IniStructureChangedEventArgs`: Unveränderliche Ereignisdaten mit `Action`, `ElementType`, `SectionName`, `OldName` und `NewName`. Die Komponente erzeugt die Ereignisdaten; es gibt keinen öffentlichen Konstruktor. Bei Abschnittsänderungen ist `SectionName` `Nothing`, beim Hinzufügen `OldName` und beim Löschen `NewName`.
+- `IniStructureChangeAction`: `Added`, `Renamed` oder `Deleted`.
+- `IniStructureElementType`: `Section` oder `Entry`.
 - `ContentView`: Anzeige-Control für den aktuellen INI-Inhalt.
 - `CommentEdit`: Editor-Control für Datei- und Abschnittskommentare.
 - `ListEdit`: Editor-Control für Abschnitte und Einträge.
@@ -135,6 +139,8 @@ Das Set beinhaltet die folgenden Controls:
 - Die Änderungsmarkierungen erfassen betroffene Namen, nicht den Vergleich mit früheren Werten: Auch das erneute Setzen desselben Werts markiert den Eintrag. Einträge markieren auch ihren Abschnitt; Änderungen am Abschnittskommentar markieren nur den Abschnitt. Beim Umbenennen sind alte und neue Namen, beim Löschen auch die betroffenen Eintragsnamen markiert. `CreateNewFile` markiert alle erzeugten Abschnitte und Einträge; erfolgreiches Laden oder Speichern setzt die Markierungen zurück. Ein fehlgeschlagenes Speichern erhält sie. Änderungen am Dateikommentar betreffen keinen Abschnitt. Direktes Verändern des von `GetFileContent()` gelieferten Arrays wird nicht verfolgt.
 
 - `AutoSave` bleibt unmittelbar und synchron. Gespeichert wird über eine neue temporäre Datei im Zielverzeichnis und anschließendes Ersetzen eines vorhandenen Ziels beziehungsweise Umbenennen für ein neues Ziel. Das erfordert ein Dateisystem, das diese Operationen unterstützt; Fehler werden weitergegeben. Der atomische Dateiaustausch garantiert keine dauerhafte Speicherung bei Stromausfall und kann gegenüber direktem Überschreiben andere Anforderungen an Verzeichnisrechte und Dateifreigaben haben.
+
+- Für erfolgreiche Add-, Rename- und Delete-Aufrufe wird nach dem bisherigen `FileContentChanged` synchron `StructureChanged` ausgelöst. Bei `AutoSave` erfolgt das nach erfolgreichem Speichern. Konflikte und Löschungen nicht vorhandener Elemente erzeugen kein `StructureChanged`; die bisherigen Konflikt- und Inhaltsereignisse bleiben unverändert. Laden, Speichern und Wert- oder Kommentaränderungen erzeugen kein Strukturereignis. Ausnahmen beim Speichern oder in einem vorherigen Handler verhindern das spätere Strukturereignis; Handlerausnahmen werden weitergegeben und vorgenommene Änderungen nicht zurückgerollt. Verschachtelte Änderungen in Handlern können die Ereignisfolge verschachteln. `ListEdit`-Ereignisse melden weiterhin Benutzeranfragen und nicht notwendigerweise durchgeführte Änderungen.
 
 ---
 
@@ -178,13 +184,9 @@ Abschnitts- und Eintragsänderungen werden bis zum erfolgreichen Laden oder Spei
 
 ### 7.5. Eventmodell konsolidieren
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Einheitliche Events für Add/Rename/Delete mit gemeinsamen EventArgs.
-
-- Reihenfolge und Garantien der Events dokumentieren.
+`IniFile.StructureChanged` verwendet gemeinsame Ereignisdaten für Add-, Rename- und Delete-Operationen an Abschnitten und Einträgen. Bestehende Ereignisse bleiben erhalten; Reihenfolge und Fehlerfälle stehen in Abschnitt 6.
 
 **Nutzen:** Einfachere Anbindung im Host-Code.
 
@@ -192,13 +194,9 @@ Abschnitts- und Eintragsänderungen werden bis zum erfolgreichen Laden oder Spei
 
 ### 7.6. Performance bei großen Dateien
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Interne Lookup-Strukturen für Sections/Entries (Dictionary) ergänzen.
-
-- `Get*`-Methoden ohne wiederholtes lineares Scannen umsetzen.
+Abschnitte, Einträge und Abschnittskommentare werden bereits in Dictionaries verwaltet. Die gezielte Abfrage verwendet Dictionary-Zugriffe; die Auflistungs- und Kommentarabfragen kopieren weiterhin die zurückgegebenen Elemente. Eine zusätzliche Lookup-Struktur ist dafür nicht erforderlich. Ein messbarer Geschwindigkeitsgewinn gegenüber einer früheren Implementierung wurde nicht nachgewiesen.
 
 **Nutzen:** Spürbar schneller bei großen INI-Dateien.
 
@@ -206,8 +204,7 @@ Abschnitts- und Eintragsänderungen werden bis zum erfolgreichen Laden oder Spei
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Lookup-Optimierung
-2. Eventkonsolidierung
+Keine offenen Optimierungspunkte.
 
 ---
 

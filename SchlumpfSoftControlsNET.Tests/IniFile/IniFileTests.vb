@@ -24,6 +24,102 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
             Dim unused = Directory.CreateDirectory(Me._tempDirectory)
         End Sub
 
+        ''' <summary>Prüft, dass AutoSave vor dem Strukturereignis abgeschlossen ist und Handlerfehler durchgereicht werden.</summary>
+        <TestMethod>
+        Public Sub StructureChanged_AutoSaveCompletesBeforeEventAndHandlerErrorPropagates()
+            Dim filePath As String = Path.Combine(Me._tempDirectory, "structure.ini")
+            Using ini As New IniFile()
+                ini.CreateNewFile()
+                ini.SaveFileAs(filePath)
+                ini.AutoSave = True
+                Dim handler As IniFile.StructureChangedEventHandler = Sub(sender, e)
+                                                                          Assert.IsTrue(ini.FileSaved)
+                                                                          Assert.IsFalse(ini.IsSectionDirty("Saved"))
+                                                                          StringAssert.Contains(File.ReadAllText(filePath), "[Saved]")
+                                                                          Throw New InvalidOperationException("structure handler")
+                                                                      End Sub
+                AddHandler ini.StructureChanged, handler
+                Dim unused = Assert.ThrowsExactly(Of InvalidOperationException)(Sub() ini.AddSection("Saved"))
+                Assert.Contains("Saved", ini.GetSectionNames())
+                Assert.IsTrue(ini.FileSaved)
+                RemoveHandler ini.StructureChanged, handler
+            End Using
+        End Sub
+
+        ''' <summary>Prüft Reihenfolge und Nutzdaten aller sechs Strukturänderungen.</summary>
+        <TestMethod>
+        Public Sub StructureChanged_ReportsSectionAndEntryChangesAfterContentChanged()
+            Using ini As New IniFile()
+                ini.CreateNewFile()
+                Dim order As New List(Of String)
+                Dim changes As New List(Of IniStructureChangedEventArgs)
+                AddHandler ini.FileContentChanged, Sub(sender, e) order.Add("content")
+                AddHandler ini.StructureChanged, Sub(sender, e)
+                                                     Assert.AreSame(ini, sender)
+                                                     order.Add("structure")
+                                                     changes.Add(e)
+                                                 End Sub
+
+                ini.AddSection("S")
+                ini.AddEntry("S", "A")
+                ini.RenameEntry("S", "A", "B")
+                ini.DeleteEntry("S", "B")
+                ini.RenameSection("S", "T")
+                ini.DeleteSection("T")
+
+                Assert.HasCount(12, order)
+                For index As Int32 = 0 To 10 Step 2
+                    Assert.AreEqual("content", order(index))
+                    Assert.AreEqual("structure", order(index + 1))
+                Next
+                Assert.HasCount(6, changes)
+                AssertStructureChange(changes(0), IniStructureChangeAction.Added, IniStructureElementType.Section, Nothing, Nothing, "S")
+                AssertStructureChange(changes(1), IniStructureChangeAction.Added, IniStructureElementType.Entry, "S", Nothing, "A")
+                AssertStructureChange(changes(2), IniStructureChangeAction.Renamed, IniStructureElementType.Entry, "S", "A", "B")
+                AssertStructureChange(changes(3), IniStructureChangeAction.Deleted, IniStructureElementType.Entry, "S", "B", Nothing)
+                AssertStructureChange(changes(4), IniStructureChangeAction.Renamed, IniStructureElementType.Section, Nothing, "S", "T")
+                AssertStructureChange(changes(5), IniStructureChangeAction.Deleted, IniStructureElementType.Section, Nothing, "T", Nothing)
+            End Using
+        End Sub
+
+        ''' <summary>Vergleicht sämtliche öffentlichen Felder eines Strukturereignisses.</summary>
+        Private Shared Sub AssertStructureChange(actual As IniStructureChangedEventArgs, action As IniStructureChangeAction, elementType As IniStructureElementType, section As String, oldName As String, newName As String)
+            Assert.AreEqual(action, actual.Action)
+            Assert.AreEqual(elementType, actual.ElementType)
+            Assert.AreEqual(section, actual.SectionName)
+            Assert.AreEqual(oldName, actual.OldName)
+            Assert.AreEqual(newName, actual.NewName)
+        End Sub
+
+        ''' <summary>Prüft, dass Konflikte, leere Löschungen und Fehler kein Strukturereignis auslösen.</summary>
+        <TestMethod>
+        Public Sub StructureChanged_ExcludesConflictsNoOpsAndFailedNotifications()
+            Using ini As New IniFile()
+                ini.CreateNewFile()
+                Dim count As Int32 = 0
+                AddHandler ini.StructureChanged, Sub(sender, e) count += 1
+                ini.AddSection("Allgemein")
+                ini.AddEntry("Allgemein", "AppName")
+                ini.DeleteEntry("Allgemein", "Missing")
+                ini.DeleteSection("Missing")
+                Assert.AreEqual(0, count)
+
+                Dim handler As IniFile.FileContentChangedEventHandler = Sub(sender, e) Throw New InvalidOperationException("handler")
+                AddHandler ini.FileContentChanged, handler
+                Dim unused = Assert.ThrowsExactly(Of InvalidOperationException)(Sub() ini.AddSection("Created"))
+                Assert.AreEqual(0, count)
+                Assert.Contains("Created", ini.GetSectionNames())
+                RemoveHandler ini.FileContentChanged, handler
+
+                ini.FilePath = Path.Combine(Me._tempDirectory, "missing")
+                ini.AutoSave = True
+                Dim unused2 = Assert.ThrowsExactly(Of DirectoryNotFoundException)(Sub() ini.AddSection("Unsaved"))
+                Assert.AreEqual(0, count)
+                Assert.Contains("Unsaved", ini.GetSectionNames())
+                Assert.IsTrue(ini.IsSectionDirty("Unsaved"))
+            End Using
+        End Sub
+
         ''' <summary>Prüft, dass ein fehlgeschlagenes Ersetzen das Original und die Änderungsmarkierung erhält.</summary>
         <TestMethod>
         Public Sub SaveFile_LockedDestinationPreservesOriginalAndCleansTemporaryFile()

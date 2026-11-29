@@ -8,19 +8,13 @@ Imports System
 
 Namespace IniFileControl
 
-    ''' <summary>
-    ''' Stellt Ereignisdaten bereit, wenn sich der aktuell ausgewählte Listeneintrag ändert.
-    ''' </summary>
+    ''' <summary> Stellt Ereignisdaten bereit, wenn sich der aktuell ausgewählte Listeneintrag ändert. </summary>
     Public Class ListEditSelectedElementChangedEventArgs : Inherits EventArgs
 
-        ''' <summary>
-        ''' Enthält den aktuell ausgewählten Eintrag.
-        ''' </summary>
+        ''' <summary> Enthält den aktuell ausgewählten Eintrag. </summary>
         Public Property SelectedElement As String = String.Empty
 
-        ''' <summary>
-        ''' Initialisiert eine neue Instanz der <see cref="ListEditSelectedElementChangedEventArgs"/>-Klasse.
-        ''' </summary>
+        ''' <summary> Initialisiert eine neue Instanz der <see cref="ListEditSelectedElementChangedEventArgs"/>-Klasse. </summary>
         ''' <param name="SelectedElement">Der neue, aktuell ausgewählte Eintrag.</param>
         Public Sub New(SelectedElement As String)
             Me.SelectedElement = SelectedElement

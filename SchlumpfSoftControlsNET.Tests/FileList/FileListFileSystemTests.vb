@@ -44,13 +44,15 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
             Using cancellation As New CancellationTokenSource()
                 Dim visited As New List(Of String)()
                 Dim entries As FileInfo() = {New FileInfo("first.txt"), New FileInfo("last.txt")}
-                Assert.ThrowsExactly(Of OperationCanceledException)(
-                    Sub() FileList.ReadAvailableEntries(Function() entries.AsEnumerable(),
+                Dim unused1 = Assert.ThrowsExactly(Of OperationCanceledException)(
+                    Sub()
+                        Dim unused = FileList.ReadAvailableEntries(Function() entries.AsEnumerable(),
                         Function(entry)
                             visited.Add(entry.Name)
                             cancellation.Cancel()
                             Return entry.Name
-                        End Function, "Testordner", cancellation.Token))
+                        End Function, "Testordner", cancellation.Token)
+                    End Sub)
                 CollectionAssert.AreEqual({"first.txt"}, visited.ToArray())
             End Using
         End Sub
@@ -67,17 +69,21 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
         Public Sub ReadAvailableEntries_CancellationIsPropagated()
             Using cancellation As New CancellationTokenSource()
                 cancellation.Cancel()
-                Assert.ThrowsExactly(Of OperationCanceledException)(
-                    Sub() FileList.ReadAvailableEntries(Function() EnumerateUntilError(), Function(entry) entry.Name, "Testordner", cancellation.Token))
+                Dim unused1 = Assert.ThrowsExactly(Of OperationCanceledException)(
+                    Sub()
+                        Dim unused = FileList.ReadAvailableEntries(Function() EnumerateUntilError(), Function(entry) entry.Name, "Testordner", cancellation.Token)
+                    End Sub)
             End Using
         End Sub
 
         ''' <summary>Unerwartete Programmfehler werden nicht als Teilresultat verborgen.</summary>
         <TestMethod>
         Public Sub ReadAvailableEntries_UnexpectedErrorsArePropagated()
-            Assert.ThrowsExactly(Of InvalidOperationException)(
-                Sub() FileList.ReadAvailableEntries(Function() New FileInfo() {New FileInfo("first.txt")}.AsEnumerable(),
-                    Function(entry) ThrowUnexpected(entry), "Testordner", CancellationToken.None))
+            Dim unused1 = Assert.ThrowsExactly(Of InvalidOperationException)(
+                Sub()
+                    Dim unused = FileList.ReadAvailableEntries(Function() New FileInfo() {New FileInfo("first.txt")}.AsEnumerable(),
+                    Function(entry) ThrowUnexpected(entry), "Testordner", CancellationToken.None)
+                End Sub)
         End Sub
 
         ''' <summary>Liefert einen Eintrag und simuliert anschließend einen Fehler des Enumerators.</summary>

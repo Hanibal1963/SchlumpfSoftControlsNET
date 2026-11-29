@@ -145,35 +145,50 @@ Der separate Vorschlag enthielt außerdem die Überschrift „Designer-Metadaten
 
 ### 8.1. Zusätzliche Formen
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Polygon, abgerundetes Rechteck, Pfeil, Stern.
+
 **Umsetzung:** `ShapeModes` erweitern und Geometrie-Builder ergänzen.
 
 ---
 
 ### 8.2. Linienarten
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Gestrichelt, punktiert, benutzerdefinierte Dash-Patterns.
+
 **Umsetzung:** Neue Properties für `DashStyle`/`DashPattern`.
 
 ---
 
 ### 8.3. Gradientenfüllung
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Linear/Radial statt nur Vollton.
+
 **Umsetzung:** Fill-Strategie mit Brush-Factory.
 
 ---
 
 ### 8.4. Interaktionsereignisse
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** HitTest-basiertes `ShapeClicked`.
+
 **Umsetzung:** Punkt-in-Form-Prüfung und Eventauslösung.
 
 ---
 
 ### 8.5. Transformationsoptionen
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Rotation und Skalierung.
+
 **Umsetzung:** Matrix-Transformation vor dem Zeichnen.
 
 ---

@@ -134,35 +134,50 @@ Stabiles transparentes Label ohne Flackern und mit guter Lesbarkeit.
 
 ### 8.1. Rich-Text-Light
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Teilformatierung (fett, kursiv, farbig) im Label.
+
 **Umsetzung:** Segmentmodell für Textläufe und eigener Renderer.
 
 ---
 
 ### 8.2. Textschatten/Outline
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Verbesserte Lesbarkeit über komplexem Hintergrund.
+
 **Umsetzung:** Schattierungs- und Outline-Properties.
 
 ---
 
 ### 8.3. AutoFit-Modi
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** `AutoSize`, `Wrap`, `Ellipsis`, `ScaleToBounds`.
+
 **Umsetzung:** Einheitliche Messlogik mit Modusumschaltung.
 
 ---
 
 ### 8.4. Drehung/Transformation
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Textrotation (z. B. 90°/270°).
+
 **Umsetzung:** Graphics-Transformation vor Textausgabe.
 
 ---
 
 ### 8.5. Hintergrundprobe für adaptive Farbe
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Automatische Schriftfarbe abhängig vom Hintergrund.
+
 **Umsetzung:** Luminanzmessung aus Parent-Renderbereich.
 
 ---

@@ -213,35 +213,50 @@ Konsistente, robuste INI-Verarbeitung und reaktive UI-Teilcontrols.
 
 ### 8.1. Schema-/Validierungsregeln
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Optionales INI-Schema (Pflichtsektionen, Pflichtkeys, Datentypen).
+
 **Umsetzung:** Validierungs-Engine mit Ergebnisobjekt (Fehler/Warnungen).
 
 ---
 
 ### 8.2. Include- und Merge-Unterstützung
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Mehrere INI-Dateien zusammenführen (`include=`-Konzept).
+
 **Umsetzung:** Resolver mit Prioritätsregeln und Konfliktstrategie.
 
 ---
 
 ### 8.3. Historie und Undo/Redo
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Änderungsverlauf für Abschnitt/Eintrag.
+
 **Umsetzung:** Kommandomodell über Add/Rename/Delete/SetValue.
 
 ---
 
 ### 8.4. Vergleichsansicht
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Zwei INI-Dateien gegenüberstellen.
+
 **Umsetzung:** Diff-API plus optionale Visualisierung in `ContentView`.
 
 ---
 
 ### 8.5. Erweiterte Suche
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Volltext- und strukturierte Suche über Schlüssel/Werte/Kommentare.
+
 **Umsetzung:** Indizierung beim Laden, Filter-API für UI-Controls.
 
 ---

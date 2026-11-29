@@ -129,35 +129,50 @@ Alle vorgesehenen Optimierungen sind umgesetzt.
 
 ### 8.1. Spaltenkonfiguration erweitern
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Ein-/Ausblenden, Reihenfolge, benutzerdefinierte Spalten.
+
 **Umsetzung:** Column-Descriptor-Modell mit Persistenz.
 
 ---
 
 ### 8.2. Dateivorschau
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Optionales Vorschaupanel für Bilder/Text/PDF-Metadaten.
+
 **Umsetzung:** Ereignisbasiertes Preview-Provider-Interface.
 
 ---
 
 ### 8.3. Filter und Suche
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Live-Filter nach Name, Typ, Größe, Datum.
+
 **Umsetzung:** In-Memory-Query oder serverseitige Provider-Schnittstelle.
 
 ---
 
 ### 8.4. Dateioperationen
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Copy/Move/Delete/Rename als optionales API.
+
 **Umsetzung:** Kommandos mit Confirm-Callbacks und Fehlerkanal.
 
 ---
 
 ### 8.5. Watcher-basierte Aktualisierung
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Auto-Refresh bei Änderungen im Startordner.
+
 **Umsetzung:** `FileSystemWatcher` mit Debounce und Teilupdates.
 
 ---

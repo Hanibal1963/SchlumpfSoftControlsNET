@@ -17,13 +17,11 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 - `Password.PasswortChanged(sender As Object, e As PasswordChangedEventArgs)`: Tritt ein, wenn aus dem aktuell eingegebenen Passwort ein neuer geschützter Passwort-Code erzeugt wurde.
 
-
 ---
 
 ## 3. Eigenschaften
 
 - `PasswordChangedEventArgs.PasswordCode As String`: Enthält den geschützten Code des erzeugten Passwort-Hashs.
-
 
 ---
 
@@ -144,35 +142,50 @@ Sicheres Passwort-Control mit klarer API und minimierter Angriffsfläche.
 
 ### 8.1. Passwortregeln konfigurierbar
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Mindestlänge, Zeichenklassen, verbotene Muster.
+
 **Umsetzung:** `PasswordPolicy`-Klasse und Validierungsereignis.
 
 ---
 
 ### 8.2. Stärkeanzeige
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Visuelle Bewertung (schwach/mittel/stark).
+
 **Umsetzung:** Entropie- oder regelbasierte Berechnung mit Farbfeedback.
 
 ---
 
 ### 8.3. Bestätigungsmodus
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Optional zweites Eingabefeld zur Bestätigung.
+
 **Umsetzung:** Modus-Property und Event `PasswordsMismatch`.
 
 ---
 
 ### 8.4. Provider-Modell für Kryptographie
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Austauschbarer Hash-/Schutzprovider.
+
 **Umsetzung:** Interface (z. B. `IPasswordCryptoProvider`) und Standardimplementierung.
 
 ---
 
 ### 8.5. Sichere Zwischenablage
 
+**Status:** &#x1F4A1; offen.
+
 **Vorschlag:** Optionales, zeitlich begrenztes Kopieren des Passwortcodes.
+
 **Umsetzung:** Clipboard-Timer mit automatischem Zurücksetzen.
 
 ---

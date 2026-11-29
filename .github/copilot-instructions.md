@@ -22,6 +22,10 @@
 
 - Vermeide MSTEST0037: Verwende `Assert.IsTrue` und `Assert.IsFalse` nur für echte boolesche Bedingungen. Nutze für Vergleiche `Assert.IsGreaterThan`, `Assert.IsLessThan` oder `Assert.IsInRange`, für Null-/String-Prüfungen die spezifischen `Assert`-Methoden und für Sammlungen `Assert.Contains`, `Assert.DoesNotContain`, `Assert.IsEmpty` oder `Assert.IsNotEmpty`, sofern sie die gleiche Bedingung ausdrücken.
 
+- Vermeide MSTEST0046: Verwende statt `StringAssert` die entsprechenden `Assert`-Methoden, soweit die installierte MSTest-Version sie unterstützt. Bei `Assert.Contains` steht der erwartete Teilstring vor dem zu prüfenden String.
+
+- Vermeide IDE0049: Verwende gemäß `.editorconfig` Frameworktypen wie `Int32` statt sprachspezifischer Schlüsselwörter wie `Integer`, sowohl bei Deklarationen als auch bei Memberzugriffen.
+
 - Arbeite bei größeren Änderungen schrittweise und gib nach jedem Schritt explizit frei, bevor der nächste Schritt ausgeführt wird. **Im Guided-Modus vor jedem größeren Schritt Rückfrage/Freigabe einholen.**
 
 - Führe zusätzliche Detailprüfungen nur auf Nachfrage und fundweise mit vorheriger Rückfrage/Freigabe durch.

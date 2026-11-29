@@ -122,8 +122,7 @@ Namespace ImageComboBoxControl
         ''' <param name="e"></param>
         Private Sub ComboBoxMeasureItem(sender As Object, e As MeasureItemEventArgs)
 
-            Using g As Graphics = Me.CreateGraphics()
-
+            Using format As StringFormat = Me.CreateItemTextFormat()
                 Dim maxWidth As Int32 = 0
 
                 ' Die maximale Breite wird vorab ermittelt, damit Einträge mit Bild nicht abgeschnitten werden.
@@ -140,7 +139,7 @@ Namespace ImageComboBoxControl
                         End If
                     End If
 
-                    Dim textWidth As Int32 = CInt(g.MeasureString(itemText, Me.Font).Width)
+                    Dim textWidth As Int32 = CInt(Math.Ceiling(e.Graphics.MeasureString(itemText, Me.Font, Int32.MaxValue, format).Width))
                     Dim totalWidth As Int32 = imageWidth + textWidth + 8
 
                     If totalWidth > maxWidth Then
@@ -157,6 +156,22 @@ Namespace ImageComboBoxControl
         End Sub
 
         ''' <summary>
+        ''' Erstellt das gemeinsame einzeilige Textformat für Messung und Darstellung.
+        ''' </summary>
+        ''' <returns>Ein vom Aufrufer freizugebendes Textformat.</returns>
+        Private Function CreateItemTextFormat() As StringFormat
+            Dim format As New StringFormat() With {
+                .FormatFlags = StringFormatFlags.NoWrap,
+                .Trimming = StringTrimming.EllipsisCharacter,
+                .LineAlignment = StringAlignment.Center
+            }
+            If Me.RightToLeft = RightToLeft.Yes Then
+                format.FormatFlags = format.FormatFlags Or StringFormatFlags.DirectionRightToLeft
+            End If
+            Return format
+        End Function
+
+        ''' <summary>
         ''' Zeichnet die Einträge in der ComboBox mit Bild und Text.
         ''' </summary>
         ''' <param name="sender"></param>
@@ -169,21 +184,28 @@ Namespace ImageComboBoxControl
                 Dim comboboxItem As ImageComboBoxItem = Me.Elements(e.Index)
                 If comboboxItem IsNot Nothing Then
 
-                    Dim imageWidth As Int32 = Me.ItemHeight
-                    Dim textLeft As Int32 = e.Bounds.X
+                    Dim imageWidth As Int32 = Math.Min(Me.ItemHeight, Math.Min(e.Bounds.Width, e.Bounds.Height))
+                    Dim textBounds As Rectangle = e.Bounds
 
-                    If comboboxItem.Image IsNot Nothing Then
+                    If comboboxItem.Image IsNot Nothing AndAlso imageWidth > 0 Then
 
-                        e.Graphics.DrawImage(comboboxItem.Image, e.Bounds.X, e.Bounds.Y, imageWidth, Me.ItemHeight)
-                        ' Text wird nach rechts verschoben, damit Bild und Beschriftung nicht überlappen.
-                        textLeft += imageWidth
+                        Dim imageLeft As Int32 = If(Me.RightToLeft = RightToLeft.Yes, e.Bounds.Right - imageWidth, e.Bounds.X)
+                        e.Graphics.DrawImage(comboboxItem.Image, imageLeft, e.Bounds.Y, imageWidth, imageWidth)
+                        If Me.RightToLeft <> RightToLeft.Yes Then
+                            textBounds.X += imageWidth
+                        End If
+                        textBounds.Width -= imageWidth
 
                     End If
 
                     Dim text As String = If(comboboxItem.Value, String.Empty)
 
-                    e.Graphics.DrawString(text, Me.Font, Brushes.Black,
-                                          New RectangleF(textLeft, e.Bounds.Y, Me.DropDownWidth, Me.ItemHeight))
+                    If textBounds.Width > 0 AndAlso textBounds.Height > 0 Then
+                        Using format As StringFormat = Me.CreateItemTextFormat(),
+                              brush As New SolidBrush(e.ForeColor)
+                            e.Graphics.DrawString(text, Me.Font, brush, textBounds, format)
+                        End Using
+                    End If
                 End If
 
             End If

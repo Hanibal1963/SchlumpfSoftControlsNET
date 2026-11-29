@@ -17,6 +17,12 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
     <TestClass>
     Public Class FileListFileSystemTests
 
+        ''' <summary>Erwartete Reihenfolge der erfolgreich gelesenen Einträge.</summary>
+        Private Shared ReadOnly _expectedAvailableEntries As String() = {"first.txt", "last.txt"}
+
+        ''' <summary>Erwarteter erster Eintrag bei Abbruch oder Aufzählungsfehler.</summary>
+        Private Shared ReadOnly _expectedFirstEntry As String() = {"first.txt"}
+
         ''' <summary>Fehlende oder geschützte Einträge dürfen benachbarte Ergebnisse nicht verhindern.</summary>
         <TestMethod>
         Public Sub ReadAvailableEntries_SkipsOnlyFailedEntries()
@@ -35,7 +41,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                             Return entry.Name
                     End Select
                 End Function, "Testordner", CancellationToken.None)
-            CollectionAssert.AreEqual({"first.txt", "last.txt"}, result.ToArray())
+            CollectionAssert.AreEqual(_expectedAvailableEntries, result.ToArray())
         End Sub
 
         ''' <summary>Ein während des Lesens ausgelöster Abbruch verhindert die Verarbeitung weiterer Einträge.</summary>
@@ -53,7 +59,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                             Return entry.Name
                         End Function, "Testordner", cancellation.Token)
                     End Sub)
-                CollectionAssert.AreEqual({"first.txt"}, visited.ToArray())
+                CollectionAssert.AreEqual(_expectedFirstEntry, visited.ToArray())
             End Using
         End Sub
 
@@ -61,7 +67,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
         <TestMethod>
         Public Sub ReadAvailableEntries_EnumerationErrorKeepsPartialResults()
             Dim result = FileList.ReadAvailableEntries(Function() EnumerateUntilError(), Function(entry) entry.Name, "Testordner", CancellationToken.None)
-            CollectionAssert.AreEqual({"first.txt"}, result.ToArray())
+            CollectionAssert.AreEqual(_expectedFirstEntry, result.ToArray())
         End Sub
 
         ''' <summary>Ein Abbruch wird weitergereicht und nicht als Dateisystemfehler behandelt.</summary>

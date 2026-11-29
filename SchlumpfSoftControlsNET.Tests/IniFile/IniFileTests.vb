@@ -24,6 +24,31 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
             Dim unused = Directory.CreateDirectory(Me._tempDirectory)
         End Sub
 
+        ''' <summary>Prüft, dass getrennte Komponenteninstanzen ihre Modelle unabhängig bearbeiten und speichern.</summary>
+        <TestMethod>
+        Public Sub SeparateInstances_LoadModifyAndSaveIndependentModels()
+            Dim firstPath As String = Path.Combine(Me._tempDirectory, "first.ini")
+            Dim secondPath As String = Path.Combine(Me._tempDirectory, "second.ini")
+            File.WriteAllText(firstPath, "; header" & vbCrLf & "[S]" & vbCrLf & "; section" & vbCrLf & "value=first")
+            File.WriteAllText(secondPath, "[S]" & vbCrLf & "value=second")
+
+            Using first As New IniFile(), second As New IniFile()
+                first.LoadFile(firstPath)
+                second.LoadFile(secondPath)
+                first.SetEntryValue("S", "value", "changed")
+                first.SaveFile()
+
+                Assert.AreEqual("changed", first.GetEntryValue("S", "value"))
+                Assert.AreEqual("second", second.GetEntryValue("S", "value"))
+                Assert.AreEqual("header", first.GetFileComment()(0))
+                Assert.AreEqual("section", first.GetSectionComment("S")(0))
+                Assert.Contains("value = changed", File.ReadAllText(firstPath))
+                Assert.Contains("value=second", File.ReadAllText(secondPath))
+                second.LoadFile(firstPath)
+                Assert.AreEqual("changed", second.GetEntryValue("S", "value"))
+            End Using
+        End Sub
+
         ''' <summary>Prüft Warnungen und die deterministische Behandlung problematischer Eingabezeilen.</summary>
         <TestMethod>
         Public Sub LoadFile_ReportsInvalidAndDuplicateLinesWithoutLosingFirstValue()

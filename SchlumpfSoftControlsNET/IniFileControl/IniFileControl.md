@@ -120,6 +120,8 @@ Das Set beinhaltet die folgenden Controls:
 
 - Die Dokumentation fasst mehrere öffentliche Controls des IniFile-Sets in einer Datei zusammen.
 
+- Das interne, von Windows Forms unabhängige `IniFileCore` hält das Datenmodell und übernimmt Parsing, Serialisierung und Dateizugriff. `IniFile` bleibt die öffentliche Komponentenoberfläche; die bestehenden Meldungsdialoge bei fehlender Auswahl bleiben dort erhalten. Die UI-Controls sind nicht direkt an den Core gekoppelt.
+
 - Beim Laden werden BOM-markierte Unicode-Dateien erkannt; ohne BOM wird UTF-8 verwendet. Das bestehende Speicherverhalten verwendet UTF-8 und übernimmt die Eingabekodierung nicht. Das BOM-Verhalten beim Schreiben hängt vom Zielframework ab.
 
 - Leerzeilen werden ignoriert. Backslashes und weitere `=` im Wert bleiben unverändert; es findet keine Escape-Auswertung statt. Abschnitts- und Eintragsnamen werden wie bisher ohne Unterscheidung nach Kultur, aber mit Beachtung der Groß-/Kleinschreibung verglichen. Bei doppelten Einträgen bleibt der erste Wert erhalten; doppelte Abschnitte werden zusammengeführt. Ungültige Zeilen und Duplikate werden in `ParseWarnings` gemeldet. Nach einer ungültigen Abschnittszeile werden Einträge bis zum nächsten gültigen Abschnitt ignoriert und gemeldet.
@@ -138,13 +140,9 @@ Konsistente, robuste INI-Verarbeitung und reaktive UI-Teilcontrols.
 
 ### 7.2. Datenmodell von UI trennen
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Parsing/Schreiblogik in klar getrennten Core-Service auslagern.
-
-- UI-Controls (`ContentView`, `CommentEdit`, `ListEdit`, `EntryValueEdit`) nur als Präsentationsschicht nutzen.
+Das interne Datenmodell sowie Parsing, Serialisierung und Dateizugriff liegen im darstellungsunabhängigen Core. Die öffentliche Komponente und die Präsentationscontrols behalten ihre bisherigen Schnittstellen.
 
 **Nutzen:** Bessere Testbarkeit und geringere Kopplung.
 
@@ -204,10 +202,9 @@ Warnungen mit Zeilennummern melden ungültige Zeilen und Duplikate. Die Regeln f
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Datenmodell-Trennung
-2. Dirty-Tracking/Save
-3. Lookup-Optimierung
-4. Eventkonsolidierung
+1. Dirty-Tracking/Save
+2. Lookup-Optimierung
+3. Eventkonsolidierung
 
 ---
 

@@ -17,15 +17,19 @@ Namespace SchlumpfSoftControlsNET.Tests.DriveWatcherControl
     <TestClass>
     Public NotInheritable Class DriveWatcherSnapshotTests
 
+        ''' <summary>Laufwerksnamen für Momentaufnahmen mit zwei unabhängigen Quellen.</summary>
+        Private Shared ReadOnly _twoDriveNames As String() = {"X:\", "Y:\"}
+
+        ''' <summary>Laufwerksname für Fehlerfälle einer einzelnen Quelle.</summary>
+        Private Shared ReadOnly _singleDriveName As String() = {"X:\"}
+
         <TestMethod>
         Public Sub ReadCurrent_MultipleDrives_ReturnsIndependentReadOnlySnapshots()
             Dim ready As New FakeSource()
             Dim notReady As New FakeSource With {.Ready = False}
             Dim failure As New IOException("read failed")
             ready.Failures.Add("DriveFormat", failure)
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-            Dim result = DriveWatcherInfoSnapshotReader.ReadCurrent({"X:\", "Y:\"}, Function(name) If(name = "X:\", ready, notReady))
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+            Dim result = DriveWatcherInfoSnapshotReader.ReadCurrent(_twoDriveNames, Function(name) If(name = "X:\", ready, notReady))
             Assert.HasCount(2, result)
             Assert.AreEqual("X:\", result(0).DriveName)
             Assert.AreEqual(DriveType.Fixed, result(0).DriveType)
@@ -74,9 +78,7 @@ Namespace SchlumpfSoftControlsNET.Tests.DriveWatcherControl
             source.Failures.Add("VolumeLabel", New InvalidOperationException("unexpected"))
             Dim unused1 = Assert.ThrowsExactly(Of InvalidOperationException)(
                 Sub()
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-                    Dim unused = DriveWatcherInfoSnapshotReader.ReadCurrent({"X:\"}, Function(name) source)
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+                    Dim unused = DriveWatcherInfoSnapshotReader.ReadCurrent(_singleDriveName, Function(name) source)
                 End Sub)
         End Sub
 

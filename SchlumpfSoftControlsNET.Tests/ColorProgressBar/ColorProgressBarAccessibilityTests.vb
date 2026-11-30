@@ -394,7 +394,6 @@ Namespace SchlumpfSoftControlsNET.Tests.ColorProgressBarControl
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Style", "IDE0058:Der Ausdruckswert wird niemals verwendet.", Justification:="<Ausstehend>")>
         Public Sub UiAutomation_RecreatesProviderAfterHandleRecreation()
             Using form As New Form(), control As New TestableColorProgressBar()
                 control.Value = 5
@@ -419,7 +418,9 @@ Namespace SchlumpfSoftControlsNET.Tests.ColorProgressBarControl
 
                 control.AccessibleRole = AccessibleRole.Slider
                 Dim unused = Assert.ThrowsExactly(Of ElementNotAvailableException)(
-                    Sub() originalProvider.GetPatternProvider(RangeValuePatternIdentifiers.Pattern.Id))
+                    Sub()
+                        Dim unused2 = originalProvider.GetPatternProvider(RangeValuePatternIdentifiers.Pattern.Id)
+                    End Sub)
                 RunAutomationClient(Sub()
                                         Dim element As AutomationElement = AutomationElement.FromHandle(originalHandle)
                                         Assert.IsNotNull(element)
@@ -436,7 +437,9 @@ Namespace SchlumpfSoftControlsNET.Tests.ColorProgressBarControl
                 control.RecreateHandleForTest()
                 Assert.IsTrue(control.IsHandleCreated)
                 Dim unused1 = Assert.ThrowsExactly(Of ElementNotAvailableException)(
-                    Sub() originalProvider.GetPatternProvider(RangeValuePatternIdentifiers.Pattern.Id))
+                    Sub()
+                        Dim unused2 = originalProvider.GetPatternProvider(RangeValuePatternIdentifiers.Pattern.Id)
+                    End Sub)
                 Assert.IsNull(providerField.GetValue(control))
                 Assert.IsNull(ownerField.GetValue(originalProvider))
 
@@ -455,8 +458,11 @@ Namespace SchlumpfSoftControlsNET.Tests.ColorProgressBarControl
                 control.Dispose()
                 Assert.IsNull(providerField.GetValue(control))
                 Assert.IsNull(ownerField.GetValue(newProvider))
-                Assert.ThrowsExactly(Of ElementNotAvailableException)(
-                    Sub() newProvider.GetPatternProvider(RangeValuePatternIdentifiers.Pattern.Id))
+
+                Dim unused3 = Assert.ThrowsExactly(Of ElementNotAvailableException)(
+                    Sub()
+                        Dim unused4 = newProvider.GetPatternProvider(RangeValuePatternIdentifiers.Pattern.Id)
+                    End Sub)
             End Using
         End Sub
 

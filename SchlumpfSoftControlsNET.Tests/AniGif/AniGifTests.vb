@@ -23,10 +23,46 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
     ''' <summary>Prüft Wiedergabe, Zeichnung und Diagnose des animierten GIF-Steuerelements.</summary>
     <TestClass>
     Partial Public Class AniGifTests
+        ''' <summary>Erwartete Ereignisfolgen für Start und Stopp der Wiedergabe.</summary>
+        Private Shared ReadOnly _started As String() = {"started"}
+
+        ''' <summary>Ein vollständiger Start-Stopp-Zyklus.</summary>
+        Private Shared ReadOnly _startedStopped As String() = {"started", "stopped"}
+
+        ''' <summary>Zwei aufeinanderfolgende Starts.</summary>
+        Private Shared ReadOnly _startedStarted As String() = {"started", "started"}
+
+        ''' <summary>Zwei Starts und ein Stopp.</summary>
+        Private Shared ReadOnly _startedStartedStopped As String() = {"started", "started", "stopped"}
+
+        ''' <summary>Zwei Starts, ein Stopp und ein weiterer Start.</summary>
+        Private Shared ReadOnly _startedStartedStoppedStarted As String() = {"started", "started", "stopped", "started"}
+
+        ''' <summary>Start nach Feststellung einer fehlenden Animation.</summary>
+        Private Shared ReadOnly _noAnimationStarted As String() = {"no-animation", "started"}
+
+        ''' <summary>Automatischer Start der Wiedergabe.</summary>
+        Private Shared ReadOnly _autoplayStarted As String() = {"autoplay", "started"}
+
+        ''' <summary>Ein Zyklus und ein weiterer Start.</summary>
+        Private Shared ReadOnly _startedStoppedStarted As String() = {"started", "stopped", "started"}
+
+        ''' <summary>Zwei vollständige Start-Stopp-Zyklen.</summary>
+        Private Shared ReadOnly _startedStoppedTwice As String() = {"started", "stopped", "started", "stopped"}
+
+        ''' <summary>Zwei Zyklen und ein weiterer Start.</summary>
+        Private Shared ReadOnly _startedStoppedTwiceStarted As String() = {"started", "stopped", "started", "stopped", "started"}
+
+        ''' <summary>Drei vollständige Start-Stopp-Zyklen.</summary>
+        Private Shared ReadOnly _startedStoppedThrice As String() = {"started", "stopped", "started", "stopped", "started", "stopped"}
+
+        ''' <summary>Drei Zyklen und ein weiterer Start.</summary>
+        Private Shared ReadOnly _startedStoppedThriceStarted As String() = {"started", "stopped", "started", "stopped", "started", "stopped", "started"}
 
         ''' <summary>Prüft die Designerregistrierung und den normalen Zugriff auf Control-Metadaten zur Laufzeit.</summary>
         <TestMethod>
         Public Sub DesignerMetadata_IsAvailableWithoutDesignerHost()
+
             Using control As New AniGif()
                 Dim attributes As AttributeCollection = TypeDescriptor.GetAttributes(control)
                 Dim designer As DesignerAttribute = DirectCast(attributes(GetType(DesignerAttribute)), DesignerAttribute)
@@ -34,10 +70,12 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                 Assert.Contains("AniGifDesigner", designer.DesignerTypeName)
                 Assert.IsNotNull(TypeDescriptor.GetProperties(control)(NameOf(AniGif.AutoPlay)))
             End Using
+
         End Sub
 
         ''' <summary>Stellt geschützte Zeichen- und Handleoperationen für Invalidierungstests bereit.</summary>
         Private NotInheritable Class FrameInvalidationProbe
+
             Inherits AniGif
 
             ''' <summary>Gibt das Fensterhandle frei, damit der Test dessen Neuerstellung beobachten kann.</summary>
@@ -49,7 +87,9 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
             ''' <param name="graphics">Zeichenkontext der Testoberfläche.</param>
             ''' <param name="clip">Für diesen Zeichendurchlauf zulässiger Bereich.</param>
             Public Overloads Sub PaintFrame(graphics As Graphics, clip As Rectangle)
+
                 Dim state As GraphicsState = graphics.Save()
+
                 Try
                     graphics.SetClip(clip, CombineMode.Intersect)
                     Using e As New PaintEventArgs(graphics, clip)
@@ -59,21 +99,25 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                 Finally
                     graphics.Restore(state)
                 End Try
+
             End Sub
 
             ''' <summary>Zeichnet einen begrenzten Bereich auf eine Bitmap mit einem kurzlebigen Grafikobjekt.</summary>
             ''' <param name="surface">Zielbitmap für die Zeichenoperation.</param>
             ''' <param name="clip">Zu zeichnender Ausschnitt in Clientkoordinaten.</param>
             Public Overloads Sub PaintFrame(surface As Bitmap, clip As Rectangle)
+
                 Using graphics As Graphics = Graphics.FromImage(surface)
                     Me.PaintFrame(graphics, clip)
                 End Using
+
             End Sub
 
         End Class
 
         ''' <summary>Erlaubt Tests, eine Scrollbenachrichtigung eines übergeordneten Panels auszulösen.</summary>
         Private NotInheritable Class FrameInvalidationScrollPanel
+
             Inherits Panel
 
             ''' <summary>Simuliert eine Änderung der Scrollposition, ohne Benutzereingaben zu benötigen.</summary>
@@ -85,6 +129,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Beherbergt Tests mit echter Nachrichtenschleife, ohne beim Anzeigen den Fokus zu übernehmen.</summary>
         Private NotInheritable Class FrameInvalidationTestForm
+
             Inherits Form
 
             ''' <summary>Verhindert die Aktivierung des Testfensters beim Anzeigen.</summary>
@@ -98,6 +143,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Macht die geschützte Bildzeichnung und Handlefreigabe für Diagnosetests zugänglich.</summary>
         Private NotInheritable Class PaintProbeAniGif
+
             Inherits AniGif
 
             ''' <summary>Entfernt das Handle, um die Diagnose während der handlelosen Phase zu prüfen.</summary>
@@ -109,15 +155,18 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
             ''' <param name="graphics">Zeichenkontext der Zieloberfläche.</param>
             ''' <param name="bounds">Als Zeichenbereich gemeldetes Rechteck.</param>
             Public Sub PaintTo(graphics As Graphics, bounds As Rectangle)
+
                 Using e As New PaintEventArgs(graphics, bounds)
                     Me.OnPaint(e)
                 End Using
+
             End Sub
 
         End Class
 
         ''' <summary>Ermöglicht eine einmalige Zustandsänderung während des Lesens des Timerzustands.</summary>
         Private NotInheritable Class ReentrantTimer
+
             Inherits System.Windows.Forms.Timer
 
             ''' <summary>Beim nächsten Lesen von Enabled auszuführende, anschließend entfernte Aktion.</summary>
@@ -147,6 +196,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Zählt Zuweisungen an den Aktivierungszustand, um unnötige Timerneustarts zu erkennen.</summary>
         Private NotInheritable Class TrackingTimer
+
             Inherits System.Windows.Forms.Timer
 
             ''' <summary>Anzahl der Zuweisungen, die den Timer aktivieren.</summary>
@@ -195,6 +245,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         ''' <summary>Prüft die Driftkorrektur bei Verspätung und Vorsprung, ihre Intervallgrenzen und den deaktivierten Modus.</summary>
         <TestMethod>
         Public Sub AdaptiveTiming_DriftCorrectionUsesExistingBounds()
+
             Using control As New AniGif()
                 control.AdaptiveTiming = True
                 Assert.AreEqual(70, InvokeAdaptiveTiming(control, 100, 130, 100))
@@ -207,11 +258,11 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                 Assert.AreEqual(100, InvokeAdaptiveTiming(control, 100, 130, 100))
                 Assert.AreEqual(500, InvokeAdaptiveTiming(control, 700, 130, 100))
             End Using
+
         End Sub
 
         ''' <summary>Prüft Zeitstempel und Timerintervalle beim Umschalten adaptiver Zeitsteuerung für beide Geschwindigkeits- und Diagnosemodi.</summary>
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub AdaptiveTiming_TimestampsFollowPlaybackAndDiagnosticsState()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 For Each diagnostics As Boolean In New Boolean() {False, True}
@@ -271,7 +322,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                             Assert.AreEqual(0L, GetLastFrameTimestamp(control))
                             control.StopAnimation()
                             Assert.AreEqual(0L, GetLastFrameTimestamp(control))
-                            CollectionAssert.AreEqual(New String() {"started", "stopped", "started", "stopped", "started", "stopped"}, events.ToArray())
+                            CollectionAssert.AreEqual(_startedStoppedThrice, events.ToArray())
                         End Using
                     End Using
                 Next
@@ -280,7 +331,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Prüft, dass das Umschalten der adaptiven Steuerung den Timer nicht neu startet und das Intervall erst beim nächsten Tick ersetzt.</summary>
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub AdaptiveTiming_TogglePreservesTheScheduledIntervalUntilTheNextTick()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 Using timer As New TrackingTimer()
@@ -305,7 +355,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsGreaterThan(0L, GetLastFrameTimestamp(control))
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_started, events.ToArray())
                     End Using
                 End Using
             Next
@@ -356,7 +406,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Prüft, dass ein Started-Handler die Bildrate ändern und sofort pausieren kann, ohne zusätzliche Timerwechsel zu verursachen.</summary>
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub AnimationStarted_HandlerCanChangeTimingAndPause()
             Using timer As New TrackingTimer()
                 Using control As New AniGif()
@@ -382,7 +431,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     Assert.IsFalse(timer.Enabled)
                     Assert.AreEqual(1, timer.StartCalls)
                     Assert.AreEqual(1, timer.StopCalls)
-                    CollectionAssert.AreEqual(New String() {"started", "stopped"}, events.ToArray())
+                    CollectionAssert.AreEqual(_startedStopped, events.ToArray())
                 End Using
             End Using
         End Sub
@@ -612,7 +661,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Prüft die Änderung der Bildrate im AutoPlay-Handler und die Reihenfolge der Ereignisse ohne doppelten Timerstart.</summary>
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub AutoPlayChanged_HandlerCanChangeTimingWithoutDuplicateStart()
             Using timer As New TrackingTimer()
                 Using control As New AniGif()
@@ -634,7 +682,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     Assert.AreEqual(50, timer.Interval)
                     Assert.AreEqual(1, timer.StartCalls)
                     Assert.AreEqual(0, timer.StopCalls)
-                    CollectionAssert.AreEqual(New String() {"autoplay", "started"}, events.ToArray())
+                    CollectionAssert.AreEqual(_autoplayStarted, events.ToArray())
                 End Using
             End Using
         End Sub
@@ -905,7 +953,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Prüft die Zählung von Timerframes in beiden Geschwindigkeits- und Zeitsteuerungsmodi.</summary>
         <STATestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub Diagnostics_CountsTimerFramesInBothSpeedAndAdaptiveModes()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 For Each adaptive As Boolean In New Boolean() {False, True}
@@ -943,7 +990,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(3, GetCurrentFrame(control))
                         Assert.IsTrue(GetTimer(control).Enabled)
                         control.StopAnimation()
-                        CollectionAssert.AreEqual(New String() {"started", "stopped"}, events.ToArray())
+                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
                     End Using
                 Next
             Next
@@ -997,7 +1044,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Prüft, dass Diagnosemessungen Bildpunkte, Timer und Wiedergabeereignisse nicht verändern.</summary>
         <STATestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub Diagnostics_DoesNotChangePixelsTimerOrPlaybackEvents()
             For Each mode As ImageSizeMode In New ImageSizeMode() {ImageSizeMode.Normal, ImageSizeMode.CenterImage, ImageSizeMode.Zoom, ImageSizeMode.Fill}
                 For Each preset As GifScalingQualityPreset In New GifScalingQualityPreset() {GifScalingQualityPreset.Photo, GifScalingQualityPreset.PixelArt}
@@ -1047,7 +1093,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                             baseline.StopAnimation()
                             measured.StopAnimation()
                             CollectionAssert.AreEqual(baselineEvents.ToArray(), measuredEvents.ToArray())
-                            CollectionAssert.AreEqual(New String() {"started", "stopped"}, measuredEvents.ToArray())
+                            CollectionAssert.AreEqual(_startedStopped, measuredEvents.ToArray())
                             Assert.AreEqual(0L, baseline.Diagnostics.RenderOperations)
                             Assert.AreEqual(1L, measured.Diagnostics.RenderOperations)
                         End Using
@@ -1384,7 +1430,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Prüft, dass Diagnose-Reset und Zeitänderungen die laufende Wiedergabe erhalten.</summary>
         <STATestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub Diagnostics_ResetWhilePlayingAndTimingChangesPreservePlayback()
             Using control As New PaintProbeAniGif()
                 control.ClientSize = New Size(32, 32)
@@ -1419,11 +1464,11 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(1L, control.Diagnostics.RenderedFrames)
                         Assert.AreEqual(0L, control.Diagnostics.DroppedFrames)
                         Assert.AreEqual(1L, control.Diagnostics.RenderOperations)
-                        CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_started, events.ToArray())
                     End Using
                 End Using
                 control.StopAnimation()
-                CollectionAssert.AreEqual(New String() {"started", "stopped"}, events.ToArray())
+                CollectionAssert.AreEqual(_startedStopped, events.ToArray())
             End Using
         End Sub
 
@@ -1523,8 +1568,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
-        <CodeAnalysis.SuppressMessage("Style", "IDE0058:Der Ausdruckswert wird niemals verwendet.", Justification:="<Ausstehend>")>
         Public Sub Dispose_StopsPlaybackAndReleasesResourcesInBothSpeedModes()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 Using control As New AniGif()
@@ -1547,7 +1590,10 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     Assert.AreEqual(PlaybackState.Stopped, control.GetPlaybackState())
                     Assert.AreEqual(0L, GetLastFrameTimestamp(control))
                     Assert.IsNull(control.Gif)
-                    Assert.ThrowsExactly(Of ArgumentException)(Sub() ownedImage.GetPixel(0, 0))
+                    Dim unused1 = Assert.ThrowsExactly(Of ArgumentException)(
+                        Sub()
+                            Dim unused = ownedImage.GetPixel(0, 0)
+                        End Sub)
 
                     InvokeTimerTick(control)
                     control.StartAnimation()
@@ -1555,7 +1601,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     control.Dispose()
                     Assert.AreEqual(1, GetCurrentFrame(control))
                     Assert.AreEqual(1, timerDisposedCount)
-                    CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                    CollectionAssert.AreEqual(_started, events.ToArray())
                 End Using
             Next
         End Sub
@@ -1742,7 +1788,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Prüft, dass externe Metadatenänderungen an den vorgesehenen Aktualisierungspunkten übernommen werden.</summary>
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub FrameDelayMetadata_ExternalMutationsUseExistingRefreshPoints()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 Using timer As New TrackingTimer()
@@ -1794,7 +1839,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(timer.Enabled)
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_started, events.ToArray())
                     End Using
                 End Using
             Next
@@ -1873,13 +1918,13 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Prüft Ersatzwerte für kurze Metadatenblöcke und das Ignorieren überzähliger Werte.</summary>
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub FrameDelayMetadata_ShortBlocksUseFallbackAndExtraValuesAreIgnored()
             Using control As New AniGif()
                 Dim image As Bitmap = control.Gif
                 Dim delayProperty As PropertyItem = image.GetPropertyItem(&H5100)
                 For length As Int32 = 1 To 3
-                    SetDelayBytes(image, delayProperty, New Byte(length - 1) {})
+                    Dim delayBytes(length - 1) As Byte
+                    SetDelayBytes(image, delayProperty, delayBytes)
                     control.FramesPerSecond = If(length = 2, 25D, 20D)
                     Dim expected As Int32 = If(length = 2, 40, 50)
                     For Each delay As Int32 In GetFrameDelays(control)
@@ -1903,7 +1948,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Prüft, dass gleichwertige begrenzte Bildraten weder Aktualisierung noch Timerneustart bewirken.</summary>
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub FramesPerSecond_EquivalentValuesDoNotRefreshOrRestart()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 Using timer As New TrackingTimer()
@@ -1936,7 +1980,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                             Assert.IsTrue(timer.Enabled)
                             Assert.AreEqual(0, timer.StartCalls)
                             Assert.AreEqual(0, timer.StopCalls)
-                            CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                            CollectionAssert.AreEqual(_started, events.ToArray())
                         Next
                     End Using
                 End Using
@@ -2126,8 +2170,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
         ''' <summary>Prüft Wiedergabezustand und Bildfreigabe beim Ersetzen in beiden Geschwindigkeitsmodi.</summary>
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
-        <CodeAnalysis.SuppressMessage("Style", "IDE0058:Der Ausdruckswert wird niemals verwendet.", Justification:="<Ausstehend>")>
         Public Sub GifReplacement_PreservesPlaybackAndReleasesImagesInBothSpeedModes()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 Using source As Bitmap = LoadAnimatedGif()
@@ -2144,30 +2186,36 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         InvokeTimerTick(control)
                         Assert.AreEqual(1, GetCurrentFrame(control))
                         control.Gif = source
-                        Assert.ThrowsExactly(Of ArgumentException)(Sub() previousImage.GetPixel(0, 0))
+                        Dim unused = Assert.ThrowsExactly(Of ArgumentException)(
+                            Sub()
+                                Dim unused1 = previousImage.GetPixel(0, 0)
+                            End Sub)
                         Assert.AreNotSame(source, control.Gif)
                         Assert.AreEqual(sourceWidth, source.Width)
                         Assert.AreEqual(0, GetCurrentFrame(control))
                         Assert.AreEqual(PlaybackState.Playing, control.GetPlaybackState())
                         Assert.IsTrue(timer.Enabled)
-                        CollectionAssert.AreEqual(New String() {"started", "started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_startedStarted, events.ToArray())
 
                         control.SeekFrame(1)
                         control.PauseAnimation()
                         previousImage = control.Gif
                         control.Gif = source
-                        Assert.ThrowsExactly(Of ArgumentException)(Sub() previousImage.GetPixel(0, 0))
+                        Dim unused2 = Assert.ThrowsExactly(Of ArgumentException)(
+                            Sub()
+                                Dim unused3 = previousImage.GetPixel(0, 0)
+                            End Sub)
                         Assert.AreEqual(sourceWidth, source.Width)
                         Assert.AreEqual(0, GetCurrentFrame(control))
                         Assert.AreEqual(PlaybackState.Paused, control.GetPlaybackState())
                         Assert.IsFalse(timer.Enabled)
-                        CollectionAssert.AreEqual(New String() {"started", "started", "stopped"}, events.ToArray())
+                        CollectionAssert.AreEqual(_startedStartedStopped, events.ToArray())
 
                         control.ResumeAnimation()
                         Assert.IsTrue(timer.Enabled)
                         InvokeTimerTick(control)
                         Assert.AreEqual(1, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(New String() {"started", "started", "stopped", "started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_startedStartedStoppedStarted, events.ToArray())
                     End Using
                 End Using
             Next
@@ -2437,7 +2485,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub NoAnimation_HandlerCanReplaceImageAndStartPlayback()
             Using source As Bitmap = LoadAnimatedGif()
                 Using stillImage As New Bitmap(8, 8)
@@ -2456,7 +2503,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(GetTimer(control).Enabled)
                         Assert.AreEqual(PlaybackState.Playing, control.GetPlaybackState())
                         Assert.AreEqual(0, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(New String() {"no-animation", "started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_noAnimationStarted, events.ToArray())
                     End Using
                 End Using
             End Using
@@ -4196,7 +4243,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub TimerPlayback_AdvancesAndStopsInBothSpeedModes()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 Using source As Bitmap = LoadAnimatedGif()
@@ -4232,14 +4278,13 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         control.StopAnimation()
                         Assert.AreEqual(1, GetCurrentFrame(control))
                         AssertSamePixels(source, control.Gif)
-                        CollectionAssert.AreEqual(New String() {"started", "stopped"}, events.ToArray())
+                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
                     End Using
                 End Using
             Next
         End Sub
 
         <STATestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub TimerPlayback_EquivalentFpsAssignmentsAllowRealTicks()
             Using control As New AniGif()
                 Using assignmentTimer As New System.Windows.Forms.Timer()
@@ -4281,14 +4326,13 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(2, tickCount)
                         Assert.IsGreaterThan(0, assignmentCount)
                         Assert.AreEqual(2, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(New String() {"started", "stopped"}, events.ToArray())
+                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
                     End Using
                 End Using
             End Using
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub TimerPlayback_SpeedModeChangesPreserveFrameAndEventOrder()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 Using control As New AniGif()
@@ -4316,9 +4360,9 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     Assert.AreEqual(PlaybackState.Playing, control.GetPlaybackState())
                     Assert.AreEqual(1, GetCurrentFrame(control))
                     Assert.AreEqual(If(customSpeed, 100, 240), timer.Interval)
-                    CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                    CollectionAssert.AreEqual(_started, events.ToArray())
                     control.StopAnimation()
-                    CollectionAssert.AreEqual(New String() {"started", "stopped"}, events.ToArray())
+                    CollectionAssert.AreEqual(_startedStopped, events.ToArray())
                 End Using
             Next
         End Sub
@@ -4404,7 +4448,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         End Sub
 
         <STATestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub TimerTick_RechecksVisibilityAfterTimerIntervalReentrancy()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 For Each diagnosticsEnabled As Boolean In New Boolean() {False, True}
@@ -4466,9 +4509,9 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                                         InvokeTimerTick(control)
                                         Assert.AreEqual(2, GetCurrentFrame(control))
                                         If reparent Then
-                                            CollectionAssert.AreEqual(New String() {"started", "stopped", "started", "stopped", "started"}, events.ToArray())
+                                            CollectionAssert.AreEqual(_startedStoppedTwiceStarted, events.ToArray())
                                         Else
-                                            CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                                            CollectionAssert.AreEqual(_started, events.ToArray())
                                         End If
                                     End Using
                                 End Using
@@ -4480,7 +4523,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub TimingChanges_DifferentFpsWithSameRoundedIntervalPreservesAdaptiveTiming()
             Using timer As New TrackingTimer()
                 Using control As New AniGif()
@@ -4505,13 +4547,12 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     Assert.AreEqual(123L, GetLastFrameTimestamp(control))
                     Assert.AreEqual(0, timer.StartCalls)
                     Assert.AreEqual(0, timer.StopCalls)
-                    CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                    CollectionAssert.AreEqual(_started, events.ToArray())
                 End Using
             End Using
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub TimingChanges_FailedMetadataRefreshKeepsFpsAndBoundsEffective()
             Using timer As New TrackingTimer()
                 Using control As New AniGif()
@@ -4549,7 +4590,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     Assert.AreEqual(70, timer.Interval)
                     control.SeekFrame(3)
                     Assert.AreEqual(60, timer.Interval)
-                    CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                    CollectionAssert.AreEqual(_started, events.ToArray())
                 End Using
             End Using
         End Sub
@@ -4593,7 +4634,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub TimingChanges_FpsFallbackUsesRoundingAndCoupledBounds()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 Using timer As New TrackingTimer()
@@ -4635,14 +4675,13 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(20, GetFrameDelays(control)(0))
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_started, events.ToArray())
                     End Using
                 End Using
             Next
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub TimingChanges_MetadataModeAppliesBoundsWithoutRestartingPlayback()
             For Each adaptive As Boolean In New Boolean() {False, True}
                 Using timer As New TrackingTimer()
@@ -4689,14 +4728,13 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(timer.Enabled)
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_started, events.ToArray())
                     End Using
                 End Using
             Next
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub TimingChanges_MetadataModeUpdatesMissingOrInvalidDelayFallback()
             For Each missingDelay As Boolean In New Boolean() {False, True}
                 Using timer As New TrackingTimer()
@@ -4724,7 +4762,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(0, GetCurrentFrame(control))
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_started, events.ToArray())
                     End Using
                 End Using
             Next
@@ -4786,7 +4824,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub TimingChanges_UpdateRunningIntervalWithoutRestartingPlayback()
             For Each adaptive As Boolean In New Boolean() {False, True}
                 Using timer As New TrackingTimer()
@@ -4834,18 +4871,17 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(timer.Enabled)
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(New String() {"started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_started, events.ToArray())
 
                         control.StopAnimation()
                         Assert.AreEqual(1, timer.StopCalls)
-                        CollectionAssert.AreEqual(New String() {"started", "stopped"}, events.ToArray())
+                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
                     End Using
                 End Using
             Next
         End Sub
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub TimingChanges_WhileHiddenOrPausedDoNotStartTheTimer()
             Using parent As New Panel()
                 Using timer As New TrackingTimer()
@@ -4862,7 +4898,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         parent.Visible = False
                         control.FramesPerSecond = 20D
                         Assert.IsFalse(timer.Enabled)
-                        CollectionAssert.AreEqual(New String() {"started", "stopped"}, events.ToArray())
+                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
                         timer.ResetCounts()
 
                         Dim hiddenDelays As Int32() = GetFrameDelays(control)
@@ -4873,7 +4909,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
                         Assert.AreEqual(1, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(New String() {"started", "stopped"}, events.ToArray())
+                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
 
                         control.PauseAnimation()
                         timer.ResetCounts()
@@ -4889,7 +4925,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(timer.Enabled)
                         Assert.AreEqual(50, timer.Interval)
                         Assert.AreEqual(1, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(New String() {"started", "stopped", "started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_startedStoppedStarted, events.ToArray())
                     End Using
                 End Using
             End Using
@@ -4905,7 +4941,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         End Function
 
         <TestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub VisibilityChanges_SuppressFramesInBothSpeedModes()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 Using parent As New Panel()
@@ -4931,7 +4966,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(timer.Enabled)
                         InvokeTimerTick(control)
                         Assert.AreEqual(2, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(New String() {"started", "stopped", "started"}, events.ToArray())
+                        CollectionAssert.AreEqual(_startedStoppedStarted, events.ToArray())
 
                         parent.Visible = False
                         Assert.IsFalse(control.Visible)
@@ -4952,7 +4987,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         End Sub
 
         <STATestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub VisibilityHierarchy_PreservesPlaybackAcrossNestedChanges()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 For Each adaptive As Boolean In New Boolean() {False, True}
@@ -5022,7 +5056,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                                     Assert.IsTrue(timer.Enabled)
                                     InvokeTimerTick(control)
                                     Assert.AreEqual(3, GetCurrentFrame(control))
-                                    CollectionAssert.AreEqual(New String() {"started", "stopped", "started", "stopped", "started", "stopped", "started"}, events.ToArray())
+                                    CollectionAssert.AreEqual(_startedStoppedThriceStarted, events.ToArray())
                                 End Using
                             End Using
                         End Using
@@ -5032,7 +5066,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         End Sub
 
         <STATestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub VisibilityHierarchy_RealTimerSuppressesHiddenFramesAndResumes()
             Using outer As New Panel()
                 Using inner As New Panel()
@@ -5115,7 +5148,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                                 Assert.IsTrue(hiddenTimerEnabled)
                                 Assert.IsTrue(resumedTimerEnabled)
                                 Assert.AreEqual(hiddenStart, hiddenEnd)
-                                CollectionAssert.AreEqual(New String() {"started", "stopped", "started", "stopped"}, events.ToArray(), String.Join(", ", events))
+                                CollectionAssert.AreEqual(_startedStoppedTwice, events.ToArray(), String.Join(", ", events))
                             End Using
                         End Using
                     End Using
@@ -5124,7 +5157,6 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
         End Sub
 
         <STATestMethod>
-        <CodeAnalysis.SuppressMessage("Performance", "CA1861:Konstantenmatrizen als Argumente vermeiden", Justification:="<Ausstehend>")>
         Public Sub VisibilityHierarchy_ReparentingFollowsTheCurrentAncestors()
             For Each customSpeed As Boolean In New Boolean() {False, True}
                 For Each diagnosticsEnabled As Boolean In New Boolean() {False, True}
@@ -5171,7 +5203,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                                     Assert.IsTrue(timer.Enabled)
                                     InvokeTimerTick(control)
                                     Assert.AreEqual(3, GetCurrentFrame(control))
-                                    CollectionAssert.AreEqual(New String() {"started", "stopped", "started"}, events.ToArray())
+                                    CollectionAssert.AreEqual(_startedStoppedStarted, events.ToArray())
                                 End Using
                             End Using
                         End Using

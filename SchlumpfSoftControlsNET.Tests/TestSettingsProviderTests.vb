@@ -19,7 +19,7 @@ Public Class TestSettingsProviderTests
     <TestMethod>
     Public Sub Initialization_UsesTestProvider()
         Dim propertyInfo = SchlumpfSoft.ControlsNET.My.MySettings.Default.Properties("ListViewColumnOrder")
-        Assert.IsInstanceOfType(Of TestSettingsProvider)(propertyInfo.Provider)
+        Dim unused = Assert.IsInstanceOfType(Of TestSettingsProvider)(propertyInfo.Provider)
     End Sub
 
     ''' <summary>Prüft Standardwert, Speicherung, erneutes Laden und Isolation zweier Dateien.</summary>
@@ -56,7 +56,10 @@ Public Class TestSettingsProviderTests
         Dim propertyInfo As New SettingsProperty("Number") With {.PropertyType = GetType(Int32)}
         properties.Add(propertyInfo)
         Dim provider As New TestSettingsProvider(TestSettingsProvider.CreateFilePath())
-        Dim unused = Assert.ThrowsExactly(Of NotSupportedException)(Sub() provider.GetPropertyValues(New SettingsContext(), properties))
+        Dim unused = Assert.ThrowsExactly(Of NotSupportedException)(
+            Sub()
+                Dim unused1 = provider.GetPropertyValues(New SettingsContext(), properties)
+            End Sub)
     End Sub
 
 End Class

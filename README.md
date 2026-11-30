@@ -6,6 +6,8 @@ Diese Sammlung funktioniert unter .NET Framework 4.6.2 bis 4.8 und unter .NET 8.
 
 Es wurden gegenüber der vorherigen Versionen einige Änderungen vorgenommen und neue Controls hinzugefügt sowie die Struktur geändert.
 
+Die Tests verwenden für die benutzerbezogenen Control-Einstellungen einen eigenen Anbieter. Dessen temporäre `user.config` liegt unter `%TEMP%\SchlumpfSoftControlsNET.Tests` in einem nach Zielframework und Testlauf getrennten Verzeichnis und wird nach regulärem Testende gelöscht. Bei einem abgebrochenen Testlauf können Dateien zurückbleiben. Der Anbieter unterstützt derzeit benutzerbezogene Zeichenfolgeneinstellungen; produktive Einstellungen bleiben unverändert.
+
 > &#x26A0; **Hinweis**
 >
 > *Die beiden ersten Versionen sind mittlerweile nicht mehr im Marketplace verfügbar.*

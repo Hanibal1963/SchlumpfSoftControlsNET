@@ -16,36 +16,63 @@ Imports SchlumpfSoft.ControlsNET.IniFileControl
 Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
     <TestClass>
     Public Class IniFileTests
+
         ''' <summary>Erwartete Kommentare und Namen aus der Beispiel-INI-Datei.</summary>
         Private Shared ReadOnly _sampleHeader As String() = {"Header comment", "Second header line"}
+
         ''' <summary>Erwartete Abschnittsnamen der Beispiel-INI-Datei.</summary>
         Private Shared ReadOnly _sampleSections As String() = {"General", "Other"}
+
         ''' <summary>Erwarteter Kommentar des Beispielabschnitts.</summary>
         Private Shared ReadOnly _sampleSectionComment As String() = {"Section comment"}
+
         ''' <summary>Erwartete Eintragsnamen des Beispielabschnitts.</summary>
         Private Shared ReadOnly _sampleEntryNames As String() = {"Name", "Connection", "Blank"}
+
         ''' <summary>Inhalt und erwarteter Abschnitt der Ersatzdatei.</summary>
         Private Shared ReadOnly _replacementFileLines As String() = {"[Replacement]", "Key = new"}
+
         ''' <summary>Erwarteter Abschnitt nach Laden der Ersatzdatei.</summary>
         Private Shared ReadOnly _replacementSections As String() = {"Replacement"}
+
         ''' <summary>Kommentarzeilen für den Test der Kommentaränderung.</summary>
         Private Shared ReadOnly _updatedHeader As String() = {"Updated header", "Second line"}
+
         ''' <summary>Abschnittskommentar für den Test der Kommentaränderung.</summary>
         Private Shared ReadOnly _updatedSection As String() = {"Updated section"}
+
         ''' <summary>Erwartete Einträge für den ListEdit-Test.</summary>
         Private Shared ReadOnly _expectedListItems As String() = {"General", "Database"}
+
+        ''' <summary>Abschnitte der deutschen Beispieldatei.</summary>
+        Private Shared ReadOnly _germanSections As String() = {"Allgemein", "Datenbank", "Logging"}
+
+        ''' <summary>Abschnitte nach Umbenennung des ersten Abschnitts.</summary>
+        Private Shared ReadOnly _renamedGermanSections As String() = {"Application", "Datenbank", "Logging"}
+
+        ''' <summary>Kommentar des allgemeinen Beispielabschnitts.</summary>
+        Private Shared ReadOnly _germanSectionComment As String() = {"Anwendungsname und Version"}
+
+        ''' <summary>Einträge des allgemeinen Beispielabschnitts.</summary>
+        Private Shared ReadOnly _germanEntryNames As String() = {"AppName", "Version"}
+
+        ''' <summary>Erwartete Kommentarzeilen des Ereignistests.</summary>
+        Private Shared ReadOnly _expectedEventComment As String() = {"first", "second"}
 
         Private _tempDirectory As String = String.Empty
 
         <TestInitialize>
         Public Sub CreateTemporaryDirectory()
+
             Me._tempDirectory = Path.Combine(Path.GetTempPath(), $"IniFileTests_{Guid.NewGuid():N}")
             Dim unused = Directory.CreateDirectory(Me._tempDirectory)
+
         End Sub
 
         ''' <summary>Prüft, dass AutoSave vor dem Strukturereignis abgeschlossen ist und Handlerfehler durchgereicht werden.</summary>
         <TestMethod>
         Public Sub StructureChanged_AutoSaveCompletesBeforeEventAndHandlerErrorPropagates()
+
             Dim filePath As String = Path.Combine(Me._tempDirectory, "structure.ini")
             Using ini As New IniFile()
                 ini.CreateNewFile()
@@ -63,11 +90,13 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.IsTrue(ini.FileSaved)
                 RemoveHandler ini.StructureChanged, handler
             End Using
+
         End Sub
 
         ''' <summary>Prüft Reihenfolge und Nutzdaten aller sechs Strukturänderungen.</summary>
         <TestMethod>
         Public Sub StructureChanged_ReportsSectionAndEntryChangesAfterContentChanged()
+
             Using ini As New IniFile()
                 ini.CreateNewFile()
                 Dim order As New List(Of String)
@@ -99,20 +128,24 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 AssertStructureChange(changes(4), IniStructureChangeAction.Renamed, IniStructureElementType.Section, Nothing, "S", "T")
                 AssertStructureChange(changes(5), IniStructureChangeAction.Deleted, IniStructureElementType.Section, Nothing, "T", Nothing)
             End Using
+
         End Sub
 
         ''' <summary>Vergleicht sämtliche öffentlichen Felder eines Strukturereignisses.</summary>
         Private Shared Sub AssertStructureChange(actual As IniStructureChangedEventArgs, action As IniStructureChangeAction, elementType As IniStructureElementType, section As String, oldName As String, newName As String)
+
             Assert.AreEqual(action, actual.Action)
             Assert.AreEqual(elementType, actual.ElementType)
             Assert.AreEqual(section, actual.SectionName)
             Assert.AreEqual(oldName, actual.OldName)
             Assert.AreEqual(newName, actual.NewName)
+
         End Sub
 
         ''' <summary>Prüft, dass Konflikte, leere Löschungen und Fehler kein Strukturereignis auslösen.</summary>
         <TestMethod>
         Public Sub StructureChanged_ExcludesConflictsNoOpsAndFailedNotifications()
+
             Using ini As New IniFile()
                 ini.CreateNewFile()
                 Dim count As Int32 = 0
@@ -137,13 +170,16 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.Contains("Unsaved", ini.GetSectionNames())
                 Assert.IsTrue(ini.IsSectionDirty("Unsaved"))
             End Using
+
         End Sub
 
         ''' <summary>Prüft, dass ein fehlgeschlagenes Ersetzen das Original und die Änderungsmarkierung erhält.</summary>
         <TestMethod>
         Public Sub SaveFile_LockedDestinationPreservesOriginalAndCleansTemporaryFile()
+
             Dim path As String = System.IO.Path.Combine(Me._tempDirectory, "locked.ini")
             File.WriteAllText(path, "[S]" & vbCrLf & "value=original")
+
             Using ini As New IniFile()
                 ini.LoadFile(path)
                 ini.SetEntryValue("S", "value", "changed")
@@ -159,12 +195,15 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.IsFalse(ini.IsEntryDirty("S", "value"))
                 Assert.HasCount(1, Directory.GetFiles(Me._tempDirectory))
             End Using
+
         End Sub
 
         ''' <summary>Prüft Markierungen beim Hinzufügen, Löschen, bei Kommentaren und erneutem Laden.</summary>
         <TestMethod>
         Public Sub DirtyTracking_AddDeleteCommentAndLoad()
+
             Dim path As String = System.IO.Path.Combine(Me._tempDirectory, "tracking.ini")
+
             Using ini As New IniFile()
                 ini.CreateNewFile()
                 ini.SaveFileAs(path)
@@ -190,11 +229,13 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                         Dim unusedResult = ini.IsEntryDirty("New", Nothing)
                     End Sub)
             End Using
+
         End Sub
 
         ''' <summary>Prüft Änderungsmarkierungen für neue, umbenannte und gelöschte Namen.</summary>
         <TestMethod>
         Public Sub DirtyTracking_TracksSectionAndEntryChangesUntilSave()
+
             Using ini As New IniFile()
                 ini.CreateNewFile()
                 Assert.IsTrue(ini.IsSectionDirty("Allgemein"))
@@ -221,11 +262,13 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.IsFalse(ini.IsSectionDirty("Renamed"))
                 Assert.IsFalse(ini.IsEntryDirty("Renamed", "NewName"))
             End Using
+
         End Sub
 
         ''' <summary>Prüft Fehler- und AutoSave-Verhalten des Änderungszustands.</summary>
         <TestMethod>
         Public Sub DirtyTracking_FailedSaveRetainsChangesAndAutoSaveClearsThem()
+
             Using ini As New IniFile()
                 ini.CreateNewFile()
                 ini.SaveFileAs(Path.Combine(Me._tempDirectory, "autosave-dirty.ini"))
@@ -243,11 +286,13 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.IsTrue(ini.FileSaved)
                 Assert.IsFalse(ini.IsEntryDirty("Allgemein", "AppName"))
             End Using
+
         End Sub
 
         ''' <summary>Prüft, dass getrennte Komponenteninstanzen ihre Modelle unabhängig bearbeiten und speichern.</summary>
         <TestMethod>
         Public Sub SeparateInstances_LoadModifyAndSaveIndependentModels()
+
             Dim firstPath As String = Path.Combine(Me._tempDirectory, "first.ini")
             Dim secondPath As String = Path.Combine(Me._tempDirectory, "second.ini")
             File.WriteAllText(firstPath, "; header" & vbCrLf & "[S]" & vbCrLf & "; section" & vbCrLf & "value=first")
@@ -268,11 +313,13 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 second.LoadFile(firstPath)
                 Assert.AreEqual("changed", second.GetEntryValue("S", "value"))
             End Using
+
         End Sub
 
         ''' <summary>Prüft Warnungen und die deterministische Behandlung problematischer Eingabezeilen.</summary>
         <TestMethod>
         Public Sub LoadFile_ReportsInvalidAndDuplicateLinesWithoutLosingFirstValue()
+
             Dim filePath As String = Path.Combine(Me._tempDirectory, "warnings.ini")
             Dim content As String = String.Join(vbCrLf, "", "orphan=value", "[General]", "path=C:\temp\file", "path=second", "=empty", "[General]", "other=a=b", "[broken", "ignored=value", "[Next]", "key=ok")
             File.WriteAllText(filePath, content)
@@ -291,12 +338,15 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.Contains("Zeile 9:", ini.ParseWarnings(4))
                 Assert.Contains("Zeile 10:", ini.ParseWarnings(5))
             End Using
+
         End Sub
 
         ''' <summary>Prüft BOM-Erkennung und das Zurücksetzen von Warnungen bei erneuter Analyse.</summary>
         <TestMethod>
         Public Sub LoadFile_DetectsUnicodeBomAndReplacesWarnings()
+
             Dim filePath As String = Path.Combine(Me._tempDirectory, "unicode.ini")
+
             Using ini As New IniFile()
                 File.WriteAllText(filePath, "[S]" & vbCrLf & "a=1" & vbCrLf & "a=2", New UTF8Encoding(True))
                 ini.LoadFile(filePath)
@@ -319,13 +369,16 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 ini.CreateNewFile()
                 Assert.IsEmpty(ini.ParseWarnings)
             End Using
+
         End Sub
 
         <TestCleanup>
         Public Sub DeleteTemporaryDirectory()
+
             If Directory.Exists(Me._tempDirectory) Then
                 Directory.Delete(Me._tempDirectory, recursive:=True)
             End If
+
         End Sub
 
         <TestMethod>
@@ -353,9 +406,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.IsFalse(ini.FileSaved)
                 Assert.AreEqual(1, changeCount)
 
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-                CollectionAssert.AreEqual(New String() {"Allgemein", "Datenbank", "Logging"}, ini.GetSectionNames())
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+                CollectionAssert.AreEqual(_germanSections, ini.GetSectionNames())
 
                 Assert.AreEqual("MeineApp", ini.GetEntryValue("Allgemein", "AppName"))
                 Assert.AreEqual("3306", ini.GetEntryValue("Datenbank", "Port"))
@@ -372,9 +423,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.AreEqual("#"c, ini.CommentPrefix)
                 CollectionAssert.AreEqual(New String() {"INI - Datei Beispiel", "Diese Datei wurde von " & Application.ProductName & " erzeugt"}, ini.GetFileComment())
 
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-                CollectionAssert.AreEqual(New String() {"Anwendungsname und Version"}, ini.GetSectionComment("Allgemein"))
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+                CollectionAssert.AreEqual(_germanSectionComment, ini.GetSectionComment("Allgemein"))
 
                 Assert.Contains("# INI - Datei Beispiel", ini.GetFileContent())
             End Using
@@ -513,9 +562,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.AreEqual(0, changeCount)
                 Assert.AreEqual(1, duplicateCount)
 
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-                CollectionAssert.AreEqual(New String() {"AppName", "Version"}, ini.GetEntryNames("Allgemein"))
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+                CollectionAssert.AreEqual(_germanEntryNames, ini.GetEntryNames("Allgemein"))
 
             End Using
         End Sub
@@ -529,10 +576,8 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
 
                 Assert.IsNull(ini.GetEntryNames("Allgemein"))
 
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-                CollectionAssert.AreEqual(New String() {"Application", "Datenbank", "Logging"}, ini.GetSectionNames())
-                CollectionAssert.AreEqual(New String() {"Anwendungsname und Version"}, ini.GetSectionComment("Application"))
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+                CollectionAssert.AreEqual(_renamedGermanSections, ini.GetSectionNames())
+                CollectionAssert.AreEqual(_germanSectionComment, ini.GetSectionComment("Application"))
 
                 Assert.AreEqual("MeineApp", ini.GetEntryValue("Application", "AppName"))
                 Assert.Contains("[Application]", ini.GetFileContent())
@@ -707,9 +752,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.IsNotNull(eventArgs)
                 Assert.AreEqual("General", eventArgs.Section)
 
-#Disable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
-                CollectionAssert.AreEqual(New String() {"first", "second"}, eventArgs.Comment)
-#Enable Warning CA1861 ' Konstantenmatrizen als Argumente vermeiden
+                CollectionAssert.AreEqual(_expectedEventComment, eventArgs.Comment)
 
                 CollectionAssert.AreEqual(eventArgs.Comment, control.Comment)
                 Assert.IsFalse(button.Enabled)

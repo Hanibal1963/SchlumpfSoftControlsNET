@@ -69,13 +69,9 @@ Ressourcenschonende, flüssige Benachrichtigungen mit konsistentem Verhalten.
 
 ### 7.3. Timer-/Handle-Management absichern
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Alle Timer in `Dispose` sicher stoppen und freigeben.
-
-- Fensterlebenszyklus bei schnellem Öffnen/Schließen testen.
+Animations- und Auto-Close-Timer laufen auf dem Formularthread und werden beim Freigeben des Fensters gestoppt und entsorgt. Schnelles Öffnen und Schließen, automatisches Schließen sowie `ShowTime = 0` sind getestet.
 
 **Nutzen:** Keine Lecks bei häufiger Nutzung.
 
@@ -125,11 +121,10 @@ Ressourcenschonende, flüssige Benachrichtigungen mit konsistentem Verhalten.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Lifecycle/TImer
-2. Zustandsautomat
-3. Positionierung
-4. DPI-Rendering
-5. Input-Härtung
+1. Zustandsautomat
+2. Positionierung
+3. DPI-Rendering
+4. Input-Härtung
 
 ---
 

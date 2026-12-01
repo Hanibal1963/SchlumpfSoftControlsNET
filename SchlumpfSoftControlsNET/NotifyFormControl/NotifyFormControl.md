@@ -28,7 +28,7 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 
 ## 4. Funktionen
 
-- `Show()`: Zeigt das Meldungsfenster mit den aktuellen Einstellungen an.
+- `Show()`: Zeigt ein Meldungsfenster mit den aktuellen Einstellungen an. Verschachtelte Aufrufe während der Initialisierung derselben Instanz lösen `InvalidOperationException` aus; spätere Aufrufe öffnen weitere unabhängige Fenster.
 
 ---
 
@@ -43,6 +43,8 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 
 - `ShowTime = 0` deaktiviert das automatische Schließen des Benachrichtigungsfensters.
 
+- Ein- und Ausblenden sind pro Fenster durch einen Zustandsautomaten getrennt. Beim Ausblenden werden laufendes Einblenden und Einschieben beendet. Wird das Schließen abgebrochen, bleibt das Fenster sichtbar. Der Reentrancy-Schutz betrifft dieselbe Komponenteninstanz während der Initialisierung; er ist keine Synchronisierung für gleichzeitige Aufrufe aus mehreren Threads.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -55,13 +57,9 @@ Ressourcenschonende, flüssige Benachrichtigungen mit konsistentem Verhalten.
 
 ### 7.2. Animationslogik zentralisieren
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Einblend-/Ausblendanimation in klaren Zustandsautomaten überführen.
-
-- Reentrancy-Schutz für mehrfaches `Show()` ergänzen.
+Ein Zustandsautomat verhindert konkurrierende Animationen. Verschachtelte `Show()`-Aufrufe derselben Instanz während der Initialisierung werden abgewiesen; spätere Aufrufe erzeugen weiterhin separate Fenster.
 
 **Nutzen:** Keine flackernden oder überlappenden Zustände.
 
@@ -121,10 +119,9 @@ Animations- und Auto-Close-Timer laufen auf dem Formularthread und werden beim F
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Zustandsautomat
-2. Positionierung
-3. DPI-Rendering
-4. Input-Härtung
+1. Positionierung
+2. DPI-Rendering
+3. Input-Härtung
 
 ---
 

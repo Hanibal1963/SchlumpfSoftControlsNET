@@ -7,8 +7,6 @@
 Imports System
 Imports System.Windows.Forms
 Imports System.Drawing
-Imports System.Threading
-Imports System.Threading.Tasks
 Imports System.ComponentModel
 
 Namespace NotifyFormControl
@@ -36,12 +34,13 @@ Namespace NotifyFormControl
         Private ReadOnly PanelTitle As New Panel ' Panel für die Titelleiste, enthält Titel und Schließen-Label.
         Private ReadOnly PictureBoxImage As New PictureBox ' Bildanzeige für das Symbol.
         Private ReadOnly RichTextBoxMessage As New RichTextBox ' RichTextBox zur Anzeige der Nachricht.
-        ' Timer-basierte Animationen und Cancellation für Auto-Close
+        ' Timer laufen auf dem Formularthread und gehören zur Lebensdauer des Formulars.
         Private ReadOnly _slideTimer As New System.Windows.Forms.Timer()
         Private ReadOnly _fadeOutTimer As New System.Windows.Forms.Timer()
         Private ReadOnly _fadeInTimer As New System.Windows.Forms.Timer()
+        ''' <summary>Steuert die automatische Schließverzögerung auf dem Formularthread.</summary>
+        Private ReadOnly _autoCloseTimer As New System.Windows.Forms.Timer()
         Private _slideTargetX As Int32
-        Private _autoCloseCts As Threading.CancellationTokenSource
 
 #End Region
 
@@ -71,14 +70,26 @@ Namespace NotifyFormControl
         ''' <see langword="False"/>.
         ''' </param>
         Protected Overrides Sub Dispose(disposing As Boolean)
-            'Bereinigung durchführen
-            Me.LabelClose?.Dispose()
-            Me.LabelTitle?.Dispose()
-            Me.PanelSpacer?.Dispose()
-            Me.PanelTitle?.Dispose()
-            Me.PictureBoxImage?.Dispose()
-            Me.RichTextBoxMessage?.Dispose()
-            MyBase.Dispose(disposing)
+            Try
+                If disposing Then
+                    Me._slideTimer.Stop()
+                    Me._fadeOutTimer.Stop()
+                    Me._fadeInTimer.Stop()
+                    Me._autoCloseTimer.Stop()
+                    Me._slideTimer.Dispose()
+                    Me._fadeOutTimer.Dispose()
+                    Me._fadeInTimer.Dispose()
+                    Me._autoCloseTimer.Dispose()
+                    Me.LabelClose.Dispose()
+                    Me.LabelTitle.Dispose()
+                    Me.PanelSpacer.Dispose()
+                    Me.PanelTitle.Dispose()
+                    Me.PictureBoxImage.Dispose()
+                    Me.RichTextBoxMessage.Dispose()
+                End If
+            Finally
+                MyBase.Dispose(disposing)
+            End Try
         End Sub
 
         ''' <summary>
@@ -121,36 +132,23 @@ Namespace NotifyFormControl
         ''' <summary>
         ''' Führt den automatischen Schließvorgang nach Ablauf der eingestellten Zeit aus.
         ''' </summary>
-        Private Async Sub StartAutoCloseAsync()
-            Me._autoCloseCts?.Cancel()
-            Me._autoCloseCts = New Threading.CancellationTokenSource()
-            Dim ct = Me._autoCloseCts.Token
+        Private Sub StartAutoClose()
             If ShowTime > 0 Then
-                Try
-                    Await Task.Delay(ShowTime, ct)
-                    If Not ct.IsCancellationRequested Then
-                        Me.BeginFadeOut()
-                    End If
-                Catch ex As TaskCanceledException
-                    ' Abbruch gewünscht -> nichts tun
-                End Try
+                Me._autoCloseTimer.Interval = ShowTime
+                AddHandler Me._autoCloseTimer.Tick, AddressOf Me.AutoCloseTimer_Tick
+                Me._autoCloseTimer.Start()
             End If
         End Sub
 
         ''' <summary>
-        ''' Führt beim Schließen eine kurze Ausblendanimation aus.
+        ''' Beendet den einmaligen Auto-Close-Timer und startet das Ausblenden.
         ''' </summary>
-        ''' <param name="sender">Das Objekt, das das Ereignis ausgelöst hat.</param>
-        ''' <param name="e">Ereignisdaten für den Schließvorgang.</param>
-        Private Sub Form_Closing(sender As Object, e As CancelEventArgs) Handles Me.FormClosing
-            ' Kein blockierendes Sleep oder Busy-Wait im Closing-Event.
-            ' Die Ausblendanimation wird über BeginFadeOut / _fadeOutTimer gesteuert.
-            ' Falls Close manuell aufgerufen wird, die Timer beenden und aufräumen.
-            Try
-                Me._slideTimer.Stop()
-                Me._fadeOutTimer.Stop()
-            Catch
-            End Try
+        ''' <param name="sender">Der auslösende Timer.</param>
+        ''' <param name="e">Ereignisdaten des Timers.</param>
+        Private Sub AutoCloseTimer_Tick(sender As Object, e As EventArgs)
+            Me._autoCloseTimer.Stop()
+            RemoveHandler Me._autoCloseTimer.Tick, AddressOf Me.AutoCloseTimer_Tick
+            Me.BeginFadeOut()
         End Sub
 
         ''' <summary>
@@ -181,7 +179,7 @@ Namespace NotifyFormControl
             Me.StartFadeIn()
 
             ' Auto-Close asynchron starten
-            Me.StartAutoCloseAsync()
+            Me.StartAutoClose()
         End Sub
 
         ''' <summary>
@@ -258,10 +256,7 @@ Namespace NotifyFormControl
         ''' <param name="e">Ereignisdaten des Klickereignisses.</param>
         Private Sub Lbl_Close_Click(sender As Object, e As EventArgs)
             ' Bei manuellem Schließen: AutoClose abbrechen und Fade-Out starten
-            Try
-                Me._autoCloseCts?.Cancel()
-            Catch
-            End Try
+            Me._autoCloseTimer.Stop()
             Me.BeginFadeOut()
         End Sub
 

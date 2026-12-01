@@ -6,13 +6,94 @@
 
 Imports System
 Imports System.Drawing
+Imports System.Diagnostics
 Imports System.Reflection
+Imports System.Windows.Forms
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.NotifyFormControl
 
 Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
     <TestClass>
     Public Class NotifyFormTests
+
+        ''' <summary>Prüft die Freigabe aller laufenden Timer bei schnellem Öffnen und Schließen.</summary>
+        <STATestMethod>
+        Public Sub Show_ImmediateClose_DisposesAllTimers()
+            Using notify As New NotifyForm()
+                notify.ShowTime = 5000
+                For iteration As Int32 = 1 To 3
+                    notify.Show()
+                    Dim popup As Form = Nothing
+                    For Each candidate As Form In Application.OpenForms
+                        If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+                    Next
+                    Assert.IsNotNull(popup)
+                    Dim flags As BindingFlags = BindingFlags.Instance Or BindingFlags.NonPublic
+                    Dim names As String() = {"_slideTimer", "_fadeInTimer", "_fadeOutTimer", "_autoCloseTimer"}
+                    Dim timers As New List(Of System.Windows.Forms.Timer)
+                    For Each name As String In names
+                        Dim field As FieldInfo = popup.GetType().GetField(name, flags)
+                        Assert.IsNotNull(field)
+                        timers.Add(DirectCast(field.GetValue(popup), System.Windows.Forms.Timer))
+                    Next
+                    Assert.IsTrue(timers(0).Enabled)
+                    Assert.IsTrue(timers(1).Enabled)
+                    Assert.IsTrue(timers(3).Enabled)
+                    popup.Close()
+                    Assert.IsTrue(popup.IsDisposed)
+                    For Each timer As System.Windows.Forms.Timer In timers
+                        Assert.IsFalse(timer.Enabled)
+                    Next
+                    Application.DoEvents()
+                Next
+            End Using
+        End Sub
+
+        ''' <summary>Prüft das tatsächliche automatische Schließen über die Windows-Nachrichtenschleife.</summary>
+        <STATestMethod>
+        Public Sub Show_PositiveDuration_ClosesAndDisposesPopup()
+            Using notify As New NotifyForm()
+                notify.ShowTime = 50
+                notify.Show()
+                Dim popup As Form = Nothing
+                For Each candidate As Form In Application.OpenForms
+                    If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+                Next
+                Assert.IsNotNull(popup)
+                Try
+                    Dim clock As Stopwatch = Stopwatch.StartNew()
+                    While Not popup.IsDisposed AndAlso clock.Elapsed < TimeSpan.FromSeconds(5)
+                        Application.DoEvents()
+                        System.Threading.Thread.Sleep(10)
+                    End While
+                    Assert.IsTrue(popup.IsDisposed, "Das Popup wurde nach Ablauf der Anzeigedauer nicht geschlossen.")
+                Finally
+                    If Not popup.IsDisposed Then popup.Close()
+                End Try
+            End Using
+        End Sub
+
+        ''' <summary>Prüft, dass ShowTime null keinen automatischen Schließtimer startet.</summary>
+        <STATestMethod>
+        Public Sub Show_ZeroDuration_DoesNotStartAutoClose()
+            Using notify As New NotifyForm()
+                notify.ShowTime = 0
+                notify.Show()
+                Dim popup As Form = Nothing
+                For Each candidate As Form In Application.OpenForms
+                    If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+                Next
+                Assert.IsNotNull(popup)
+                Try
+                    Dim field As FieldInfo = popup.GetType().GetField("_autoCloseTimer", BindingFlags.Instance Or BindingFlags.NonPublic)
+                    Assert.IsNotNull(field)
+                    Dim timer As System.Windows.Forms.Timer = DirectCast(field.GetValue(popup), System.Windows.Forms.Timer)
+                    Assert.IsFalse(timer.Enabled)
+                Finally
+                    popup.Close()
+                End Try
+            End Using
+        End Sub
 
         <TestMethod>
         Public Sub Constructor_SetsExpectedDefaults()

@@ -16,6 +16,96 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
     <TestClass>
     Public Class NotifyFormTests
 
+        ''' <summary>Prüft, dass wiederholtes Ausblenden die Einblendtimer beendet und Ausblendschritte zulässt.</summary>
+        <STATestMethod>
+        Public Sub Animation_RepeatedFadeOutStopsFadeInAndAdvancesOnce()
+            Using notify As New NotifyForm()
+                notify.ShowTime = 0
+                notify.Show()
+                Dim popup As Form = Nothing
+                For Each candidate As Form In Application.OpenForms
+                    If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+                Next
+                Assert.IsNotNull(popup)
+                Try
+                    popup.Opacity = 0.8
+                    Dim flags As BindingFlags = BindingFlags.Instance Or BindingFlags.NonPublic
+                    Dim fadeIn As System.Windows.Forms.Timer = DirectCast(popup.GetType().GetField("_fadeInTimer", flags).GetValue(popup), System.Windows.Forms.Timer)
+                    Dim slide As System.Windows.Forms.Timer = DirectCast(popup.GetType().GetField("_slideTimer", flags).GetValue(popup), System.Windows.Forms.Timer)
+                    Dim fadeOut As System.Windows.Forms.Timer = DirectCast(popup.GetType().GetField("_fadeOutTimer", flags).GetValue(popup), System.Windows.Forms.Timer)
+                    Dim unused = InvokePrivateMethod(popup, "BeginFadeOut")
+                    Dim unused2 = InvokePrivateMethod(popup, "BeginFadeOut")
+                    Assert.IsFalse(fadeIn.Enabled)
+                    Assert.IsFalse(slide.Enabled)
+                    Assert.IsTrue(fadeOut.Enabled)
+                    Dim before As Double = popup.Opacity
+                    Dim unused3 = InvokePrivateMethod(popup, "FadeOutTimer_Tick", fadeOut, EventArgs.Empty)
+                    Assert.AreEqual(before - 0.1, popup.Opacity, 0.02)
+                    Dim unused4 = InvokePrivateMethod(popup, "FadeInTimer_Tick", fadeIn, EventArgs.Empty)
+                    Assert.AreEqual(before - 0.1, popup.Opacity, 0.02)
+                Finally
+                    popup.Close()
+                End Try
+            End Using
+        End Sub
+
+        ''' <summary>Prüft, dass ein abgebrochenes Schließen das Popup sichtbar und erneut schließbar lässt.</summary>
+        <STATestMethod>
+        Public Sub Animation_CancelledCloseRestoresVisibleState()
+            Using notify As New NotifyForm()
+                notify.ShowTime = 0
+                notify.Show()
+                Dim popup As Form = Nothing
+                For Each candidate As Form In Application.OpenForms
+                    If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+                Next
+                Assert.IsNotNull(popup)
+                Dim handler As FormClosingEventHandler = Sub(sender, e) e.Cancel = True
+                AddHandler popup.FormClosing, handler
+                Try
+                    popup.Opacity = 0.1
+                    Dim unused = InvokePrivateMethod(popup, "BeginFadeOut")
+                    Dim unused2 = InvokePrivateMethod(popup, "FadeOutTimer_Tick", Nothing, EventArgs.Empty)
+                    Assert.IsFalse(popup.IsDisposed)
+                    Assert.AreEqual(1.0, popup.Opacity, 0.02)
+                    Dim state As FieldInfo = popup.GetType().GetField("_animationState", BindingFlags.Instance Or BindingFlags.NonPublic)
+                    Assert.IsNotNull(state)
+                    Assert.AreEqual("Visible", state.GetValue(popup).ToString())
+                Finally
+                    RemoveHandler popup.FormClosing, handler
+                    popup.Close()
+                End Try
+                Assert.IsTrue(popup.IsDisposed)
+            End Using
+        End Sub
+
+        ''' <summary>Prüft den Schutz während der Initialisierung sowie mehrere reguläre Fenster derselben Instanz.</summary>
+        <STATestMethod>
+        Public Sub Show_RejectsReentryButAllowsSubsequentWindows()
+            Using notify As New NotifyForm()
+                notify.ShowTime = 0
+                Dim field As FieldInfo = GetType(NotifyForm).GetField("_showInProgress", BindingFlags.Instance Or BindingFlags.NonPublic)
+                Assert.IsNotNull(field)
+                field.SetValue(notify, True)
+                Dim unused = Assert.ThrowsExactly(Of InvalidOperationException)(Sub() notify.Show())
+                field.SetValue(notify, False)
+                Dim popups As New List(Of Form)
+                Try
+                    notify.Show()
+                    notify.Show()
+                    For Each candidate As Form In Application.OpenForms
+                        If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popups.Add(candidate)
+                    Next
+                    Assert.HasCount(2, popups)
+                    Assert.AreNotSame(popups(0), popups(1))
+                Finally
+                    For Each popup As Form In popups
+                        popup.Close()
+                    Next
+                End Try
+            End Using
+        End Sub
+
         ''' <summary>Prüft die Freigabe aller laufenden Timer bei schnellem Öffnen und Schließen.</summary>
         <STATestMethod>
         Public Sub Show_ImmediateClose_DisposesAllTimers()

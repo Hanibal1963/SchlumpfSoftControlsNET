@@ -21,6 +21,9 @@ Namespace NotifyFormControl
 
         Inherits Component
 
+        ''' <summary>Verhindert verschachtelte Initialisierungen über dieselbe Komponenteninstanz.</summary>
+        Private _showInProgress As Boolean
+
 #Region "Eigenschaften"
 
         ''' <summary>
@@ -97,18 +100,23 @@ Namespace NotifyFormControl
         ''' <summary>
         ''' Zeigt das Meldungsfenster an.
         ''' </summary>
+        ''' <exception cref="InvalidOperationException">Ein anderer Show-Aufruf derselben Instanz wird gerade initialisiert.</exception>
+        ''' <remarks>Nach abgeschlossener Initialisierung kann ein weiterer Aufruf ein unabhängiges Fenster öffnen.</remarks>
         <Description("Zeigt das Meldungsfenster an.")>
         Public Sub Show()
-            ' Überträgt die aktuellen Einstellungen in die statischen Anzeigeparameter der Formularvorlage.
-            FormTemplate.Image = Me.SetFormImage()
-            FormTemplate.Title = Me.Title
-            FormTemplate.Message = Me.Message
-            FormTemplate.ShowTime = Me.ShowTime
-
-            ' Wendet das gewählte Farbschema an und zeigt anschließend das Formular an.
-            Me.SetFormDesign()
-
-            ShowForm()
+            If Me._showInProgress Then Throw New InvalidOperationException("Ein Show-Aufruf dieser Instanz wird bereits initialisiert.")
+            Me._showInProgress = True
+            Try
+                ' Überträgt die aktuellen Einstellungen in die statischen Anzeigeparameter der Formularvorlage.
+                FormTemplate.Image = Me.SetFormImage()
+                FormTemplate.Title = Me.Title
+                FormTemplate.Message = Me.Message
+                FormTemplate.ShowTime = Me.ShowTime
+                Me.SetFormDesign()
+                ShowForm()
+            Finally
+                Me._showInProgress = False
+            End Try
 
         End Sub
 
@@ -121,7 +129,12 @@ Namespace NotifyFormControl
         ''' </summary>
         Private Shared Sub ShowForm()
             Dim frm As New FormTemplate
-            frm.Initialize()
+            Try
+                frm.Initialize()
+            Catch
+                frm.Dispose()
+                Throw
+            End Try
         End Sub
 
         ''' <summary>

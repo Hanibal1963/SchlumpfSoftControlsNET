@@ -41,6 +41,16 @@ Namespace NotifyFormControl
         ''' <summary>Steuert die automatische Schließverzögerung auf dem Formularthread.</summary>
         Private ReadOnly _autoCloseTimer As New System.Windows.Forms.Timer()
         Private _slideTargetX As Int32
+        ''' <summary>Fasen des Fensters; Ein- und Ausblenden dürfen nicht gleichzeitig laufen.</summary>
+        Private Enum AnimationState
+            Created
+            Entering
+            Visible
+            Exiting
+            Closed
+        End Enum
+        ''' <summary>Aktuelle Phase der Animation auf dem Formularthread.</summary>
+        Private _animationState As AnimationState = AnimationState.Created
 
 #End Region
 
@@ -72,6 +82,7 @@ Namespace NotifyFormControl
         Protected Overrides Sub Dispose(disposing As Boolean)
             Try
                 If disposing Then
+                    Me._animationState = AnimationState.Closed
                     Me._slideTimer.Stop()
                     Me._fadeOutTimer.Stop()
                     Me._fadeInTimer.Stop()
@@ -152,7 +163,7 @@ Namespace NotifyFormControl
         End Sub
 
         ''' <summary>
-        ''' Initialisiert beim Laden alle Steuerelemente, positioniert das Fenster und startet den Auto-Close-Thread.
+        ''' Initialisiert beim Laden die Steuerelemente, positioniert das Fenster und startet die Timer.
         ''' </summary>
         ''' <param name="sender">Das Objekt, das das Ereignis ausgelöst hat.</param>
         ''' <param name="e">Ereignisdaten zum Ladevorgang des Formulars.</param>
@@ -174,11 +185,12 @@ Namespace NotifyFormControl
             Me.Location = New Point(Screen.PrimaryScreen.WorkingArea.Width, y)
             AddHandler Me.LabelClose.Click, AddressOf Me.Lbl_Close_Click
 
+            Me._animationState = AnimationState.Entering
             ' Start nicht-blockierende Animationen
             Me.StartSlideIn()
             Me.StartFadeIn()
 
-            ' Auto-Close asynchron starten
+            ' Auto-Close auf dem Formularthread starten
             Me.StartAutoClose()
         End Sub
 
@@ -191,6 +203,7 @@ Namespace NotifyFormControl
         End Sub
 
         Private Sub StartFadeIn()
+            If Me._animationState <> AnimationState.Entering Then Return
             Me.Opacity = 0.1
             Me._fadeInTimer.Interval = 40
             AddHandler Me._fadeInTimer.Tick, AddressOf Me.FadeInTimer_Tick
@@ -198,15 +211,13 @@ Namespace NotifyFormControl
         End Sub
 
         Private Sub FadeInTimer_Tick(sender As Object, e As EventArgs)
-            Try
-                Dim newOpacity = Math.Min(1.0, Me.Opacity + 0.1)
-                Me.Opacity = newOpacity
-                If Me.Opacity >= 1.0 Then
-                    Me._fadeInTimer.Stop()
-                    RemoveHandler Me._fadeInTimer.Tick, AddressOf Me.FadeInTimer_Tick
-                End If
-            Catch
-            End Try
+            If Me._animationState <> AnimationState.Entering Then Return
+            Me.Opacity = Math.Min(1.0, Me.Opacity + 0.1)
+            If Me.Opacity >= 1.0 Then
+                Me._fadeInTimer.Stop()
+                RemoveHandler Me._fadeInTimer.Tick, AddressOf Me.FadeInTimer_Tick
+                Me._animationState = AnimationState.Visible
+            End If
         End Sub
 
         Private Sub StartSlideIn()
@@ -217,36 +228,42 @@ Namespace NotifyFormControl
         End Sub
 
         Private Sub SlideTimer_Tick(sender As Object, e As EventArgs)
-            Try
-                Dim stepSize As Int32 = 20
-                Dim x As Int32 = Me.Location.X - stepSize
-                If x <= Me._slideTargetX Then
-                    x = Me._slideTargetX
-                    Me._slideTimer.Stop()
-                    RemoveHandler Me._slideTimer.Tick, AddressOf Me.SlideTimer_Tick
-                End If
-                Me.Location = New Point(x, Me.Location.Y)
-            Catch
-            End Try
+            If Me._animationState <> AnimationState.Entering AndAlso Me._animationState <> AnimationState.Visible Then Return
+            Dim stepSize As Int32 = 20
+            Dim x As Int32 = Me.Location.X - stepSize
+            If x <= Me._slideTargetX Then
+                x = Me._slideTargetX
+                Me._slideTimer.Stop()
+                RemoveHandler Me._slideTimer.Tick, AddressOf Me.SlideTimer_Tick
+            End If
+            Me.Location = New Point(x, Me.Location.Y)
         End Sub
 
+        ''' <summary>Wechselt einmalig zum Ausblenden und beendet alle konkurrierenden Timer.</summary>
         Private Sub BeginFadeOut()
+            If Me._animationState = AnimationState.Exiting OrElse Me._animationState = AnimationState.Closed Then Return
+            Me._animationState = AnimationState.Exiting
+            Me._autoCloseTimer.Stop()
+            Me._fadeInTimer.Stop()
+            Me._slideTimer.Stop()
             Me._fadeOutTimer.Interval = 60
             AddHandler Me._fadeOutTimer.Tick, AddressOf Me.FadeOutTimer_Tick
             Me._fadeOutTimer.Start()
         End Sub
 
         Private Sub FadeOutTimer_Tick(sender As Object, e As EventArgs)
-            Try
-                Dim newOpacity = Math.Max(0.0, Me.Opacity - 0.1)
-                Me.Opacity = newOpacity
-                If Me.Opacity <= 0.0 Then
-                    Me._fadeOutTimer.Stop()
-                    RemoveHandler Me._fadeOutTimer.Tick, AddressOf Me.FadeOutTimer_Tick
-                    Me.Close()
+            If Me._animationState <> AnimationState.Exiting Then Return
+            Me.Opacity = Math.Max(0.0, Me.Opacity - 0.1)
+            If Me.Opacity <= 0.0 Then
+                Me._fadeOutTimer.Stop()
+                RemoveHandler Me._fadeOutTimer.Tick, AddressOf Me.FadeOutTimer_Tick
+                Me.Close()
+                If Not Me.IsDisposed Then
+                    ' Ein abgebrochener FormClosing-Vorgang muss das Fenster sichtbar und bedienbar lassen.
+                    Me.Opacity = 1.0
+                    Me._animationState = AnimationState.Visible
                 End If
-            Catch
-            End Try
+            End If
         End Sub
 
         ''' <summary>

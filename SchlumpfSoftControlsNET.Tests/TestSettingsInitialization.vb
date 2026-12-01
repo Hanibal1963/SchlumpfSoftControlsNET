@@ -9,9 +9,11 @@ Imports System.IO
 
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
 
+#Disable Warning MSTEST0016 ' Die Testklasse muss eine Testmethode aufweisen.
 ''' <summary>Isoliert die Benutzereinstellungen der Controls vor dem ersten Testzugriff.</summary>
 <TestClass>
 Public NotInheritable Class TestSettingsInitialization
+#Enable Warning MSTEST0016 ' Die Testklasse muss eine Testmethode aufweisen.
 
     ''' <summary>Enthält den Speicherort des aktuellen Testlaufs.</summary>
     Private Shared _filePath As String

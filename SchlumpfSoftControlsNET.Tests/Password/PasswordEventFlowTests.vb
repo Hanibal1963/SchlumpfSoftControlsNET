@@ -1,10 +1,14 @@
 ﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: PasswordEventFlowTests.vb
+' Author: Andreas Sauer
+' Datum: 04.12.2026
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System.Reflection
 Imports System.Windows.Forms
+
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
+
 Imports SchlumpfSoft.ControlsNET.PasswordControl
 
 Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
@@ -25,10 +29,10 @@ Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
                 Dim eventData As EventArgs = Nothing
                 AddHandler control.PasswortChanged, Sub(sender, e) changedCount += 1
                 AddHandler control.PasswordValidationFailed, Sub(sender, e)
-                    failedCount += 1
-                    eventSender = sender
-                    eventData = e
-                End Sub
+                                                                 failedCount += 1
+                                                                 eventSender = sender
+                                                                 eventData = e
+                                                             End Sub
                 text.Text = input
                 RaiseKeyDown(text, Keys.Enter)
                 Assert.AreEqual(0, changedCount)
@@ -48,9 +52,9 @@ Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
                 Dim failedCount As Int32 = 0
                 Dim code As String = Nothing
                 AddHandler control.PasswortChanged, Sub(sender, e)
-                    changedCount += 1
-                    code = e.PasswordCode
-                End Sub
+                                                        changedCount += 1
+                                                        code = e.PasswordCode
+                                                    End Sub
                 AddHandler control.PasswordValidationFailed, Sub(sender, e) failedCount += 1
                 text.Text = " example-password "
                 RaiseKeyDown(text, Keys.Enter)

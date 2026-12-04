@@ -73,7 +73,7 @@ Namespace NotifyFormControl
         ''' <param name="window">Handle des zu messenden Fensters.</param>
         ''' <returns>Fenster-DPI oder 0 bei ungültigem Handle.</returns>
         <DllImport("user32.dll")>
-        Private Shared Function GetDpiForWindow(window As IntPtr) As UInteger
+        Private Shared Function GetDpiForWindow(window As IntPtr) As UInt32
         End Function
 
 #End Region
@@ -245,7 +245,7 @@ Namespace NotifyFormControl
         ''' <param name="windowDpi">Abfrage der DPI des Fensterhandles.</param>
         ''' <param name="systemDpi">Abfrage der System-DPI für ältere Windows-Versionen.</param>
         ''' <returns>Die für das Layout zu verwendende DPI.</returns>
-        Private Shared Function ResolveWindowDpi(windowDpi As Func(Of UInteger), systemDpi As Func(Of Single)) As Single
+        Private Shared Function ResolveWindowDpi(windowDpi As Func(Of UInt32), systemDpi As Func(Of Single)) As Single
             Try
                 Dim dpi As Single = windowDpi()
                 If dpi = 0 Then Throw New InvalidOperationException("Die DPI des Benachrichtigungsfensters konnte nicht ermittelt werden.")
@@ -278,7 +278,7 @@ Namespace NotifyFormControl
             Dim minimumTextHeight As Int32 = Me.RichTextBoxMessage.Height
             Dim minimumHeight As Int32 = Me.Height
             Dim minimumSpacerHeight As Int32 = Me.PanelSpacer.Height
-            Dim desiredHeight As Int64 = CLng(lastLine + 1) * lineHeight + textPadding
+            Dim desiredHeight As Int64 = (CLng(lastLine + 1) * lineHeight) + textPadding
             Dim maximumTextHeight As Int32 = Math.Max(1, maxHeight - Me.RichTextBoxMessage.Top - margin)
             Dim textHeight As Int32 = CInt(Math.Min(maximumTextHeight, Math.Max(CLng(minimumTextHeight), desiredHeight)))
             Me.RichTextBoxMessage.Height = textHeight

@@ -21,7 +21,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
         ''' <param name="window">Handle des angezeigten Fensters.</param>
         ''' <returns>Die DPI des Fensters entsprechend seiner DPI-Awareness.</returns>
         <DllImport("user32.dll")>
-        Private Shared Function GetDpiForWindow(window As IntPtr) As UInteger
+        Private Shared Function GetDpiForWindow(window As IntPtr) As UInt32
         End Function
 
         ''' <summary>Prüft die simulierte fehlende Windows-API und die unveränderte Weitergabe sonstiger Fehler.</summary>
@@ -31,25 +31,25 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
             Assert.IsNotNull(template)
             Dim resolve As MethodInfo = template.GetMethod("ResolveWindowDpi", BindingFlags.NonPublic Or BindingFlags.Static)
             Assert.IsNotNull(resolve)
-            Dim missingApi As Func(Of UInteger) = Function() As UInteger
+            Dim missingApi As Func(Of UInt32) = Function() As UInt32
                                                     Throw New EntryPointNotFoundException()
                                                 End Function
             Dim systemDpi As Func(Of Single) = Function() 120.0F
             Dim fallback As Single = DirectCast(resolve.Invoke(Nothing, New Object() {missingApi, systemDpi}), Single)
             Assert.AreEqual(120.0F, fallback)
 
-            Dim windowDpi As Func(Of UInteger) = Function() 144UI
+            Dim windowDpi As Func(Of UInt32) = Function() 144UI
             Dim unexpectedFallback As Func(Of Single) = Function() As Single
-                                                          Throw New InvalidOperationException("Der Rückfallpfad darf nicht aufgerufen werden.")
-                                                      End Function
+                                                            Throw New InvalidOperationException("Der Rückfallpfad darf nicht aufgerufen werden.")
+                                                        End Function
             Dim actual As Single = DirectCast(resolve.Invoke(Nothing, New Object() {windowDpi, unexpectedFallback}), Single)
             Assert.AreEqual(144.0F, actual)
 
-            Dim invalidWindowDpi As Func(Of UInteger) = Function() 0UI
+            Dim invalidWindowDpi As Func(Of UInt32) = Function() 0UI
             Dim exception = Assert.ThrowsExactly(Of TargetInvocationException)(Sub()
-                                                                                    Dim unused = resolve.Invoke(Nothing, New Object() {invalidWindowDpi, systemDpi})
-                                                                                End Sub)
-            Assert.IsInstanceOfType(Of InvalidOperationException)(exception.InnerException)
+                                                                                   Dim unused = resolve.Invoke(Nothing, New Object() {invalidWindowDpi, systemDpi})
+                                                                               End Sub)
+            Dim unused1 = Assert.IsInstanceOfType(Of InvalidOperationException)(exception.InnerException)
         End Sub
 
         ''' <summary>Simuliert die fehlende API mit der tatsächlichen Gerätekontext-Abfrage eines Formulars.</summary>
@@ -62,7 +62,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
             Assert.IsNotNull(resolve)
             Assert.IsNotNull(getSystemDpi)
             Using popup As Form = DirectCast(Activator.CreateInstance(template, nonPublic:=True), Form)
-                Dim missingApi As Func(Of UInteger) = Function() As UInteger
+                Dim missingApi As Func(Of UInt32) = Function() As UInt32
                                                         Throw New EntryPointNotFoundException()
                                                     End Function
                 Dim systemDpi As Func(Of Single) = DirectCast([Delegate].CreateDelegate(GetType(Func(Of Single)), popup, getSystemDpi), Func(Of Single))
@@ -86,7 +86,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
                 Next
                 Assert.IsNotNull(popup)
                 Try
-                    Dim dpi As UInteger = GetDpiForWindow(popup.Handle)
+                    Dim dpi As UInt32 = GetDpiForWindow(popup.Handle)
                     Assert.IsGreaterThan(0UI, dpi)
                     Assert.AreEqual(screen.DeviceName, Screen.FromHandle(popup.Handle).DeviceName)
                     Dim flags As BindingFlags = BindingFlags.Instance Or BindingFlags.NonPublic

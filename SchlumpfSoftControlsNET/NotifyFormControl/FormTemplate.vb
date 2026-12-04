@@ -36,28 +36,40 @@ Namespace NotifyFormControl
         Private ReadOnly PanelSpacer As New Panel ' Trenn-Panel zwischen Symbol und Text.
         Private ReadOnly PanelTitle As New Panel ' Panel für die Titelleiste, enthält Titel und Schließen-Label.
         Private ReadOnly PictureBoxImage As New PictureBox ' Bildanzeige für das Symbol.
+
         ''' <summary>Unveränderte Ressourcenreferenz für die Lebensdauer dieses Fensters.</summary>
         Private _iconSource As Image
+
         ''' <summary>Im Fensterbesitz befindliche Vorschau für die aktuelle Bildgröße.</summary>
         Private _scaledIcon As Bitmap
+
         Private ReadOnly RichTextBoxMessage As New RichTextBox ' RichTextBox zur Anzeige der Nachricht.
+
         ' Timer laufen auf dem Formularthread und gehören zur Lebensdauer des Formulars.
         Private ReadOnly _slideTimer As New System.Windows.Forms.Timer()
         Private ReadOnly _fadeOutTimer As New System.Windows.Forms.Timer()
         Private ReadOnly _fadeInTimer As New System.Windows.Forms.Timer()
+
         ''' <summary>Steuert die automatische Schließverzögerung auf dem Formularthread.</summary>
         Private ReadOnly _autoCloseTimer As New System.Windows.Forms.Timer()
+
         Private _slideTargetX As Int32
+
         ''' <summary>Schützt monitorbezogene Platzreservierungen auch bei mehreren UI-Threads.</summary>
         Private Shared ReadOnly _positionLock As New Object()
+
         ''' <summary>Belegte Zielrechtecke je Monitor, unabhängig von der momentanen Animation.</summary>
         Private Shared ReadOnly _positions As New Dictionary(Of String, List(Of Rectangle))(StringComparer.OrdinalIgnoreCase)
+
         ''' <summary>Monitor der eigenen Reservierung; Nothing bezeichnet keine Reservierung.</summary>
         Private _monitorName As String
+
         ''' <summary>Für dieses Fenster reservierter Zielbereich.</summary>
         Private _reservedBounds As Rectangle
+
         ''' <summary>Skalierungsfaktor der Ausgangsmaße für die DPI des Fensters.</summary>
         Private _layoutScale As Single = 1.0F
+
         ''' <summary>Fasen des Fensters; Ein- und Ausblenden dürfen nicht gleichzeitig laufen.</summary>
         Private Enum AnimationState
             Created

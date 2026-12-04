@@ -16,6 +16,51 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
     <TestClass>
     Public Class NotifyFormTests
 
+        ''' <summary>Prüft Vorschaugröße, Wiederverwendung, Erneuerung und Freigabe ohne Entsorgen des Ressourcenbildes.</summary>
+        <STATestMethod>
+        Public Sub IconPreview_ReusesAndReplacesOwnedBitmap()
+            Using notify As New NotifyForm()
+                notify.ShowTime = 0
+                notify.Show()
+                Dim popup As Form = Nothing
+                For Each candidate As Form In Application.OpenForms
+                    If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+                Next
+                Assert.IsNotNull(popup)
+                Dim flags As BindingFlags = BindingFlags.Instance Or BindingFlags.NonPublic
+                Dim pictureField As FieldInfo = popup.GetType().GetField("PictureBoxImage", flags)
+                Dim sourceField As FieldInfo = popup.GetType().GetField("_iconSource", flags)
+                Assert.IsNotNull(pictureField)
+                Assert.IsNotNull(sourceField)
+                Dim picture As PictureBox = DirectCast(pictureField.GetValue(popup), PictureBox)
+                Dim source As Image = DirectCast(sourceField.GetValue(popup), Image)
+                Dim first As Bitmap = DirectCast(picture.Image, Bitmap)
+                Try
+                    Assert.IsNotNull(source)
+                    Assert.IsNotNull(first)
+                    Assert.AreNotSame(source, first)
+                    Assert.AreEqual(picture.ClientSize, first.Size)
+                    picture.Refresh()
+                    Assert.AreSame(first, picture.Image)
+                    picture.Size = New Size(48, 48)
+                    Dim second As Bitmap = DirectCast(picture.Image, Bitmap)
+                    Assert.AreNotSame(first, second)
+                    Assert.AreEqual(New Size(48, 48), second.Size)
+                    Dim unused = Assert.ThrowsExactly(Of ArgumentException)(Sub()
+                                                                                 Dim pixel = first.GetPixel(0, 0)
+                                                                             End Sub)
+                    Assert.IsGreaterThan(0, source.Width)
+                    popup.Close()
+                    Dim unused2 = Assert.ThrowsExactly(Of ArgumentException)(Sub()
+                                                                                  Dim pixel = second.GetPixel(0, 0)
+                                                                              End Sub)
+                    Assert.IsGreaterThan(0, source.Width)
+                Finally
+                    If Not popup.IsDisposed Then popup.Close()
+                End Try
+            End Using
+        End Sub
+
         ''' <summary>Prüft Stapelplätze mit negativem Monitorursprung, Abstand, Platzmangel und freier Lücke.</summary>
         <TestMethod>
         Public Sub Positioning_UsesWorkingAreaAndReusesFreeSlots()

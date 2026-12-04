@@ -47,6 +47,8 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 
 - Ein- und Ausblenden sind pro Fenster durch einen Zustandsautomaten getrennt. Beim Ausblenden werden laufendes Einblenden und Einschieben beendet. Wird das Schließen abgebrochen, bleibt das Fenster sichtbar. Der Reentrancy-Schutz betrifft dieselbe Komponenteninstanz während der Initialisierung; er ist keine Synchronisierung für gleichzeitige Aufrufe aus mehreren Threads.
 
+- Jedes Fenster hält eine hochwertig skalierte Icon-Vorschau in der aktuellen Größe der Bildfläche vor. Bei Größenänderung wird sie ersetzt und beim Schließen freigegeben; das Ressourcenbild bleibt erhalten. Das feste Layout und eine zuverlässige Darstellung bei unterschiedlichen DPI-Einstellungen sind damit noch nicht verbessert oder nachgewiesen.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -89,13 +91,13 @@ Benachrichtigungen werden auf dem Mausmonitor innerhalb des Arbeitsbereichs gest
 
 ### 7.5. Rendering-Qualität erhöhen
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x26A0; Teilweise umgesetzt:
+
+Icons werden pro Fenster auf die aktuelle Bildfläche skaliert und zwischengespeichert. Die DPI-gerechte Textmessung bleibt offen und wird wie vereinbart zusammen mit der Höhenanpassung in Punkt 7.6 bearbeitet.
 
 **Umsetzung:**
 
 - Textmessung DPI-sicher gestalten.
-
-- Icons vorab skalieren und cachen.
 
 **Nutzen:** Schärfere Darstellung bei High-DPI.
 
@@ -117,8 +119,8 @@ Benachrichtigungen werden auf dem Mausmonitor innerhalb des Arbeitsbereichs gest
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. DPI-Rendering
-2. Input-Härtung
+1. Input-Härtung und DPI-gerechte Textmessung
+2. DPI-Rendering abschließen
 
 ---
 

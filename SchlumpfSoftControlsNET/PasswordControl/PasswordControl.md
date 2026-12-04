@@ -9,6 +9,7 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 ## 1. Konstruktoren
 
 - `Password.New()`: Initialisiert das Steuerelement, setzt Mindest- und Standardgröße, aktiviert die Passwortmaskierung und lädt das Standardsymbol.
+
 - `PasswordChangedEventArgs.New(Code As String)`: Erstellt die Ereignisdaten und speichert den übergebenen Passwort-Code.
 
 ---
@@ -28,11 +29,17 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 ## 4. Funktionen
 
 - `Password.VerifyPasswordCode(PasswordCode As String) As Boolean`: Entschlüsselt einen zuvor erzeugten Passwort-Code und vergleicht ihn mit dem aktuell eingegebenen Passwort. Leere Eingaben oder ein leerer entschlüsselter Hash verursachen `ArgumentException`, ungültiges Base64 `FormatException`, nicht entschlüsselbare Daten `CryptographicException` und ein auf der Zielplattform nicht verfügbarer Algorithmus `NotSupportedException`.
+
 - `Password.TryUpgradePasswordCode(PasswordCode As String, ByRef upgradedPasswordCode As String) As Boolean`: Prüft den Code gegen das eingegebene Passwort. Bei Erfolg liefert die Methode `True` und einen neu geschützten Code mit frischem Salt im aktuellen Format; der Aufrufer muss ihn selbst speichern. Bei falschem Passwort liefert sie `False` und setzt `upgradedPasswordCode` auf `Nothing`. Leere Eingaben verursachen `ArgumentException`, ungültiges Base64 `FormatException`, DPAPI-Fehler `CryptographicException` und ein nicht verfügbarer Hashalgorithmus `NotSupportedException`.
+
 - `Password.ClearPassword()`: Löscht den Inhalt des Passwortfelds und setzt den Fokus auf das Steuerelement.
+
 - Intern: `SecurityService.CreatePasswordHash(password As String) As String`: Erzeugt einen Passwort-Hash im Format `PBKDF2$2$Algorithmus$Iterationen$Salt-Länge$Hash-Länge$Salt$Hash`, wobei Längen in Byte und Salt sowie Hash in Base64 angegeben werden. Ein leeres Passwort verursacht `ArgumentException`.
+
 - Intern: `SecurityService.VerifyPassword(password As String, storedHash As String) As Boolean`: Validiert versionierte und bisherige unversionierte PBKDF2-Hashes. Leere Eingaben verursachen `ArgumentException`, ungültiges Base64 `FormatException` und ein nicht verfügbarer Algorithmus `NotSupportedException`.
+
 - Intern: `SecurityService.ProtectSecret(plainText As String) As String`: Verschlüsselt Daten benutzergebunden mit DPAPI und liefert einen Base64-kodierten Ciphertext zurück.
+
 - Intern: `SecurityService.UnprotectSecret(protectedBase64 As String) As String`: Entschlüsselt benutzergebundene DPAPI-Daten und liefert den ursprünglichen Klartext zurück.
 
 ---
@@ -40,7 +47,9 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 ## 5. Hilfstypen/Strukturen
 
 - `Password`: Passwort-Steuerelement mit Maskierungsumschaltung.
+
 - `PasswordChangedEventArgs`: Ereignisdaten für den erzeugten Passwort-Code.
+
 - `SecurityService` (projektintern): Sicherheitslogik für Hashing, Prüfung, Schutz und Entschlüsselung.
 
 ---

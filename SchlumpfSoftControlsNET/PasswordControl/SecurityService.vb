@@ -18,9 +18,18 @@ Namespace PasswordControl
         Private Const Iterations As Int32 = 100000
         Private Const SaltSize As Int32 = 16
         Private Const HashSize As Int32 = 32
+        ''' <summary>Aktuelle Version des serialisierten Hashformats.</summary>
+        Private Const HashFormatVersion As String = "2"
+#If NET472_OR_GREATER Or NET8_0_OR_GREATER Then
+        ''' <summary>Für neue Hashes auf Zielplattformen mit SHA-256-Unterstützung verwendeter Algorithmus.</summary>
+        Private Const CurrentAlgorithm As String = "SHA256"
+#Else
+        ''' <summary>Kompatibler Algorithmus für ältere .NET-Framework-Ziele.</summary>
+        Private Const CurrentAlgorithm As String = "SHA1"
+#End If
 
         ''' <summary>
-        ''' Erzeugt einen speicherbaren Passwort-Hash im Format PBKDF2$Iterationen$Salt$Hash.
+        ''' Erzeugt einen versionierten Passwort-Hash mit Algorithmus und allen Ableitungsparametern.
         ''' </summary>
         ''' <param name="password">Klartext-Passwort.</param>
         ''' <returns>Serialisierter Passwort-Hash.</returns>
@@ -37,10 +46,10 @@ Namespace PasswordControl
             End Using
 
             ' Leitet aus Passwort, Salt und Iterationszahl einen festen Hashwert für die spätere Prüfung ab.
-            Dim hash As Byte() = DerivePbkdf2(password, salt, Iterations, HashSize)
+            Dim hash As Byte() = DerivePbkdf2(password, salt, Iterations, HashSize, CurrentAlgorithm)
 
             ' Serialisiert alle benötigten Bestandteile in ein speicherbares Textformat für die spätere Verifikation.
-            Return $"PBKDF2${Iterations}${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}"
+            Return $"PBKDF2${HashFormatVersion}${CurrentAlgorithm}${Iterations}${SaltSize}${HashSize}${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}"
 
         End Function
 
@@ -48,10 +57,11 @@ Namespace PasswordControl
         ''' Validiert ein eingegebenes Passwort gegen einen gespeicherten PBKDF2-Hash.
         ''' </summary>
         ''' <param name="password">Eingegebenes Klartext-Passwort.</param>
-        ''' <param name="storedHash">Gespeicherter Hash im Format PBKDF2$Iterationen$Salt$Hash.</param>
+        ''' <param name="storedHash">Versionierter oder bisheriger unversionierter PBKDF2-Hash.</param>
         ''' <returns>True, wenn gültig; sonst False.</returns>
         ''' <exception cref="ArgumentException">Wenn das Passwort oder der gespeicherte Hash leer ist.</exception>
         ''' <exception cref="FormatException">Wenn Salt oder Hash im gespeicherten Wert nicht gültig Base64-kodiert sind.</exception>
+        ''' <exception cref="NotSupportedException">Wenn der gespeicherte Algorithmus auf der Zielplattform nicht verfügbar ist.</exception>
         Public Shared Function VerifyPassword(password As String, storedHash As String) As Boolean
 
             If String.IsNullOrWhiteSpace(password) Then
@@ -62,24 +72,30 @@ Namespace PasswordControl
                 Throw New ArgumentException("Hash darf nicht leer sein.", NameOf(storedHash))
             End If
 
-            ' Zerlegt den gespeicherten Wert in Algorithmuskennung, Iterationszahl, Salt und Hash.
             Dim parts As String() = storedHash.Split("$"c)
-            If parts.Length <> 4 OrElse Not String.Equals(parts(0), "PBKDF2", StringComparison.Ordinal) Then Return False
-
+            If Not String.Equals(parts(0), "PBKDF2", StringComparison.Ordinal) Then Return False
+            Dim legacy As Boolean = parts.Length = 4
+            If Not legacy AndAlso (parts.Length <> 8 OrElse Not String.Equals(parts(1), HashFormatVersion, StringComparison.Ordinal)) Then Return False
+            Dim algorithm As String = If(legacy, Nothing, parts(2))
+            If Not legacy AndAlso algorithm <> "SHA1" AndAlso algorithm <> "SHA256" Then Return False
             Dim iterationCount As Int32
+            If Not Int32.TryParse(parts(If(legacy, 1, 3)), iterationCount) OrElse iterationCount <= 0 Then Return False
+            Dim salt As Byte() = Convert.FromBase64String(parts(If(legacy, 2, 6)))
+            Dim expectedHash As Byte() = Convert.FromBase64String(parts(If(legacy, 3, 7)))
+            If salt.Length < 8 OrElse expectedHash.Length = 0 Then Return False
+            If Not legacy Then
+                Dim saltLength As Int32
+                Dim hashLength As Int32
+                If Not Int32.TryParse(parts(4), saltLength) OrElse saltLength <> salt.Length OrElse
+                   Not Int32.TryParse(parts(5), hashLength) OrElse hashLength <> expectedHash.Length Then Return False
+                Return VerifyDerivedHash(password, salt, iterationCount, expectedHash, algorithm)
+            End If
 
-            ' Übernimmt die im gespeicherten Hash hinterlegte Iterationszahl, damit Altwerte weiterhin validiert werden können.
-            If Not Int32.TryParse(parts(1), iterationCount) Then Return False
-
-            ' Stellt Salt und Ziel-Hash aus der Base64-Darstellung wieder als Bytefolgen her.
-            Dim salt As Byte() = Convert.FromBase64String(parts(2))
-            Dim expectedHash As Byte() = Convert.FromBase64String(parts(3))
-
-            ' Berechnet aus dem eingegebenen Passwort erneut den Vergleichswert in derselben Länge wie der gespeicherte Hash.
-            Dim actualHash As Byte() = DerivePbkdf2(password, salt, iterationCount, expectedHash.Length)
-
-            ' Vergleicht beide Bytefolgen in konstanter Zeit, um Rückschlüsse über die Laufzeit zu vermeiden.
-            Return FixedTimeEquals(actualHash, expectedHash)
+            ' Das frühere Format enthält keinen Algorithmus; beide früher verwendeten Verfahren werden geprüft, soweit verfügbar.
+#If NET472_OR_GREATER Or NET8_0_OR_GREATER Then
+            If VerifyDerivedHash(password, salt, iterationCount, expectedHash, "SHA256") Then Return True
+#End If
+            Return VerifyDerivedHash(password, salt, iterationCount, expectedHash, "SHA1")
 
         End Function
 
@@ -151,15 +167,44 @@ Namespace PasswordControl
 
         End Function
 
-        Private Shared Function DerivePbkdf2(password As String, salt As Byte(), iterationCount As Int32, outputLength As Int32) As Byte()
+        ''' <summary>Vergleicht einen gespeicherten Hash mit dem für denselben Algorithmus neu abgeleiteten Wert.</summary>
+        ''' <param name="password">Zu prüfendes Passwort.</param>
+        ''' <param name="salt">Gespeicherter Salt.</param>
+        ''' <param name="iterationCount">Iterationszahl.</param>
+        ''' <param name="expectedHash">Gespeicherter Vergleichswert.</param>
+        ''' <param name="algorithm">Kennung des PBKDF2-Algorithmus.</param>
+        ''' <returns>True bei übereinstimmenden Hashwerten.</returns>
+        Private Shared Function VerifyDerivedHash(password As String, salt As Byte(), iterationCount As Int32, expectedHash As Byte(), algorithm As String) As Boolean
+            Dim actualHash As Byte() = DerivePbkdf2(password, salt, iterationCount, expectedHash.Length, algorithm)
+            Return FixedTimeEquals(actualHash, expectedHash)
+        End Function
 
-#If NET8_0_OR_GREATER Or NET9_0_OR_GREATER Or NET10_0_OR_GREATER Then
-            Return Rfc2898DeriveBytes.Pbkdf2(password, salt, iterationCount, HashAlgorithmName.SHA256, outputLength)
+        ''' <summary>Leitet den Hash mit dem angegebenen, auf der Zielplattform verfügbaren Algorithmus ab.</summary>
+        ''' <param name="password">Klartext-Passwort.</param>
+        ''' <param name="salt">Salt der Ableitung.</param>
+        ''' <param name="iterationCount">Anzahl der PBKDF2-Iterationen.</param>
+        ''' <param name="outputLength">Länge des Hashwerts in Byte.</param>
+        ''' <param name="algorithm">Kennung SHA1 oder SHA256.</param>
+        ''' <returns>Abgeleiteter Hashwert.</returns>
+        Private Shared Function DerivePbkdf2(password As String, salt As Byte(), iterationCount As Int32, outputLength As Int32, algorithm As String) As Byte()
+
+#If NET8_0_OR_GREATER Then
+            Dim hashAlgorithm As HashAlgorithmName = If(algorithm = "SHA256", HashAlgorithmName.SHA256, HashAlgorithmName.SHA1)
+            Return Rfc2898DeriveBytes.Pbkdf2(password, salt, iterationCount, hashAlgorithm, outputLength)
 #ElseIf NET472_OR_GREATER Then
+            If algorithm = "SHA1" Then
+                ' Nur zur Prüfung älterer SHA-1-Hashes; neue Hashes dieses Zielbereichs verwenden SHA-256.
+#Disable Warning CA5379
+                Using legacy As New Rfc2898DeriveBytes(password, salt, iterationCount)
+                    Return legacy.GetBytes(outputLength)
+                End Using
+#Enable Warning CA5379
+            End If
             Using pbkdf2 As New Rfc2898DeriveBytes(password, salt, iterationCount, HashAlgorithmName.SHA256)
                 Return pbkdf2.GetBytes(outputLength)
             End Using
 #Else
+            If algorithm <> "SHA1" Then Throw New NotSupportedException("Dieser Passwort-Hash-Algorithmus wird auf der Zielplattform nicht unterstützt.")
 #Disable Warning CA5379
             Using pbkdf2 As New Rfc2898DeriveBytes(password, salt, iterationCount)
                 Return pbkdf2.GetBytes(outputLength)

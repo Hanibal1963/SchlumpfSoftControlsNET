@@ -27,10 +27,11 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 ## 4. Funktionen
 
-- `Password.VerifyPasswordCode(PasswordCode As String) As Boolean`: Entschlüsselt einen zuvor erzeugten Passwort-Code und vergleicht ihn mit dem aktuell eingegebenen Passwort. Leere Eingaben oder ein leerer entschlüsselter Hash verursachen `ArgumentException`, ungültiges Base64 `FormatException` und nicht entschlüsselbare Daten `CryptographicException`.
+- `Password.VerifyPasswordCode(PasswordCode As String) As Boolean`: Entschlüsselt einen zuvor erzeugten Passwort-Code und vergleicht ihn mit dem aktuell eingegebenen Passwort. Leere Eingaben oder ein leerer entschlüsselter Hash verursachen `ArgumentException`, ungültiges Base64 `FormatException`, nicht entschlüsselbare Daten `CryptographicException` und ein auf der Zielplattform nicht verfügbarer Algorithmus `NotSupportedException`.
+- `Password.TryUpgradePasswordCode(PasswordCode As String, ByRef upgradedPasswordCode As String) As Boolean`: Prüft den Code gegen das eingegebene Passwort. Bei Erfolg liefert die Methode `True` und einen neu geschützten Code mit frischem Salt im aktuellen Format; der Aufrufer muss ihn selbst speichern. Bei falschem Passwort liefert sie `False` und setzt `upgradedPasswordCode` auf `Nothing`. Leere Eingaben verursachen `ArgumentException`, ungültiges Base64 `FormatException`, DPAPI-Fehler `CryptographicException` und ein nicht verfügbarer Hashalgorithmus `NotSupportedException`.
 - `Password.ClearPassword()`: Löscht den Inhalt des Passwortfelds und setzt den Fokus auf das Steuerelement.
-- Intern: `SecurityService.CreatePasswordHash(password As String) As String`: Erzeugt einen speicherbaren Passwort-Hash im Format `PBKDF2$Iterationen$Salt$Hash`.
-- Intern: `SecurityService.VerifyPassword(password As String, storedHash As String) As Boolean`: Validiert ein eingegebenes Passwort gegen einen gespeicherten PBKDF2-Hash.
+- Intern: `SecurityService.CreatePasswordHash(password As String) As String`: Erzeugt einen Passwort-Hash im Format `PBKDF2$2$Algorithmus$Iterationen$Salt-Länge$Hash-Länge$Salt$Hash`, wobei Längen in Byte und Salt sowie Hash in Base64 angegeben werden. Ein leeres Passwort verursacht `ArgumentException`.
+- Intern: `SecurityService.VerifyPassword(password As String, storedHash As String) As Boolean`: Validiert versionierte und bisherige unversionierte PBKDF2-Hashes. Leere Eingaben verursachen `ArgumentException`, ungültiges Base64 `FormatException` und ein nicht verfügbarer Algorithmus `NotSupportedException`.
 - Intern: `SecurityService.ProtectSecret(plainText As String) As String`: Verschlüsselt Daten benutzergebunden mit DPAPI und liefert einen Base64-kodierten Ciphertext zurück.
 - Intern: `SecurityService.UnprotectSecret(protectedBase64 As String) As String`: Entschlüsselt benutzergebundene DPAPI-Daten und liefert den ursprünglichen Klartext zurück.
 
@@ -46,7 +47,7 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 ## 6. Hinweise
 
-- Sicherheitsmerkmale: PBKDF2 mit SHA-256 ab .NET Framework 4.7.2 und bei den .NET-8-, -9- und -10-Zielen; die Ziele .NET Framework 4.6.2 bis 4.7.1 verwenden SHA-1. Da das Hashformat den Algorithmus nicht speichert, sind Hashes dieser beiden Gruppen nicht direkt austauschbar. Hinzu kommen ein zufälliger Salt pro Passwort, konstanter Bytevergleich zur Verringerung von Timing-Angriffen sowie benutzergebundener DPAPI-Schutz.
+- Sicherheitsmerkmale: Neue Hashes verwenden PBKDF2 mit SHA-256 ab .NET Framework 4.7.2 sowie auf .NET 8 bis 11; die Ziele .NET Framework 4.6.2 bis 4.7.1 verwenden SHA-1. Version 2 speichert Algorithmus, Iterationszahl und Längen ausdrücklich. Für bisherige unversionierte Hashes prüfen Zielplattformen ab .NET Framework 4.7.2 beziehungsweise .NET 8 sowohl SHA-256 als auch SHA-1; ältere Ziele prüfen nur SHA-1 und melden bei einem versionierten SHA-256-Hash `NotSupportedException`. Ein unversionierter SHA-256-Hash kann dort nicht als solcher erkannt oder geprüft werden. Frühere Bibliotheksversionen können das neue Format nicht prüfen; bei gemeinsam genutzten gespeicherten Codes müssen alle prüfenden Anwendungen vor der Migration aktualisiert werden. Hinzu kommen ein zufälliger Salt pro Passwort, konstanter Bytevergleich zur Verringerung von Timing-Angriffen sowie benutzergebundener DPAPI-Schutz.
 
 ---
 
@@ -60,13 +61,9 @@ Sicheres Passwort-Control mit klarer API und minimierter Angriffsfläche.
 
 ### 7.2. Kryptoparameter zentral versionieren
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- PBKDF2-Parameter (Iterationen, Salt-Länge, Hash-Länge, Algorithmus) als versioniertes Format speichern.
-
-- Migrationspfad für alte Hashversionen vorsehen.
+Das versionierte Format speichert die PBKDF2-Parameter. Bisherige Hashes können im Rahmen der in Abschnitt 6 genannten Plattformgrenzen geprüft werden; `TryUpgradePasswordCode` liefert nach erfolgreicher Prüfung einen neuen Code zur Speicherung durch die Anwendung.
 
 **Nutzen:** Zukunftssichere Passwortprüfung.
 
@@ -130,11 +127,10 @@ Sicheres Passwort-Control mit klarer API und minimierter Angriffsfläche.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Kryptoversionierung
-2. Memory-Härtung
-3. DPAPI-Fehlerpfade
-4. Eventfluss
-5. UI-Feinschliff
+1. Memory-Härtung
+2. DPAPI-Fehlerpfade
+3. Eventfluss
+4. UI-Feinschliff
 
 ---
 

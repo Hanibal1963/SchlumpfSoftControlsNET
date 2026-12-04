@@ -74,11 +74,30 @@ Namespace PasswordControl
         ''' <exception cref="CryptographicException">
         ''' Wenn der übergebene Passwort-Code nicht für den aktuellen Benutzer entschlüsselt werden kann.
         ''' </exception>
+        ''' <exception cref="NotSupportedException">Wenn der gespeicherte Hashalgorithmus auf der Zielplattform nicht verfügbar ist.</exception>
         Public Function VerifyPasswordCode(PasswordCode As String) As Boolean
             ' Hebt zuerst den Schutz des übergebenen Passwort-Codes auf, um den darin enthaltenen Hash wiederherzustellen.
             Dim pwhash As String = SecurityService.UnprotectSecret(PasswordCode)
             ' Vergleicht das aktuell eingegebene Passwort mit dem wiederhergestellten Hashwert.
             Return SecurityService.VerifyPassword(Me.TB.Text, pwhash)
+        End Function
+
+        ''' <summary>Prüft einen Passwort-Code und erzeugt bei Erfolg einen neu geschützten Code im aktuellen Hashformat.</summary>
+        ''' <param name="PasswordCode">Der zu prüfende geschützte Passwort-Code.</param>
+        ''' <param name="upgradedPasswordCode">Bei Erfolg der neue Code; andernfalls <see langword="Nothing"/>.</param>
+        ''' <returns>True bei erfolgreicher Passwortprüfung; andernfalls False.</returns>
+        ''' <remarks>Der Aufrufer muss den neuen Code selbst dauerhaft speichern. Auch ein bereits aktueller Code erhält einen neuen Salt.</remarks>
+        ''' <exception cref="ArgumentException">Wenn der Passwort-Code, der entschlüsselte Hash oder das eingegebene Passwort leer ist.</exception>
+        ''' <exception cref="FormatException">Wenn der Passwort-Code oder Bestandteile des Hashes kein gültiger Base64-Text sind.</exception>
+        ''' <exception cref="CryptographicException">Wenn der Passwort-Code nicht entschlüsselt oder der neue Code nicht geschützt werden kann.</exception>
+        ''' <exception cref="NotSupportedException">Wenn der gespeicherte Hashalgorithmus auf der Zielplattform nicht verfügbar ist.</exception>
+        Public Function TryUpgradePasswordCode(PasswordCode As String, ByRef upgradedPasswordCode As String) As Boolean
+            upgradedPasswordCode = Nothing
+            Dim storedHash As String = SecurityService.UnprotectSecret(PasswordCode)
+            Dim password As String = Me.TB.Text
+            If Not SecurityService.VerifyPassword(password, storedHash) Then Return False
+            upgradedPasswordCode = SecurityService.ProtectSecret(SecurityService.CreatePasswordHash(password))
+            Return True
         End Function
 
         ''' <summary>

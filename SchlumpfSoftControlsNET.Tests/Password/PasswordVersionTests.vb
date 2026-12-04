@@ -3,7 +3,9 @@
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System.Reflection
+Imports System.Globalization
 Imports System.Security.Cryptography
+Imports System.Text
 Imports System.Windows.Forms
 
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
@@ -33,6 +35,90 @@ Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
             Next
             Dim unused2 = clear.Invoke(Nothing, New Object() {Array.Empty(Of Byte)()})
             Dim unused3 = clear.Invoke(Nothing, New Object() {Nothing})
+        End Sub
+
+        ''' <summary>Prüft die neutrale Aufbereitung simulierter Fehler beider DPAPI-Vorgänge.</summary>
+        <TestMethod>
+        <DataRow("de-DE", "ProtectFailed", "Der Wert konnte im aktuellen Benutzerkontext nicht geschützt werden.")>
+        <DataRow("en-US", "ProtectFailed", "The value could not be protected in the current user context.")>
+        <DataRow("de-DE", "UnprotectFailed", "Der geschützte Wert konnte im aktuellen Benutzerkontext nicht entschlüsselt werden.")>
+        <DataRow("en-US", "UnprotectFailed", "The protected value could not be decrypted in the current user context.")>
+        Public Sub ProcessProtectedData_ReportsNeutralFailure(cultureName As String, errorKey As String, expectedMessage As String)
+            Dim previous As CultureInfo = CultureInfo.CurrentUICulture
+            Try
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName)
+                Dim service As Type = GetType(Password).Assembly.GetType("SchlumpfSoft.ControlsNET.PasswordControl.SecurityService")
+                Assert.IsNotNull(service)
+                Dim process As MethodInfo = service.GetMethod("ProcessProtectedData", BindingFlags.NonPublic Or BindingFlags.Static)
+                Assert.IsNotNull(process)
+                Dim fail As Func(Of Byte(), Byte()) = Function(data As Byte()) As Byte()
+                                                         Throw New CryptographicException("private-profile-data")
+                                                     End Function
+                Dim failure = Assert.ThrowsExactly(Of TargetInvocationException)(Sub()
+                    Dim unused = process.Invoke(Nothing, New Object() {Array.Empty(Of Byte)(), fail, errorKey})
+                End Sub)
+                Dim crypto As CryptographicException = TryCast(failure.InnerException, CryptographicException)
+                Assert.IsNotNull(crypto)
+                Assert.AreEqual(expectedMessage, crypto.Message)
+                Assert.IsNull(crypto.InnerException)
+                Assert.DoesNotContain("private-profile-data", crypto.Message)
+            Finally
+                CultureInfo.CurrentUICulture = previous
+            End Try
+        End Sub
+
+        ''' <summary>Prüft lokalisierte Formatfehler ohne Offenlegung des übergebenen Codes.</summary>
+        <TestMethod>
+        <DataRow("de-DE", "Der geschützte Wert hat kein gültiges Base64-Format.")>
+        <DataRow("en-US", "The protected value is not valid Base64.")>
+        Public Sub VerifyPasswordCode_ReportsNeutralFormatError(cultureName As String, expectedMessage As String)
+            Dim previous As CultureInfo = CultureInfo.CurrentUICulture
+            Try
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName)
+                Using control As New Password()
+                    Dim failure = Assert.ThrowsExactly(Of FormatException)(Sub()
+                        Dim unused = control.VerifyPasswordCode("invalid-secret-code!")
+                    End Sub)
+                    Assert.AreEqual(expectedMessage, failure.Message)
+                    Assert.IsNull(failure.InnerException)
+                    Assert.DoesNotContain("invalid-secret-code", failure.Message)
+                End Using
+            Finally
+                CultureInfo.CurrentUICulture = previous
+            End Try
+        End Sub
+
+        ''' <summary>Prüft dieselbe neutrale DPAPI-Meldung für beschädigte Daten und abweichenden Schutzkontext.</summary>
+        <TestMethod>
+        Public Sub VerifyPasswordCode_DoesNotDiscloseUnprotectFailureDetails()
+            Dim previous As CultureInfo = CultureInfo.CurrentUICulture
+            Try
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE")
+                Dim data As Byte() = Encoding.UTF8.GetBytes("example")
+                Dim entropy As Byte() = Encoding.UTF8.GetBytes("different-context")
+                Dim foreignContext As String = Convert.ToBase64String(ProtectedData.Protect(data, entropy, DataProtectionScope.CurrentUser))
+                Using control As New Password()
+                    Dim corrupted = Assert.ThrowsExactly(Of CryptographicException)(Sub()
+                        Dim unused = control.VerifyPasswordCode("AQID")
+                    End Sub)
+                    Dim otherContext = Assert.ThrowsExactly(Of CryptographicException)(Sub()
+                        Dim unused = control.VerifyPasswordCode(foreignContext)
+                    End Sub)
+                    Assert.AreEqual("Der geschützte Wert konnte im aktuellen Benutzerkontext nicht entschlüsselt werden.", corrupted.Message)
+                    Assert.AreEqual(corrupted.Message, otherContext.Message)
+                    Assert.IsNull(corrupted.InnerException)
+                    Assert.IsNull(otherContext.InnerException)
+                    Assert.DoesNotContain(foreignContext, otherContext.Message)
+                    Dim upgraded As String = "previous"
+                    Dim upgradeFailure = Assert.ThrowsExactly(Of CryptographicException)(Sub()
+                        Dim unused = control.TryUpgradePasswordCode(foreignContext, upgraded)
+                    End Sub)
+                    Assert.AreEqual(corrupted.Message, upgradeFailure.Message)
+                    Assert.IsNull(upgraded)
+                End Using
+            Finally
+                CultureInfo.CurrentUICulture = previous
+            End Try
         End Sub
 
         ''' <summary>Prüft DPAPI-Rückgabe und unveränderte Fehler für beschädigte Eingaben.</summary>

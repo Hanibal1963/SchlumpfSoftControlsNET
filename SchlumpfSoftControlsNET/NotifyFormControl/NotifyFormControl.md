@@ -28,7 +28,7 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 
 ## 4. Funktionen
 
-- `Show()`: Zeigt ein Meldungsfenster mit den aktuellen Einstellungen an. Verschachtelte Aufrufe während der Initialisierung derselben Instanz lösen `InvalidOperationException` aus; spätere Aufrufe öffnen weitere unabhängige Fenster.
+- `Show()`: Zeigt ein Meldungsfenster mit den aktuellen Einstellungen an. Verschachtelte Aufrufe während der Initialisierung derselben Instanz sowie fehlender Platz auf dem Zielmonitor lösen `InvalidOperationException` aus; spätere Aufrufe öffnen weitere unabhängige Fenster.
 
 ---
 
@@ -42,6 +42,8 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 ## 6. Hinweise
 
 - `ShowTime = 0` deaktiviert das automatische Schließen des Benachrichtigungsfensters.
+
+- Der Zielmonitor wird beim Aufruf anhand der Mausposition gewählt. Fenster werden innerhalb seines Arbeitsbereichs unten rechts mit 10 Pixel Abstand nach oben gestapelt; freigewordene Plätze werden wiederverwendet. Ist kein Platz vorhanden oder das Fenster größer als der Arbeitsbereich, schlägt `Show()` fehl. Die Reservierung berücksichtigt nur Fenster dieses Controls innerhalb desselben Prozesses. Bereits geöffnete Fenster werden bei Änderungen der Monitoranordnung oder des Arbeitsbereichs nicht neu positioniert.
 
 - Ein- und Ausblenden sind pro Fenster durch einen Zustandsautomaten getrennt. Beim Ausblenden werden laufendes Einblenden und Einschieben beendet. Wird das Schließen abgebrochen, bleibt das Fenster sichtbar. Der Reentrancy-Schutz betrifft dieselbe Komponenteninstanz während der Initialisierung; er ist keine Synchronisierung für gleichzeitige Aufrufe aus mehreren Threads.
 
@@ -77,13 +79,9 @@ Animations- und Auto-Close-Timer laufen auf dem Formularthread und werden beim F
 
 ### 7.4. Multi-Monitor/Taskbar-Kollisionen verbessern
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Positionierung auf Arbeitsbereich des Zielmonitors.
-
-- Stapelung mehrerer Notifications mit Abstandskalkulation.
+Benachrichtigungen werden auf dem Mausmonitor innerhalb des Arbeitsbereichs gestapelt. Platzmangel wird ausdrücklich gemeldet; Einzelheiten und Grenzen stehen in Abschnitt 6.
 
 **Nutzen:** Zuverlässige Sichtbarkeit auf allen Setups.
 
@@ -119,9 +117,8 @@ Animations- und Auto-Close-Timer laufen auf dem Formularthread und werden beim F
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Positionierung
-2. DPI-Rendering
-3. Input-Härtung
+1. DPI-Rendering
+2. Input-Härtung
 
 ---
 

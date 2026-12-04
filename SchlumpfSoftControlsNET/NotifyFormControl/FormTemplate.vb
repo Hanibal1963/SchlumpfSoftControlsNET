@@ -8,6 +8,7 @@ Imports System
 Imports System.Windows.Forms
 Imports System.Drawing
 Imports System.ComponentModel
+Imports System.Collections.Generic
 
 Namespace NotifyFormControl
 
@@ -41,6 +42,14 @@ Namespace NotifyFormControl
         ''' <summary>Steuert die automatische Schließverzögerung auf dem Formularthread.</summary>
         Private ReadOnly _autoCloseTimer As New System.Windows.Forms.Timer()
         Private _slideTargetX As Int32
+        ''' <summary>Schützt monitorbezogene Platzreservierungen auch bei mehreren UI-Threads.</summary>
+        Private Shared ReadOnly _positionLock As New Object()
+        ''' <summary>Belegte Zielrechtecke je Monitor, unabhängig von der momentanen Animation.</summary>
+        Private Shared ReadOnly _positions As New Dictionary(Of String, List(Of Rectangle))(StringComparer.OrdinalIgnoreCase)
+        ''' <summary>Monitor der eigenen Reservierung; Nothing bezeichnet keine Reservierung.</summary>
+        Private _monitorName As String
+        ''' <summary>Für dieses Fenster reservierter Zielbereich.</summary>
+        Private _reservedBounds As Rectangle
         ''' <summary>Fasen des Fensters; Ein- und Ausblenden dürfen nicht gleichzeitig laufen.</summary>
         Private Enum AnimationState
             Created
@@ -69,6 +78,10 @@ Namespace NotifyFormControl
                 .FormBorderStyle = FormBorderStyle.None
                 .StartPosition = FormStartPosition.Manual
             End With
+            Dim screen As Screen = Screen.FromPoint(Cursor.Position)
+            Me.ReservePosition(screen.DeviceName, screen.WorkingArea)
+            Me._slideTargetX = Me._reservedBounds.Left
+            Me.Location = New Point(screen.WorkingArea.Right, Me._reservedBounds.Top)
             Me.Show()
         End Sub
 
@@ -83,6 +96,7 @@ Namespace NotifyFormControl
             Try
                 If disposing Then
                     Me._animationState = AnimationState.Closed
+                    Me.ReleasePosition()
                     Me._slideTimer.Stop()
                     Me._fadeOutTimer.Stop()
                     Me._fadeInTimer.Stop()
@@ -179,10 +193,6 @@ Namespace NotifyFormControl
                 .AddControls()
                 .ActiveControl = .Controls.Item(1)
             End With
-            'Ändern Sie die Position in die untere rechte Ecke
-            Dim y As Int32 = Screen.PrimaryScreen.WorkingArea.Height - Me.Height - 50
-            ' Position zunächst außerhalb des sichtbaren Bereichs (rechts)
-            Me.Location = New Point(Screen.PrimaryScreen.WorkingArea.Width, y)
             AddHandler Me.LabelClose.Click, AddressOf Me.Lbl_Close_Click
 
             Me._animationState = AnimationState.Entering
@@ -221,10 +231,68 @@ Namespace NotifyFormControl
         End Sub
 
         Private Sub StartSlideIn()
-            Me._slideTargetX = Screen.PrimaryScreen.WorkingArea.Width - Me.Width
             Me._slideTimer.Interval = 8
             AddHandler Me._slideTimer.Tick, AddressOf Me.SlideTimer_Tick
             Me._slideTimer.Start()
+        End Sub
+
+        ''' <summary>Reserviert den untersten freien Platz im Arbeitsbereich des Zielmonitors.</summary>
+        ''' <param name="monitorName">Gerätename des Zielmonitors.</param>
+        ''' <param name="workingArea">Arbeitsbereich in Bildschirmkoordinaten.</param>
+        Private Sub ReservePosition(monitorName As String, workingArea As Rectangle)
+            SyncLock _positionLock
+                Dim occupied As List(Of Rectangle) = Nothing
+                Dim existing As Boolean = _positions.TryGetValue(monitorName, occupied)
+                If Not existing Then
+                    occupied = New List(Of Rectangle)()
+                End If
+                Dim bounds As Rectangle = FindAvailableBounds(workingArea, Me.Size, occupied)
+                If bounds.IsEmpty Then Throw New InvalidOperationException("Auf dem Zielmonitor ist kein freier Platz für die Benachrichtigung vorhanden.")
+                If Not existing Then _positions.Add(monitorName, occupied)
+                occupied.Add(bounds)
+                Me._monitorName = monitorName
+                Me._reservedBounds = bounds
+            End SyncLock
+        End Sub
+
+        ''' <summary>Ermittelt einen vollständig sichtbaren und mit Abstand freien Stapelplatz.</summary>
+        ''' <param name="workingArea">Arbeitsbereich in Bildschirmkoordinaten.</param>
+        ''' <param name="size">Größe des Fensters.</param>
+        ''' <param name="occupied">Bereits reservierte Fensterbereiche.</param>
+        ''' <returns>Freier Bereich oder Rectangle.Empty bei Platzmangel.</returns>
+        Private Shared Function FindAvailableBounds(workingArea As Rectangle, size As Size, occupied As IEnumerable(Of Rectangle)) As Rectangle
+            Const gap As Int32 = 10
+            If size.Width <= 0 OrElse size.Height <= 0 OrElse size.Width > workingArea.Width OrElse size.Height > workingArea.Height Then Return Rectangle.Empty
+            Dim x As Int32 = workingArea.Right - size.Width
+            Dim y As Int32 = workingArea.Bottom - size.Height
+            While y >= workingArea.Top
+                Dim candidate As New Rectangle(x, y, size.Width, size.Height)
+                Dim collision As Boolean = False
+                For Each item As Rectangle In occupied
+                    Dim expanded As Rectangle = item
+                    expanded.Inflate(0, gap)
+                    If candidate.IntersectsWith(expanded) Then
+                        collision = True
+                        Exit For
+                    End If
+                Next
+                If Not collision Then Return candidate
+                y -= size.Height + gap
+            End While
+            Return Rectangle.Empty
+        End Function
+
+        ''' <summary>Gibt die Fensterreservierung bei Freigabe oder fehlgeschlagener Initialisierung wieder frei.</summary>
+        Private Sub ReleasePosition()
+            SyncLock _positionLock
+                If Me._monitorName Is Nothing Then Return
+                Dim occupied As List(Of Rectangle) = _positions.Item(Me._monitorName)
+                Dim unused = occupied.Remove(Me._reservedBounds)
+                If occupied.Count = 0 Then
+                    Dim unused2 = _positions.Remove(Me._monitorName)
+                End If
+                Me._monitorName = Nothing
+            End SyncLock
         End Sub
 
         Private Sub SlideTimer_Tick(sender As Object, e As EventArgs)

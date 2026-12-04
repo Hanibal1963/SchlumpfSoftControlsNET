@@ -16,6 +16,106 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
     <TestClass>
     Public Class NotifyFormTests
 
+        ''' <summary>Prüft Stapelplätze mit negativem Monitorursprung, Abstand, Platzmangel und freier Lücke.</summary>
+        <TestMethod>
+        Public Sub Positioning_UsesWorkingAreaAndReusesFreeSlots()
+            Dim template As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
+            Assert.IsNotNull(template)
+            Dim find As MethodInfo = template.GetMethod("FindAvailableBounds", BindingFlags.NonPublic Or BindingFlags.Static)
+            Assert.IsNotNull(find)
+            Dim area As New Rectangle(-1200, -200, 800, 500)
+            Dim size As New Size(300, 150)
+            Dim occupied As New List(Of Rectangle)
+            Dim first As Rectangle = DirectCast(find.Invoke(Nothing, New Object() {area, size, occupied}), Rectangle)
+            Assert.AreEqual(New Rectangle(-700, 150, 300, 150), first)
+            occupied.Add(first)
+            Dim second As Rectangle = DirectCast(find.Invoke(Nothing, New Object() {area, size, occupied}), Rectangle)
+            Assert.AreEqual(New Rectangle(-700, -10, 300, 150), second)
+            occupied.Add(second)
+            Dim third As Rectangle = DirectCast(find.Invoke(Nothing, New Object() {area, size, occupied}), Rectangle)
+            Assert.AreEqual(New Rectangle(-700, -170, 300, 150), third)
+            occupied.Add(third)
+            Dim full As Rectangle = DirectCast(find.Invoke(Nothing, New Object() {area, size, occupied}), Rectangle)
+            Assert.AreEqual(Rectangle.Empty, full)
+            Dim unused = occupied.Remove(second)
+            Dim reused As Rectangle = DirectCast(find.Invoke(Nothing, New Object() {area, size, occupied}), Rectangle)
+            Assert.AreEqual(second, reused)
+            Dim tooWide As Rectangle = DirectCast(find.Invoke(Nothing, New Object() {area, New Size(801, 100), occupied}), Rectangle)
+            Assert.AreEqual(Rectangle.Empty, tooWide)
+        End Sub
+
+        ''' <summary>Prüft, dass ein vollständig belegter Zielmonitor durch Show ausdrücklich gemeldet wird.</summary>
+        <STATestMethod>
+        Public Sub Show_FullMonitorThrowsAndCanRetryAfterRelease()
+            Dim template As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
+            Assert.IsNotNull(template)
+            Dim field As FieldInfo = template.GetField("_positions", BindingFlags.NonPublic Or BindingFlags.Static)
+            Assert.IsNotNull(field)
+            Dim positions = DirectCast(field.GetValue(Nothing), Dictionary(Of String, List(Of Rectangle)))
+            Dim screen As Screen = Screen.FromPoint(Cursor.Position)
+            Dim occupied As List(Of Rectangle) = Nothing
+            Dim created As Boolean = Not positions.TryGetValue(screen.DeviceName, occupied)
+            If created Then
+                occupied = New List(Of Rectangle)()
+                positions.Add(screen.DeviceName, occupied)
+            End If
+            occupied.Add(screen.WorkingArea)
+            Using notify As New NotifyForm()
+                notify.ShowTime = 0
+                Try
+                    Dim unused = Assert.ThrowsExactly(Of InvalidOperationException)(Sub() notify.Show())
+                Finally
+                    Dim unused = occupied.Remove(screen.WorkingArea)
+                    If created Then
+                        Dim unused2 = positions.Remove(screen.DeviceName)
+                    End If
+                End Try
+                notify.Show()
+                Dim popup As Form = Nothing
+                For Each candidate As Form In Application.OpenForms
+                    If candidate.GetType() Is template Then popup = candidate
+                Next
+                Assert.IsNotNull(popup)
+                popup.Close()
+            End Using
+        End Sub
+
+        ''' <summary>Prüft echte Fensterreservierung und Wiederverwendung nach dem Schließen.</summary>
+        <STATestMethod>
+        Public Sub Show_ReservesDistinctPositionsAndReusesClosedSlot()
+            Using notify As New NotifyForm()
+                notify.ShowTime = 0
+                Dim popups As New List(Of Form)
+                Try
+                    notify.Show()
+                    notify.Show()
+                    For Each candidate As Form In Application.OpenForms
+                        If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popups.Add(candidate)
+                    Next
+                    Assert.HasCount(2, popups)
+                    Dim field As FieldInfo = popups(0).GetType().GetField("_reservedBounds", BindingFlags.Instance Or BindingFlags.NonPublic)
+                    Assert.IsNotNull(field)
+                    Dim first As Rectangle = DirectCast(field.GetValue(popups(0)), Rectangle)
+                    Dim second As Rectangle = DirectCast(field.GetValue(popups(1)), Rectangle)
+                    Assert.IsFalse(first.IntersectsWith(second))
+                    Assert.IsTrue(Screen.FromPoint(Cursor.Position).WorkingArea.Contains(first))
+                    popups(0).Close()
+                    notify.Show()
+                    Dim replacement As Form = Nothing
+                    For Each candidate As Form In Application.OpenForms
+                        If candidate.GetType() Is popups(1).GetType() AndAlso candidate IsNot popups(1) Then replacement = candidate
+                    Next
+                    Assert.IsNotNull(replacement)
+                    popups.Add(replacement)
+                    Assert.AreEqual(first, DirectCast(field.GetValue(replacement), Rectangle))
+                Finally
+                    For Each popup As Form In popups
+                        If Not popup.IsDisposed Then popup.Close()
+                    Next
+                End Try
+            End Using
+        End Sub
+
         ''' <summary>Prüft, dass wiederholtes Ausblenden die Einblendtimer beendet und Ausblendschritte zulässt.</summary>
         <STATestMethod>
         Public Sub Animation_RepeatedFadeOutStopsFadeInAndAdvancesOnce()

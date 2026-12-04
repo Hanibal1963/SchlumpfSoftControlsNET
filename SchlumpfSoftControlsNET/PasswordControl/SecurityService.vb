@@ -5,7 +5,8 @@
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System
-
+Imports System.Globalization
+Imports System.Resources
 Imports System.Security.Cryptography
 
 Namespace PasswordControl
@@ -18,6 +19,8 @@ Namespace PasswordControl
         Private Const Iterations As Int32 = 100000
         Private Const SaltSize As Int32 = 16
         Private Const HashSize As Int32 = 32
+        ''' <summary>Verwaltet die neutralen Meldungen für Format- und DPAPI-Fehler.</summary>
+        Private Shared ReadOnly _securityResources As New ResourceManager("SchlumpfSoft.ControlsNET.PasswordSecurity", GetType(SecurityService).Assembly)
         ''' <summary>Aktuelle Version des serialisierten Hashformats.</summary>
         Private Const HashFormatVersion As String = "2"
 #If NET472_OR_GREATER Or NET8_0_OR_GREATER Then
@@ -126,7 +129,7 @@ Namespace PasswordControl
             Dim data As Byte() = Text.Encoding.UTF8.GetBytes(plainText)
             Dim protectedBytes As Byte() = Nothing
             Try
-                protectedBytes = ProtectedData.Protect(data, Nothing, DataProtectionScope.CurrentUser)
+                protectedBytes = ProcessProtectedData(data, AddressOf ProtectForCurrentUser, "ProtectFailed")
                 Return Convert.ToBase64String(protectedBytes)
             Finally
                 ClearSensitiveBytes(data)
@@ -148,16 +151,60 @@ Namespace PasswordControl
             If String.IsNullOrWhiteSpace(protectedBase64) Then Throw New ArgumentException("Wert darf nicht leer sein.", NameOf(protectedBase64))
 
             ' Wandelt den gespeicherten Base64-Text zurück in die ursprünglich geschützte Bytefolge.
-            Dim protectedBytes As Byte() = Convert.FromBase64String(protectedBase64)
+            Dim protectedBytes As Byte()
+            Try
+                protectedBytes = Convert.FromBase64String(protectedBase64)
+            Catch ex As FormatException
+                Throw New FormatException(GetSecurityMessage("InvalidProtectedFormat"))
+            End Try
             Dim data As Byte() = Nothing
             Try
-                data = ProtectedData.Unprotect(protectedBytes, Nothing, DataProtectionScope.CurrentUser)
+                data = ProcessProtectedData(protectedBytes, AddressOf UnprotectForCurrentUser, "UnprotectFailed")
                 Return Text.Encoding.UTF8.GetString(data)
             Finally
                 ClearSensitiveBytes(data)
                 ClearSensitiveBytes(protectedBytes)
             End Try
 
+        End Function
+
+        ''' <summary>Führt einen DPAPI-Vorgang aus und meldet Kryptografiefehler ohne Kontext- oder Eingabedetails.</summary>
+        ''' <param name="data">Eingabedaten des DPAPI-Vorgangs.</param>
+        ''' <param name="operation">Auszuführender Schutz- oder Entschlüsselungsvorgang.</param>
+        ''' <param name="errorKey">Ressourcenschlüssel für den jeweiligen Vorgang.</param>
+        ''' <returns>Die vom Vorgang erzeugten Bytes.</returns>
+        ''' <exception cref="CryptographicException">Wenn der DPAPI-Vorgang fehlschlägt.</exception>
+        Private Shared Function ProcessProtectedData(data As Byte(), operation As Func(Of Byte(), Byte()), errorKey As String) As Byte()
+            Try
+                Return operation(data)
+            Catch ex As CryptographicException
+                ' Das ursprüngliche Betriebssystemdetail wird nicht an Aufrufer weitergegeben.
+                Throw New CryptographicException(GetSecurityMessage(errorKey))
+            End Try
+        End Function
+
+        ''' <summary>Schützt Daten für den aktuellen Windows-Benutzer.</summary>
+        ''' <param name="data">Zu schützende Bytes.</param>
+        ''' <returns>DPAPI-geschützte Bytes.</returns>
+        Private Shared Function ProtectForCurrentUser(data As Byte()) As Byte()
+            Return ProtectedData.Protect(data, Nothing, DataProtectionScope.CurrentUser)
+        End Function
+
+        ''' <summary>Entschlüsselt Daten für den aktuellen Windows-Benutzer.</summary>
+        ''' <param name="data">DPAPI-geschützte Bytes.</param>
+        ''' <returns>Entschlüsselte Bytes.</returns>
+        Private Shared Function UnprotectForCurrentUser(data As Byte()) As Byte()
+            Return ProtectedData.Unprotect(data, Nothing, DataProtectionScope.CurrentUser)
+        End Function
+
+        ''' <summary>Ermittelt eine lokalisierte, von den Eingabedaten unabhängige Sicherheitsmeldung.</summary>
+        ''' <param name="name">Name des benötigten Ressourceneintrags.</param>
+        ''' <returns>Lokalisierter Meldungstext.</returns>
+        ''' <exception cref="MissingManifestResourceException">Wenn der benötigte Ressourceneintrag fehlt.</exception>
+        Private Shared Function GetSecurityMessage(name As String) As String
+            Dim message As String = _securityResources.GetString(name, CultureInfo.CurrentUICulture)
+            If message Is Nothing Then Throw New MissingManifestResourceException($"Die Sicherheitsressource '{name}' fehlt.")
+            Return message
         End Function
 
         ''' <summary>

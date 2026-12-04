@@ -51,6 +51,8 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 - Temporäre, vom Control verwaltete Byte-Arrays für Hashing und DPAPI werden nach der Verwendung auch bei Fehlern mit `Array.Clear` überschrieben. Visual Basic unterstützt den `Span<Byte>`-Parameter von `CryptographicOperations.ZeroMemory` nicht; ein darüber hinausgehender Schutz vor Laufzeitoptimierungen oder Kopien ist nicht garantiert. Passwort-Strings sind unveränderlich und können nicht zuverlässig überschrieben werden. Lokale Referenzen werden nach ihrer Verwendung freigegeben; das Eingabefeld behält seinen Inhalt bis zur Änderung oder bis `ClearPassword()` aufgerufen wird. Weitere Kopien durch Laufzeit, Steuerelemente oder Kryptografie-APIs lassen sich damit nicht ausschließen.
 
+- Ein ungültiges Base64-Format des geschützten Codes wird durch `FormatException` gemeldet. DPAPI-Fehler beim Schützen beziehungsweise Entschlüsseln werden durch `CryptographicException` mit einer vorgangsbezogenen, neutralen Meldung gemeldet; Eingaben, ursprüngliche Betriebssystemdetails und innere Ausnahmen werden nicht weitergegeben. Der ursprüngliche DPAPI-Fehlercode steht Aufrufern dadurch ebenfalls nicht mehr zur Verfügung. Beschädigte Daten, ein anderer Benutzerkontext und ein nicht verfügbares Profil werden nicht als zuverlässig unterscheidbare Ursachen behauptet. Die Meldungen liegen auf Deutsch und Englisch vor.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -83,13 +85,9 @@ Lokale Passwortreferenzen werden nach der Prüfung und Hashbildung freigegeben; 
 
 ### 7.4. Fehlerbehandlung bei DPAPI härten
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- `ProtectSecret`/`UnprotectSecret` differenziert behandeln (Format, Kontextwechsel, Benutzerprofil).
-
-- Genaue Fehlermeldungsstrategie ohne Informationsleck.
+Ungültiges Base64 wird von DPAPI-Fehlern getrennt. Schutz- und Entschlüsselungsfehler erhalten unterschiedliche neutrale Meldungen ohne Eingabewerte oder ursprüngliche Systemdetails. Tests decken beschädigte Daten, simulierte Schutzfehler und einen mit abweichender Entropie geschützten Wert ab; ein echter Benutzerwechsel und ein nicht verfügbares Profil wurden nicht geprüft. Die neutrale Zusammenfassung der Ursachen wurde auf ausdrücklichen Wunsch vorerst als ausreichend angenommen.
 
 **Nutzen:** Robustheit in Roaming/Service-Szenarien.
 
@@ -125,9 +123,8 @@ Lokale Passwortreferenzen werden nach der Prüfung und Hashbildung freigegeben; 
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. DPAPI-Fehlerpfade
-2. Eventfluss
-3. UI-Feinschliff
+1. Eventfluss
+2. UI-Feinschliff
 
 ---
 

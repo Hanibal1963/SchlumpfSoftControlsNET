@@ -40,16 +40,17 @@ Namespace PasswordControl
 
             ' Erzeugt für jedes Passwort einen eigenen Zufalls-Salt, damit identische Eingaben unterschiedliche Hashwerte ergeben.
             Dim salt(SaltSize - 1) As Byte
-
-            Using rng As RandomNumberGenerator = RandomNumberGenerator.Create()
-                rng.GetBytes(salt)
-            End Using
-
-            ' Leitet aus Passwort, Salt und Iterationszahl einen festen Hashwert für die spätere Prüfung ab.
-            Dim hash As Byte() = DerivePbkdf2(password, salt, Iterations, HashSize, CurrentAlgorithm)
-
-            ' Serialisiert alle benötigten Bestandteile in ein speicherbares Textformat für die spätere Verifikation.
-            Return $"PBKDF2${HashFormatVersion}${CurrentAlgorithm}${Iterations}${SaltSize}${HashSize}${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}"
+            Dim hash As Byte() = Nothing
+            Try
+                Using rng As RandomNumberGenerator = RandomNumberGenerator.Create()
+                    rng.GetBytes(salt)
+                End Using
+                hash = DerivePbkdf2(password, salt, Iterations, HashSize, CurrentAlgorithm)
+                Return $"PBKDF2${HashFormatVersion}${CurrentAlgorithm}${Iterations}${SaltSize}${HashSize}${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}"
+            Finally
+                ClearSensitiveBytes(hash)
+                ClearSensitiveBytes(salt)
+            End Try
 
         End Function
 
@@ -80,22 +81,29 @@ Namespace PasswordControl
             If Not legacy AndAlso algorithm <> "SHA1" AndAlso algorithm <> "SHA256" Then Return False
             Dim iterationCount As Int32
             If Not Int32.TryParse(parts(If(legacy, 1, 3)), iterationCount) OrElse iterationCount <= 0 Then Return False
-            Dim salt As Byte() = Convert.FromBase64String(parts(If(legacy, 2, 6)))
-            Dim expectedHash As Byte() = Convert.FromBase64String(parts(If(legacy, 3, 7)))
-            If salt.Length < 8 OrElse expectedHash.Length = 0 Then Return False
-            If Not legacy Then
-                Dim saltLength As Int32
-                Dim hashLength As Int32
-                If Not Int32.TryParse(parts(4), saltLength) OrElse saltLength <> salt.Length OrElse
-                   Not Int32.TryParse(parts(5), hashLength) OrElse hashLength <> expectedHash.Length Then Return False
-                Return VerifyDerivedHash(password, salt, iterationCount, expectedHash, algorithm)
-            End If
+            Dim salt As Byte() = Nothing
+            Dim expectedHash As Byte() = Nothing
+            Try
+                salt = Convert.FromBase64String(parts(If(legacy, 2, 6)))
+                expectedHash = Convert.FromBase64String(parts(If(legacy, 3, 7)))
+                If salt.Length < 8 OrElse expectedHash.Length = 0 Then Return False
+                If Not legacy Then
+                    Dim saltLength As Int32
+                    Dim hashLength As Int32
+                    If Not Int32.TryParse(parts(4), saltLength) OrElse saltLength <> salt.Length OrElse
+                       Not Int32.TryParse(parts(5), hashLength) OrElse hashLength <> expectedHash.Length Then Return False
+                    Return VerifyDerivedHash(password, salt, iterationCount, expectedHash, algorithm)
+                End If
 
-            ' Das frühere Format enthält keinen Algorithmus; beide früher verwendeten Verfahren werden geprüft, soweit verfügbar.
+                ' Das frühere Format enthält keinen Algorithmus; beide früher verwendeten Verfahren werden geprüft, soweit verfügbar.
 #If NET472_OR_GREATER Or NET8_0_OR_GREATER Then
-            If VerifyDerivedHash(password, salt, iterationCount, expectedHash, "SHA256") Then Return True
+                If VerifyDerivedHash(password, salt, iterationCount, expectedHash, "SHA256") Then Return True
 #End If
-            Return VerifyDerivedHash(password, salt, iterationCount, expectedHash, "SHA1")
+                Return VerifyDerivedHash(password, salt, iterationCount, expectedHash, "SHA1")
+            Finally
+                ClearSensitiveBytes(expectedHash)
+                ClearSensitiveBytes(salt)
+            End Try
 
         End Function
 
@@ -116,11 +124,14 @@ Namespace PasswordControl
 
             ' Wandelt den Klartext in UTF-8-Bytes um, damit die DPAPI mit einem stabilen Binärformat arbeiten kann.
             Dim data As Byte() = Text.Encoding.UTF8.GetBytes(plainText)
-
-            ' Schützt die Daten benutzergebunden, sodass nur derselbe Windows-Benutzer sie wieder entschlüsseln kann.
-            Dim protectedBytes As Byte() = ProtectedData.Protect(data, Nothing, DataProtectionScope.CurrentUser)
-            ' Kodiert die geschützten Bytes als Text, damit sie gespeichert oder übertragen werden können.
-            Return Convert.ToBase64String(protectedBytes)
+            Dim protectedBytes As Byte() = Nothing
+            Try
+                protectedBytes = ProtectedData.Protect(data, Nothing, DataProtectionScope.CurrentUser)
+                Return Convert.ToBase64String(protectedBytes)
+            Finally
+                ClearSensitiveBytes(data)
+                ClearSensitiveBytes(protectedBytes)
+            End Try
 
         End Function
 
@@ -138,11 +149,14 @@ Namespace PasswordControl
 
             ' Wandelt den gespeicherten Base64-Text zurück in die ursprünglich geschützte Bytefolge.
             Dim protectedBytes As Byte() = Convert.FromBase64String(protectedBase64)
-
-            ' Hebt den benutzergebundenen DPAPI-Schutz wieder auf und liefert die ursprünglichen Nutzdaten zurück.
-            Dim data As Byte() = ProtectedData.Unprotect(protectedBytes, Nothing, DataProtectionScope.CurrentUser)
-            ' Rekonstruiert den entschlüsselten Klartext aus den UTF-8-Bytes.
-            Return Text.Encoding.UTF8.GetString(data)
+            Dim data As Byte() = Nothing
+            Try
+                data = ProtectedData.Unprotect(protectedBytes, Nothing, DataProtectionScope.CurrentUser)
+                Return Text.Encoding.UTF8.GetString(data)
+            Finally
+                ClearSensitiveBytes(data)
+                ClearSensitiveBytes(protectedBytes)
+            End Try
 
         End Function
 
@@ -176,8 +190,20 @@ Namespace PasswordControl
         ''' <returns>True bei übereinstimmenden Hashwerten.</returns>
         Private Shared Function VerifyDerivedHash(password As String, salt As Byte(), iterationCount As Int32, expectedHash As Byte(), algorithm As String) As Boolean
             Dim actualHash As Byte() = DerivePbkdf2(password, salt, iterationCount, expectedHash.Length, algorithm)
-            Return FixedTimeEquals(actualHash, expectedHash)
+            Try
+                Return FixedTimeEquals(actualHash, expectedHash)
+            Finally
+                ClearSensitiveBytes(actualHash)
+            End Try
         End Function
+
+        ''' <summary>Löscht ein temporäres Byte-Array nach der letzten Verwendung, auch bei vorzeitigem Abbruch.</summary>
+        ''' <param name="buffer">Zu löschendes Array oder <see langword="Nothing"/>.</param>
+        Private Shared Sub ClearSensitiveBytes(buffer As Byte())
+            If buffer Is Nothing Then Return
+            ' Visual Basic unterstützt den Span-Parameter von CryptographicOperations.ZeroMemory nicht.
+            Array.Clear(buffer, 0, buffer.Length)
+        End Sub
 
         ''' <summary>Leitet den Hash mit dem angegebenen, auf der Zielplattform verfügbaren Algorithmus ab.</summary>
         ''' <param name="password">Klartext-Passwort.</param>

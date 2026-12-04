@@ -3,6 +3,7 @@
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System.Reflection
+Imports System.Security.Cryptography
 Imports System.Windows.Forms
 
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
@@ -17,6 +18,38 @@ Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
         Private Const Salt As String = "AAECAwQFBgcICQoLDA0ODw=="
         Private Const Sha1Hash As String = "OUPJFKQlRmbG8C3Fz69Ua/8Zd28yJ4LS+DuqSQlIW7Y="
         Private Const Sha256Hash As String = "2wT0Ac5jiA6XSwBx8p2IalY0g6dA93+mtEnO5hAKExU="
+
+        ''' <summary>Prüft, dass temporäre Daten vollständig überschrieben werden und leere Eingaben zulässig bleiben.</summary>
+        <TestMethod>
+        Public Sub ClearSensitiveBytes_ZeroesAllBytes()
+            Dim service As Type = GetType(Password).Assembly.GetType("SchlumpfSoft.ControlsNET.PasswordControl.SecurityService")
+            Assert.IsNotNull(service)
+            Dim clear As MethodInfo = service.GetMethod("ClearSensitiveBytes", BindingFlags.NonPublic Or BindingFlags.Static)
+            Assert.IsNotNull(clear)
+            Dim data As Byte() = {1, 42, 255}
+            Dim unused = clear.Invoke(Nothing, New Object() {data})
+            For Each value As Byte In data
+                Assert.AreEqual(CByte(0), value)
+            Next
+            Dim unused2 = clear.Invoke(Nothing, New Object() {Array.Empty(Of Byte)()})
+            Dim unused3 = clear.Invoke(Nothing, New Object() {Nothing})
+        End Sub
+
+        ''' <summary>Prüft DPAPI-Rückgabe und unveränderte Fehler für beschädigte Eingaben.</summary>
+        <TestMethod>
+        Public Sub ProtectSecret_RoundTripsAndPreservesFailureTypes()
+            Dim original As String = "example-" & ChrW(&H20AC)
+            Dim protectedValue As String = InvokeService(Of String)("ProtectSecret", original)
+            Assert.AreEqual(original, InvokeService(Of String)("UnprotectSecret", protectedValue))
+            Dim malformed = Assert.ThrowsExactly(Of TargetInvocationException)(Sub()
+                Dim unused = InvokeService(Of String)("UnprotectSecret", "not-base64!")
+            End Sub)
+            Assert.IsInstanceOfType(Of FormatException)(malformed.InnerException)
+            Dim corrupted = Assert.ThrowsExactly(Of TargetInvocationException)(Sub()
+                Dim unused = InvokeService(Of String)("UnprotectSecret", "AQID")
+            End Sub)
+            Assert.IsInstanceOfType(Of CryptographicException)(corrupted.InnerException)
+        End Sub
 
         ''' <summary>Prüft das Format neuer Hashes, zufälligen Salt und Passwortvergleich.</summary>
         <TestMethod>

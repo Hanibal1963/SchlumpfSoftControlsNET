@@ -95,8 +95,14 @@ Namespace PasswordControl
             upgradedPasswordCode = Nothing
             Dim storedHash As String = SecurityService.UnprotectSecret(PasswordCode)
             Dim password As String = Me.TB.Text
-            If Not SecurityService.VerifyPassword(password, storedHash) Then Return False
-            upgradedPasswordCode = SecurityService.ProtectSecret(SecurityService.CreatePasswordHash(password))
+            Dim newHash As String
+            Try
+                If Not SecurityService.VerifyPassword(password, storedHash) Then Return False
+                newHash = SecurityService.CreatePasswordHash(password)
+            Finally
+                password = Nothing
+            End Try
+            upgradedPasswordCode = SecurityService.ProtectSecret(newHash)
             Return True
         End Function
 
@@ -115,8 +121,12 @@ Namespace PasswordControl
         Private Sub CheckTBText()
             ' Liest den aktuell im Textfeld eingegebenen Passworttext aus.
             Dim tbtext As String = Me.TB.Text
-            ' Erzeugt nur dann einen Hash, wenn tatsächlich ein Passwort eingegeben wurde.
-            Dim hash = If(String.IsNullOrWhiteSpace(tbtext), $"", SecurityService.CreatePasswordHash(tbtext))
+            Dim hash As String
+            Try
+                hash = If(String.IsNullOrWhiteSpace(tbtext), String.Empty, SecurityService.CreatePasswordHash(tbtext))
+            Finally
+                tbtext = Nothing
+            End Try
             ' Schützt den erzeugten Hash zusätzlich, bevor er an andere Komponenten weitergegeben wird.
             Dim passwordcode As String = SecurityService.ProtectSecret(hash)
             ' Benachrichtigt Abonnenten über den neu berechneten Hashwert.

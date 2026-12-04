@@ -7,6 +7,7 @@
 Imports System
 Imports System.Windows.Forms
 Imports System.Drawing
+Imports System.Drawing.Drawing2D
 Imports System.ComponentModel
 Imports System.Collections.Generic
 
@@ -34,6 +35,10 @@ Namespace NotifyFormControl
         Private ReadOnly PanelSpacer As New Panel ' Trenn-Panel zwischen Symbol und Text.
         Private ReadOnly PanelTitle As New Panel ' Panel für die Titelleiste, enthält Titel und Schließen-Label.
         Private ReadOnly PictureBoxImage As New PictureBox ' Bildanzeige für das Symbol.
+        ''' <summary>Unveränderte Ressourcenreferenz für die Lebensdauer dieses Fensters.</summary>
+        Private _iconSource As Image
+        ''' <summary>Im Fensterbesitz befindliche Vorschau für die aktuelle Bildgröße.</summary>
+        Private _scaledIcon As Bitmap
         Private ReadOnly RichTextBoxMessage As New RichTextBox ' RichTextBox zur Anzeige der Nachricht.
         ' Timer laufen auf dem Formularthread und gehören zur Lebensdauer des Formulars.
         Private ReadOnly _slideTimer As New System.Windows.Forms.Timer()
@@ -105,6 +110,12 @@ Namespace NotifyFormControl
                     Me._fadeOutTimer.Dispose()
                     Me._fadeInTimer.Dispose()
                     Me._autoCloseTimer.Dispose()
+                    RemoveHandler Me.PictureBoxImage.SizeChanged, AddressOf Me.IconSizeChanged
+                    Me.PictureBoxImage.Image = Nothing
+                    If Me._scaledIcon IsNot Nothing Then
+                        Me._scaledIcon.Dispose()
+                        Me._scaledIcon = Nothing
+                    End If
                     Me.LabelClose.Dispose()
                     Me.LabelTitle.Dispose()
                     Me.PanelSpacer.Dispose()
@@ -409,6 +420,7 @@ Namespace NotifyFormControl
         ''' Setzt die Eigenschaften der PictureBox für das Benachrichtigungssymbol.
         ''' </summary>
         Private Sub SetPropertys_Pb_Image()
+            Me._iconSource = Image
             With Me.PictureBoxImage
                 .BackColor = Color.Transparent
                 .Location = New Point(12, 36)
@@ -416,10 +428,39 @@ Namespace NotifyFormControl
                 .Size = New Size(92, 92)
                 .TabIndex = 1
                 .TabStop = False
-                .Image = Image
-                .SizeMode = PictureBoxSizeMode.StretchImage
-                .Refresh()
+                .SizeMode = PictureBoxSizeMode.Normal
             End With
+            AddHandler Me.PictureBoxImage.SizeChanged, AddressOf Me.IconSizeChanged
+            Me.UpdateScaledIcon()
+        End Sub
+
+        ''' <summary>Aktualisiert die Vorschau, wenn sich die Größe der Bildfläche ändert.</summary>
+        ''' <param name="sender">Die Bildfläche.</param>
+        ''' <param name="e">Ereignisdaten der Größenänderung.</param>
+        Private Sub IconSizeChanged(sender As Object, e As EventArgs)
+            Me.UpdateScaledIcon()
+        End Sub
+
+        ''' <summary>Erstellt eine größenabhängige Vorschau und ersetzt nur die im Fensterbesitz befindliche Bitmap.</summary>
+        Private Sub UpdateScaledIcon()
+            Dim size As Size = Me.PictureBoxImage.ClientSize
+            Dim preview As Bitmap = Nothing
+            If Me._iconSource IsNot Nothing AndAlso size.Width > 0 AndAlso size.Height > 0 Then
+                preview = New Bitmap(size.Width, size.Height)
+                Try
+                    Using graphics As Graphics = Graphics.FromImage(preview)
+                        graphics.InterpolationMode = InterpolationMode.HighQualityBicubic
+                        graphics.DrawImage(Me._iconSource, New Rectangle(Point.Empty, size), 0, 0, Me._iconSource.Width, Me._iconSource.Height, GraphicsUnit.Pixel)
+                    End Using
+                Catch
+                    preview.Dispose()
+                    Throw
+                End Try
+            End If
+            Dim previous As Bitmap = Me._scaledIcon
+            Me.PictureBoxImage.Image = preview
+            Me._scaledIcon = preview
+            If previous IsNot Nothing Then previous.Dispose()
         End Sub
 
         ''' <summary>

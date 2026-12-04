@@ -49,6 +49,8 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 - Sicherheitsmerkmale: Neue Hashes verwenden PBKDF2 mit SHA-256 ab .NET Framework 4.7.2 sowie auf .NET 8 bis 11; die Ziele .NET Framework 4.6.2 bis 4.7.1 verwenden SHA-1. Version 2 speichert Algorithmus, Iterationszahl und Längen ausdrücklich. Für bisherige unversionierte Hashes prüfen Zielplattformen ab .NET Framework 4.7.2 beziehungsweise .NET 8 sowohl SHA-256 als auch SHA-1; ältere Ziele prüfen nur SHA-1 und melden bei einem versionierten SHA-256-Hash `NotSupportedException`. Ein unversionierter SHA-256-Hash kann dort nicht als solcher erkannt oder geprüft werden. Frühere Bibliotheksversionen können das neue Format nicht prüfen; bei gemeinsam genutzten gespeicherten Codes müssen alle prüfenden Anwendungen vor der Migration aktualisiert werden. Hinzu kommen ein zufälliger Salt pro Passwort, konstanter Bytevergleich zur Verringerung von Timing-Angriffen sowie benutzergebundener DPAPI-Schutz.
 
+- Temporäre, vom Control verwaltete Byte-Arrays für Hashing und DPAPI werden nach der Verwendung auch bei Fehlern mit `Array.Clear` überschrieben. Visual Basic unterstützt den `Span<Byte>`-Parameter von `CryptographicOperations.ZeroMemory` nicht; ein darüber hinausgehender Schutz vor Laufzeitoptimierungen oder Kopien ist nicht garantiert. Passwort-Strings sind unveränderlich und können nicht zuverlässig überschrieben werden. Lokale Referenzen werden nach ihrer Verwendung freigegeben; das Eingabefeld behält seinen Inhalt bis zur Änderung oder bis `ClearPassword()` aufgerufen wird. Weitere Kopien durch Laufzeit, Steuerelemente oder Kryptografie-APIs lassen sich damit nicht ausschließen.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -71,13 +73,9 @@ Das versionierte Format speichert die PBKDF2-Parameter. Bisherige Hashes können
 
 ### 7.3. Sensitive Daten im Speicher minimieren
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Passwortstring-Nutzung zeitlich begrenzen.
-
-- Temporäre Byte-Arrays nach Verwendung nullen.
+Lokale Passwortreferenzen werden nach der Prüfung und Hashbildung freigegeben; temporäre Byte-Arrays werden auch bei vorzeitigem Abbruch überschrieben. Die Grenzen für unveränderliche Strings und Laufzeitkopien stehen in Abschnitt 6.
 
 **Nutzen:** Reduziert Risiko bei Memory-Dumps.
 
@@ -127,10 +125,9 @@ Das versionierte Format speichert die PBKDF2-Parameter. Bisherige Hashes können
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Memory-Härtung
-2. DPAPI-Fehlerpfade
-3. Eventfluss
-4. UI-Feinschliff
+1. DPAPI-Fehlerpfade
+2. Eventfluss
+3. UI-Feinschliff
 
 ---
 

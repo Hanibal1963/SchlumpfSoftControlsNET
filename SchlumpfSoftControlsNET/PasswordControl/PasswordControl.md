@@ -4,7 +4,7 @@ Ein Control zum Eingeben, Maskieren und Validieren von Passwörtern.
 
 Die Komponente `Password` kapselt die Eingabe eines Passworts in einem eigenen Steuerelement.
 
-Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBKDF2-Hash erzeugt, zusätzlich geschützt und über ein Ereignis bereitgestellt. Bei leerer oder nur aus Leerraum bestehender Eingabe wird stattdessen eine geschützte leere Zeichenfolge gemeldet.
+Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBKDF2-Hash erzeugt, zusätzlich geschützt und über ein Ereignis bereitgestellt. Eine leere oder nur aus Leerraum bestehende Eingabe löst stattdessen das Validierungsereignis aus; ein Passwort-Code wird nicht erzeugt.
 
 ## 1. Konstruktoren
 
@@ -16,7 +16,8 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 ## 2. Ereignisse
 
-- `Password.PasswortChanged(sender As Object, e As PasswordChangedEventArgs)`: Tritt ein, wenn aus dem aktuell eingegebenen Passwort ein neuer geschützter Passwort-Code erzeugt wurde.
+- `Password.PasswortChanged(sender As Object, e As PasswordChangedEventArgs)`: Tritt nach Bestätigung einer nicht leeren Eingabe ein, wenn ein neuer geschützter Passwort-Code erzeugt wurde.
+- `Password.PasswordValidationFailed(sender As Object, e As EventArgs)`: Tritt nach Bestätigung einer leeren oder nur aus Leerraum bestehenden Eingabe ein. `e` ist `EventArgs.Empty` und enthält weder Passwort noch Passwort-Code. Andere Tasten und Eingaben bei deaktiviertem Control lösen keines der beiden Ereignisse aus.
 
 ---
 
@@ -62,6 +63,8 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 - Ein ungültiges Base64-Format des geschützten Codes wird durch `FormatException` gemeldet. DPAPI-Fehler beim Schützen beziehungsweise Entschlüsseln werden durch `CryptographicException` mit einer vorgangsbezogenen, neutralen Meldung gemeldet; Eingaben, ursprüngliche Betriebssystemdetails und innere Ausnahmen werden nicht weitergegeben. Der ursprüngliche DPAPI-Fehlercode steht Aufrufern dadurch ebenfalls nicht mehr zur Verfügung. Beschädigte Daten, ein anderer Benutzerkontext und ein nicht verfügbares Profil werden nicht als zuverlässig unterscheidbare Ursachen behauptet. Die Meldungen liegen auf Deutsch und Englisch vor.
 
+- **Verhaltensänderung:** Leere oder nur aus Leerraum bestehende Eingaben erzeugen keinen geschützten Leerwert und kein `PasswortChanged` mehr. Anwendungen, die bisher darauf reagiert haben, können stattdessen `PasswordValidationFailed` abonnieren. Das Eingabefeld bleibt unverändert; Fehler bei Hashbildung oder DPAPI werden weiterhin als Ausnahmen weitergegeben und nicht als Validierungsfehler gemeldet.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -104,13 +107,9 @@ Ungültiges Base64 wird von DPAPI-Fehlern getrennt. Schutz- und Entschlüsselung
 
 ### 7.5. Eventfluss präzisieren
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- `PasswortChanged` nur bei validem State auslösen.
-
-- Optionales `PasswordValidationFailed`-Event ergänzen.
+`PasswortChanged` wird nur für erfolgreich verarbeitete, nicht leere Eingaben ausgelöst. `PasswordValidationFailed` meldet abgelehnte Leereingaben ohne Passwortdaten; die Demo zeigt einen Hinweis und deaktiviert gegebenenfalls zuvor freigegebene Aktionen.
 
 **Nutzen:** Eindeutigeres Verhalten für Konsumenten.
 
@@ -132,8 +131,7 @@ Ungültiges Base64 wird von DPAPI-Fehlern getrennt. Schutz- und Entschlüsselung
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Eventfluss
-2. UI-Feinschliff
+1. UI-Feinschliff
 
 ---
 

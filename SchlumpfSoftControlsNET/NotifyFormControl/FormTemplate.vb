@@ -10,6 +10,7 @@ Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.ComponentModel
 Imports System.Collections.Generic
+Imports System.Runtime.InteropServices
 
 Namespace NotifyFormControl
 
@@ -55,6 +56,8 @@ Namespace NotifyFormControl
         Private _monitorName As String
         ''' <summary>Für dieses Fenster reservierter Zielbereich.</summary>
         Private _reservedBounds As Rectangle
+        ''' <summary>Skalierungsfaktor der Ausgangsmaße für die DPI des Fensters.</summary>
+        Private _layoutScale As Single = 1.0F
         ''' <summary>Fasen des Fensters; Ein- und Ausblenden dürfen nicht gleichzeitig laufen.</summary>
         Private Enum AnimationState
             Created
@@ -66,6 +69,13 @@ Namespace NotifyFormControl
         ''' <summary>Aktuelle Phase der Animation auf dem Formularthread.</summary>
         Private _animationState As AnimationState = AnimationState.Created
 
+        ''' <summary>Ermittelt die DPI entsprechend dem Bewusstseinskontext eines Fensters unter Windows 10 oder neuer.</summary>
+        ''' <param name="window">Handle des zu messenden Fensters.</param>
+        ''' <returns>Fenster-DPI oder 0 bei ungültigem Handle.</returns>
+        <DllImport("user32.dll")>
+        Private Shared Function GetDpiForWindow(window As IntPtr) As UInteger
+        End Function
+
 #End Region
 
 #Region "Öffentliche Methoden"
@@ -74,6 +84,7 @@ Namespace NotifyFormControl
         ''' Initialisiert die Form-Eigenschaften und zeigt das Popup-Fenster an.
         ''' </summary>
         Public Sub Initialize()
+            Dim initialFont As Font = Me.Font
             With Me
                 .MaximizeBox = False
                 .MinimizeBox = False
@@ -82,14 +93,18 @@ Namespace NotifyFormControl
                 .Size = New Size(504, 138)
                 .FormBorderStyle = FormBorderStyle.None
                 .StartPosition = FormStartPosition.Manual
+                .AutoScaleMode = AutoScaleMode.None
             End With
             Dim screen As Screen = Screen.FromPoint(Cursor.Position)
             Me.Location = New Point(screen.WorkingArea.Right - Me.Width, screen.WorkingArea.Top)
             Me.InitializeControls()
+            Me.ScaleForWindowDpi()
+            ' Der Punktwert der Anwendungsschrift darf beim Erzeugen auf einem anderen Monitor nicht schrumpfen.
+            Me.Font = initialFont
             Me.AdjustMessageHeight(screen.WorkingArea.Height)
             Me.ReservePosition(screen.DeviceName, screen.WorkingArea)
             Me._slideTargetX = Me._reservedBounds.Left
-            Me.Location = New Point(screen.WorkingArea.Right, Me._reservedBounds.Top)
+            Me.Location = New Point(screen.WorkingArea.Right - (Me.Width \ 2) - 1, Me._reservedBounds.Top)
             Me.Show()
         End Sub
 
@@ -219,6 +234,35 @@ Namespace NotifyFormControl
             End With
         End Sub
 
+        ''' <summary>Skaliert die festen Ausgangsmaße vor Textmessung und Reservierung anhand der Fenster-DPI.</summary>
+        Private Sub ScaleForWindowDpi()
+            Dim dpi As Single = ResolveWindowDpi(Function() GetDpiForWindow(Me.Handle), AddressOf Me.GetSystemDpi)
+            Me._layoutScale = dpi / 96.0F
+            If Me._layoutScale <> 1.0F Then Me.Scale(New SizeF(Me._layoutScale, Me._layoutScale))
+        End Sub
+
+        ''' <summary>Verwendet die Fenster-DPI und fällt nur bei einer fehlenden Windows-API auf die System-DPI zurück.</summary>
+        ''' <param name="windowDpi">Abfrage der DPI des Fensterhandles.</param>
+        ''' <param name="systemDpi">Abfrage der System-DPI für ältere Windows-Versionen.</param>
+        ''' <returns>Die für das Layout zu verwendende DPI.</returns>
+        Private Shared Function ResolveWindowDpi(windowDpi As Func(Of UInteger), systemDpi As Func(Of Single)) As Single
+            Try
+                Dim dpi As Single = windowDpi()
+                If dpi = 0 Then Throw New InvalidOperationException("Die DPI des Benachrichtigungsfensters konnte nicht ermittelt werden.")
+                Return dpi
+            Catch ex As EntryPointNotFoundException
+                Return systemDpi()
+            End Try
+        End Function
+
+        ''' <summary>Ermittelt die System-DPI aus dem Gerätekontext für Windows-Versionen ohne Fenster-DPI-API.</summary>
+        ''' <returns>Horizontale DPI des Gerätekontexts.</returns>
+        Private Function GetSystemDpi() As Single
+            Using graphics As Graphics = Me.CreateGraphics()
+                Return graphics.DpiX
+            End Using
+        End Function
+
         ''' <summary>Misst die tatsächlich umgebrochenen Rich-Edit-Zeilen und begrenzt die Höhe auf den Arbeitsbereich.</summary>
         ''' <param name="maxHeight">Maximale Fensterhöhe des Zielmonitors.</param>
         Private Sub AdjustMessageHeight(maxHeight As Int32)
@@ -229,12 +273,17 @@ Namespace NotifyFormControl
             Using graphics As Graphics = Me.RichTextBoxMessage.CreateGraphics()
                 lineHeight = CInt(Math.Ceiling(Me.RichTextBoxMessage.Font.GetHeight(graphics)))
             End Using
-            Dim desiredHeight As Int64 = CLng(lastLine + 1) * lineHeight + 8
-            Dim maximumTextHeight As Int32 = Math.Max(1, maxHeight - Me.RichTextBoxMessage.Top - 10)
-            Dim textHeight As Int32 = CInt(Math.Min(maximumTextHeight, Math.Max(90L, desiredHeight)))
+            Dim margin As Int32 = CInt(Math.Round(10 * Me._layoutScale))
+            Dim textPadding As Int32 = CInt(Math.Round(8 * Me._layoutScale))
+            Dim minimumTextHeight As Int32 = Me.RichTextBoxMessage.Height
+            Dim minimumHeight As Int32 = Me.Height
+            Dim minimumSpacerHeight As Int32 = Me.PanelSpacer.Height
+            Dim desiredHeight As Int64 = CLng(lastLine + 1) * lineHeight + textPadding
+            Dim maximumTextHeight As Int32 = Math.Max(1, maxHeight - Me.RichTextBoxMessage.Top - margin)
+            Dim textHeight As Int32 = CInt(Math.Min(maximumTextHeight, Math.Max(CLng(minimumTextHeight), desiredHeight)))
             Me.RichTextBoxMessage.Height = textHeight
-            Me.Height = Math.Max(138, Me.RichTextBoxMessage.Top + textHeight + 10)
-            Me.PanelSpacer.Height = Math.Max(92, Me.Height - Me.PanelSpacer.Top - 10)
+            Me.Height = Math.Max(minimumHeight, Me.RichTextBoxMessage.Top + textHeight + margin)
+            Me.PanelSpacer.Height = Math.Max(minimumSpacerHeight, Me.Height - Me.PanelSpacer.Top - margin)
         End Sub
 
         ''' <summary>

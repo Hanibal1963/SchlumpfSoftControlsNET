@@ -8,6 +8,7 @@ Imports System
 Imports System.Drawing
 Imports System.Diagnostics
 Imports System.Reflection
+Imports System.Runtime.InteropServices
 Imports System.Windows.Forms
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.NotifyFormControl
@@ -15,6 +16,95 @@ Imports SchlumpfSoft.ControlsNET.NotifyFormControl
 Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
     <TestClass>
     Public Class NotifyFormTests
+
+        ''' <summary>Ermittelt die tatsächliche Fenster-DPI für den Vergleich mit der Layoutgröße.</summary>
+        ''' <param name="window">Handle des angezeigten Fensters.</param>
+        ''' <returns>Die DPI des Fensters entsprechend seiner DPI-Awareness.</returns>
+        <DllImport("user32.dll")>
+        Private Shared Function GetDpiForWindow(window As IntPtr) As UInteger
+        End Function
+
+        ''' <summary>Prüft die simulierte fehlende Windows-API und die unveränderte Weitergabe sonstiger Fehler.</summary>
+        <TestMethod>
+        Public Sub ResolveWindowDpi_UsesFallbackOnlyForMissingEntryPoint()
+            Dim template As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
+            Assert.IsNotNull(template)
+            Dim resolve As MethodInfo = template.GetMethod("ResolveWindowDpi", BindingFlags.NonPublic Or BindingFlags.Static)
+            Assert.IsNotNull(resolve)
+            Dim missingApi As Func(Of UInteger) = Function() As UInteger
+                                                    Throw New EntryPointNotFoundException()
+                                                End Function
+            Dim systemDpi As Func(Of Single) = Function() 120.0F
+            Dim fallback As Single = DirectCast(resolve.Invoke(Nothing, New Object() {missingApi, systemDpi}), Single)
+            Assert.AreEqual(120.0F, fallback)
+
+            Dim windowDpi As Func(Of UInteger) = Function() 144UI
+            Dim unexpectedFallback As Func(Of Single) = Function() As Single
+                                                          Throw New InvalidOperationException("Der Rückfallpfad darf nicht aufgerufen werden.")
+                                                      End Function
+            Dim actual As Single = DirectCast(resolve.Invoke(Nothing, New Object() {windowDpi, unexpectedFallback}), Single)
+            Assert.AreEqual(144.0F, actual)
+
+            Dim invalidWindowDpi As Func(Of UInteger) = Function() 0UI
+            Dim exception = Assert.ThrowsExactly(Of TargetInvocationException)(Sub()
+                                                                                    Dim unused = resolve.Invoke(Nothing, New Object() {invalidWindowDpi, systemDpi})
+                                                                                End Sub)
+            Assert.IsInstanceOfType(Of InvalidOperationException)(exception.InnerException)
+        End Sub
+
+        ''' <summary>Simuliert die fehlende API mit der tatsächlichen Gerätekontext-Abfrage eines Formulars.</summary>
+        <STATestMethod>
+        Public Sub ResolveWindowDpi_MissingApiUsesRealGraphicsDpi()
+            Dim template As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
+            Assert.IsNotNull(template)
+            Dim resolve As MethodInfo = template.GetMethod("ResolveWindowDpi", BindingFlags.NonPublic Or BindingFlags.Static)
+            Dim getSystemDpi As MethodInfo = template.GetMethod("GetSystemDpi", BindingFlags.NonPublic Or BindingFlags.Instance)
+            Assert.IsNotNull(resolve)
+            Assert.IsNotNull(getSystemDpi)
+            Using popup As Form = DirectCast(Activator.CreateInstance(template, nonPublic:=True), Form)
+                Dim missingApi As Func(Of UInteger) = Function() As UInteger
+                                                        Throw New EntryPointNotFoundException()
+                                                    End Function
+                Dim systemDpi As Func(Of Single) = DirectCast([Delegate].CreateDelegate(GetType(Func(Of Single)), popup, getSystemDpi), Func(Of Single))
+                Dim actual As Single = DirectCast(resolve.Invoke(Nothing, New Object() {missingApi, systemDpi}), Single)
+                Using graphics As Graphics = popup.CreateGraphics()
+                    Assert.AreEqual(graphics.DpiX, actual)
+                End Using
+            End Using
+        End Sub
+
+        ''' <summary>Prüft die Zielmonitorzuordnung und das zur Fenster-DPI passende Layout unmittelbar nach Show.</summary>
+        <STATestMethod>
+        Public Sub Show_UsesWindowDpiBeforeReservingPosition()
+            Using notify As New NotifyForm()
+                notify.ShowTime = 0
+                Dim screen As Screen = Screen.FromPoint(Cursor.Position)
+                notify.Show()
+                Dim popup As Form = Nothing
+                For Each candidate As Form In Application.OpenForms
+                    If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+                Next
+                Assert.IsNotNull(popup)
+                Try
+                    Dim dpi As UInteger = GetDpiForWindow(popup.Handle)
+                    Assert.IsGreaterThan(0UI, dpi)
+                    Assert.AreEqual(screen.DeviceName, Screen.FromHandle(popup.Handle).DeviceName)
+                    Dim flags As BindingFlags = BindingFlags.Instance Or BindingFlags.NonPublic
+                    Dim picture As PictureBox = DirectCast(popup.GetType().GetField("PictureBoxImage", flags).GetValue(popup), PictureBox)
+                    Dim message As RichTextBox = DirectCast(popup.GetType().GetField("RichTextBoxMessage", flags).GetValue(popup), RichTextBox)
+                    Dim reservation As Rectangle = DirectCast(popup.GetType().GetField("_reservedBounds", flags).GetValue(popup), Rectangle)
+                    Assert.AreEqual(CInt(Math.Round(504.0 * dpi / 96.0)), popup.Width)
+                    Assert.AreEqual(CInt(Math.Round(92.0 * dpi / 96.0)), picture.Width)
+                    Assert.AreEqual(picture.ClientSize, picture.Image.Size)
+                    Assert.AreEqual(Control.DefaultFont.SizeInPoints, popup.Font.SizeInPoints, 0.01F)
+                    Assert.AreEqual(popup.Font.SizeInPoints, message.Font.SizeInPoints, 0.01F)
+                    Assert.AreEqual(popup.Size, reservation.Size)
+                    Assert.IsTrue(screen.WorkingArea.Contains(reservation))
+                Finally
+                    popup.Close()
+                End Try
+            End Using
+        End Sub
 
         ''' <summary>Prüft Leerwerte und die Höhenanpassung samt Platzreservierung langer Nachrichten.</summary>
         <STATestMethod>

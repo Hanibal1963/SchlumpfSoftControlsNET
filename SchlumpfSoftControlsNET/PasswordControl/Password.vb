@@ -29,12 +29,17 @@ Namespace PasswordControl
 #Region "Ereignisse"
 
         ''' <summary>
-        ''' Tritt ein, wenn aus dem eingegebenen Passwort ein neuer Code erzeugt wurde.
+        ''' Tritt ein, wenn aus einer nicht leeren Passworteingabe ein neuer Code erzeugt wurde.
         ''' </summary>
         ''' <param name="sender">Das Steuerelement, das das Ereignis auslöst.</param>
         ''' <param name="e">Enthält den neu erzeugten Passwort-Code.</param>
         <Description("Tritt ein, wenn aus dem eingegebenen Passwort ein neuer Code erzeugt wurde.")>
         Public Event PasswortChanged(sender As Object, e As PasswordChangedEventArgs)
+
+        ''' <summary>Tritt bei Bestätigung einer leeren oder nur aus Leerraum bestehenden Eingabe ein.</summary>
+        ''' <param name="sender">Das Steuerelement, das die Eingabe abgelehnt hat.</param>
+        ''' <param name="e">Ereignisdaten ohne Passwort oder Passwort-Code.</param>
+        Public Event PasswordValidationFailed(sender As Object, e As EventArgs)
 
 #End Region
 
@@ -100,7 +105,6 @@ Namespace PasswordControl
                 If Not SecurityService.VerifyPassword(password, storedHash) Then Return False
                 newHash = SecurityService.CreatePasswordHash(password)
             Finally
-                password = Nothing
             End Try
             upgradedPasswordCode = SecurityService.ProtectSecret(newHash)
             Return True
@@ -118,14 +122,18 @@ Namespace PasswordControl
 
 #Region "Interne Methoden"
 
+        ''' <summary>Prüft die Eingabe und meldet entweder einen neuen Code oder die abgelehnte Leereingabe.</summary>
         Private Sub CheckTBText()
             ' Liest den aktuell im Textfeld eingegebenen Passworttext aus.
             Dim tbtext As String = Me.TB.Text
+            If String.IsNullOrWhiteSpace(tbtext) Then
+                RaiseEvent PasswordValidationFailed(Me, EventArgs.Empty)
+                Return
+            End If
             Dim hash As String
             Try
-                hash = If(String.IsNullOrWhiteSpace(tbtext), String.Empty, SecurityService.CreatePasswordHash(tbtext))
+                hash = SecurityService.CreatePasswordHash(tbtext)
             Finally
-                tbtext = Nothing
             End Try
             ' Schützt den erzeugten Hash zusätzlich, bevor er an andere Komponenten weitergegeben wird.
             Dim passwordcode As String = SecurityService.ProtectSecret(hash)
@@ -164,9 +172,12 @@ Namespace PasswordControl
             End If
         End Sub
 
+        ''' <summary>Verarbeitet die Eingabetaste nur bei aktivierter Passworteingabe.</summary>
+        ''' <param name="sender">Das Passworttextfeld.</param>
+        ''' <param name="e">Tastendaten der Eingabe.</param>
         Private Sub TB_KeyDown(sender As Object, e As KeyEventArgs) Handles TB.KeyDown
             ' Löst die Hashbildung direkt bei Bestätigung mit der Eingabetaste aus.
-            If e.KeyCode = Keys.Enter Then Me.CheckTBText()
+            If e.KeyCode = Keys.Enter AndAlso Me.Enabled AndAlso Me.TB.Enabled Then Me.CheckTBText()
         End Sub
 
 #End Region

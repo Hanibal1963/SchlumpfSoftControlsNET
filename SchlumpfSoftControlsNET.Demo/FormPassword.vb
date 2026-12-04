@@ -94,6 +94,27 @@ Public Class FormPassword
         End If
     End Sub
 
+    ''' <summary>Zeigt bei leerer Eingabe einen Hinweis und verwirft den zuvor bestätigten UI-Zustand.</summary>
+    ''' <param name="sender">Das Passwort-Control mit der abgelehnten Eingabe.</param>
+    ''' <param name="e">Ereignisdaten ohne Passwortinhalt.</param>
+    Private Sub Password_ValidationFailed(sender As Object, e As EventArgs) Handles Password1.PasswordValidationFailed, Password2.PasswordValidationFailed, Password3.PasswordValidationFailed
+        If sender Is Me.Password3 Then
+            Me.LabelMsg2.Text = My.Resources.Password_LabelPwInput1Text
+            Me.LabelMsg2.BackColor = Color.Red
+            Me.ButtonPwDelete.Enabled = False
+            Me.ButtonOk2.Enabled = False
+        Else
+            Me.LabelMsg1.Text = My.Resources.Password_LabelPwInput1Text
+            Me.LabelMsg1.BackColor = Color.Red
+            Me.ButtonOk1.Enabled = False
+            If sender Is Me.Password1 Then
+                Me.pwspeicher = String.Empty
+                Me.Password2.Enabled = False
+                Me.Label_2_PW.Enabled = False
+            End If
+        End If
+    End Sub
+
     Private Sub ButtonOk_Click(sender As Object, e As EventArgs) Handles ButtonOk1.Click, ButtonOk2.Click
         Me.Close()
     End Sub

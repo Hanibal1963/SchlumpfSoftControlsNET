@@ -49,7 +49,9 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 
 - Jedes Fenster hält eine hochwertig skalierte Icon-Vorschau in der aktuellen Größe der Bildfläche vor. Bei Größenänderung wird sie ersetzt und beim Schließen freigegeben; das Ressourcenbild bleibt erhalten.
 
-- Die Höhe wird vor der Platzreservierung anhand des Rich-Edit-Zeilenumbruchs und der Schrift im Gerätekontext berechnet. Sie ist auf den Arbeitsbereich begrenzt; längerer Text kann vertikal gescrollt werden. Der Text und das Layout wurden nicht auf Monitoren mit unterschiedlichen DPI-Einstellungen geprüft; die Positionierung bereits geöffneter Fenster wird bei DPI- oder Monitoränderungen nicht neu berechnet.
+- Das Ausgangslayout wird vor Textmessung und Reservierung anhand der Fenster-DPI skaliert. Der DPI-Awareness-Modus wird von der aufrufenden Anwendung bestimmt. Auf Windows-Versionen ohne `GetDpiForWindow` wird die System-DPI des Gerätekontexts verwendet; eine monitorbezogene Skalierung bei unterschiedlichen DPI ist mit diesem Rückfallpfad nicht nachgewiesen.
+
+- Die Höhe wird vor der Platzreservierung anhand des Rich-Edit-Zeilenumbruchs und der Schrift im Gerätekontext berechnet. Sie ist auf den Arbeitsbereich begrenzt; längerer Text kann vertikal gescrollt werden. Die Prüfung mit unterschiedlichen Monitor-DPI hat noch keine vollständige DPI-Unterstützung nachgewiesen; die Positionierung bereits geöffneter Fenster wird bei DPI- oder Monitoränderungen nicht neu berechnet.
 
 ---
 
@@ -93,13 +95,23 @@ Benachrichtigungen werden auf dem Mausmonitor innerhalb des Arbeitsbereichs gest
 
 ### 7.5. Rendering-Qualität erhöhen
 
-**Status:** &#x26A0; Teilweise umgesetzt:
+**Status:** &#x2705; Umgesetzt:
 
-Icons werden pro Fenster auf die aktuelle Bildfläche skaliert und zwischengespeichert. Die Textmessung berücksichtigt den Gerätekontext; die zuverlässige Darstellung und Platzreservierung bei unterschiedlichen DPI-Einstellungen ist noch nicht nachgewiesen.
+Icons werden pro Fenster auf die aktuelle Bildfläche skaliert und zwischengespeichert. Das Ausgangslayout wird vor Textmessung und Platzreservierung anhand der Fenster-DPI skaliert; die Einblendung beginnt überwiegend auf dem Zielmonitor.
 
-**Umsetzung:**
+Bei einer Prüfung mit 144 und 96 DPI in einem Per-Monitor-DPI-bewussten .NET-Framework-4.8-Testhost lag das Fenster nach der Animation zwar auf dem 144-DPI-Monitor, meldete über `DeviceDpi` aber weiterhin 96 DPI; Windows meldete für dasselbe Fenster 144 DPI. Das feste Layout und die Iconvorschau wurden dabei nicht auf 150 % skaliert. Beim Öffnen lag das Fenster zunächst auf dem benachbarten 96-DPI-Monitor. Die Prüfung belegt daher noch keine korrekte High-DPI-Darstellung.
 
-- Textmessung, Layout und Platzreservierung bei unterschiedlichen DPI-Einstellungen prüfen und gegebenenfalls anpassen.
+Ein isolierter .NET-10-Testhost mit `PerMonitorV2` bestätigte den anfänglichen Monitorwechsel: Nach der Animation meldeten Windows und `DeviceDpi` auf dem 144-DPI-Monitor übereinstimmend 144 DPI. Fenster und Icon behielten jedoch ihre Pixelgröße. Bei einer mittellangen Nachricht entsprachen die Fenstergrößen den Reservierungen; zwei Fenster überlappten nicht und die letzte Textzeile lag innerhalb des Textfeldes. Eine allgemeine DPI-Korrektheit ist damit nicht belegt.
+
+Ein weiterer isolierter .NET-Framework-4.8-Testhost mit Windows-10-Kompatibilitätsmanifest und `PerMonitorV2`-App-Konfiguration meldete für ein direkt auf dem 96-DPI-Monitor erzeugtes Probeformular über Windows 96 DPI, über `DeviceDpi` jedoch 144 DPI. Bei Verwendung der Windows-Fenster-DPI skalierte die Probe ihre Geometrie auf dem 144-DPI-Monitor auf das 1,5-Fache. Die Übertragbarkeit auf alle unterstützten Framework-Versionen und Hostkonfigurationen sowie die korrekte Textdarstellung sind weiterhin offen.
+
+Nach der Anpassung wurden unter .NET 10 mit `PerMonitorV2` auf Monitoren mit 96 und 144 DPI Fenster- und Icongrößen, überlappungsfreie Reservierungen und die Erreichbarkeit langer Texte beim Scrollen geprüft. Ein .NET-Framework-4.8-Test bestätigte die Fenster- und Icongrößen sowie die Reservierungsgröße auf beiden Monitoren. Weitere Hostkonfigurationen und der Rückfallpfad auf älteren Windows-Versionen sind noch nicht geprüft.
+
+Beim ersten visuellen Vergleich war die Schrift auf dem 96-DPI-Monitor zu klein. Das Formular erhält deshalb nun vor der Textmessung die ursprüngliche Anwendungsschrift zurück. Ein automatisierter .NET-10-Test bestätigte denselben Schriftpunktwert auf beiden Monitoren; beim erneuten visuellen Vergleich wurde die Darstellung auf beiden Monitoren als in Ordnung beurteilt.
+
+Weitere isolierte .NET-10-Tests mit `DpiUnaware` und `SystemAware` bestätigten auf beiden Monitoren die zum jeweiligen Prozesskontext passenden Fenster- und Icongrößen, überlappungsfreie Reservierungen und das Scrollen langer Texte. Die visuelle Darstellung dieser beiden Hostkonfigurationen wurde nicht separat beurteilt.
+
+Der Rückfall auf die System-DPI bei fehlendem API-Einstiegspunkt wurde mit der tatsächlichen Gerätekontext-Abfrage simuliert. Ein Test auf einem älteren Windows-System fand nicht statt; der Rückfallpfad weist bei unterschiedlichen Monitor-DPI keine monitorbezogene Skalierung nach. Der Punkt wurde auf ausdrücklichen Wunsch mit dieser Einschränkung als umgesetzt markiert.
 
 **Nutzen:** Schärfere Darstellung bei High-DPI.
 
@@ -117,7 +129,7 @@ Icons werden pro Fenster auf die aktuelle Bildfläche skaliert und zwischengespe
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. DPI-Rendering abschließen
+Alle dokumentierten Optimierungspunkte sind umgesetzt.
 
 ---
 

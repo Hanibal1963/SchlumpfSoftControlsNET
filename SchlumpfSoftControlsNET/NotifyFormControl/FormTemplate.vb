@@ -84,6 +84,9 @@ Namespace NotifyFormControl
                 .StartPosition = FormStartPosition.Manual
             End With
             Dim screen As Screen = Screen.FromPoint(Cursor.Position)
+            Me.Location = New Point(screen.WorkingArea.Right - Me.Width, screen.WorkingArea.Top)
+            Me.InitializeControls()
+            Me.AdjustMessageHeight(screen.WorkingArea.Height)
             Me.ReservePosition(screen.DeviceName, screen.WorkingArea)
             Me._slideTargetX = Me._reservedBounds.Left
             Me.Location = New Point(screen.WorkingArea.Right, Me._reservedBounds.Top)
@@ -193,8 +196,18 @@ Namespace NotifyFormControl
         ''' <param name="sender">Das Objekt, das das Ereignis ausgelöst hat.</param>
         ''' <param name="e">Ereignisdaten zum Ladevorgang des Formulars.</param>
         Private Sub Form_Load(sender As Object, e As EventArgs) Handles Me.Load
+            Me.Opacity = 0.1
+            AddHandler Me.LabelClose.Click, AddressOf Me.Lbl_Close_Click
+
+            Me._animationState = AnimationState.Entering
+            Me.StartSlideIn()
+            Me.StartFadeIn()
+            Me.StartAutoClose()
+        End Sub
+
+        ''' <summary>Initialisiert die Anzeige vor der Messung und Platzreservierung.</summary>
+        Private Sub InitializeControls()
             With Me
-                .Opacity = 0.1
                 .SetPropertys_Lbl_Close()
                 .SetPropertys_Panel_Spacer()
                 .SetPropertys_Pb_Image()
@@ -204,15 +217,24 @@ Namespace NotifyFormControl
                 .AddControls()
                 .ActiveControl = .Controls.Item(1)
             End With
-            AddHandler Me.LabelClose.Click, AddressOf Me.Lbl_Close_Click
+        End Sub
 
-            Me._animationState = AnimationState.Entering
-            ' Start nicht-blockierende Animationen
-            Me.StartSlideIn()
-            Me.StartFadeIn()
-
-            ' Auto-Close auf dem Formularthread starten
-            Me.StartAutoClose()
+        ''' <summary>Misst die tatsächlich umgebrochenen Rich-Edit-Zeilen und begrenzt die Höhe auf den Arbeitsbereich.</summary>
+        ''' <param name="maxHeight">Maximale Fensterhöhe des Zielmonitors.</param>
+        Private Sub AdjustMessageHeight(maxHeight As Int32)
+            Dim unused = Me.RichTextBoxMessage.Handle
+            Dim text As String = Me.RichTextBoxMessage.Text
+            Dim lastLine As Int32 = Me.RichTextBoxMessage.GetLineFromCharIndex(text.Length)
+            Dim lineHeight As Int32
+            Using graphics As Graphics = Me.RichTextBoxMessage.CreateGraphics()
+                lineHeight = CInt(Math.Ceiling(Me.RichTextBoxMessage.Font.GetHeight(graphics)))
+            End Using
+            Dim desiredHeight As Int64 = CLng(lastLine + 1) * lineHeight + 8
+            Dim maximumTextHeight As Int32 = Math.Max(1, maxHeight - Me.RichTextBoxMessage.Top - 10)
+            Dim textHeight As Int32 = CInt(Math.Min(maximumTextHeight, Math.Max(90L, desiredHeight)))
+            Me.RichTextBoxMessage.Height = textHeight
+            Me.Height = Math.Max(138, Me.RichTextBoxMessage.Top + textHeight + 10)
+            Me.PanelSpacer.Height = Math.Max(92, Me.Height - Me.PanelSpacer.Top - 10)
         End Sub
 
         ''' <summary>
@@ -473,11 +495,13 @@ Namespace NotifyFormControl
                 .BorderStyle = BorderStyle.None
                 .Location = New Point(133, 37)
                 .Multiline = True
+                .WordWrap = True
+                .ScrollBars = RichTextBoxScrollBars.Vertical
                 .Name = "RiTxtMsg"
                 .Size = New Size(361, 90)
                 .TabIndex = 3
                 .ReadOnly = True
-                .Text = Message
+                .Text = If(Message, String.Empty)
                 .SelectionProtected = True
                 .Cursor = Cursors.Arrow
             End With

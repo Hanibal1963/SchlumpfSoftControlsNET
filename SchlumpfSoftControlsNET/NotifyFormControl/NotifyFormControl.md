@@ -19,7 +19,7 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 ## 3. Eigenschaften
 
 - `Design`: Legt das Aussehen des Benachrichtigungsfensters fest (`Bright`, `Colorful`, `Dark`).
-- `Message`: Legt den Benachrichtigungstext fest, der angezeigt werden soll.
+- `Message`: Legt den Benachrichtigungstext fest. `Nothing` wird bei der Anzeige wie ein leerer Text behandelt; lange Texte werden umgebrochen.
 - `ShowTime`: Legt die Anzeigedauer des Benachrichtigungsfensters in Millisekunden fest (`0` = kein automatisches Schließen).
 - `Style`: Legt das anzuzeigende Symbol im Benachrichtigungsfenster fest (`Information`, `Question`, `CriticalError`, `Exclamation`).
 - `Title`: Legt den Text der Titelzeile des Benachrichtigungsfensters fest.
@@ -47,7 +47,9 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 
 - Ein- und Ausblenden sind pro Fenster durch einen Zustandsautomaten getrennt. Beim Ausblenden werden laufendes Einblenden und Einschieben beendet. Wird das Schließen abgebrochen, bleibt das Fenster sichtbar. Der Reentrancy-Schutz betrifft dieselbe Komponenteninstanz während der Initialisierung; er ist keine Synchronisierung für gleichzeitige Aufrufe aus mehreren Threads.
 
-- Jedes Fenster hält eine hochwertig skalierte Icon-Vorschau in der aktuellen Größe der Bildfläche vor. Bei Größenänderung wird sie ersetzt und beim Schließen freigegeben; das Ressourcenbild bleibt erhalten. Das feste Layout und eine zuverlässige Darstellung bei unterschiedlichen DPI-Einstellungen sind damit noch nicht verbessert oder nachgewiesen.
+- Jedes Fenster hält eine hochwertig skalierte Icon-Vorschau in der aktuellen Größe der Bildfläche vor. Bei Größenänderung wird sie ersetzt und beim Schließen freigegeben; das Ressourcenbild bleibt erhalten.
+
+- Die Höhe wird vor der Platzreservierung anhand des Rich-Edit-Zeilenumbruchs und der Schrift im Gerätekontext berechnet. Sie ist auf den Arbeitsbereich begrenzt; längerer Text kann vertikal gescrollt werden. Der Text und das Layout wurden nicht auf Monitoren mit unterschiedlichen DPI-Einstellungen geprüft; die Positionierung bereits geöffneter Fenster wird bei DPI- oder Monitoränderungen nicht neu berechnet.
 
 ---
 
@@ -93,11 +95,11 @@ Benachrichtigungen werden auf dem Mausmonitor innerhalb des Arbeitsbereichs gest
 
 **Status:** &#x26A0; Teilweise umgesetzt:
 
-Icons werden pro Fenster auf die aktuelle Bildfläche skaliert und zwischengespeichert. Die DPI-gerechte Textmessung bleibt offen und wird wie vereinbart zusammen mit der Höhenanpassung in Punkt 7.6 bearbeitet.
+Icons werden pro Fenster auf die aktuelle Bildfläche skaliert und zwischengespeichert. Die Textmessung berücksichtigt den Gerätekontext; die zuverlässige Darstellung und Platzreservierung bei unterschiedlichen DPI-Einstellungen ist noch nicht nachgewiesen.
 
 **Umsetzung:**
 
-- Textmessung DPI-sicher gestalten.
+- Textmessung, Layout und Platzreservierung bei unterschiedlichen DPI-Einstellungen prüfen und gegebenenfalls anpassen.
 
 **Nutzen:** Schärfere Darstellung bei High-DPI.
 
@@ -105,13 +107,9 @@ Icons werden pro Fenster auf die aktuelle Bildfläche skaliert und zwischengespe
 
 ### 7.6. Fehlertoleranz im Message-Input
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Null/leer-Werte robust behandeln.
-
-- Lange Texte automatisch umbrechen und Höhe anpassen.
+`Nothing` wird als leerer Nachrichtentext angezeigt. Lange Nachrichten werden umgebrochen; das Fenster wächst bis zur Arbeitsbereichsgrenze und der Text bleibt scrollbar.
 
 **Nutzen:** Stabile Anzeige bei variierenden Inhalten.
 
@@ -119,8 +117,7 @@ Icons werden pro Fenster auf die aktuelle Bildfläche skaliert und zwischengespe
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Input-Härtung und DPI-gerechte Textmessung
-2. DPI-Rendering abschließen
+1. DPI-Rendering abschließen
 
 ---
 

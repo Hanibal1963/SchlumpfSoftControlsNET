@@ -16,6 +16,64 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
     <TestClass>
     Public Class NotifyFormTests
 
+        ''' <summary>Prüft Leerwerte und die Höhenanpassung samt Platzreservierung langer Nachrichten.</summary>
+        <STATestMethod>
+        Public Sub Message_NullAndLongText_AdjustsHeightAndRetainsText()
+            Using notify As New NotifyForm()
+                notify.ShowTime = 0
+                notify.Message = Nothing
+                notify.Title = Nothing
+                notify.Show()
+                Dim emptyPopup As Form = Nothing
+                For Each candidate As Form In Application.OpenForms
+                    If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then emptyPopup = candidate
+                Next
+                Assert.IsNotNull(emptyPopup)
+                Dim flags As BindingFlags = BindingFlags.Instance Or BindingFlags.NonPublic
+                Dim field As FieldInfo = emptyPopup.GetType().GetField("RichTextBoxMessage", flags)
+                Assert.IsNotNull(field)
+                Dim emptyText As RichTextBox = DirectCast(field.GetValue(emptyPopup), RichTextBox)
+                Assert.AreEqual(String.Empty, emptyText.Text)
+                Dim initialHeight As Int32 = emptyPopup.Height
+                emptyPopup.Close()
+
+                notify.Message = String.Concat(Enumerable.Repeat("Ein umgebrochener Satz mit mehreren Wörtern. ", 12))
+                notify.Show()
+                Dim mediumPopup As Form = Nothing
+                For Each candidate As Form In Application.OpenForms
+                    If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then mediumPopup = candidate
+                Next
+                Assert.IsNotNull(mediumPopup)
+                Try
+                    Dim mediumText As RichTextBox = DirectCast(field.GetValue(mediumPopup), RichTextBox)
+                    Dim lastPosition As Point = mediumText.GetPositionFromCharIndex(mediumText.TextLength - 1)
+                    Assert.IsGreaterThan(initialHeight, mediumPopup.Height)
+                    Assert.IsLessThanOrEqualTo(mediumText.ClientSize.Height, lastPosition.Y + mediumText.Font.Height)
+                Finally
+                    mediumPopup.Close()
+                End Try
+
+                notify.Message = String.Concat(Enumerable.Repeat("Eine lange Nachricht mit mehreren umgebrochenen Wörtern. ", 40))
+                notify.Show()
+                Dim popup As Form = Nothing
+                For Each candidate As Form In Application.OpenForms
+                    If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+                Next
+                Assert.IsNotNull(popup)
+                Try
+                    Dim text As RichTextBox = DirectCast(field.GetValue(popup), RichTextBox)
+                    Assert.AreEqual(notify.Message, text.Text)
+                    Assert.IsGreaterThan(initialHeight, popup.Height)
+                    Assert.IsLessThanOrEqualTo(Screen.FromPoint(Cursor.Position).WorkingArea.Height, popup.Height)
+                    Dim reservation As FieldInfo = popup.GetType().GetField("_reservedBounds", flags)
+                    Assert.IsNotNull(reservation)
+                    Assert.AreEqual(popup.Height, DirectCast(reservation.GetValue(popup), Rectangle).Height)
+                Finally
+                    popup.Close()
+                End Try
+            End Using
+        End Sub
+
         ''' <summary>Prüft Vorschaugröße, Wiederverwendung, Erneuerung und Freigabe ohne Entsorgen des Ressourcenbildes.</summary>
         <STATestMethod>
         Public Sub IconPreview_ReusesAndReplacesOwnedBitmap()

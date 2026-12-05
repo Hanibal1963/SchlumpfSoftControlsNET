@@ -51,6 +51,8 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 
 - Das Steuerelement zeichnet ausschließlich einfache Formen (Linie, Rechteck, Ellipse) und ist für leichte UI-Dekorationen ausgelegt.
 
+- Die Koordinaten für Linien, Rahmen und Füllungen werden pro Control zwischengespeichert und beim nächsten Zeichnen nach einer Änderung von Größe oder Linienbreite neu berechnet. Formtyp, Diagonalrichtung und Farben wählen die bereits vorbereitete Geometrie beziehungsweise Zeichenmittel aus; es werden keine `GraphicsPath`-Objekte angelegt.
+
 - Änderungen an `ShapeModus`, `LineWidth`, `LineColor`, `FillColor` und `DiagonalLineModus` lösen nur bei tatsächlicher Änderung eine Neuzeichnung aus. Bei vorhandenem Handle wird für den transparenten Hintergrund der betreffende Elternbereich samt untergeordneten Controls invalidiert. Andere geerbte Eigenschaften, Größenänderungen und externe Neuzeichnungsanforderungen werden durch `BeginUpdate()` nicht unterdrückt.
 
 - **Verhaltensänderung:** Die fünf Shape-Setter erstellen bei Änderungen das Fensterhandle nicht mehr neu. Anwendungen dürfen sich daher nicht mehr auf dadurch ausgelöste Handle-Zerstörungs- und Erstellungsereignisse verlassen.
@@ -67,13 +69,9 @@ Leichtgewichtiges Vektor-Control mit sauberer Zeichenqualität.
 
 ### 7.2. Zeichenpfade cachen
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Geometrie für Rechteck/Ellipse/Diagonale bei Größenänderung vorberechnen.
-
-- Nur bei Property-Änderung aktualisieren.
+Die Koordinaten für Rechtecke, Ellipsen und Linien werden abhängig von Größe und Linienbreite zwischengespeichert. Die Berechnung erfolgt bei Bedarf vor dem nächsten Zeichnen; die bisherigen Zeichenoperationen bleiben erhalten.
 
 **Nutzen:** Weniger CPU-Last bei häufigen Repaints.
 
@@ -133,9 +131,8 @@ Die Shape-Setter invalidieren nur bei Wertänderung; verschachtelte `BeginUpdate
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Geometrie-Caching
-2. GDI-Management
-3. Pixelgenauigkeit
+1. GDI-Management
+2. Pixelgenauigkeit
 
 Der separate Vorschlag enthielt außerdem die Überschrift „Designer-Metadaten“ ohne weiteren Inhalt; das Thema wird oben unter 7.6 behandelt.
 

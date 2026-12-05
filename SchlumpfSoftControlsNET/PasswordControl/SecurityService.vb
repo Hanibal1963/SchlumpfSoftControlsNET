@@ -19,10 +19,13 @@ Namespace PasswordControl
         Private Const Iterations As Int32 = 100000
         Private Const SaltSize As Int32 = 16
         Private Const HashSize As Int32 = 32
+
         ''' <summary>Verwaltet die neutralen Meldungen für Format- und DPAPI-Fehler.</summary>
         Private Shared ReadOnly _securityResources As New ResourceManager("SchlumpfSoft.ControlsNET.PasswordSecurity", GetType(SecurityService).Assembly)
+
         ''' <summary>Aktuelle Version des serialisierten Hashformats.</summary>
         Private Const HashFormatVersion As String = "2"
+
 #If NET472_OR_GREATER Or NET8_0_OR_GREATER Then
         ''' <summary>Für neue Hashes auf Zielplattformen mit SHA-256-Unterstützung verwendeter Algorithmus.</summary>
         Private Const CurrentAlgorithm As String = "SHA256"
@@ -78,24 +81,33 @@ Namespace PasswordControl
 
             Dim parts As String() = storedHash.Split("$"c)
             If Not String.Equals(parts(0), "PBKDF2", StringComparison.Ordinal) Then Return False
+
             Dim legacy As Boolean = parts.Length = 4
             If Not legacy AndAlso (parts.Length <> 8 OrElse Not String.Equals(parts(1), HashFormatVersion, StringComparison.Ordinal)) Then Return False
+
             Dim algorithm As String = If(legacy, Nothing, parts(2))
             If Not legacy AndAlso algorithm <> "SHA1" AndAlso algorithm <> "SHA256" Then Return False
+
             Dim iterationCount As Int32
             If Not Int32.TryParse(parts(If(legacy, 1, 3)), iterationCount) OrElse iterationCount <= 0 Then Return False
+
             Dim salt As Byte() = Nothing
             Dim expectedHash As Byte() = Nothing
+
             Try
+
                 salt = Convert.FromBase64String(parts(If(legacy, 2, 6)))
                 expectedHash = Convert.FromBase64String(parts(If(legacy, 3, 7)))
                 If salt.Length < 8 OrElse expectedHash.Length = 0 Then Return False
                 If Not legacy Then
+
                     Dim saltLength As Int32
                     Dim hashLength As Int32
+
                     If Not Int32.TryParse(parts(4), saltLength) OrElse saltLength <> salt.Length OrElse
                        Not Int32.TryParse(parts(5), hashLength) OrElse hashLength <> expectedHash.Length Then Return False
                     Return VerifyDerivedHash(password, salt, iterationCount, expectedHash, algorithm)
+
                 End If
 
                 ' Das frühere Format enthält keinen Algorithmus; beide früher verwendeten Verfahren werden geprüft, soweit verfügbar.
@@ -103,9 +115,12 @@ Namespace PasswordControl
                 If VerifyDerivedHash(password, salt, iterationCount, expectedHash, "SHA256") Then Return True
 #End If
                 Return VerifyDerivedHash(password, salt, iterationCount, expectedHash, "SHA1")
+
             Finally
+
                 ClearSensitiveBytes(expectedHash)
                 ClearSensitiveBytes(salt)
+
             End Try
 
         End Function

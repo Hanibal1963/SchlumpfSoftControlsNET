@@ -21,7 +21,8 @@ Diese Bibliothek enthält zwei Controls:
 
 ## 3. Eigenschaften
 
-- `SingleDigit.InactiveColor`: Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.
+- `SingleDigit.InactiveColor`: Legt die manuelle Farbe inaktiver Segmente fest oder gibt diese zurück. Standard ist `DarkGreen`; bei aktiviertem `AutoInactiveColor` bleibt der Wert gespeichert, wird aber nicht zum Zeichnen verwendet.
+- `SingleDigit.AutoInactiveColor As Boolean`: Leitet die Zeichenfarbe inaktiver Segmente bei `True` aus Vorder- und Hintergrundfarbe ab. Standard ist `False`; beim Abschalten wird wieder `InactiveColor` verwendet.
 - `SingleDigit.SegmentWidth`: Legt die Breite der LED-Segmente fest oder gibt diese zurück.
 - `SingleDigit.ItalicFactor`: Scherkoeffizient für die Kursivschrift der Anzeige.
 - `SingleDigit.QualityMode As SegmentQualityMode`: Steuert Kantenglättung und Pixelversatz. Standard ist `Performance`; `HighQuality` verwendet die bisherige Darstellung. Ein nicht unterstützter Wert verursacht `InvalidEnumArgumentException` und lässt den bisherigen Modus unverändert.
@@ -31,9 +32,10 @@ Diese Bibliothek enthält zwei Controls:
 - `SingleDigit.DecimalPointActive`: Gibt an, ob die Dezimalpunkt-LED aktiv ist.
 - `SingleDigit.ShowColon`: Gibt an, ob die Doppelpunkt-LEDs angezeigt werden.
 - `SingleDigit.ColonActive`: Gibt an, ob die Doppelpunkt-LEDs aktiv sind.
-- `SingleDigit.BackColor`: Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.
-- `SingleDigit.ForeColor`: Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.
-- `MultiDigit.InactiveColor`: Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.
+- `SingleDigit.BackColor`: Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück; Standard ist `Black`.
+- `SingleDigit.ForeColor`: Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück; Standard ist `Lime`.
+- `MultiDigit.InactiveColor`: Legt die manuelle Farbe inaktiver Segmente fest oder gibt diese zurück; Standard ist `DarkGreen`. Bei aktiviertem `AutoInactiveColor` bleibt sie gespeichert.
+- `MultiDigit.AutoInactiveColor As Boolean`: Aktiviert die Farbableitung für alle vorhandenen und neu erzeugten Einzelanzeigen; Standard ist `False`.
 - `MultiDigit.SegmentWidth`: Legt die Breite der LED-Segmente fest oder gibt diese zurück.
 - `MultiDigit.ItalicFactor`: Scherkoeffizient für die Kursivschrift der Anzeige.
 - `MultiDigit.QualityMode As SegmentQualityMode`: Legt den Qualitätsmodus aller vorhandenen und künftig erzeugten Einzelanzeigen fest. Standard ist `Performance`; ungültige Werte verursachen `InvalidEnumArgumentException` und ändern weder Modus noch Einzelanzeigen.
@@ -41,8 +43,8 @@ Diese Bibliothek enthält zwei Controls:
 - `MultiDigit.DigitCount`: Anzahl der Digits; Werte von 1 bis 100 werden übernommen, andere ignoriert.
 - `MultiDigit.DigitPadding`: Auffüllung, die für jedes Digit im Control gilt.
 - `MultiDigit.Value`: Der auf dem Control anzuzeigende Wert. Eine erneute Zuweisung desselben Werts verändert die Einzelanzeigen nicht und löst keine wertbedingte Neuzeichnung aus.
-- `MultiDigit.BackColor`: Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.
-- `MultiDigit.ForeColor`: Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.
+- `MultiDigit.BackColor`: Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück; Standard ist `Black`.
+- `MultiDigit.ForeColor`: Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück; Standard ist `Lime`.
 
 ---
 
@@ -71,6 +73,10 @@ Diese Bibliothek enthält zwei Controls:
 - `MultiDigit.Value` verteilt einzelne Zeichen von rechts nach links; ein Punkt aktiviert den Dezimalpunkt der folgenden Stelle in dieser Verarbeitungsrichtung. Nicht unterstützte Zeichen erhalten wie bei `SingleDigit` das inaktive Muster 0. Die numerische Begrenzung von `SingleDigit.DigitValue` betrifft dort jeweils nur das einzelne Zeichen, nicht den gesamten Wert.
 
 - **Verhaltensänderung:** Standardmäßig werden Segmente jetzt ohne Kantenglättung gezeichnet. Für die bisherige Darstellung muss `QualityMode` auf `SegmentQualityMode.HighQuality` gesetzt werden. Der Modus gilt auch für Dezimal- und Doppelpunkte.
+
+- **Verhaltensänderung:** Die Standardfarben sind jetzt schwarzer Hintergrund, hellgrüne aktive Segmente (`Lime`) und dunkelgrüne inaktive Segmente (`DarkGreen`) statt `SystemColors.Control`, `DarkGreen` und `DarkGray`. Für das frühere Erscheinungsbild müssen die bisherigen Farben ausdrücklich gesetzt werden. Die neuen Standardfarben erreichen anhand relativer sRGB-Luminanz mindestens 4,5:1 zwischen aktiven Segmenten und Hintergrund beziehungsweise inaktiven Segmenten sowie 2:1 zwischen inaktiven Segmenten und Hintergrund.
+
+- Bei `AutoInactiveColor` wird jede ARGB-Komponente mit 75 % Hintergrund und 25 % Vordergrund gemischt und auf eine ganze Komponente gerundet. Änderungen der Vorder- oder Hintergrundfarbe wirken sich beim nächsten Zeichnen aus; eine gesetzte `InactiveColor` bleibt für das Abschalten der Automatik erhalten. Bei eigenen oder transparenten Farben garantiert die Mischung keinen bestimmten Kontrast; die tatsächliche Darstellung ist vom Hintergrund und der Alpha-Verarbeitung abhängig.
 
 ---
 
@@ -124,13 +130,9 @@ Die Zeichenauflösung und die Begrenzung auf darstellbare Musterbits erfolgen ze
 
 ### 7.6. Farb- und Kontrastdefaults optimieren
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Kontraststarke Standardfarbkombinationen definieren.
-
-- Automatische Ableitung inaktiver Farbe aus `ForeColor` ermöglichen.
+Beide Controls verwenden kontrastreiche Standardfarben und unterstützen die optionale Ableitung inaktiver Segmentfarben aus Vorder- und Hintergrundfarbe. Die manuell eingestellte Farbe bleibt beim Umschalten erhalten.
 
 **Nutzen:** Lesbarkeit out-of-the-box verbessern.
 
@@ -138,7 +140,7 @@ Die Zeichenauflösung und die Begrenzung auf darstellbare Musterbits erfolgen ze
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Farbdefaults
+Alle aufgeführten Optimierungen sind umgesetzt.
 
 ---
 

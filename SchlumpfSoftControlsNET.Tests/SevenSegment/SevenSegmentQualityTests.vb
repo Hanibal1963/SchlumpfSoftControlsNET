@@ -7,13 +7,17 @@
 Imports System.ComponentModel
 Imports System.Drawing
 Imports System.Windows.Forms
+
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
+
 Imports SchlumpfSoft.ControlsNET.SevenSegmentControl
 
 Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
+
     ''' <summary>Prüft Qualitätsmodi und ihre Übertragung auf Einzelanzeigen.</summary>
     <STATestClass>
     Public Class SevenSegmentQualityTests
+
         ''' <summary>Prüft Standard, Invalidierung und unterschiedliche Bildausgabe beider Qualitätsmodi.</summary>
         <TestMethod>
         Public Sub SingleDigit_QualityModeChangesRenderingAndInvalidatesOnlyOnChange()
@@ -90,5 +94,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
             Next
             Return False
         End Function
+
     End Class
+
 End Namespace

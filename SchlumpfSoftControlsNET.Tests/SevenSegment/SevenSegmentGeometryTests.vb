@@ -8,13 +8,17 @@ Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Reflection
 Imports System.Windows.Forms
+
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
+
 Imports SchlumpfSoft.ControlsNET.SevenSegmentControl
 
 Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
+
     ''' <summary>Prüft die Wiederverwendung und Aktualisierung der Segmentgeometrie.</summary>
     <STATestClass>
     Public Class SevenSegmentGeometryTests
+
         ''' <summary>Prüft Geometrie und Scherung bei wiederholtem Zeichnen und relevanten Änderungen.</summary>
         <TestMethod>
         Public Sub SingleDigit_GeometryIsReusedAndUpdatedWhenNeeded()
@@ -37,7 +41,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
                         Assert.AreNotSame(originalTransform, GetTransform(digit))
                         Assert.IsTrue(BitmapsDiffer(baseline, changed))
                     End Using
-                    digit.ForeColor = Color.DarkGreen
+                    digit.ForeColor = Color.Lime
                     digit.SegmentWidth = 10
                     digit.ItalicFactor = -0.1F
                     Using restored As Bitmap = Render(digit)
@@ -147,5 +151,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
             Next
             Return False
         End Function
+
     End Class
+
 End Namespace

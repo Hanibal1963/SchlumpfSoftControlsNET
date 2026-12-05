@@ -12,16 +12,18 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.SevenSegmentControl
 
 Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
+
     <TestClass>
     Public Class SevenSegmentTests
+
         <TestMethod>
         Public Sub SingleDigit_Constructor_SetsExpectedDefaults()
             Using digit As New SingleDigit()
                 Assert.AreEqual(10, digit.SegmentWidth)
                 Assert.AreEqual(-0.1F, digit.ItalicFactor)
-                Assert.AreEqual(SystemColors.Control, digit.BackColor)
-                Assert.AreEqual(Color.DarkGray, digit.InactiveColor)
-                Assert.AreEqual(Color.DarkGreen, digit.ForeColor)
+                Assert.AreEqual(Color.Black, digit.BackColor)
+                Assert.AreEqual(Color.DarkGreen, digit.InactiveColor)
+                Assert.AreEqual(Color.Lime, digit.ForeColor)
                 Assert.IsNull(digit.DigitValue)
                 Assert.AreEqual(0, digit.CustomBitPattern)
                 Assert.IsTrue(digit.ShowDecimalPoint)
@@ -130,9 +132,9 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
             Using display As New MultiDigit()
                 Assert.AreEqual(10, display.SegmentWidth)
                 Assert.AreEqual(-0.1F, display.ItalicFactor)
-                Assert.AreEqual(SystemColors.Control, display.BackColor)
-                Assert.AreEqual(Color.DarkGray, display.InactiveColor)
-                Assert.AreEqual(Color.DarkGreen, display.ForeColor)
+                Assert.AreEqual(Color.Black, display.BackColor)
+                Assert.AreEqual(Color.DarkGreen, display.InactiveColor)
+                Assert.AreEqual(Color.Lime, display.ForeColor)
                 Assert.IsTrue(display.ShowDecimalPoint)
                 Assert.AreEqual(4, display.DigitCount)
                 Assert.AreEqual(New Padding(10, 4, 10, 4), display.DigitPadding)
@@ -232,5 +234,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
             digits.Sort(Function(left, right) right.Left.CompareTo(left.Left))
             Return digits
         End Function
+
     End Class
+
 End Namespace

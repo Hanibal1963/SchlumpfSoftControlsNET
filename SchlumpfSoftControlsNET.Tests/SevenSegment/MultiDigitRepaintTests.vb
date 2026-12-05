@@ -6,19 +6,26 @@
 
 Imports System.Collections.Generic
 Imports System.Windows.Forms
+
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
+
 Imports SchlumpfSoft.ControlsNET.SevenSegmentControl
 
 Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
+
     ''' <summary>Prüft die gezielte Invalidierung der Einzelanzeigen beim Wertwechsel.</summary>
     <STATestClass>
     Public Class MultiDigitRepaintTests
+
         ''' <summary>Erwartete Invalidierungen, wenn keine Anzeige geändert wird.</summary>
         Private Shared ReadOnly _noInvalidations As Int32() = {0, 0, 0, 0}
+
         ''' <summary>Erwartete Invalidierungen bei Änderung der rechten Anzeige.</summary>
         Private Shared ReadOnly _rightInvalidation As Int32() = {1, 0, 0, 0}
+
         ''' <summary>Erwartete Invalidierungen beim Dezimalpunkt der dritten Anzeige von rechts.</summary>
         Private Shared ReadOnly _decimalInvalidation As Int32() = {0, 0, 1, 0}
+
         ''' <summary>Prüft gleiche Werte, geänderte Zeichen und geänderte Dezimalpunkte anhand der Invalidierungen.</summary>
         <TestMethod>
         Public Sub Value_OnlyInvalidatesAffectedDigits()
@@ -84,5 +91,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
             digits.Sort(Function(left, right) right.Left.CompareTo(left.Left))
             Return digits
         End Function
+
     End Class
+
 End Namespace

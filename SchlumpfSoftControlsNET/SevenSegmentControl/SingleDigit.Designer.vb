@@ -12,6 +12,10 @@
                 If disposing AndAlso components IsNot Nothing Then
                     components.Dispose()
                 End If
+                If disposing AndAlso Me._italicTransform IsNot Nothing Then
+                    Me._italicTransform.Dispose()
+                    Me._italicTransform = Nothing
+                End If
             Finally
                 MyBase.Dispose(disposing)
             End Try

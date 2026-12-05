@@ -57,6 +57,21 @@ Namespace ShapeControl
         ''' <summary>Gespeicherte Endpunkte der beiden diagonalen Linien.</summary>
         Private _diagonalEnd As Point
 
+        ''' <summary>Wiederverwendeter Zeichenstift; wird bei Farb- oder Breitenänderung ersetzt.</summary>
+        Private _cachedPen As Pen
+
+        ''' <summary>Wiederverwendeter Füllpinsel; wird bei Änderung der Füllfarbe ersetzt.</summary>
+        Private _cachedBrush As SolidBrush
+
+        ''' <summary>Farbe und Breite, für die der aktuelle Zeichenstift erstellt wurde.</summary>
+        Private _penColor As Color
+
+        ''' <summary>Linienbreite des zwischengespeicherten Zeichenstifts.</summary>
+        Private _penWidth As Single
+
+        ''' <summary>Füllfarbe, für die der zwischengespeicherte Pinsel erstellt wurde.</summary>
+        Private _brushColor As Color
+
 #End Region
 
 #Region "Öffentliche Eigenschaften"
@@ -260,6 +275,38 @@ Namespace ShapeControl
             Me._updateDepth += 1
         End Sub
 
+        ''' <summary>Stellt die für die aktuellen Zeichenparameter passenden GDI-Objekte bereit.</summary>
+        Private Sub EnsureDrawingResources()
+            ' Neue Objekte werden zuerst erstellt, damit ein Fehler den bisherigen Cache nicht beschädigt.
+            If Me._cachedPen Is Nothing OrElse Me._penColor <> Me._LineColor OrElse Not Me._penWidth.Equals(Me._LineWidth) Then
+                Dim newPen As New Pen(Me._LineColor, Me._LineWidth)
+                If Me._cachedPen IsNot Nothing Then Me._cachedPen.Dispose()
+                Me._cachedPen = newPen
+                Me._penColor = Me._LineColor
+                Me._penWidth = Me._LineWidth
+            End If
+            If Me._cachedBrush Is Nothing OrElse Me._brushColor <> Me._FillColor Then
+                Dim newBrush As New SolidBrush(Me._FillColor)
+                If Me._cachedBrush IsNot Nothing Then Me._cachedBrush.Dispose()
+                Me._cachedBrush = newBrush
+                Me._brushColor = Me._FillColor
+            End If
+        End Sub
+
+        ''' <summary>Gibt die vom Control verwalteten Zeichenmittel frei.</summary>
+        Private Sub DisposeDrawingResources()
+            Try
+                If Me._cachedPen IsNot Nothing Then Me._cachedPen.Dispose()
+            Finally
+                Me._cachedPen = Nothing
+                Try
+                    If Me._cachedBrush IsNot Nothing Then Me._cachedBrush.Dispose()
+                Finally
+                    Me._cachedBrush = Nothing
+                End Try
+            End Try
+        End Sub
+
         ''' <summary>Berechnet die Zeichenkoordinaten nur bei geänderter Größe oder Linienbreite neu.</summary>
         Private Sub EnsureGeometry()
             If Me._geometryValid AndAlso Me._geometrySize = Me.Size AndAlso Me._geometryLineWidth.Equals(Me._LineWidth) Then Return
@@ -340,10 +387,11 @@ Namespace ShapeControl
 
             ' Maße bleiben bei kleinen Controls auf null begrenzt und werden zwischen Repaints wiederverwendet.
             Me.EnsureGeometry()
+            Me.EnsureDrawingResources()
 
-            Using pen As New Pen(Me._LineColor, Me._LineWidth) ' Für Linien und Umrandungen
+            Dim pen As Pen = Me._cachedPen ' Für Linien und Umrandungen
 
-                Using brush As New SolidBrush(Me._FillColor) ' Für gefüllte Formen
+            Dim brush As SolidBrush = Me._cachedBrush ' Für gefüllte Formen
 
                     Select Case Me._ShapeModus
                         Case ShapeModes.HorizontalLine  ' horizontale Linie zeichnen (mittig im Rahmen des Controls)
@@ -378,10 +426,6 @@ Namespace ShapeControl
                             g.FillEllipse(brush, Me._fillBounds)
 
                     End Select
-
-                End Using
-
-            End Using
 
         End Sub
 

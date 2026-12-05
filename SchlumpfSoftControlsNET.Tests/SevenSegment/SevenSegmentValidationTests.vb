@@ -6,13 +6,17 @@
 
 Imports System.Drawing
 Imports System.Windows.Forms
+
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
+
 Imports SchlumpfSoft.ControlsNET.SevenSegmentControl
 
 Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
+
     ''' <summary>Prüft die Eingabeauflösung und den Umgang mit nicht darstellbaren Musterbits.</summary>
     <STATestClass>
     Public Class SevenSegmentValidationTests
+
         ''' <summary>Prüft die bisherigen Fallback- und Begrenzungsregeln einschließlich übergroßer Zahlen.</summary>
         <TestMethod>
         <DataRow(Nothing, 0)>
@@ -66,5 +70,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
             digit.DrawToBitmap(image, New Rectangle(Point.Empty, image.Size))
             Return image
         End Function
+
     End Class
+
 End Namespace

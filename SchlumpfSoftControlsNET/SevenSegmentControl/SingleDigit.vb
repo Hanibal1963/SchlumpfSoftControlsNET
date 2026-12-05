@@ -11,10 +11,8 @@ Imports System.Drawing
 
 Namespace SevenSegmentControl
 
-    ''' <summary>
-    ''' <para>Dieses Steuerelement stellt ein einzelnes Siebensegment-LED-Display dar, </para>
-    ''' <para>das eine Ziffer oder einen Buchstaben anzeigt.</para>
-    ''' </summary>
+    ''' <summary><para>Dieses Steuerelement stellt ein einzelnes Siebensegment-LED-Display dar, </para><para>das eine Ziffer oder einen Buchstaben anzeigt.</para></summary>
+    ''' <remarks>Zusätzlich können ein Dezimalpunkt und ein Doppelpunkt dargestellt werden.</remarks>
     <Description("Dieses Steuerelement stellt ein einzelnes Siebensegment-LED-Display dar, das eine Ziffer oder einen Buchstaben anzeigt.")>
     <ToolboxItem(True)>
     <ToolboxBitmap(GetType(SingleDigit), "SevenSegmentControl.SingleDigit.bmp")>
@@ -24,31 +22,80 @@ Namespace SevenSegmentControl
 
 #Region "Variablen"
 
-        Private ReadOnly _SegmentPoints As Point()()  ' Sammlung der Eckpunkte für jedes der 7 Segmente (jedes Segment als Polygon mit 6 Punkten).
-        Private ReadOnly _DigitHeight As Int32 = 80 ' Interne, fixe Höhe (virtuell) der Ziffer für die Berechnung der Segmentkoordinaten.
-        Private ReadOnly _DigitWidth As Int32 = 48 ' Interne, fixe Breite (virtuell) der Ziffer für die Berechnung der Segmentkoordinaten.
+        ''' <summary>Enthält die Eckpunkte der sieben Segmentpolygone.</summary>
+        ''' <remarks>Jedes Segment wird durch sechs Punkte beschrieben.</remarks>
+        Private ReadOnly _SegmentPoints As Point()()
+
+        ''' <summary>Definiert die virtuelle Höhe der Anzeige.</summary>
+        ''' <remarks>Die Höhe dient zur Berechnung der Segmentkoordinaten.</remarks>
+        Private ReadOnly _DigitHeight As Int32 = 80
+
+        ''' <summary>Definiert die virtuelle Breite der Anzeige.</summary>
+        ''' <remarks>Die Breite dient zur Berechnung der Segmentkoordinaten.</remarks>
+        Private ReadOnly _DigitWidth As Int32 = 48
 
         ''' <summary>Wiederverwendete Schertransformation für das virtuelle Koordinatensystem.</summary>
+        ''' <remarks>Bei einer Änderung des Scherfaktors wird sie ersetzt.</remarks>
         Private _italicTransform As Drawing2D.Matrix
+
         ''' <summary>Kennzeichnet eine Transformation, die nicht mehr zum aktuellen Scherfaktor gehört.</summary>
+        ''' <remarks>Die Transformation wird beim nächsten Zeichnen neu erstellt.</remarks>
         Private _italicTransformDirty As Boolean = True
 
-        Private _SegmentWidth As Int32          ' Aktuelle Segmentbreite (Dicke der LED-Balken) in Pixeln.
-        Private _ItalicFactor As Single         ' Scherfaktor zur Erzeugung einer kursiven Darstellung (negativ neigt nach links).
-        Private _BackgroundColor As Color       ' Zwischengespeicherte Hintergrundfarbe des Steuerelements.
-        Private _InactiveColor As Color         ' Farbe für inaktive (nicht leuchtende) Segmente.
-        Private _ForeColor As Color             ' Vordergrundfarbe für aktive (leuchtende) Segmente.
-        Private _DigitValue As String           ' Zu darstellender Zeichenwert (Ziffer/Buchstabe/Sonderzeichen) als String.
-        Private _ShowDecimalPoint As Boolean    ' Steuert, ob der Dezimalpunkt gezeichnet wird.
-        Private _DecimalPointActive As Boolean  ' Status des Dezimalpunktes (aktiv = leuchtend).
-        Private _ShowColon As Boolean           ' Steuert, ob der Doppelpunkt (zwei Punkte) gezeichnet wird.
-        Private _ColonActive As Boolean         ' Status des Doppelpunkts (aktiv = beide Punkte leuchten).
-        Private _CustomBitPattern As Int32      ' Bitmaske für die 7 Segmente (Bit0..Bit6); ermöglicht benutzerdefinierte Muster.
+        ''' <summary>Speichert die Breite der Segmentbalken.</summary>
+        ''' <remarks>Der Wert beeinflusst die berechneten Polygonpunkte.</remarks>
+        Private _SegmentWidth As Int32
+
+        ''' <summary>Speichert den Scherfaktor für die kursive Darstellung.</summary>
+        ''' <remarks>Negative Werte neigen die Anzeige nach links.</remarks>
+        Private _ItalicFactor As Single
+
+        ''' <summary>Speichert die Hintergrundfarbe des Steuerelements.</summary>
+        ''' <remarks>Sie wird auch zur automatischen Ableitung der inaktiven Farbe verwendet.</remarks>
+        Private _BackgroundColor As Color
+
+        ''' <summary>Speichert die manuelle Farbe inaktiver Segmente.</summary>
+        ''' <remarks>Bei automatischer Farbleitung bleibt dieser Wert erhalten.</remarks>
+        Private _InactiveColor As Color
+
+        ''' <summary>Speichert die Vordergrundfarbe aktiver Segmente.</summary>
+        ''' <remarks>Sie wird auch zur automatischen Ableitung der inaktiven Farbe verwendet.</remarks>
+        Private _ForeColor As Color
+
+        ''' <summary>Speichert den darzustellenden Zeichenwert.</summary>
+        ''' <remarks>Das Segmentmuster wird aus der Eingabe abgeleitet.</remarks>
+        Private _DigitValue As String
+
+        ''' <summary>Steuert die Darstellung des Dezimalpunkts.</summary>
+        ''' <remarks>Der Aktivitätszustand bestimmt dessen Farbe.</remarks>
+        Private _ShowDecimalPoint As Boolean
+
+        ''' <summary>Speichert den Aktivitätszustand des Dezimalpunkts.</summary>
+        ''' <remarks>Der Zustand wirkt sich aus, wenn der Dezimalpunkt angezeigt wird.</remarks>
+        Private _DecimalPointActive As Boolean
+
+        ''' <summary>Steuert die Darstellung des Doppelpunkts.</summary>
+        ''' <remarks>Der Doppelpunkt besteht aus zwei Punkten.</remarks>
+        Private _ShowColon As Boolean
+
+        ''' <summary>Speichert den Aktivitätszustand des Doppelpunkts.</summary>
+        ''' <remarks>Beide Punkte verwenden denselben Zustand.</remarks>
+        Private _ColonActive As Boolean
+
+        ''' <summary>Speichert das Bitmuster für die sieben Segmente.</summary>
+        ''' <remarks>Für die Darstellung werden nur die Bits 0 bis 6 berücksichtigt.</remarks>
+        Private _CustomBitPattern As Int32
+
         ''' <summary>Zuletzt aus DigitValue erzeugtes Muster zum Erkennen externer Musteränderungen.</summary>
+        ''' <remarks>Der Vergleich verhindert unnötige Wertzuweisungen, ohne externe Änderungen zu übersehen.</remarks>
         Private _digitValuePattern As Int32
+
         ''' <summary>Qualitätseinstellung für die Ausgabe der Segmente.</summary>
+        ''' <remarks>Der Anfangswert ist Performance.</remarks>
         Private _qualityMode As SegmentQualityMode = SegmentQualityMode.Performance
+
         ''' <summary>Steuert die automatische Ableitung der inaktiven Segmentfarbe.</summary>
+        ''' <remarks>Der Anfangswert ist False; die manuelle Farbe bleibt gespeichert.</remarks>
         Private _autoInactiveColor As Boolean
 
 #End Region
@@ -89,9 +136,7 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.
-        ''' </summary>
+        ''' <summary>Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.</summary>
         ''' <remarks>Bei aktivem AutoInactiveColor wird dieser gespeicherte Wert nicht zum Zeichnen verwendet.</remarks>
         <Category("Appearance")>
         <Description("Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.")>
@@ -106,9 +151,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt die Breite der LED-Segmente fest oder gibt diese zurück.
-        ''' </summary>
+        ''' <summary>Legt die Breite der LED-Segmente fest oder gibt diese zurück.</summary>
+        ''' <remarks>Bei einer Änderung werden die Segmentpunkte neu berechnet.</remarks>
         <Category("Appearance")>
         <Description("Legt die Breite der LED-Segmente fest oder gibt diese zurück.")>
         <DefaultValue(10)>
@@ -125,12 +169,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Scherkoeffizient für die Kursivschrift der Anzeige.
-        ''' </summary>
-        ''' <remarks>
-        ''' Standardwert ist -0,1.
-        ''' </remarks>
+        ''' <summary>Scherkoeffizient für die Kursivschrift der Anzeige.</summary>
+        ''' <remarks>Standardwert ist -0,1.</remarks>
         <Category("Appearance")>
         <Description("Scherkoeffizient für die Kursivschrift der Anzeige.")>
         <DefaultValue(-0.1)>
@@ -145,14 +185,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt das anzuzeigende Zeichen fest oder gibt dieses zurück.
-        ''' </summary>
-        ''' <remarks>
-        ''' Als Int32 gemäß der aktuellen Kultur lesbare Werte werden auf 0 bis 9 begrenzt. Andernfalls bestimmt
-        ''' das erste Zeichen das Muster; nicht unterstützte, leere oder fehlende Eingaben führen zu einem
-        ''' inaktiven Segmentmuster. Der ursprüngliche Wert bleibt über die Eigenschaft abrufbar.
-        ''' </remarks>
+        ''' <summary>Legt das anzuzeigende Zeichen fest oder gibt dieses zurück.</summary>
+        ''' <remarks>Als Int32 gemäß der aktuellen Kultur lesbare Werte werden auf 0 bis 9 begrenzt. Andernfalls bestimmt das erste Zeichen das Muster; nicht unterstützte, leere oder fehlende Eingaben führen zu einem inaktiven Segmentmuster. Der ursprüngliche Wert bleibt über die Eigenschaft abrufbar.</remarks>
         <Category("Appearance")>
         <Description("Legt das anzuzeigende Zeichen fest oder gibt dieses zurück.")>
         <DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)>
@@ -169,10 +203,7 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' <para>Legt ein benutzerdefiniertes Bitmuster fest, das in den sieben Segmenten angezeigt werden soll.</para>
-        ''' <para>Dies ist ein ganzzahliger Wert, bei dem die Bits 0 bis 6 den jeweiligen LED-Segmenten entsprechen.</para>
-        ''' </summary>
+        ''' <summary><para>Legt ein benutzerdefiniertes Bitmuster fest, das in den sieben Segmenten angezeigt werden soll.</para><para>Dies ist ein ganzzahliger Wert, bei dem die Bits 0 bis 6 den jeweiligen LED-Segmenten entsprechen.</para></summary>
         ''' <remarks>Alle Int32-Werte werden unverändert gespeichert; für die Anzeige werden nur die Bits 0 bis 6 berücksichtigt.</remarks>
         <Category("Appearance")>
         <Description("Legt ein benutzerdefiniertes Bitmuster fest, das in den sieben Segmenten angezeigt werden soll.")>
@@ -187,9 +218,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Gibt an, ob die Dezimalpunkt-LED angezeigt wird.
-        ''' </summary>
+        ''' <summary>Gibt an, ob die Dezimalpunkt-LED angezeigt wird.</summary>
+        ''' <remarks>DecimalPointActive bestimmt die Farbe des angezeigten Punkts.</remarks>
         <Category("Appearance")>
         <Description("Gibt an, ob die Dezimalpunkt-LED angezeigt wird.")>
         <DefaultValue(True)>
@@ -203,9 +233,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Gibt an, ob die Dezimalpunkt-LED aktiv ist.
-        ''' </summary>
+        ''' <summary>Gibt an, ob die Dezimalpunkt-LED aktiv ist.</summary>
+        ''' <remarks>Der Zustand wirkt sich aus, wenn ShowDecimalPoint aktiviert ist.</remarks>
         <Category("Appearance")>
         <Description("Gibt an, ob die Dezimalpunkt-LED aktiv ist.")>
         <DefaultValue(True)>
@@ -219,9 +248,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Gibt an, ob die Doppelpunkt-LEDs angezeigt werden.
-        ''' </summary>
+        ''' <summary>Gibt an, ob die Doppelpunkt-LEDs angezeigt werden.</summary>
+        ''' <remarks>ColonActive bestimmt die Farbe der angezeigten Punkte.</remarks>
         <Category("Appearance")>
         <Description("Gibt an, ob die Doppelpunkt-LEDs angezeigt werden.")>
         <DefaultValue(True)>
@@ -235,9 +263,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Gibt an, ob die Doppelpunkt-LEDs aktiv sind.
-        ''' </summary>
+        ''' <summary>Gibt an, ob die Doppelpunkt-LEDs aktiv sind.</summary>
+        ''' <remarks>Der Zustand wirkt sich aus, wenn ShowColon aktiviert ist.</remarks>
         <Category("Appearance")>
         <Description("Gibt an, ob die Doppelpunkt-LEDs aktiv sind.")>
         <DefaultValue(True)>
@@ -251,9 +278,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.
-        ''' </summary>
+        ''' <summary>Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.</summary>
+        ''' <remarks>Bei automatischer Farbleitung beeinflusst sie die Farbe inaktiver Segmente.</remarks>
         ''' <returns>Aktuelle Hintergrundfarbe.</returns>
         <Category("Appearance")>
         <Description("Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.")>
@@ -268,9 +294,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.
-        ''' </summary>
+        ''' <summary>Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.</summary>
+        ''' <remarks>Bei automatischer Farbleitung beeinflusst sie auch die Farbe inaktiver Segmente.</remarks>
         ''' <returns>Aktuelle Segment-Vordergrundfarbe.</returns>
         <Category("Appearance")>
         <Description("Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.")>
@@ -285,9 +310,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Ausgeblendet da nicht relevant für die Funktion der Anzeige.
-        ''' </summary>
+        ''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
+        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property BackgroundImage As Image
@@ -299,9 +323,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Ausgeblendet da nicht relevant für die Funktion der Anzeige.
-        ''' </summary>
+        ''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
+        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property BackgroundImageLayout As ImageLayout
@@ -313,9 +336,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Ausgeblendet da nicht relevant für die Funktion der Anzeige.
-        ''' </summary>
+        ''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
+        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property Font As Font
@@ -327,9 +349,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Ausgeblendet da nicht relevant für die Funktion der Anzeige.
-        ''' </summary>
+        ''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
+        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property Text As String
@@ -341,9 +362,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Ausgeblendet da nicht relevant für die Funktion der Anzeige.
-        ''' </summary>
+        ''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
+        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property RightToLeft As RightToLeft
@@ -359,9 +379,8 @@ Namespace SevenSegmentControl
 
 #Region "Öffentliche Methoden"
 
-        ''' <summary>
-        ''' Initialisiert eine neue Instanz der <see cref="SingleDigit"/> -Klasse.
-        ''' </summary>
+        ''' <summary>Initialisiert eine neue Instanz der <see cref="SingleDigit"/> -Klasse.</summary>
+        ''' <remarks>Initialisiert die Standardeinstellungen und berechnet die Segmentpolygone.</remarks>
         Public Sub New()
             Me.InitializeComponent()
             Me.SuspendLayout()
@@ -384,6 +403,7 @@ Namespace SevenSegmentControl
 #Region "Interne Methoden"
 
         ''' <summary>Ermittelt das Segmentmuster einer Eingabe mit dem bisherigen leeren Fallback.</summary>
+        ''' <remarks>Zahlen werden auf 0 bis 9 begrenzt; bei anderen Eingaben wird das erste Zeichen ausgewertet.</remarks>
         ''' <param name="value">Die vollständige Eingabe für die Einzelanzeige.</param>
         ''' <returns>Das zugehörige Sieben-Bit-Muster oder null bei nicht unterstützter Eingabe.</returns>
         Private Shared Function GetDigitPattern(value As String) As Int32
@@ -446,6 +466,7 @@ Namespace SevenSegmentControl
         End Function
 
         ''' <summary>Begrenzt ein gespeichertes Muster auf die sieben tatsächlich darstellbaren Bits.</summary>
+        ''' <remarks>Alle höherwertigen Bits werden für die Darstellung ausgeblendet.</remarks>
         ''' <param name="value">Das unverändert gespeicherte benutzerdefinierte Muster.</param>
         ''' <returns>Die für die Segmentanzeige relevanten Bits.</returns>
         Private Shared Function GetVisiblePattern(value As Int32) As Int32
@@ -453,6 +474,7 @@ Namespace SevenSegmentControl
         End Function
 
         ''' <summary>Übernimmt ein Zeichen nur bei geändertem Zeichen oder abweichendem Segmentmuster.</summary>
+        ''' <remarks>Ein extern geändertes Bitmuster wird auch bei gleichem Zeichen wiederhergestellt.</remarks>
         ''' <param name="value">Das auf dieser Einzelanzeige darzustellende Zeichen.</param>
         Friend Sub SetDigitValueIfChanged(value As String)
             If Not String.Equals(Me._DigitValue, value, StringComparison.Ordinal) OrElse Me._CustomBitPattern <> Me._digitValuePattern Then
@@ -460,6 +482,8 @@ Namespace SevenSegmentControl
             End If
         End Sub
 
+        ''' <summary>Initialisiert die Standardwerte für die Darstellung.</summary>
+        ''' <remarks>Wird während der Konstruktion vor der Berechnung der Segmentpunkte aufgerufen.</remarks>
         Private Sub InitializeDefaults()
             Me._SegmentWidth = 10 ' Aktuelle Segmentbreite (Dicke der LED-Balken) in Pixeln.
             Me._ItalicFactor = -0.1F ' Scherfaktor zur Erzeugung einer kursiven Darstellung (negativ neigt nach links).
@@ -474,9 +498,8 @@ Namespace SevenSegmentControl
             Me._CustomBitPattern = 0 ' Bitmaske für die 7 Segmente (Bit0..Bit6); ermöglicht benutzerdefinierte Muster.
         End Sub
 
-        ''' <summary>
-        ''' Rendert das gesamte Siebensegment-Digit inklusive Segmenten, optionalem Dezimalpunkt und optionalem Doppelpunkt.
-        ''' </summary>
+        ''' <summary>Rendert das gesamte Siebensegment-Digit inklusive Segmenten, optionalem Dezimalpunkt und optionalem Doppelpunkt.</summary>
+        ''' <remarks>Zeichenqualität, Scherung und Farben werden beim Zeichnen berücksichtigt.</remarks>
         ''' <param name="sender">Quelle des Paint-Ereignisses.</param>
         ''' <param name="e">Paint-Ereignisdaten mit Grafikobjekt.</param>
         Private Sub SevSegsingleDigit_Paint(sender As Object, e As PaintEventArgs) Handles Me.Paint
@@ -509,6 +532,7 @@ Namespace SevenSegmentControl
         End Sub
 
         ''' <summary>Mengt ein Viertel der Vordergrundfarbe in die Hintergrundfarbe ein.</summary>
+        ''' <remarks>Die ARGB-Komponenten werden einzeln gewichtet und gerundet.</remarks>
         ''' <returns>Die aus den ARGB-Komponenten abgeleitete inaktive Farbe.</returns>
         Private Function GetAutomaticInactiveColor() As Color
             Return Color.FromArgb(((3 * CInt(Me._BackgroundColor.A)) + Me._ForeColor.A + 2) \ 4,
@@ -518,6 +542,7 @@ Namespace SevenSegmentControl
         End Function
 
         ''' <summary>Liefert die Scherung und erstellt sie nur bei geändertem Faktor neu.</summary>
+        ''' <remarks>Die zuvor gespeicherte Transformation wird beim Ersetzen freigegeben.</remarks>
         ''' <returns>Die vom Control verwaltete Transformation.</returns>
         Private Function GetItalicTransform() As Drawing2D.Matrix
             If Me._italicTransformDirty OrElse Me._italicTransform Is Nothing Then
@@ -536,9 +561,8 @@ Namespace SevenSegmentControl
             Return Me._italicTransform
         End Function
 
-        ''' <summary>
-        ''' Zeichnet alle sieben Segmente auf Basis des übergebenen Bitmusters.
-        ''' </summary>
+        ''' <summary>Zeichnet alle sieben Segmente auf Basis des übergebenen Bitmusters.</summary>
+        ''' <remarks>Für jedes Segment wird abhängig vom entsprechenden Bit der aktive oder inaktive Pinsel verwendet.</remarks>
         ''' <param name="e">Paint-Ereignisdaten mit Grafikobjekt.</param>
         ''' <param name="BitPattern">Bitmaske für Segmentzustände (Bit 0 bis Bit 6).</param>
         ''' <param name="BrushLight">Pinsel für aktive Segmente.</param>
@@ -554,9 +578,8 @@ Namespace SevenSegmentControl
             e.Graphics.FillPolygon(If((BitPattern And &H40) = &H40, BrushLight, BrushDark), SegmentPoints(6))
         End Sub
 
-        ''' <summary>
-        ''' Berechnet die Polygonpunkte für alle Segmente im virtuellen Koordinatensystem der Anzeige.
-        ''' </summary>
+        ''' <summary>Berechnet die Polygonpunkte für alle Segmente im virtuellen Koordinatensystem der Anzeige.</summary>
+        ''' <remarks>Die berechneten Punkte werden im übergebenen Zielarray gespeichert.</remarks>
         ''' <param name="SegmentCornerPoints">Zielarray mit den Segment-Polygonen.</param>
         ''' <param name="DigitHeight">Virtuelle Höhe der Anzeige.</param>
         ''' <param name="DigitWidth">Virtuelle Breite der Anzeige.</param>
@@ -664,38 +687,32 @@ Namespace SevenSegmentControl
             SegmentCornerPoints(p)(5).Y = DigitHeight - halfWidth
         End Sub
 
-        ''' <summary>
-        ''' Reagiert auf Größenänderungen und fordert ein Neuzeichnen an.
-        ''' </summary>
+        ''' <summary>Reagiert auf Größenänderungen und fordert ein Neuzeichnen an.</summary>
+        ''' <remarks>Die Darstellung wird bei der nächsten Paint-Verarbeitung aktualisiert.</remarks>
         ''' <param name="sender">Quelle des Ereignisses.</param>
         ''' <param name="e">Ereignisdaten der Größenänderung.</param>
         Private Sub SevSegSingleDigit_Resize(sender As Object, e As EventArgs) Handles Me.Resize
             Me.Invalidate()
         End Sub
 
-        ''' <summary>
-        ''' Reagiert auf Änderungen des Innenabstands und fordert ein Neuzeichnen an.
-        ''' </summary>
+        ''' <summary>Reagiert auf Änderungen des Innenabstands und fordert ein Neuzeichnen an.</summary>
+        ''' <remarks>Die Implementierung der Basisklasse wird vor der Invalidierung aufgerufen.</remarks>
         ''' <param name="e">Ereignisdaten der Padding-Änderung.</param>
         Protected Overrides Sub OnPaddingChanged(e As EventArgs)
             MyBase.OnPaddingChanged(e)
             Me.Invalidate()
         End Sub
 
-        ''' <summary>
-        ''' Zeichnet den Hintergrund in der konfigurierten Hintergrundfarbe.
-        ''' </summary>
+        ''' <summary>Zeichnet den Hintergrund in der konfigurierten Hintergrundfarbe.</summary>
+        ''' <remarks>Der gesamte Zeichenbereich wird mit der gespeicherten Hintergrundfarbe gefüllt.</remarks>
         ''' <param name="pevent">Paint-Ereignisdaten für das Hintergrundzeichnen.</param>
         Protected Overrides Sub OnPaintBackground(pevent As PaintEventArgs)
             'MyBase.OnPaintBackground(e)
             pevent.Graphics.Clear(Me._BackgroundColor)
         End Sub
 
-        ''' <summary>
-        ''' <para>Gibt nicht verwaltete Ressourcen frei und führt weitere Bereinigungsvorgänge durch, </para>
-        ''' <para>bevor <see cref="SingleDigit"/> durch die Garbage Collection
-        ''' zurückgefordert wird.</para>
-        ''' </summary>
+        ''' <summary><para>Gibt nicht verwaltete Ressourcen frei und führt weitere Bereinigungsvorgänge durch, </para><para>bevor <see cref="SingleDigit"/> durch die Garbage Collection zurückgefordert wird.</para></summary>
+        ''' <remarks>Die Implementierung delegiert die Finalisierung an die Basisklasse.</remarks>
         Protected Overrides Sub Finalize()
             MyBase.Finalize()
         End Sub

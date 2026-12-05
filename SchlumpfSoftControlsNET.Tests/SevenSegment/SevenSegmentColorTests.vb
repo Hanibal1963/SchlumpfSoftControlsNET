@@ -13,9 +13,11 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.SevenSegmentControl
 
 Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
+
     ''' <summary>Prüft Standardkontraste und die optionale Ableitung inaktiver Farben.</summary>
     <STATestClass>
     Public Class SevenSegmentColorTests
+
         ''' <summary>Prüft die Kontrastverhältnisse der Standardfarben anhand relativer sRGB-Luminanz.</summary>
         <TestMethod>
         Public Sub DefaultColors_HaveStrongActiveContrast()
@@ -138,5 +140,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
             Next
             Return False
         End Function
+
     End Class
+
 End Namespace

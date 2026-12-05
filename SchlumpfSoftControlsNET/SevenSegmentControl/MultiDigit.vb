@@ -11,9 +11,8 @@ Imports System.Drawing
 
 Namespace SevenSegmentControl
 
-    ''' <summary>
-    ''' Stellt ein Control dar, das mehrere Siebensegmentanzeigen enthält.
-    ''' </summary>
+    ''' <summary>Stellt ein Control dar, das mehrere Siebensegmentanzeigen enthält.</summary>
+    ''' <remarks>Die Einzelanzeigen werden von rechts nach links angeordnet und gemeinsam konfiguriert.</remarks>
     <Description("Stellt ein Control dar, das mehrere Siebensegmentanzeigen enthält.")>
     <ToolboxItem(True)>
     <ToolboxBitmap(GetType(MultiDigit), "SevenSegmentControl.MultiDigit.bmp")>
@@ -23,19 +22,48 @@ Namespace SevenSegmentControl
 
 #Region "Definition der Variablen"
 
-        Private _Digits As SingleDigit()        ' Array der untergeordneten Einzelanzeigen (Digits), welche die Zeichen darstellen.
-        Private _DigitPadding As Padding        ' Innenabstand (Padding), der für jedes Digit angewendet wird.
-        Private _Value As String                ' Der aktuell darzustellende Textwert.
+        ''' <summary>Enthält die untergeordneten Einzelanzeigen zur Darstellung der Zeichen.</summary>
+        ''' <remarks>Der Index 0 bezeichnet die rechte Einzelanzeige.</remarks>
+        Private _Digits As SingleDigit()
 
-        Private _SegmentWidth As Int32          ' Breite der LED-Segmente in Pixeln.
-        Private _ItalicFactor As Single         ' Scherkoeffizient zur Simulation von Kursivschrift (negativ = nach links geneigt).
-        Private _BackgroundColor As Color       ' Hintergrundfarbe des Controls.
-        Private _InactiveColor As Color         ' Farbe, mit der inaktive Segmente gezeichnet werden.
-        Private _ForeColor As Color             ' Farbe, mit der aktive Segmente gezeichnet werden.
-        Private _ShowDecimalPoint As Boolean    ' Gibt an, ob der Dezimalpunkt pro Digit sichtbar sein kann.
+        ''' <summary>Speichert den Innenabstand, der für jede Einzelanzeige angewendet wird.</summary>
+        ''' <remarks>Änderungen werden über UpdateSegments an die Einzelanzeigen übertragen.</remarks>
+        Private _DigitPadding As Padding
+
+        ''' <summary>Speichert den aktuell darzustellenden Textwert.</summary>
+        ''' <remarks>ApplyValue verteilt die Zeichen und Dezimalpunkte auf die Einzelanzeigen.</remarks>
+        Private _Value As String
+
+        ''' <summary>Speichert die Breite der LED-Segmente in Pixeln.</summary>
+        ''' <remarks>Der Wert wird an alle Einzelanzeigen weitergegeben.</remarks>
+        Private _SegmentWidth As Int32
+
+        ''' <summary>Speichert den Scherkoeffizienten für die Kursivschrift; negative Werte neigen nach links.</summary>
+        ''' <remarks>Der Wert wird an alle Einzelanzeigen weitergegeben.</remarks>
+        Private _ItalicFactor As Single
+
+        ''' <summary>Speichert die Hintergrundfarbe des Controls.</summary>
+        ''' <remarks>Die Farbe wird auch für den Hintergrund der Einzelanzeigen verwendet.</remarks>
+        Private _BackgroundColor As Color
+
+        ''' <summary>Speichert die Farbe, mit der inaktive Segmente gezeichnet werden.</summary>
+        ''' <remarks>Bei automatischer Farbleitung bleibt dieser manuelle Wert gespeichert.</remarks>
+        Private _InactiveColor As Color
+
+        ''' <summary>Speichert die Farbe, mit der aktive Segmente gezeichnet werden.</summary>
+        ''' <remarks>Der Wert wird an alle Einzelanzeigen weitergegeben.</remarks>
+        Private _ForeColor As Color
+
+        ''' <summary>Gibt an, ob der Dezimalpunkt pro Einzelanzeige sichtbar sein kann.</summary>
+        ''' <remarks>Die Aktivierung einzelner Dezimalpunkte wird durch den Anzeigewert bestimmt.</remarks>
+        Private _ShowDecimalPoint As Boolean
+
         ''' <summary>Qualitätseinstellung für alle enthaltenen Einzelanzeigen.</summary>
+        ''' <remarks>Der Anfangswert ist Performance.</remarks>
         Private _qualityMode As SegmentQualityMode = SegmentQualityMode.Performance
+
         ''' <summary>Steuert die automatische Ableitung der inaktiven Segmentfarbe.</summary>
+        ''' <remarks>Der Anfangswert ist False; die manuelle Farbe bleibt gespeichert.</remarks>
         Private _autoInactiveColor As Boolean
 
 #End Region
@@ -80,9 +108,7 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.
-        ''' </summary>
+        ''' <summary> Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.</summary>
         ''' <remarks>Bei aktivem AutoInactiveColor wird dieser gespeicherte Wert nicht zum Zeichnen verwendet.</remarks>
         <Category("Appearance")>
         <Description("Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.")>
@@ -97,9 +123,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt die Breite der LED-Segmente fest oder gibt diese zurück.
-        ''' </summary>
+        ''' <summary> Legt die Breite der LED-Segmente fest oder gibt diese zurück.</summary>
+        ''' <remarks>Der Wert wird in Pixeln angegeben und an alle Einzelanzeigen übertragen.</remarks>
         <Category("Appearance")>
         <Description("Legt die Breite der LED-Segmente fest oder gibt diese zurück.")>
         <DefaultValue(10)>
@@ -113,12 +138,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Scherkoeffizient für die Kursivschrift der Anzeige.
-        ''' </summary>
-        ''' <remarks>
-        ''' Standardwert ist -0.1
-        ''' </remarks>
+        ''' <summary>Scherkoeffizient für die Kursivschrift der Anzeige.</summary>
+        ''' <remarks>Standardwert ist -0.1</remarks>
         <Category("Appearance")>
         <Description("Scherkoeffizient für die Kursivschrift der Anzeige.")>
         <DefaultValue(-0.1)>
@@ -132,9 +153,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Gibt an, ob die Dezimalpunkt-LED angezeigt wird.
-        ''' </summary>
+        ''' <summary> Gibt an, ob die Dezimalpunkt-LED angezeigt wird.</summary>
+        ''' <remarks>Die Einstellung gilt für alle Einzelanzeigen; der Anzeigewert bestimmt die aktiven Dezimalpunkte.</remarks>
         <Category("Appearance")>
         <Description("Gibt an, ob die Dezimalpunkt-LED angezeigt wird.")>
         <DefaultValue(True)>
@@ -148,9 +168,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Anzahl der Digits in diesem Control.
-        ''' </summary>
+        ''' <summary>Anzahl der Digits in diesem Control.</summary>
+        ''' <remarks>Werte von 1 bis 100 erzeugen neue Einzelanzeigen; andere Werte werden ignoriert.</remarks>
         <Category("Appearance")>
         <Description("Anzahl der Digits in diesem Control.")>
         <DefaultValue(1)>
@@ -163,12 +182,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Auffüllung, die für jedes Digit im Control gilt.
-        ''' </summary>
-        ''' <remarks>
-        ''' Passen Sie diese Zahlen an, um das perfekte Erscheinungsbild für das Control Ihrer Größe zu erhalten.
-        ''' </remarks>
+        ''' <summary>Auffüllung, die für jedes Digit im Control gilt.</summary>
+        ''' <remarks>Passen Sie diese Zahlen an, um das perfekte Erscheinungsbild für das Control Ihrer Größe zu erhalten.</remarks>
         <Category("Appearance")>
         <Description("Auffüllung, die für jedes Digit im Control gilt.")>
         <DefaultValue(GetType(Padding), "0,0,0,0")>
@@ -182,12 +197,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Der auf dem Control anzuzeigende Wert.
-        ''' </summary>
-        ''' <remarks>
-        ''' Kann Zahlen, bestimmte Buchstaben und Dezimalpunkte enthalten. Die erneute Zuweisung desselben Werts verändert die Einzelanzeigen nicht.
-        ''' </remarks>
+        ''' <summary>Der auf dem Control anzuzeigende Wert.</summary>
+        ''' <remarks>Kann Zahlen, bestimmte Buchstaben und Dezimalpunkte enthalten. Die erneute Zuweisung desselben Werts verändert die Einzelanzeigen nicht.</remarks>
         <Category("Appearance")>
         <Description("Der auf dem Control anzuzeigende Wert.")>
         <DesignerSerializationVisibility(DesignerSerializationVisibility.Content)>
@@ -202,9 +213,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.
-        ''' </summary>
+        ''' <summary>Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.</summary>
+        ''' <remarks>Die Farbe wird auch an alle Einzelanzeigen übertragen.</remarks>
         <Category("Appearance")>
         <Description("Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.")>
         <DefaultValue(GetType(Color), "Black")>
@@ -218,9 +228,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.
-        ''' </summary>
+        ''' <summary>Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.</summary>
+        ''' <remarks>Die Farbe wird an alle Einzelanzeigen übertragen.</remarks>
         <Category("Appearance")>
         <Description("Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.")>
         <DefaultValue(GetType(Color), "Lime")>
@@ -234,9 +243,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' ausgeblendet da nicht relevant.
-        ''' </summary>
+        ''' <summary>ausgeblendet da nicht relevant.</summary>
+        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property BackgroundImage As Image
@@ -248,9 +256,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' ausgeblendet da nicht relevant.
-        ''' </summary>
+        ''' <summary>ausgeblendet da nicht relevant.</summary>
+        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property BackgroundImageLayout As ImageLayout
@@ -262,9 +269,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' ausgeblendet da nicht relevant.
-        ''' </summary>
+        ''' <summary>ausgeblendet da nicht relevant.</summary>
+        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property Font As Font
@@ -276,9 +282,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' ausgeblendet da nicht relevant.
-        ''' </summary>
+        ''' <summary>ausgeblendet da nicht relevant.</summary>
+        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property Text As String
@@ -290,9 +295,8 @@ Namespace SevenSegmentControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' ausgeblendet da nicht relevant.
-        ''' </summary>
+        ''' <summary>ausgeblendet da nicht relevant.</summary>
+        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property RightToLeft As RightToLeft
@@ -308,9 +312,8 @@ Namespace SevenSegmentControl
 
 #Region "Definition der öffentlichen Methoden"
 
-        ''' <summary>
-        ''' Initialisiert eine neue Instanz von <see cref="MultiDigit"/>.
-        ''' </summary>
+        ''' <summary>Initialisiert eine neue Instanz von <see cref="MultiDigit"/>.</summary>
+        ''' <remarks>Initialisiert die Standardeinstellungen und erstellt vier Einzelanzeigen.</remarks>
         Public Sub New()
             Me.InitializeComponent()
             Me.InitializeDefaults()
@@ -324,6 +327,8 @@ Namespace SevenSegmentControl
             Me.ResumeLayout(False)
         End Sub
 
+        ''' <summary>Initialisiert die Standardwerte für die Darstellung.</summary>
+        ''' <remarks>Wird während der Konstruktion vor dem Erstellen der Einzelanzeigen aufgerufen.</remarks>
         Private Sub InitializeDefaults()
             Me._SegmentWidth = 10 ' Breite der LED-Segmente in Pixeln.
             Me._ItalicFactor = -0.1F ' Scherkoeffizient zur Simulation von Kursivschrift (negativ = nach links geneigt).
@@ -337,10 +342,8 @@ Namespace SevenSegmentControl
 
 #Region "Definition der internen Methoden"
 
-        ''' <summary>
-        ''' Erstellt die angegebene Anzahl von <see cref="SingleDigit"/> -Instanzen und bindet sie als untergeordnete
-        ''' Steuerelemente an.
-        ''' </summary>
+        ''' <summary>Erstellt die angegebene Anzahl von <see cref="SingleDigit"/> -Instanzen und bindet sie als untergeordnete Steuerelemente an.</summary>
+        ''' <remarks>Vorhandene Einzelanzeigen werden zuvor entfernt und freigegeben; bei nicht positiver Anzahl werden keine neuen erstellt.</remarks>
         ''' <param name="count">Anzahl der zu erzeugenden Digits.</param>
         Private Sub CreateSegments(count As Int32)
             If Me._Digits IsNot Nothing Then
@@ -367,6 +370,7 @@ Namespace SevenSegmentControl
         End Sub
 
         ''' <summary>Verteilt den aktuellen Wert von rechts nach links und aktualisiert nur abweichende Digits.</summary>
+        ''' <remarks>Dezimalpunkte belegen keine eigene Anzeige; nicht verwendete Anzeigen werden geleert.</remarks>
         Private Sub ApplyValue()
             Dim characters(Me._Digits.Length - 1) As String
             Dim decimalPoints(Me._Digits.Length - 1) As Boolean
@@ -393,10 +397,8 @@ Namespace SevenSegmentControl
             Next
         End Sub
 
-        ''' <summary>
-        ''' Berechnet Breite und Position aller Digits neu, damit die Anzeige gleichmäßig über die verfügbare Breite
-        ''' verteilt ist.
-        ''' </summary>
+        ''' <summary>Berechnet Breite und Position aller Digits neu, damit die Anzeige gleichmäßig über die verfügbare Breite verteilt ist.</summary>
+        ''' <remarks>Die Einzelanzeige mit Index 0 wird rechts positioniert.</remarks>
         Private Sub ResizeSegments()
             Dim segWidth As Int32 = CInt(Me.Width / Me._Digits.Length)
             For i = 0 To Me._Digits.Length - 1
@@ -407,9 +409,8 @@ Namespace SevenSegmentControl
             Next
         End Sub
 
-        ''' <summary>
-        ''' Überträgt die aktuell gesetzten Anzeigeeigenschaften auf alle enthaltenen Digits.
-        ''' </summary>
+        ''' <summary>Überträgt die aktuell gesetzten Anzeigeeigenschaften auf alle enthaltenen Digits.</summary>
+        ''' <remarks>Auch Qualitätseinstellung und automatische Farbleitung werden übernommen.</remarks>
         Private Sub UpdateSegments()
             For i = 0 To Me._Digits.Length - 1
                 Me._Digits(i).BackColor = Me._BackgroundColor
@@ -424,18 +425,16 @@ Namespace SevenSegmentControl
             Next
         End Sub
 
-        ''' <summary>
-        ''' Reagiert auf Größenänderungen des Steuerelements und passt die Digit-Geometrie an.
-        ''' </summary>
+        ''' <summary>Reagiert auf Größenänderungen des Steuerelements und passt die Digit-Geometrie an.</summary>
+        ''' <remarks>Delegiert die Neuberechnung an ResizeSegments.</remarks>
         ''' <param name="sender">Quelle des Ereignisses.</param>
         ''' <param name="e">Ereignisdaten der Größenänderung.</param>
         Private Sub SevSegMultiDigit_Resize(sender As Object, e As EventArgs)
             Me.ResizeSegments()
         End Sub
 
-        ''' <summary>
-        ''' Zeichnet den Hintergrund des Steuerelements in der konfigurierten Hintergrundfarbe.
-        ''' </summary>
+        ''' <summary>Zeichnet den Hintergrund des Steuerelements in der konfigurierten Hintergrundfarbe.</summary>
+        ''' <remarks>Der gesamte Zeichenbereich wird mit der gespeicherten Hintergrundfarbe gefüllt.</remarks>
         ''' <param name="pevent">Zeichenkontext für den Hintergrund.</param>
         Protected Overrides Sub OnPaintBackground(pevent As PaintEventArgs)
             pevent.Graphics.Clear(Me._BackgroundColor)

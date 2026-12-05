@@ -12,8 +12,10 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.SevenSegmentControl
 
 Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
+
     <TestClass>
     Public Class SevenSegmentTests
+
         <TestMethod>
         Public Sub SingleDigit_Constructor_SetsExpectedDefaults()
             Using digit As New SingleDigit()
@@ -232,5 +234,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
             digits.Sort(Function(left, right) right.Left.CompareTo(left.Left))
             Return digits
         End Function
+
     End Class
+
 End Namespace

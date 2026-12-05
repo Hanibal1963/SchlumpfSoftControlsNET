@@ -8,13 +8,17 @@ Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Reflection
 Imports System.Windows.Forms
+
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
+
 Imports SchlumpfSoft.ControlsNET.SevenSegmentControl
 
 Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
+
     ''' <summary>Prüft die Wiederverwendung und Aktualisierung der Segmentgeometrie.</summary>
     <STATestClass>
     Public Class SevenSegmentGeometryTests
+
         ''' <summary>Prüft Geometrie und Scherung bei wiederholtem Zeichnen und relevanten Änderungen.</summary>
         <TestMethod>
         Public Sub SingleDigit_GeometryIsReusedAndUpdatedWhenNeeded()
@@ -147,5 +151,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
             Next
             Return False
         End Function
+
     End Class
+
 End Namespace

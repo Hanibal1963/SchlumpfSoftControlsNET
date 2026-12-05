@@ -11,26 +11,23 @@ Imports System.Windows.Forms
 
 Namespace TransparentLabelControl
 
-    ''' <summary>
-    ''' Ein Steuerelement zum Anzeigen eines Textes mit durchscheinendem Hintergrund.
-    ''' </summary>
+    ''' <summary>Zeigt Text mit transparentem Hintergrund an und verwendet angepasste Fenster- und Zeichenstile.</summary>
     <Description("Ein Steuerelement zum Anzeigen eines Textes mit durchscheinendem Hintergrund.")>
     <ToolboxItem(True)>
     <ToolboxBitmap(GetType(TransparentLabel), "TransparentLabelControl.TransparentLabel.bmp")>
-    Public Class TransparentLabel : Inherits Label
+    Public Class TransparentLabel
 
-        ' Konstante für den erweiterten Fensterstil WS_EX_TRANSPARENT, um die Transparenz zu ermöglichen.
+        Inherits Label
+
+        ''' <summary>Erweiterter Fensterstil, der die Zeichenreihenfolge gegenüber gleichgeordneten Fenstern beeinflusst.</summary>
         Private Const WS_EX_TRANSPARENT As Int32 = &H20
 
 #Region "Öffentliche Methoden"
 
-        ''' <summary>
-        ''' Initialisiert eine neue Instanz der <see cref="TransparentLabel"/> -Klasse.
-        ''' </summary>
+        ''' <summary>Initialisiert eine neue Instanz der <see cref="TransparentLabel"/>-Klasse mit transparentem Hintergrund.</summary>
         Public Sub New()
 
-            ' Eigene Stil-Einstellungen werden direkt in der Konstruktion gesetzt,
-            ' damit Transparenz und Zeichenverhalten korrekt konfiguriert sind.
+            ' Die Stil-Einstellungen werden bei der Konstruktion für die transparente Darstellung gesetzt.
             Me.Name = NameOf(TransparentLabel)
             Me.InitializeStyles()
             Me.BackColor = Color.Transparent
@@ -41,9 +38,9 @@ Namespace TransparentLabelControl
 
 #Region "Eigenschaften"
 
-        ''' <summary>
-        ''' Ausgeblendet da für dieses Control nicht relevant.
-        ''' </summary>
+        ''' <summary>Ruft die Hintergrundfarbe ab oder setzt sie auf transparent. Im Designer ist die Eigenschaft ausgeblendet.</summary>
+        ''' <value>Die transparente Hintergrundfarbe; <see cref="Color.Empty"/> wird ebenfalls als Eingabe akzeptiert.</value>
+        ''' <exception cref="ArgumentException">Der zugewiesene Wert ist weder <see cref="Color.Transparent"/> noch <see cref="Color.Empty"/>.</exception>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         <DefaultValue(GetType(Color), "Transparent")>
@@ -53,6 +50,7 @@ Namespace TransparentLabelControl
                 Return MyBase.BackColor
             End Get
             Set(value As Color)
+                ' Color.Empty wird wie ein transparenter Wert behandelt; andere Farben verletzen die Transparenzvorgabe.
                 If value <> Color.Transparent AndAlso value <> Color.Empty Then
                     Throw New ArgumentException("Für dieses Steuerelement ist nur Color.Transparent zulässig.", NameOf(value))
                 End If
@@ -62,14 +60,14 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Ausgeblendet da für dieses Control nicht relevant.
-        ''' </summary>
+        ''' <summary>Ruft das Hintergrundbild der Basisklasse ab oder legt es fest. Im Designer ist die Eigenschaft ausgeblendet.</summary>
+        ''' <value>Das Hintergrundbild des Steuerelements.</value>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
         Public Overrides Property BackgroundImage As Image
             Get
+                ' Trotz der Ausblendung im Designer bleibt der Zugriff über die Basiseigenschaft möglich.
                 Return MyBase.BackgroundImage
             End Get
             Set(value As Image)
@@ -77,14 +75,14 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Ausgeblendet da für dieses Control nicht relevant.
-        ''' </summary>
+        ''' <summary>Ruft die Anordnung des Hintergrundbilds ab oder legt sie in der Basisklasse fest. Im Designer ist die Eigenschaft ausgeblendet.</summary>
+        ''' <value>Die Anordnung des Hintergrundbilds.</value>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
         Public Overrides Property BackgroundImageLayout As ImageLayout
             Get
+                ' Die Anordnung wird weiterhin von der Basisklasse verwaltet.
                 Return MyBase.BackgroundImageLayout
             End Get
             Set(value As ImageLayout)
@@ -92,14 +90,14 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Ausgeblendet da für dieses Control nicht relevant.
-        ''' </summary>
+        ''' <summary>Ruft den Darstellungsstil der Basisklasse ab oder legt ihn fest. Im Designer ist die Eigenschaft ausgeblendet.</summary>
+        ''' <value>Der Darstellungsstil des Labels.</value>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
         Public Shadows Property FlatStyle As FlatStyle
             Get
+                ' Shadows verdeckt die Basiseigenschaft für diesen Typ; der Wert bleibt in der Basisklasse gespeichert.
                 Return MyBase.FlatStyle
             End Get
             Set(value As FlatStyle)
@@ -111,24 +109,14 @@ Namespace TransparentLabelControl
 
 #Region "Interne Methoden"
 
-        ''' <summary>
-        ''' Konfiguriert die relevanten <see cref="ControlStyles"/> für das Label.
-        ''' </summary>
-        ''' <remarks>
-        '''
-        ''' <para>Die Kombination der Styles sorgt dafür, dass das Steuerelement seinen Hintergrund nicht selbst opak
-        ''' zeichnet und transparente Hintergründe unterstützt. </para>
-        '''
-        ''' <para>Das Deaktivieren von <c>OptimizedDoubleBuffer</c> hilft in diesem Szenario, unerwünschte
-        ''' Übermal-Effekte bei transparenter Darstellung zu vermeiden. </para>
-        ''' </remarks>
+        ''' <summary>Konfiguriert die relevanten <see cref="ControlStyles"/> für das Label.</summary>
+        ''' <remarks><para><see cref="ControlStyles.Opaque"/> unterdrückt das Zeichnen des Hintergrunds; <see cref="ControlStyles.SupportsTransparentBackColor"/> erlaubt transparente Hintergrundfarben.</para><para>Das Deaktivieren von <c>OptimizedDoubleBuffer</c> hilft, unerwünschte Übermal-Effekte zu vermeiden.</para></remarks>
         Private Sub InitializeStyles()
 
             ' Relevante Transparenz-Styles in einem Schritt setzen.
             Me.SetStyle(ControlStyles.Opaque Or ControlStyles.SupportsTransparentBackColor, True)
 
-            ' Doppelbuffering hier bewusst deaktivieren, damit die Transparenzdarstellung
-            ' konsistent mit dem Eltern-Steuerelement funktioniert.
+            ' Doppelbuffering für eine zum Eltern-Steuerelement konsistente Transparenzdarstellung deaktivieren.
             Me.SetStyle(ControlStyles.OptimizedDoubleBuffer, False)
 
             ' Style-Änderungen auf das Handle anwenden.
@@ -136,22 +124,9 @@ Namespace TransparentLabelControl
 
         End Sub
 
-        ''' <summary>
-        ''' Liefert angepasste Erstellungsparameter für das Fensterhandle des Steuerelements.
-        ''' </summary>
-        ''' <remarks>
-        '''
-        ''' <para>Das Setzen von <c>WS_EX_TRANSPARENT</c> sorgt dafür, dass zuerst das Eltern-Steuerelement gezeichnet
-        ''' wird und der Hintergrund dadurch durchscheinen kann. </para>
-        '''
-        ''' <para><b>Weitere Infos unter:</b><br/>
-        ''' <see href="https://stackoverflow.com/questions/511320/transparent-control-backgrounds-on-a-vb-net-gradient-filled-form"/>
-        ''' <br/> und<br/> <see href="https://learn.microsoft.com/de-de/windows/win32/winmsg/extended-window-styles"/>
-        ''' </para>
-        ''' </remarks>
-        ''' <value>
-        ''' Die angepassten <see cref="CreateParams"/> mit aktiviertem WS_EX_TRANSPARENT-Stil.
-        ''' </value>
+        ''' <summary>Liefert angepasste Erstellungsparameter für das Fensterhandle des Steuerelements.</summary>
+        ''' <remarks><para><c>WS_EX_TRANSPARENT</c> verzögert das Zeichnen, bis darunterliegende gleichgeordnete Fenster desselben Threads gezeichnet wurden.</para><para>Weitere Informationen: <see href="https://stackoverflow.com/questions/511320/transparent-control-backgrounds-on-a-vb-net-gradient-filled-form"/> und <see href="https://learn.microsoft.com/de-de/windows/win32/winmsg/extended-window-styles"/>.</para></remarks>
+        ''' <value>Die angepassten <see cref="CreateParams"/> mit aktiviertem WS_EX_TRANSPARENT-Stil.</value>
         Protected Overrides ReadOnly Property CreateParams As CreateParams
             Get
                 ' Ausgangswerte vom Basistyp übernehmen.

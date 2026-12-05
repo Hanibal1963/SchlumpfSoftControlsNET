@@ -41,6 +41,7 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 ## 6. Hinweise
 
 - Die Darstellung nutzt `WS_EX_TRANSPARENT` und ist für überlagerte Texte auf bereits gezeichnetem Hintergrund vorgesehen. Die tatsächliche Darstellung hängt von Zeichenreihenfolge und übergeordnetem Steuerelement ab.
+- `TransparentLabel` verwaltet keine eigenen Parent-Ereignisabonnements; die Behandlung von Parent-Wechseln und transparentem Hintergrund erfolgt durch die WinForms-Basisklasse.
 
 ---
 
@@ -49,34 +50,6 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 ### 7.1. Zielbild
 
 Stabiles transparentes Label ohne Flackern und mit guter Lesbarkeit.
-
----
-
-### 7.2. Repaint-Reihenfolge kontrollieren
-
-**Status:** &#x1F4A1; offen
-
-**Umsetzung:**
-
-- Parent-Invalidation gezielt nur bei Bedarf triggern.
-
-- `OnPaintBackground` bewusst steuern, um Doppelzeichnen zu vermeiden.
-
-**Nutzen:** Weniger Flackern bei bewegten Hintergründen.
-
----
-
-### 7.3. Text-Rendering modernisieren
-
-**Status:** &#x1F4A1; offen
-
-**Umsetzung:**
-
-- Optional zwischen GDI (`TextRenderer`) und GDI+ (`Graphics.DrawString`) umschaltbar machen.
-
-- DPI-abhängige Messung vereinheitlichen.
-
-**Nutzen:** Bessere Schärfe und konsistente Umbrüche.
 
 ---
 
@@ -110,11 +83,7 @@ Stabiles transparentes Label ohne Flackern und mit guter Lesbarkeit.
 
 ### 7.6. Parent-Wechsel robust machen
 
-**Status:** &#x1F4A1; offen
-
-**Umsetzung:**
-
-- Event-Abos auf Parent beim Reparenting sauber umhängen.
+**Status:** &#x2705; Umgesetzt: Die vorhandene WinForms-Basisklasse verwaltet die Parent-Ereignisse; eigene Abonnements sind nicht erforderlich. Wiederholte Parent-Wechsel, Entfernen und Entsorgen des früheren Parents sind unter .NET 8 bis 11 durch Tests abgesichert.
 
 **Nutzen:** Stabilität bei dynamischer UI-Komposition.
 
@@ -122,11 +91,9 @@ Stabiles transparentes Label ohne Flackern und mit guter Lesbarkeit.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Repaint-Pipeline
-2. Parent-Reparenting
-3. Textmessung/Rendering
-4. Layout-Batching
-5. Kontrastfeatures
+1. Textmessung/Rendering
+2. Layout-Batching
+3. Kontrastfeatures
 
 ---
 

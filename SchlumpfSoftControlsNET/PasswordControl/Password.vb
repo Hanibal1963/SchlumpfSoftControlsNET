@@ -10,6 +10,7 @@ Imports System.Windows.Forms
 Imports System.Drawing
 Imports System.Security.Cryptography
 Imports System.Resources
+Imports System.Globalization
 
 Namespace PasswordControl
 
@@ -219,7 +220,7 @@ Namespace PasswordControl
 
         ''' <summary>Aktualisiert den zugänglichen Namen entsprechend der nächsten Aktion.</summary>
         Private Sub UpdateToggleAccessibleName()
-            Me.PB.AccessibleName = _uiResources.GetString(If(Me._showpasswort, "HidePassword", "ShowPassword"))
+            Me.PB.AccessibleName = _uiResources.GetString(If(Me._showpasswort, "HidePassword", "ShowPassword"), CultureInfo.CurrentUICulture)
         End Sub
 
         ''' <summary>Aktualisiert den Hinweis nur bei fokussiertem, aktiviertem Eingabefeld.</summary>
@@ -227,7 +228,7 @@ Namespace PasswordControl
             Dim shouldShow As Boolean = Me._showCapsLockWarning AndAlso Me.Enabled AndAlso Me.TB.Focused AndAlso Control.IsKeyLocked(Keys.CapsLock)
             If shouldShow = Me._capsLockWarningVisible Then Return
             If shouldShow Then
-                Me._capsLockToolTip.Show(_uiResources.GetString("CapsLockWarning"), Me.TB, 0, Me.TB.Height)
+                Me._capsLockToolTip.Show(_uiResources.GetString("CapsLockWarning", CultureInfo.CurrentUICulture), Me.TB, 0, Me.TB.Height)
             Else
                 Me._capsLockToolTip.Hide(Me.TB)
             End If

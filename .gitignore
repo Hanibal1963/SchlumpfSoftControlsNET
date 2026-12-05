@@ -429,3 +429,4 @@ FodyWeavers.xsd
 
 # Offizieller Ausschluss für die VS Code C# Dev Kit-Erweiterung
 #*.lscache
+/session-state/files/password-ui-verification

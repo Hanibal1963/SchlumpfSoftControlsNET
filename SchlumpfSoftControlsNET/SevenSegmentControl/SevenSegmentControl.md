@@ -61,6 +61,8 @@ Diese Bibliothek enthält zwei Controls:
 
 - Die Datei dokumentiert zwei öffentliche Controls in einer gemeinsamen Übersicht.
 
+- `SingleDigit` hält die Segmentpolygone im festen virtuellen Koordinatensystem vor. Größen- und Paddingänderungen werden beim Zeichnen über den Grafikcontainer abgebildet; die Polygone müssen dafür nicht neu berechnet werden. Eine geänderte Segmentbreite aktualisiert die Polygone, ein geänderter Kursivfaktor die zwischengespeicherte Schertransformation beim nächsten Zeichnen. `MultiDigit` nutzt dieses Verhalten für seine einzelnen Anzeigen.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -73,13 +75,9 @@ Schnelles, präzises Segment-Rendering für Single- und MultiDigit-Varianten.
 
 ### 7.2. Geometrie-Caching einführen
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Segmentpolygone pro Größe/ItalicFactor/SegmentWidth cachen.
-
-- Neu berechnen nur bei relevanten Property-Änderungen.
+Die virtuellen Segmentpolygone und die Schertransformation werden je Anzeige wiederverwendet. Eine Skalierung über den Grafikcontainer erhält die Darstellung bei Größenänderungen, ohne größenabhängige Polygonkopien anzulegen. Pinsel und Transformation werden freigegeben.
 
 **Nutzen:** Deutlich weniger Rechenaufwand beim Repaint.
 
@@ -143,11 +141,10 @@ Schnelles, präzises Segment-Rendering für Single- und MultiDigit-Varianten.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Geometrie-Caching
-2. Repaint-Optimierung
-3. Validierung
-4. QualityMode
-5. Farbdefaults
+1. Repaint-Optimierung
+2. Validierung
+3. QualityMode
+4. Farbdefaults
 
 ---
 

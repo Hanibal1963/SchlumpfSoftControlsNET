@@ -28,6 +28,11 @@ Namespace SevenSegmentControl
         Private ReadOnly _DigitHeight As Int32 = 80 ' Interne, fixe Höhe (virtuell) der Ziffer für die Berechnung der Segmentkoordinaten.
         Private ReadOnly _DigitWidth As Int32 = 48 ' Interne, fixe Breite (virtuell) der Ziffer für die Berechnung der Segmentkoordinaten.
 
+        ''' <summary>Wiederverwendete Schertransformation für das virtuelle Koordinatensystem.</summary>
+        Private _italicTransform As Drawing2D.Matrix
+        ''' <summary>Kennzeichnet eine Transformation, die nicht mehr zum aktuellen Scherfaktor gehört.</summary>
+        Private _italicTransformDirty As Boolean = True
+
         Private _SegmentWidth As Int32          ' Aktuelle Segmentbreite (Dicke der LED-Balken) in Pixeln.
         Private _ItalicFactor As Single         ' Scherfaktor zur Erzeugung einer kursiven Darstellung (negativ neigt nach links).
         Private _BackgroundColor As Color       ' Zwischengespeicherte Hintergrundfarbe des Steuerelements.
@@ -71,8 +76,10 @@ Namespace SevenSegmentControl
                 Return Me._SegmentWidth
             End Get
             Set(value As Int32)
-                Me._SegmentWidth = value
-                CalculatePoints(Me._SegmentPoints, Me._DigitHeight, Me._DigitWidth, Me._SegmentWidth)
+                If Me._SegmentWidth <> value Then
+                    Me._SegmentWidth = value
+                    CalculatePoints(Me._SegmentPoints, Me._DigitHeight, Me._DigitWidth, Me._SegmentWidth)
+                End If
                 Me.Invalidate()
             End Set
         End Property
@@ -91,6 +98,7 @@ Namespace SevenSegmentControl
                 Return Me._ItalicFactor
             End Get
             Set(value As Single)
+                If Not Me._ItalicFactor.Equals(value) Then Me._italicTransformDirty = True
                 Me._ItalicFactor = value
                 Me.Invalidate()
             End Set
@@ -408,33 +416,50 @@ Namespace SevenSegmentControl
         ''' <param name="e">Paint-Ereignisdaten mit Grafikobjekt.</param>
         Private Sub SevSegsingleDigit_Paint(sender As Object, e As PaintEventArgs) Handles Me.Paint
             Dim useValue = Me._CustomBitPattern
-            Dim brushLight As Brush = New SolidBrush(Me._ForeColor)
-            Dim brushDark As Brush = New SolidBrush(Me._InactiveColor)
-            ' Definiert den Quellbereich für das virtuelle Koordinatensystem.
-            Dim srcRect As RectangleF
-            Dim colonWidth As Int32 = CInt(Me._DigitWidth / 4)
-            srcRect = If(Me._ShowColon,
-                    New RectangleF(0.0F, 0.0F, Me._DigitWidth + colonWidth, Me._DigitHeight),
-                    New RectangleF(0.0F, 0.0F, Me._DigitWidth, Me._DigitHeight))
-            Dim destRect As New RectangleF(Me.Padding.Left, Me.Padding.Top, Me.Width - Me.Padding.Left - Me.Padding.Right, Me.Height - Me.Padding.Top - Me.Padding.Bottom)
-            ' Grafikcontainer, der die virtuellen Koordinaten auf den verfügbaren Zielbereich abbildet.
-            Dim containerState = e.Graphics.BeginContainer(destRect, srcRect, GraphicsUnit.Pixel)
-            Dim trans As New Drawing2D.Matrix()
-            trans.Shear(Me._ItalicFactor, 0.0F)
-            e.Graphics.Transform = trans
-            e.Graphics.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias
-            e.Graphics.PixelOffsetMode = Drawing2D.PixelOffsetMode.Default
-            ' Segmente entsprechend der Bitmaske zeichnen.
-            PaintSegments(e, useValue, brushLight, brushDark, Me._SegmentPoints)
-            If Me._ShowDecimalPoint Then
-                e.Graphics.FillEllipse(If(Me._DecimalPointActive, brushLight, brushDark), Me._DigitWidth - 1, Me._DigitHeight - Me._SegmentWidth + 1, Me._SegmentWidth, Me._SegmentWidth)
-            End If
-            If Me._ShowColon Then
-                e.Graphics.FillEllipse(If(Me._ColonActive, brushLight, brushDark), Me._DigitWidth + colonWidth - 4, CInt((Me._DigitHeight / 4) - Me._SegmentWidth + 8), Me._SegmentWidth, Me._SegmentWidth)
-                e.Graphics.FillEllipse(If(Me._ColonActive, brushLight, brushDark), Me._DigitWidth + colonWidth - 4, CInt((Me._DigitHeight * 3 / 4) - Me._SegmentWidth + 4), Me._SegmentWidth, Me._SegmentWidth)
-            End If
-            e.Graphics.EndContainer(containerState)
+            Using brushLight As Brush = New SolidBrush(Me._ForeColor), brushDark As Brush = New SolidBrush(Me._InactiveColor)
+                ' Das virtuelle Koordinatensystem bleibt unabhängig von Größe und Innenabstand.
+                Dim colonWidth As Int32 = CInt(Me._DigitWidth / 4)
+                Dim srcRect As RectangleF = If(Me._ShowColon,
+                        New RectangleF(0.0F, 0.0F, Me._DigitWidth + colonWidth, Me._DigitHeight),
+                        New RectangleF(0.0F, 0.0F, Me._DigitWidth, Me._DigitHeight))
+                Dim destRect As New RectangleF(Me.Padding.Left, Me.Padding.Top, Me.Width - Me.Padding.Left - Me.Padding.Right, Me.Height - Me.Padding.Top - Me.Padding.Bottom)
+                Dim containerState = e.Graphics.BeginContainer(destRect, srcRect, GraphicsUnit.Pixel)
+                Try
+                    e.Graphics.Transform = Me.GetItalicTransform()
+                    e.Graphics.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias
+                    e.Graphics.PixelOffsetMode = Drawing2D.PixelOffsetMode.Default
+                    PaintSegments(e, useValue, brushLight, brushDark, Me._SegmentPoints)
+                    If Me._ShowDecimalPoint Then
+                        e.Graphics.FillEllipse(If(Me._DecimalPointActive, brushLight, brushDark), Me._DigitWidth - 1, Me._DigitHeight - Me._SegmentWidth + 1, Me._SegmentWidth, Me._SegmentWidth)
+                    End If
+                    If Me._ShowColon Then
+                        e.Graphics.FillEllipse(If(Me._ColonActive, brushLight, brushDark), Me._DigitWidth + colonWidth - 4, CInt((Me._DigitHeight / 4) - Me._SegmentWidth + 8), Me._SegmentWidth, Me._SegmentWidth)
+                        e.Graphics.FillEllipse(If(Me._ColonActive, brushLight, brushDark), Me._DigitWidth + colonWidth - 4, CInt((Me._DigitHeight * 3 / 4) - Me._SegmentWidth + 4), Me._SegmentWidth, Me._SegmentWidth)
+                    End If
+                Finally
+                    e.Graphics.EndContainer(containerState)
+                End Try
+            End Using
         End Sub
+
+        ''' <summary>Liefert die Scherung und erstellt sie nur bei geändertem Faktor neu.</summary>
+        ''' <returns>Die vom Control verwaltete Transformation.</returns>
+        Private Function GetItalicTransform() As Drawing2D.Matrix
+            If Me._italicTransformDirty OrElse Me._italicTransform Is Nothing Then
+                Dim transform As New Drawing2D.Matrix()
+                Dim initialized As Boolean = False
+                Try
+                    transform.Shear(Me._ItalicFactor, 0.0F)
+                    initialized = True
+                Finally
+                    If Not initialized Then transform.Dispose()
+                End Try
+                If Me._italicTransform IsNot Nothing Then Me._italicTransform.Dispose()
+                Me._italicTransform = transform
+                Me._italicTransformDirty = False
+            End If
+            Return Me._italicTransform
+        End Function
 
         ''' <summary>
         ''' Zeichnet alle sieben Segmente auf Basis des übergebenen Bitmusters.

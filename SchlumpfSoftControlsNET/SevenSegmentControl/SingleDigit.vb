@@ -110,7 +110,9 @@ Namespace SevenSegmentControl
         ''' Legt das anzuzeigende Zeichen fest oder gibt dieses zurück.
         ''' </summary>
         ''' <remarks>
-        ''' Unterstützte Zeichen sind Ziffern und die meisten Buchstaben.
+        ''' Als Int32 gemäß der aktuellen Kultur lesbare Werte werden auf 0 bis 9 begrenzt. Andernfalls bestimmt
+        ''' das erste Zeichen das Muster; nicht unterstützte, leere oder fehlende Eingaben führen zu einem
+        ''' inaktiven Segmentmuster. Der ursprüngliche Wert bleibt über die Eigenschaft abrufbar.
         ''' </remarks>
         <Category("Appearance")>
         <Description("Legt das anzuzeigende Zeichen fest oder gibt dieses zurück.")>
@@ -123,67 +125,7 @@ Namespace SevenSegmentControl
                 Me._CustomBitPattern = 0
                 Me._DigitValue = value
                 Me.Invalidate()
-                If Equals(value, Nothing) OrElse value.Length = 0 Then
-                    Me._digitValuePattern = 0
-                    Return
-                End If
-                Dim tempValue As Int32
-                If Int32.TryParse(value, tempValue) Then
-                    If tempValue > 9 Then tempValue = 9
-                    If tempValue < 0 Then tempValue = 0
-                    'ist es eine ganze Zahl?
-                    Select Case tempValue
-                        Case 0 : Me._CustomBitPattern = CharacterPattern.Zero
-                        Case 1 : Me._CustomBitPattern = CharacterPattern.One
-                        Case 2 : Me._CustomBitPattern = CharacterPattern.Two
-                        Case 3 : Me._CustomBitPattern = CharacterPattern.Three
-                        Case 4 : Me._CustomBitPattern = CharacterPattern.Four
-                        Case 5 : Me._CustomBitPattern = CharacterPattern.Five
-                        Case 6 : Me._CustomBitPattern = CharacterPattern.Six
-                        Case 7 : Me._CustomBitPattern = CharacterPattern.Seven
-                        Case 8 : Me._CustomBitPattern = CharacterPattern.Eight
-                        Case 9 : Me._CustomBitPattern = CharacterPattern.Nine
-                    End Select
-                Else
-                    'ist es ein Buchstabe?
-                    Select Case value(0)
-                        Case "A"c, "a"c : Me._CustomBitPattern = CharacterPattern.A
-                        Case "B"c, "b"c : Me._CustomBitPattern = CharacterPattern.B
-                        Case "C"c : Me._CustomBitPattern = CharacterPattern.C
-                        Case "c"c : Me._CustomBitPattern = CharacterPattern.cField
-                        Case "D"c, "d"c : Me._CustomBitPattern = CharacterPattern.D
-                        Case "E"c, "e"c : Me._CustomBitPattern = CharacterPattern.E
-                        Case "F"c, "f"c : Me._CustomBitPattern = CharacterPattern.F
-                        Case "G"c, "g"c : Me._CustomBitPattern = CharacterPattern.G
-                        Case "H"c : Me._CustomBitPattern = CharacterPattern.H
-                        Case "h"c : Me._CustomBitPattern = CharacterPattern.hField
-                        Case "I"c : Me._CustomBitPattern = CharacterPattern.One
-                        Case "i"c : Me._CustomBitPattern = CharacterPattern.i
-                        Case "J"c, "j"c : Me._CustomBitPattern = CharacterPattern.J
-                        Case "L"c, "l"c : Me._CustomBitPattern = CharacterPattern.L
-                        Case "N"c, "n"c : Me._CustomBitPattern = CharacterPattern.N
-                        Case "O"c : Me._CustomBitPattern = CharacterPattern.Zero
-                        Case "o"c : Me._CustomBitPattern = CharacterPattern.o
-                        Case "P"c, "p"c : Me._CustomBitPattern = CharacterPattern.P
-                        Case "Q"c, "q"c : Me._CustomBitPattern = CharacterPattern.Q
-                        Case "R"c, "r"c : Me._CustomBitPattern = CharacterPattern.R
-                        Case "S"c, "s"c : Me._CustomBitPattern = CharacterPattern.Five
-                        Case "T"c, "t"c : Me._CustomBitPattern = CharacterPattern.T
-                        Case "U"c : Me._CustomBitPattern = CharacterPattern.U
-                        Case "u"c, "µ"c, "μ"c : Me._CustomBitPattern = CharacterPattern.uField
-                        Case "Y"c, "y"c : Me._CustomBitPattern = CharacterPattern.Y
-                        Case "-"c : Me._CustomBitPattern = CharacterPattern.Dash
-                        Case "="c : Me._CustomBitPattern = CharacterPattern.Equals
-                        Case "°"c : Me._CustomBitPattern = CharacterPattern.Degrees
-                        Case "'"c : Me._CustomBitPattern = CharacterPattern.Apostrophe
-                        Case """"c : Me._CustomBitPattern = CharacterPattern.Quote
-                        Case "["c, "{"c : Me._CustomBitPattern = CharacterPattern.C
-                        Case "]"c, "}"c : Me._CustomBitPattern = CharacterPattern.RBracket
-                        Case "_"c : Me._CustomBitPattern = CharacterPattern.Underscore
-                        Case "≡"c : Me._CustomBitPattern = CharacterPattern.Identical
-                        Case "¬"c : Me._CustomBitPattern = CharacterPattern.Not
-                    End Select
-                End If
+                Me._CustomBitPattern = GetDigitPattern(value)
                 Me._digitValuePattern = Me._CustomBitPattern
             End Set
         End Property
@@ -192,6 +134,7 @@ Namespace SevenSegmentControl
         ''' <para>Legt ein benutzerdefiniertes Bitmuster fest, das in den sieben Segmenten angezeigt werden soll.</para>
         ''' <para>Dies ist ein ganzzahliger Wert, bei dem die Bits 0 bis 6 den jeweiligen LED-Segmenten entsprechen.</para>
         ''' </summary>
+        ''' <remarks>Alle Int32-Werte werden unverändert gespeichert; für die Anzeige werden nur die Bits 0 bis 6 berücksichtigt.</remarks>
         <Category("Appearance")>
         <Description("Legt ein benutzerdefiniertes Bitmuster fest, das in den sieben Segmenten angezeigt werden soll.")>
         <DefaultValue(0)>
@@ -399,6 +342,75 @@ Namespace SevenSegmentControl
 
 #Region "Interne Methoden"
 
+        ''' <summary>Ermittelt das Segmentmuster einer Eingabe mit dem bisherigen leeren Fallback.</summary>
+        ''' <param name="value">Die vollständige Eingabe für die Einzelanzeige.</param>
+        ''' <returns>Das zugehörige Sieben-Bit-Muster oder null bei nicht unterstützter Eingabe.</returns>
+        Private Shared Function GetDigitPattern(value As String) As Int32
+            If String.IsNullOrEmpty(value) Then Return 0
+            Dim number As Int32
+            If Int32.TryParse(value, number) Then
+                number = Math.Max(0, Math.Min(9, number))
+                Select Case number
+                    Case 0 : Return CharacterPattern.Zero
+                    Case 1 : Return CharacterPattern.One
+                    Case 2 : Return CharacterPattern.Two
+                    Case 3 : Return CharacterPattern.Three
+                    Case 4 : Return CharacterPattern.Four
+                    Case 5 : Return CharacterPattern.Five
+                    Case 6 : Return CharacterPattern.Six
+                    Case 7 : Return CharacterPattern.Seven
+                    Case 8 : Return CharacterPattern.Eight
+                    Case 9 : Return CharacterPattern.Nine
+                End Select
+            Else
+                Select Case value(0)
+                    Case "A"c, "a"c : Return CharacterPattern.A
+                    Case "B"c, "b"c : Return CharacterPattern.B
+                    Case "C"c : Return CharacterPattern.C
+                    Case "c"c : Return CharacterPattern.cField
+                    Case "D"c, "d"c : Return CharacterPattern.D
+                    Case "E"c, "e"c : Return CharacterPattern.E
+                    Case "F"c, "f"c : Return CharacterPattern.F
+                    Case "G"c, "g"c : Return CharacterPattern.G
+                    Case "H"c : Return CharacterPattern.H
+                    Case "h"c : Return CharacterPattern.hField
+                    Case "I"c : Return CharacterPattern.One
+                    Case "i"c : Return CharacterPattern.i
+                    Case "J"c, "j"c : Return CharacterPattern.J
+                    Case "L"c, "l"c : Return CharacterPattern.L
+                    Case "N"c, "n"c : Return CharacterPattern.N
+                    Case "O"c : Return CharacterPattern.Zero
+                    Case "o"c : Return CharacterPattern.o
+                    Case "P"c, "p"c : Return CharacterPattern.P
+                    Case "Q"c, "q"c : Return CharacterPattern.Q
+                    Case "R"c, "r"c : Return CharacterPattern.R
+                    Case "S"c, "s"c : Return CharacterPattern.Five
+                    Case "T"c, "t"c : Return CharacterPattern.T
+                    Case "U"c : Return CharacterPattern.U
+                    Case "u"c, "µ"c, "μ"c : Return CharacterPattern.uField
+                    Case "Y"c, "y"c : Return CharacterPattern.Y
+                    Case "-"c : Return CharacterPattern.Dash
+                    Case "="c : Return CharacterPattern.Equals
+                    Case "°"c : Return CharacterPattern.Degrees
+                    Case "'"c : Return CharacterPattern.Apostrophe
+                    Case """"c : Return CharacterPattern.Quote
+                    Case "["c, "{"c : Return CharacterPattern.C
+                    Case "]"c, "}"c : Return CharacterPattern.RBracket
+                    Case "_"c : Return CharacterPattern.Underscore
+                    Case "≡"c : Return CharacterPattern.Identical
+                    Case "¬"c : Return CharacterPattern.Not
+                End Select
+            End If
+            Return 0
+        End Function
+
+        ''' <summary>Begrenzt ein gespeichertes Muster auf die sieben tatsächlich darstellbaren Bits.</summary>
+        ''' <param name="value">Das unverändert gespeicherte benutzerdefinierte Muster.</param>
+        ''' <returns>Die für die Segmentanzeige relevanten Bits.</returns>
+        Private Shared Function GetVisiblePattern(value As Int32) As Int32
+            Return value And &H7F
+        End Function
+
         ''' <summary>Übernimmt ein Zeichen nur bei geändertem Zeichen oder abweichendem Segmentmuster.</summary>
         ''' <param name="value">Das auf dieser Einzelanzeige darzustellende Zeichen.</param>
         Friend Sub SetDigitValueIfChanged(value As String)
@@ -427,7 +439,7 @@ Namespace SevenSegmentControl
         ''' <param name="sender">Quelle des Paint-Ereignisses.</param>
         ''' <param name="e">Paint-Ereignisdaten mit Grafikobjekt.</param>
         Private Sub SevSegsingleDigit_Paint(sender As Object, e As PaintEventArgs) Handles Me.Paint
-            Dim useValue = Me._CustomBitPattern
+            Dim useValue = GetVisiblePattern(Me._CustomBitPattern)
             Using brushLight As Brush = New SolidBrush(Me._ForeColor), brushDark As Brush = New SolidBrush(Me._InactiveColor)
                 ' Das virtuelle Koordinatensystem bleibt unabhängig von Größe und Innenabstand.
                 Dim colonWidth As Int32 = CInt(Me._DigitWidth / 4)

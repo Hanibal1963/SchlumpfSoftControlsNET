@@ -24,8 +24,8 @@ Diese Bibliothek enthält zwei Controls:
 - `SingleDigit.InactiveColor`: Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.
 - `SingleDigit.SegmentWidth`: Legt die Breite der LED-Segmente fest oder gibt diese zurück.
 - `SingleDigit.ItalicFactor`: Scherkoeffizient für die Kursivschrift der Anzeige.
-- `SingleDigit.DigitValue`: Legt das anzuzeigende Zeichen fest oder gibt dieses zurück.
-- `SingleDigit.CustomBitPattern`: Legt ein benutzerdefiniertes Bitmuster für die sieben Segmente fest.
+- `SingleDigit.DigitValue As String`: Speichert die Eingabe unverändert und bestimmt daraus das Segmentmuster. Eine gemäß der aktuellen Kultur als `Int32` lesbare ganze Zahl wird auf 0 bis 9 begrenzt; sonst entscheidet ausschließlich das erste Zeichen. `Nothing`, eine leere Eingabe oder ein nicht unterstütztes erstes Zeichen ergeben das Muster 0 (alle Segmente inaktiv). Ein Zahlenüberlauf wird wie eine nicht numerische Eingabe anhand des ersten Zeichens behandelt. Diese Fälle lösen keine Ausnahme aus.
+- `SingleDigit.CustomBitPattern As Int32`: Speichert jeden `Int32`-Wert unverändert. Nur die Bits 0 bis 6 beeinflussen die sieben Segmente; höhere Bits, auch bei negativen Werten, werden beim Zeichnen ignoriert. Ungültige Werte oder ein Fallback-Zeichen gibt es bei dieser Eigenschaft nicht. Eine spätere Zuweisung an `DigitValue` ersetzt das Muster.
 - `SingleDigit.ShowDecimalPoint`: Gibt an, ob die Dezimalpunkt-LED angezeigt wird.
 - `SingleDigit.DecimalPointActive`: Gibt an, ob die Dezimalpunkt-LED aktiv ist.
 - `SingleDigit.ShowColon`: Gibt an, ob die Doppelpunkt-LEDs angezeigt werden.
@@ -64,6 +64,8 @@ Diese Bibliothek enthält zwei Controls:
 - `SingleDigit` hält die Segmentpolygone im festen virtuellen Koordinatensystem vor. Größen- und Paddingänderungen werden beim Zeichnen über den Grafikcontainer abgebildet; die Polygone müssen dafür nicht neu berechnet werden. Eine geänderte Segmentbreite aktualisiert die Polygone, ein geänderter Kursivfaktor die zwischengespeicherte Schertransformation beim nächsten Zeichnen. `MultiDigit` nutzt dieses Verhalten für seine einzelnen Anzeigen.
 
 - `MultiDigit.Value` aktualisiert nur abweichende Zeichen, Segmentmuster und Dezimalpunkte. Werden Einzelanzeigen über `Controls` direkt verändert, stellt eine erneute Zuweisung desselben Werts diese Änderungen nicht zurück; bei einer anderen Wertzuweisung werden abweichende Muster wieder angeglichen. Eine Änderung von `DigitCount` wendet den gespeicherten Wert auf die neu erzeugten Anzeigen an.
+
+- `MultiDigit.Value` verteilt einzelne Zeichen von rechts nach links; ein Punkt aktiviert den Dezimalpunkt der folgenden Stelle in dieser Verarbeitungsrichtung. Nicht unterstützte Zeichen erhalten wie bei `SingleDigit` das inaktive Muster 0. Die numerische Begrenzung von `SingleDigit.DigitValue` betrifft dort jeweils nur das einzelne Zeichen, nicht den gesamten Wert.
 
 ---
 
@@ -111,13 +113,9 @@ Wertänderungen aktualisieren nur abweichende Einzelanzeigen; eine erneute Zuwei
 
 ### 7.5. Eingabevalidierung konsolidieren
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- `DigitValue`/`CustomBitPattern` zentral validieren.
-
-- Fehlerfälle klar dokumentieren (Fallback-Zeichen).
+Die Zeichenauflösung und die Begrenzung auf darstellbare Musterbits erfolgen zentral. Die bisherigen Fallback- und Speicherregeln bleiben erhalten und sind in Abschnitt 3 dokumentiert; sie sind auch für `MultiDigit` beschrieben.
 
 **Nutzen:** Vorhersagbares API-Verhalten.
 
@@ -139,9 +137,8 @@ Wertänderungen aktualisieren nur abweichende Einzelanzeigen; eine erneute Zuwei
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Validierung
-2. QualityMode
-3. Farbdefaults
+1. QualityMode
+2. Farbdefaults
 
 ---
 

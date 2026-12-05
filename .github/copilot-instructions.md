@@ -6,9 +6,11 @@
 
 - Bevorzuge kleine, rückverfolgbare Commits.
 
-- Erhalte und erweitere vorhandene XML-Kommentare. Füge XML-Kommentare für alle Member sowie Inlinekommentare zum besseren Verständnis der Funktionsweise des Codes hinzu in die Quellcode-Dateien ein. Die Kommentare sollen den Zweck, die Funktionsweise und die Verwendung der Member beschreiben. Kommentare sollen nicht nur den Code wiederholen, sondern zusätzliche Informationen liefern. Die XML-Kommentare sollen mindestens `<summary>`, `<param>` und `<returns>` enthalten, wenn zutreffend. Verwende in den Texten der XML-Kommentare statt der Zeichen "<" und ">" die HTML-Entities "&lt;" und "&gt;". Kodierungsfehler bei Umlauten (Mojibake wie �/�/�) sind zu vermeiden.
+- Erhalte und erweitere vorhandene XML-Kommentare bzw. korrigiere sie nach Bedarf. Füge XML-Kommentare für alle Member sowie Inlinekommentare zum besseren Verständnis der Funktionsweise des Codes hinzu in die Quellcode-Dateien ein. Die Kommentare sollen den Zweck, die Funktionsweise und die Verwendung der Member beschreiben. Kommentare sollen nicht nur den Code wiederholen, sondern zusätzliche Informationen liefern. Die XML-Kommentare sollen mindestens `<summary>`, `<param>` und `<returns>` enthalten, wenn zutreffend. Verwende in den Texten der XML-Kommentare statt der Zeichen "<" und ">" die HTML-Entities "&lt;" und "&gt;". Kodierungsfehler bei Umlauten (Mojibake wie �/�/�) sind zu vermeiden.
 
-- Verwende Tabs und die standardmäßigen Datei-Header-Optionen.
+- Formatiere XML-Dokumentationskommentare stets einzeilig pro Tag: Öffnendes Tag, Inhalt und schließendes Tag stehen auf derselben Quellcodezeile. Das gilt auch für vorhandene XML-Kommentare in bearbeiteten Codeabschnitten sowie für verschachtelte Tags; eigenständige Tags wie `<summary>`, `<param>`, `<returns>`, `<value>` und `<remarks>` stehen jeweils auf einer eigenen Zeile.
+
+- Verwende Tabs und die standardmäßigen Datei-Header-Optionsen.
 
 - Keine neuen NuGet-Abhängigkeiten ohne Rücksprache.
 

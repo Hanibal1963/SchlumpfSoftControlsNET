@@ -1,0 +1,59 @@
+﻿' --------------------------------------------------------------------------------------------------------
+' Datei: ShapeDesignerTests.vb
+' Author: Andreas Sauer
+' Datum: 05.12.2026
+' --------------------------------------------------------------------------------------------------------
+
+Imports System.ComponentModel
+Imports System.Drawing
+
+Imports Microsoft.VisualStudio.TestTools.UnitTesting
+
+Imports SchlumpfSoft.ControlsNET.ShapeControl
+
+Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
+    ''' <summary>Prüft die Standardwerte, Serialisierung und Rücksetzung der Shape-Eigenschaften.</summary>
+    <STATestClass>
+    Public Class ShapeDesignerTests
+        ''' <summary>Prüft Designer-Metadaten vor und nach Änderungen sowie nach der Rücksetzung.</summary>
+        <TestMethod>
+        Public Sub Properties_SerializeOnlyChangesAndResetToDefaults()
+            Using shape As New Shape()
+                AssertDesignerProperty(shape, "ShapeModus", ShapeModes.HorizontalLine, ShapeModes.Ellipse, True)
+                AssertDesignerProperty(shape, "LineWidth", 2.0F, 3.5F, True)
+                AssertDesignerProperty(shape, "DiagonalLineModus", DiagonalLineModes.TopLeftToBottomRight, DiagonalLineModes.BottomLeftToTopRight, True)
+                AssertDesignerProperty(shape, "LineColor", Color.Black, Color.Red, False)
+                AssertDesignerProperty(shape, "FillColor", Color.Transparent, Color.Blue, False)
+            End Using
+        End Sub
+
+        ''' <summary>Prüft Serialisierung und Reset eines vom Designer aufgelösten PropertyDescriptor.</summary>
+        ''' <param name="shape">Das zu prüfende Control.</param>
+        ''' <param name="name">Der Name der Eigenschaft.</param>
+        ''' <param name="defaultValue">Der erwartete Standardwert.</param>
+        ''' <param name="changedValue">Ein vom Standard abweichender Wert.</param>
+        ''' <param name="hasDefaultAttribute">Gibt an, ob ein DefaultValue-Attribut erwartet wird.</param>
+        Private Shared Sub AssertDesignerProperty(shape As Shape, name As String, defaultValue As Object, changedValue As Object, hasDefaultAttribute As Boolean)
+            Dim propertyInfo As PropertyDescriptor = TypeDescriptor.GetProperties(shape)(name)
+            Assert.IsNotNull(propertyInfo)
+            Dim defaultInfo As DefaultValueAttribute = DirectCast(propertyInfo.Attributes(GetType(DefaultValueAttribute)), DefaultValueAttribute)
+            If hasDefaultAttribute Then
+                Assert.IsNotNull(defaultInfo)
+                Assert.AreEqual(defaultValue, defaultInfo.Value)
+            Else
+                Assert.IsNull(defaultInfo)
+            End If
+            Assert.AreEqual(defaultValue, propertyInfo.GetValue(shape))
+            Assert.IsFalse(propertyInfo.ShouldSerializeValue(shape))
+            Assert.IsFalse(propertyInfo.CanResetValue(shape))
+            propertyInfo.SetValue(shape, changedValue)
+            Assert.AreEqual(changedValue, propertyInfo.GetValue(shape))
+            Assert.IsTrue(propertyInfo.ShouldSerializeValue(shape))
+            Assert.IsTrue(propertyInfo.CanResetValue(shape))
+            propertyInfo.ResetValue(shape)
+            Assert.AreEqual(defaultValue, propertyInfo.GetValue(shape))
+            Assert.IsFalse(propertyInfo.ShouldSerializeValue(shape))
+            Assert.IsFalse(propertyInfo.CanResetValue(shape))
+        End Sub
+    End Class
+End Namespace

@@ -61,6 +61,8 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 
 - **Verhaltensänderung:** Linienbreiten werden für den normalen WinForms-Zeichenkontext auf ganze Pixel gerundet. Horizontale und vertikale Linien sowie Rechtecke werden ohne Kantenglättung gezeichnet; Diagonalen und Ellipsen werden geglättet. Der Grafikzustand wird nach dem Zeichnen wiederhergestellt. Bei zusätzlichen Grafiktransformationen durch Aufrufer ist eine Ausrichtung auf physische Gerätepixel nicht garantiert.
 
+- Die Designer-Standardwerte sind `HorizontalLine`, Linienbreite `2`, Linienfarbe `Black`, Füllfarbe `Transparent` und Diagonalrichtung `TopLeftToBottomRight`. Formtyp, Linienbreite und Diagonalrichtung verwenden `DefaultValue`; Linien- und Füllfarbe verwenden stattdessen jeweils `ShouldSerialize` und `Reset`. Dadurch werden keine widersprüchlichen Designer-Metadaten für dieselbe Eigenschaft kombiniert.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -113,13 +115,9 @@ Die Shape-Setter invalidieren nur bei Wertänderung; verschachtelte `BeginUpdate
 
 ### 7.6. Designer-Verhalten härten
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Standardwerte mit `DefaultValue`-Attributen pflegen.
-
-- `ShouldSerialize`-Methoden ergänzen.
+Die Designer-Standardwerte sind typgerecht angegeben; für die Farben bestimmen `ShouldSerialize` und `Reset` die Speicherung und Rücksetzung. Die Behandlung aller fünf Eigenschaften wird über `PropertyDescriptor` geprüft.
 
 **Nutzen:** Sauberere Designer-Serialisierung.
 
@@ -127,9 +125,7 @@ Die Shape-Setter invalidieren nur bei Wertänderung; verschachtelte `BeginUpdate
 
 ### 7.7. Empfohlene Reihenfolge
 
-Die aufgeführten Optimierungen sind umgesetzt; der nicht aufgeführte Punkt 7.6 folgt in Dokumentreihenfolge.
-
-Der separate Vorschlag enthielt außerdem die Überschrift „Designer-Metadaten“ ohne weiteren Inhalt; das Thema wird oben unter 7.6 behandelt.
+Alle aufgeführten Optimierungen sind umgesetzt.
 
 ---
 

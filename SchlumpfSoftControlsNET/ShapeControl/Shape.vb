@@ -81,7 +81,7 @@ Namespace ShapeControl
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die anzuzeigende Form fest oder gibt diese zurück.")>
-        <DefaultValue(ShapeModes.HorizontalLine)>
+        <DefaultValue(GetType(ShapeModes), "HorizontalLine")>
         Public Property ShapeModus() As ShapeModes
             Get
                 Return Me._ShapeModus
@@ -127,7 +127,6 @@ Namespace ShapeControl
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.")>
-        <DefaultValue(GetType(Color), "Black")>
         Public Property LineColor() As Color
             Get
                 Return Me._LineColor
@@ -147,7 +146,6 @@ Namespace ShapeControl
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die Füllfarbe für die Form fest oder gibt diese zurück.")>
-        <DefaultValue(GetType(Color), "Transparent")>
         Public Property FillColor() As Color
             Get
                 Return Me._FillColor
@@ -356,6 +354,28 @@ Namespace ShapeControl
 #End Region
 
 #Region "Interne Methoden"
+
+        ''' <summary>Gibt an, ob der Designer eine von Schwarz abweichende Linienfarbe speichern muss.</summary>
+        ''' <returns>True, wenn die Linienfarbe vom Standardwert abweicht; andernfalls False.</returns>
+        Private Function ShouldSerializeLineColor() As Boolean
+            Return Me._LineColor <> Color.Black
+        End Function
+
+        ''' <summary>Setzt die Linienfarbe über den Setter auf den Designer-Standard zurück.</summary>
+        Private Sub ResetLineColor()
+            Me.LineColor = Color.Black
+        End Sub
+
+        ''' <summary>Gibt an, ob der Designer eine von Transparent abweichende Füllfarbe speichern muss.</summary>
+        ''' <returns>True, wenn die Füllfarbe vom Standardwert abweicht; andernfalls False.</returns>
+        Private Function ShouldSerializeFillColor() As Boolean
+            Return Me._FillColor <> Color.Transparent
+        End Function
+
+        ''' <summary>Setzt die Füllfarbe über den Setter auf den Designer-Standard zurück.</summary>
+        Private Sub ResetFillColor()
+            Me.FillColor = Color.Transparent
+        End Sub
 
         ''' <summary>Invalidiert den transparenten Bereich einschließlich des übergeordneten Hintergrunds.</summary>
         Private Sub RequestRepaint()

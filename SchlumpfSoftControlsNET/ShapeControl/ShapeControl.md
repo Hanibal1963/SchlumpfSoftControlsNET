@@ -35,7 +35,8 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 
 ## 4. Funktionen
 
-- Keine zusätzlichen öffentlichen Funktionen dokumentiert.
+- `BeginUpdate()`: Beginnt einen Aktualisierungsblock für die Shape-Eigenschaften. Aufrufe dürfen verschachtelt werden und müssen jeweils mit `EndUpdate()` abgeschlossen werden.
+- `EndUpdate()`: Beendet einen Aktualisierungsblock. Nach dem äußersten Aufruf wird bei geänderten Shape-Eigenschaften eine Neuzeichnung angefordert. Ohne passenden `BeginUpdate()`-Aufruf wird `InvalidOperationException` ausgelöst. `EndUpdate()` sollte in einem `Finally`-Block aufgerufen werden.
 
 ---
 
@@ -49,6 +50,10 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 ## 6. Hinweise
 
 - Das Steuerelement zeichnet ausschließlich einfache Formen (Linie, Rechteck, Ellipse) und ist für leichte UI-Dekorationen ausgelegt.
+
+- Änderungen an `ShapeModus`, `LineWidth`, `LineColor`, `FillColor` und `DiagonalLineModus` lösen nur bei tatsächlicher Änderung eine Neuzeichnung aus. Bei vorhandenem Handle wird für den transparenten Hintergrund der betreffende Elternbereich samt untergeordneten Controls invalidiert. Andere geerbte Eigenschaften, Größenänderungen und externe Neuzeichnungsanforderungen werden durch `BeginUpdate()` nicht unterdrückt.
+
+- **Verhaltensänderung:** Die fünf Shape-Setter erstellen bei Änderungen das Fensterhandle nicht mehr neu. Anwendungen dürfen sich daher nicht mehr auf dadurch ausgelöste Handle-Zerstörungs- und Erstellungsereignisse verlassen.
 
 ---
 
@@ -104,13 +109,9 @@ Leichtgewichtiges Vektor-Control mit sauberer Zeichenqualität.
 
 ### 7.5. Property-Setter optimieren
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Nur bei echter Wertänderung `Invalidate` auslösen.
-
-- Für mehrere Änderungen `BeginUpdate/EndUpdate` anbieten.
+Die Shape-Setter invalidieren nur bei Wertänderung; verschachtelte `BeginUpdate`-/`EndUpdate`-Blöcke fassen ihre Neuzeichnungen zusammen. Der transparente Elternbereich wird berücksichtigt, ohne das Fensterhandle neu zu erstellen.
 
 **Nutzen:** Reduziert redundante Repaints.
 
@@ -132,10 +133,9 @@ Leichtgewichtiges Vektor-Control mit sauberer Zeichenqualität.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Setter-Optimierung
-2. Geometrie-Caching
-3. GDI-Management
-4. Pixelgenauigkeit
+1. Geometrie-Caching
+2. GDI-Management
+3. Pixelgenauigkeit
 
 Der separate Vorschlag enthielt außerdem die Überschrift „Designer-Metadaten“ ohne weiteren Inhalt; das Thema wird oben unter 7.6 behandelt.
 

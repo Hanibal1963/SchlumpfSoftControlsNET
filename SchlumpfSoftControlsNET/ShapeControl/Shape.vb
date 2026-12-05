@@ -11,9 +11,7 @@ Imports System.Windows.Forms
 
 Namespace ShapeControl
 
-    ''' <summary>
-    ''' Steuerelement zum Darstellen von Linien, Rechtecken und Ellipsen (gefüllt oder ungefüllt).
-    ''' </summary>
+    ''' <summary>Steuerelement zum Darstellen von Linien, Rechtecken und Ellipsen (gefüllt oder ungefüllt).</summary>
     <Description("Steuerelement zum Darstellen von Linien, Rechtecken und Ellipsen (gefüllt oder ungefüllt).")>
     <ToolboxItem(True)>
     <ToolboxBitmap(GetType(Shape), "ShapeControl.Shape.bmp")>
@@ -23,22 +21,33 @@ Namespace ShapeControl
 
 #Region "Variablen"
 
-        Private _ShapeModus As ShapeModes ' Speichert den aktuell gesetzten Modus (Formtyp), der gezeichnet werden soll.
-        Private _LineWidth As Single ' Speichert die Linienbreite für Linie oder Rahmen.
-        Private _LineColor As Color ' Speichert die Farbe der Linie oder Rahmenlinie.
-        Private _FillColor As Color ' Speichert die Füllfarbe für Rechteck oder Ellipse, sofern gefüllte Formen gewählt wurden.
-        Private _DiagonalLineModus As DiagonalLineModes ' Speichert die Richtung der diagonalen Linie.
+        ''' <summary>Speichert den über <see cref="ShapeModus"/> festgelegten Formtyp; standardmäßig wird eine horizontale Linie gezeichnet.</summary>
+        Private _ShapeModus As ShapeModes
+
+        ''' <summary>Speichert die über <see cref="LineWidth"/> festgelegte Linien- und Rahmenbreite in Pixeln; der Standardwert beträgt 2.</summary>
+        Private _LineWidth As Single
+
+        ''' <summary>Speichert die über <see cref="LineColor"/> festgelegte Farbe für Linien und Rahmen; standardmäßig wird Schwarz verwendet.</summary>
+        Private _LineColor As Color
+
+        ''' <summary>Speichert die über <see cref="FillColor"/> festgelegte Füllfarbe für gefüllte Rechtecke und Ellipsen; standardmäßig ist sie transparent.</summary>
+        Private _FillColor As Color
+
+        ''' <summary>Speichert die über <see cref="DiagonalLineModus"/> festgelegte Richtung diagonaler Linien; standardmäßig verläuft sie von links oben nach rechts unten.</summary>
+        Private _DiagonalLineModus As DiagonalLineModes
+
+        ''' <summary>Verschachtelungstiefe zusammengefasster Darstellungsänderungen.</summary>
+        Private _updateDepth As Int32
+
+        ''' <summary>Kennzeichnet eine während einer Aktualisierung vorgemerkte Neuzeichnung.</summary>
+        Private _updatePending As Boolean
 
 #End Region
 
 #Region "Öffentliche Eigenschaften"
 
-        ''' <summary>
-        ''' Legt die anzuzeigende Form fest oder gibt diese zurück.
-        ''' </summary>
-        ''' <value>
-        ''' Ein Wert aus <see cref="ShapeModes"/>, der die Form bestimmt.
-        ''' </value>
+        ''' <summary>Legt die anzuzeigende Form fest oder gibt diese zurück.</summary>
+        ''' <value>Ein Wert aus <see cref="ShapeModes"/>, der die Form bestimmt.</value>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die anzuzeigende Form fest oder gibt diese zurück.")>
@@ -53,17 +62,12 @@ Namespace ShapeControl
                 End If
 
                 Me._ShapeModus = value
-                ' Durch das Neuerstellen des Handles wird das Steuerelement mit dem neuen Modus neu gezeichnet.
-                Me.RecreateHandle()
+                Me.RequestRepaint()
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück.
-        ''' </summary>
-        ''' <value>
-        ''' Die Breite der Linie in Pixeln.
-        ''' </value>
+        ''' <summary>Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück.</summary>
+        ''' <value>Die Breite der Linie in Pixeln.</value>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück.")>
@@ -78,22 +82,17 @@ Namespace ShapeControl
                     value = 1.0F
                 End If
 
-                If Me._LineWidth = value Then
+                If Me._LineWidth.Equals(value) Then
                     Return
                 End If
 
                 Me._LineWidth = value
-                ' Geänderte Linienbreite erfordert eine Neuzeichnung des Steuerelements.
-                Me.RecreateHandle()
+                Me.RequestRepaint()
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.
-        ''' </summary>
-        ''' <value>
-        ''' Eine <see cref="Color"/> Instanz für die Linienfarbe.
-        ''' </value>
+        ''' <summary>Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.</summary>
+        ''' <value>Eine <see cref="Color"/> Instanz für die Linienfarbe.</value>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.")>
@@ -108,16 +107,12 @@ Namespace ShapeControl
                 End If
 
                 Me._LineColor = value
-                Me.RecreateHandle()
+                Me.RequestRepaint()
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt die Füllfarbe für die Form fest oder gibt diese zurück.
-        ''' </summary>
-        ''' <value>
-        ''' Eine <see cref="Color"/> Instanz für die Füllung.
-        ''' </value>
+        ''' <summary>Legt die Füllfarbe für die Form fest oder gibt diese zurück.</summary>
+        ''' <value>Eine <see cref="Color"/> Instanz für die Füllung.</value>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die Füllfarbe für die Form fest oder gibt diese zurück.")>
@@ -132,17 +127,12 @@ Namespace ShapeControl
                 End If
 
                 Me._FillColor = value
-                Me.RecreateHandle()
+                Me.RequestRepaint()
             End Set
         End Property
 
-        ''' <summary>
-        ''' Legt fest, ob eine diagonale Linie von links oben nach rechts unten oder umgekehrt verläuft, oder gibt
-        ''' diesen Wert zurück.
-        ''' </summary>
-        ''' <value>
-        ''' Ein Wert aus <see cref="DiagonalLineModes"/> zur Bestimmung der Richtung.
-        ''' </value>
+        ''' <summary>Legt fest, ob eine diagonale Linie von links oben nach rechts unten oder umgekehrt verläuft, oder gibt diesen Wert zurück.</summary>
+        ''' <value>Ein Wert aus <see cref="DiagonalLineModes"/> zur Bestimmung der Richtung.</value>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt fest ob eine diagonale Linie von links oben nach rechts unten oder umgekehrt verläuft oder gibt dies zurück.")>
@@ -157,13 +147,11 @@ Namespace ShapeControl
                 End If
 
                 Me._DiagonalLineModus = value
-                Me.RecreateHandle()
+                Me.RequestRepaint()
             End Set
         End Property
 
-        ''' <summary>
-        ''' Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.
-        ''' </summary>
+        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property BackColor As Color
@@ -175,9 +163,7 @@ Namespace ShapeControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.
-        ''' </summary>
+        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property BackgroundImage As Image
@@ -189,9 +175,7 @@ Namespace ShapeControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.
-        ''' </summary>
+        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property BackgroundImageLayout As ImageLayout
@@ -203,9 +187,7 @@ Namespace ShapeControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.
-        ''' </summary>
+        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property Font As Font
@@ -217,9 +199,7 @@ Namespace ShapeControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.
-        ''' </summary>
+        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property ForeColor As Color
@@ -231,9 +211,7 @@ Namespace ShapeControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.
-        ''' </summary>
+        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property RightToLeft As RightToLeft
@@ -245,9 +223,7 @@ Namespace ShapeControl
             End Set
         End Property
 
-        ''' <summary>
-        ''' Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.
-        ''' </summary>
+        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
         <Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         Public Overrides Property Text As String
@@ -263,12 +239,25 @@ Namespace ShapeControl
 
 #Region "Öffentliche Methoden"
 
-        ''' <summary>
-        ''' Initialisiert eine neue Instanz von <see cref="Shape"/>.
-        ''' </summary>
-        ''' <remarks>
-        ''' Richtet Standardwerte und Zeichenstile ein.
-        ''' </remarks>
+        ''' <summary>Fasst nachfolgende Änderungen der Shape-Eigenschaften bis zum passenden EndUpdate zusammen.</summary>
+        ''' <remarks>Aufrufe können verschachtelt werden und müssen jeweils mit EndUpdate abgeschlossen werden.</remarks>
+        Public Sub BeginUpdate()
+            Me._updateDepth += 1
+        End Sub
+
+        ''' <summary>Beendet eine Aktualisierung und fordert nach der äußersten Änderung eine Neuzeichnung an.</summary>
+        ''' <exception cref="InvalidOperationException">Wenn kein entsprechender BeginUpdate-Aufruf offen ist.</exception>
+        Public Sub EndUpdate()
+            If Me._updateDepth = 0 Then Throw New InvalidOperationException("EndUpdate erfordert einen vorherigen BeginUpdate-Aufruf.")
+            Me._updateDepth -= 1
+            If Me._updateDepth = 0 AndAlso Me._updatePending Then
+                Me._updatePending = False
+                Me.RequestRepaint()
+            End If
+        End Sub
+
+        ''' <summary>Initialisiert eine neue Instanz von <see cref="Shape"/>.</summary>
+        ''' <remarks>Richtet Standardwerte und Zeichenstile ein.</remarks>
         Public Sub New()
             ' Dieser Aufruf ist für den Designer erforderlich.
             Me.InitializeComponent()
@@ -281,9 +270,21 @@ Namespace ShapeControl
 
 #Region "Interne Methoden"
 
-        ''' <summary>
-        ''' Initialisiert die Standardwerte des Steuerelements.
-        ''' </summary>
+        ''' <summary>Invalidiert den transparenten Bereich einschließlich des übergeordneten Hintergrunds.</summary>
+        Private Sub RequestRepaint()
+            If Me._updateDepth > 0 Then
+                Me._updatePending = True
+                Return
+            End If
+            If Me.Parent IsNot Nothing AndAlso Me.IsHandleCreated Then
+                ' WS_EX_TRANSPARENT benötigt ein erneutes Zeichnen der darunterliegenden Steuerelemente.
+                Me.Parent.Invalidate(Me.Bounds, True)
+            Else
+                Me.Invalidate()
+            End If
+        End Sub
+
+        ''' <summary>Initialisiert die Standardwerte des Steuerelements.</summary>
         Private Sub InitializeDefaults()
             Me._ShapeModus = ShapeModes.HorizontalLine ' Standardform: horizontale Linie
             Me._DiagonalLineModus = DiagonalLineModes.TopLeftToBottomRight ' Standardrichtung der diagonalen Linie
@@ -292,9 +293,7 @@ Namespace ShapeControl
             Me._FillColor = Color.Transparent ' Standardfüllung für gefüllte Formen
         End Sub
 
-        ''' <summary>
-        ''' Initialisiert die Zeichenstile des Steuerelements.
-        ''' </summary>
+        ''' <summary>Initialisiert die Zeichenstile des Steuerelements.</summary>
         Private Sub InitializeStyles()
 
             Me.SetStyle(ControlStyles.Opaque, True) ' Steuerung übernimmt die komplette Hintergrund-/Vordergrunddarstellung
@@ -302,9 +301,7 @@ Namespace ShapeControl
 
         End Sub
 
-        ''' <summary>
-        ''' Zeichnet die aktuell gewählte Form anhand der gesetzten Eigenschaften.
-        ''' </summary>
+        ''' <summary>Zeichnet die aktuell gewählte Form anhand der gesetzten Eigenschaften.</summary>
         ''' <param name="e">Enthält die Grafikoberfläche und Zustandsinformationen für den Zeichenvorgang.</param>
         Protected Overrides Sub OnPaint(e As PaintEventArgs)
 
@@ -362,21 +359,9 @@ Namespace ShapeControl
 
         End Sub
 
-        ''' <summary>
-        ''' Legt spezielle Parameter für das ShapeControl fest.
-        ''' </summary>
-        ''' <remarks>
-        '''
-        ''' <para>Das Setzen von <c>WS_EX_TRANSPARENT</c> sorgt dafür, dass der Hintergrund des Eltern-Steuerelements
-        ''' durchscheint.</para>
-        '''
-        ''' <para>Weitere Informationen:
-        ''' <see href="https://stackoverflow.com/questions/511320/transparent-control-backgrounds-on-a-vb-net-gradient-filled-form"/>
-        ''' und <see href="https://learn.microsoft.com/de-de/windows/win32/winmsg/extended-window-styles"/> .</para>
-        ''' </remarks>
-        ''' <value>
-        ''' Ein <see cref="CreateParams"/> Objekt mit erweiterten Stil-Flags.
-        ''' </value>
+        ''' <summary>Legt spezielle Parameter für das ShapeControl fest.</summary>
+        ''' <remarks><para>Das Setzen von <c>WS_EX_TRANSPARENT</c> sorgt dafür, dass der Hintergrund des Eltern-Steuerelements durchscheint.</para><para>Weitere Informationen: <see href="https://stackoverflow.com/questions/511320/transparent-control-backgrounds-on-a-vb-net-gradient-filled-form"/> und <see href="https://learn.microsoft.com/de-de/windows/win32/winmsg/extended-window-styles"/>.</para></remarks>
+        ''' <value>Ein <see cref="CreateParams"/> Objekt mit erweiterten Stil-Flags.</value>
         Protected Overrides ReadOnly Property CreateParams() As CreateParams
             Get
                 Dim cp As CreateParams = MyBase.CreateParams

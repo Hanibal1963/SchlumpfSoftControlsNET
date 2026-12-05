@@ -8,7 +8,7 @@
 
 - Erhalte und erweitere vorhandene XML-Kommentare.
 
-- Füge XML-Kommentare für alle öffentlichen und privaten Member sowie Inlinekommentare zum besseren Verständnis der Funktionsweise des Codes hinzu in die Quellcode-Dateien ein. Die Kommentare sollen den Zweck, die Funktionsweise und die Verwendung der Member beschreiben. Kommentare sollen nicht nur den Code wiederholen, sondern zusätzliche Informationen liefern.
+- Füge XML-Kommentare für alle Member sowie Inlinekommentare zum besseren Verständnis der Funktionsweise des Codes hinzu in die Quellcode-Dateien ein. Die Kommentare sollen den Zweck, die Funktionsweise und die Verwendung der Member beschreiben. Kommentare sollen nicht nur den Code wiederholen, sondern zusätzliche Informationen liefern. Die XML-Kommentare sollen mindestens `<summary>`, `<param>` und `<returns>` enthalten, wenn zutreffend. Verwende in den Texten der XML-Kommentare statt der Zeichen "<" und ">" die HTML-Entities "&lt;" und "&gt;". Kodierungsfehler bei Umlauten (Mojibake wie �/�/�) sind zu vermeiden.
 
 - Verwende Tabs und die standardmäßigen Datei-Header-Optionen.
 
@@ -45,10 +45,6 @@
 - Einrückung: Tabs (keine Spaces).
 
 - Naming: Klassen PascalCase; lokale Variablen camelCase; private Felder _camelCase.
-
-- Öffentliche Member: XML-Kommentare (`<summary>`, `<param>`, `<returns>`) erhalten/erweitern. Verwende in den Texten der XML-Kommentare statt der Zeichen "<" und ">" die HTML-Entities "&lt;" und "&gt;".
-
-- Kodierungsfehler bei Umlauten (Mojibake wie �/�/�) sind zu vermeiden.
 
 ## Dokumentationsdateien
 

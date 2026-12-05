@@ -7,7 +7,9 @@
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
+
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
+
 Imports SchlumpfSoft.ControlsNET.ShapeControl
 
 Namespace SchlumpfSoftControlsNET.Tests.ShapeControl

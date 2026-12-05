@@ -23,6 +23,8 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 ## 3. Eigenschaften
 
+- `Password.ShowCapsLockWarning As Boolean`: Aktiviert einen lokalisierten Hinweis bei eingeschalteter Feststelltaste, solange das aktive Passwortfeld den Fokus hat. Der Standardwert ist `False`.
+
 - `PasswordChangedEventArgs.PasswordCode As String`: Enthält den geschützten Code des erzeugten Passwort-Hashs.
 
 ---
@@ -64,6 +66,8 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 - Ein ungültiges Base64-Format des geschützten Codes wird durch `FormatException` gemeldet. DPAPI-Fehler beim Schützen beziehungsweise Entschlüsseln werden durch `CryptographicException` mit einer vorgangsbezogenen, neutralen Meldung gemeldet; Eingaben, ursprüngliche Betriebssystemdetails und innere Ausnahmen werden nicht weitergegeben. Der ursprüngliche DPAPI-Fehlercode steht Aufrufern dadurch ebenfalls nicht mehr zur Verfügung. Beschädigte Daten, ein anderer Benutzerkontext und ein nicht verfügbares Profil werden nicht als zuverlässig unterscheidbare Ursachen behauptet. Die Meldungen liegen auf Deutsch und Englisch vor.
 
 - **Verhaltensänderung:** Leere oder nur aus Leerraum bestehende Eingaben erzeugen keinen geschützten Leerwert und kein `PasswortChanged` mehr. Anwendungen, die bisher darauf reagiert haben, können stattdessen `PasswordValidationFailed` abonnieren. Das Eingabefeld bleibt unverändert; Fehler bei Hashbildung oder DPAPI werden weiterhin als Ausnahmen weitergegeben und nicht als Validierungsfehler gemeldet.
+
+- Das Symbol zur Umschaltung der Passwortanzeige ist eine per Tab erreichbare Schaltfläche mit lokalisiertem barrierefreiem Aktionsnamen. Maus und Tastatur verwenden dieselbe Umschaltung; bei deaktiviertem Control ist sie nicht bedienbar.
 
 ---
 
@@ -117,13 +121,9 @@ Ungültiges Base64 wird von DPAPI-Fehlern getrennt. Schutz- und Entschlüsselung
 
 ### 7.6. UI-Interaktion verbessern
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Icon-Klickfläche/Keyboard-Aktivierung vereinheitlichen.
-
-- Caps-Lock-Hinweis optional integrieren.
+Die Symbolfläche ist als tastaturbedienbare Schaltfläche umgesetzt; ein optionaler Caps-Lock-Hinweis ist über `ShowCapsLockWarning` verfügbar. Maus- und Tastaturbedienung sowie der Hinweis wurden in einem sichtbaren Testfenster interaktiv geprüft.
 
 **Nutzen:** Bessere Usability ohne Sicherheitsverlust.
 
@@ -131,7 +131,7 @@ Ungültiges Base64 wird von DPAPI-Fehlern getrennt. Schutz- und Entschlüsselung
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. UI-Feinschliff
+Alle aufgeführten Optimierungen sind umgesetzt.
 
 ---
 

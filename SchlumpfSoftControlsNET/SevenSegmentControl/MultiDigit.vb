@@ -8,7 +8,6 @@ Imports System
 Imports System.ComponentModel
 Imports System.Windows.Forms
 Imports System.Drawing
-Imports System.Threading
 
 Namespace SevenSegmentControl
 
@@ -144,7 +143,7 @@ Namespace SevenSegmentControl
         ''' Der auf dem Control anzuzeigende Wert.
         ''' </summary>
         ''' <remarks>
-        ''' Kann Zahlen, bestimmte Buchstaben und Dezimalpunkte enthalten.
+        ''' Kann Zahlen, bestimmte Buchstaben und Dezimalpunkte enthalten. Die erneute Zuweisung desselben Werts verändert die Einzelanzeigen nicht.
         ''' </remarks>
         <Category("Appearance")>
         <Description("Der auf dem Control anzuzeigende Wert.")>
@@ -154,26 +153,9 @@ Namespace SevenSegmentControl
                 Return Me._Value
             End Get
             Set(value As String)
+                If String.Equals(Me._Value, value, StringComparison.Ordinal) Then Return
                 Me._Value = value
-                ' Anzeigezustand aller Digits vor dem erneuten Parsen zurücksetzen.
-                For i = 0 To Me._Digits.Length - 1
-                    Me._Digits(i).CustomBitPattern = 0
-                    Me._Digits(i).DecimalPointActive = False
-                Next
-                If Not Equals(Me._Value, Nothing) Then
-                    Dim segmentIndex = 0
-                    ' Wert wird von rechts nach links verarbeitet,
-                    ' damit die letzte Zeichenposition auf dem rechten Digit landet.
-                    For i = Me._Value.Length - 1 To 0 Step -1
-                        If segmentIndex >= Me._Digits.Length Then Exit For
-                        If Me._Value(i) = "."c Then
-                            ' Dezimalpunkt gehört zum zuletzt gesetzten Digit.
-                            Me._Digits(segmentIndex).DecimalPointActive = True
-                        Else
-                            Me._Digits(Math.Min(Interlocked.Increment(segmentIndex), segmentIndex - 1)).DigitValue = Me._Value(i).ToString()
-                        End If
-                    Next
-                End If
+                Me.ApplyValue()
             End Set
         End Property
 
@@ -336,7 +318,34 @@ Namespace SevenSegmentControl
             Next
             Me.ResizeSegments()
             Me.UpdateSegments()
-            Me.Value = Me._Value
+            Me.ApplyValue()
+        End Sub
+
+        ''' <summary>Verteilt den aktuellen Wert von rechts nach links und aktualisiert nur abweichende Digits.</summary>
+        Private Sub ApplyValue()
+            Dim characters(Me._Digits.Length - 1) As String
+            Dim decimalPoints(Me._Digits.Length - 1) As Boolean
+            If Me._Value IsNot Nothing Then
+                Dim segmentIndex As Int32 = 0
+                For i As Int32 = Me._Value.Length - 1 To 0 Step -1
+                    If segmentIndex >= Me._Digits.Length Then Exit For
+                    If Me._Value(i) = "."c Then
+                        decimalPoints(segmentIndex) = True
+                    Else
+                        characters(segmentIndex) = Me._Value(i).ToString()
+                        segmentIndex += 1
+                    End If
+                Next
+            End If
+            For i As Int32 = 0 To Me._Digits.Length - 1
+                Dim digit As SingleDigit = Me._Digits(i)
+                If characters(i) Is Nothing Then
+                    If digit.CustomBitPattern <> 0 Then digit.CustomBitPattern = 0
+                Else
+                    digit.SetDigitValueIfChanged(characters(i))
+                End If
+                If digit.DecimalPointActive <> decimalPoints(i) Then digit.DecimalPointActive = decimalPoints(i)
+            Next
         End Sub
 
         ''' <summary>

@@ -38,7 +38,7 @@ Diese Bibliothek enthält zwei Controls:
 - `MultiDigit.ShowDecimalPoint`: Gibt an, ob die Dezimalpunkt-LED angezeigt wird.
 - `MultiDigit.DigitCount`: Anzahl der Digits; Werte von 1 bis 100 werden übernommen, andere ignoriert.
 - `MultiDigit.DigitPadding`: Auffüllung, die für jedes Digit im Control gilt.
-- `MultiDigit.Value`: Der auf dem Control anzuzeigende Wert.
+- `MultiDigit.Value`: Der auf dem Control anzuzeigende Wert. Eine erneute Zuweisung desselben Werts verändert die Einzelanzeigen nicht und löst keine wertbedingte Neuzeichnung aus.
 - `MultiDigit.BackColor`: Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.
 - `MultiDigit.ForeColor`: Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.
 
@@ -63,6 +63,8 @@ Diese Bibliothek enthält zwei Controls:
 
 - `SingleDigit` hält die Segmentpolygone im festen virtuellen Koordinatensystem vor. Größen- und Paddingänderungen werden beim Zeichnen über den Grafikcontainer abgebildet; die Polygone müssen dafür nicht neu berechnet werden. Eine geänderte Segmentbreite aktualisiert die Polygone, ein geänderter Kursivfaktor die zwischengespeicherte Schertransformation beim nächsten Zeichnen. `MultiDigit` nutzt dieses Verhalten für seine einzelnen Anzeigen.
 
+- `MultiDigit.Value` aktualisiert nur abweichende Zeichen, Segmentmuster und Dezimalpunkte. Werden Einzelanzeigen über `Controls` direkt verändert, stellt eine erneute Zuweisung desselben Werts diese Änderungen nicht zurück; bei einer anderen Wertzuweisung werden abweichende Muster wieder angeglichen. Eine Änderung von `DigitCount` wendet den gespeicherten Wert auf die neu erzeugten Anzeigen an.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -85,13 +87,9 @@ Die virtuellen Segmentpolygone und die Schertransformation werden je Anzeige wie
 
 ### 7.3. Repaint-Granularität verbessern
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Bei MultiDigit nur betroffene Ziffern invalidieren.
-
-- Bei gleichem `Value` keine Neuzeichnung.
+Wertänderungen aktualisieren nur abweichende Einzelanzeigen; eine erneute Zuweisung desselben Werts erzeugt keine wertbedingte Invalidierung. Der gespeicherte Wert wird nach einer Änderung der Stellenanzahl erneut angewendet.
 
 **Nutzen:** Bessere Performance bei häufigen Updates.
 
@@ -141,10 +139,9 @@ Die virtuellen Segmentpolygone und die Schertransformation werden je Anzeige wie
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Repaint-Optimierung
-2. Validierung
-3. QualityMode
-4. Farbdefaults
+1. Validierung
+2. QualityMode
+3. Farbdefaults
 
 ---
 

@@ -24,6 +24,7 @@ Diese Bibliothek enthält zwei Controls:
 - `SingleDigit.InactiveColor`: Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.
 - `SingleDigit.SegmentWidth`: Legt die Breite der LED-Segmente fest oder gibt diese zurück.
 - `SingleDigit.ItalicFactor`: Scherkoeffizient für die Kursivschrift der Anzeige.
+- `SingleDigit.QualityMode As SegmentQualityMode`: Steuert Kantenglättung und Pixelversatz. Standard ist `Performance`; `HighQuality` verwendet die bisherige Darstellung. Ein nicht unterstützter Wert verursacht `InvalidEnumArgumentException` und lässt den bisherigen Modus unverändert.
 - `SingleDigit.DigitValue As String`: Speichert die Eingabe unverändert und bestimmt daraus das Segmentmuster. Eine gemäß der aktuellen Kultur als `Int32` lesbare ganze Zahl wird auf 0 bis 9 begrenzt; sonst entscheidet ausschließlich das erste Zeichen. `Nothing`, eine leere Eingabe oder ein nicht unterstütztes erstes Zeichen ergeben das Muster 0 (alle Segmente inaktiv). Ein Zahlenüberlauf wird wie eine nicht numerische Eingabe anhand des ersten Zeichens behandelt. Diese Fälle lösen keine Ausnahme aus.
 - `SingleDigit.CustomBitPattern As Int32`: Speichert jeden `Int32`-Wert unverändert. Nur die Bits 0 bis 6 beeinflussen die sieben Segmente; höhere Bits, auch bei negativen Werten, werden beim Zeichnen ignoriert. Ungültige Werte oder ein Fallback-Zeichen gibt es bei dieser Eigenschaft nicht. Eine spätere Zuweisung an `DigitValue` ersetzt das Muster.
 - `SingleDigit.ShowDecimalPoint`: Gibt an, ob die Dezimalpunkt-LED angezeigt wird.
@@ -35,6 +36,7 @@ Diese Bibliothek enthält zwei Controls:
 - `MultiDigit.InactiveColor`: Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.
 - `MultiDigit.SegmentWidth`: Legt die Breite der LED-Segmente fest oder gibt diese zurück.
 - `MultiDigit.ItalicFactor`: Scherkoeffizient für die Kursivschrift der Anzeige.
+- `MultiDigit.QualityMode As SegmentQualityMode`: Legt den Qualitätsmodus aller vorhandenen und künftig erzeugten Einzelanzeigen fest. Standard ist `Performance`; ungültige Werte verursachen `InvalidEnumArgumentException` und ändern weder Modus noch Einzelanzeigen.
 - `MultiDigit.ShowDecimalPoint`: Gibt an, ob die Dezimalpunkt-LED angezeigt wird.
 - `MultiDigit.DigitCount`: Anzahl der Digits; Werte von 1 bis 100 werden übernommen, andere ignoriert.
 - `MultiDigit.DigitPadding`: Auffüllung, die für jedes Digit im Control gilt.
@@ -54,6 +56,7 @@ Diese Bibliothek enthält zwei Controls:
 
 - `SingleDigit`: Einzelnes 7-Segment-Control.
 - `MultiDigit`: Mehrstelliges 7-Segment-Control.
+- `SegmentQualityMode`: `Performance` verwendet `SmoothingMode.HighSpeed` und `PixelOffsetMode.HighSpeed`; `HighQuality` verwendet `SmoothingMode.AntiAlias` und `PixelOffsetMode.Default`.
 
 ---
 
@@ -66,6 +69,8 @@ Diese Bibliothek enthält zwei Controls:
 - `MultiDigit.Value` aktualisiert nur abweichende Zeichen, Segmentmuster und Dezimalpunkte. Werden Einzelanzeigen über `Controls` direkt verändert, stellt eine erneute Zuweisung desselben Werts diese Änderungen nicht zurück; bei einer anderen Wertzuweisung werden abweichende Muster wieder angeglichen. Eine Änderung von `DigitCount` wendet den gespeicherten Wert auf die neu erzeugten Anzeigen an.
 
 - `MultiDigit.Value` verteilt einzelne Zeichen von rechts nach links; ein Punkt aktiviert den Dezimalpunkt der folgenden Stelle in dieser Verarbeitungsrichtung. Nicht unterstützte Zeichen erhalten wie bei `SingleDigit` das inaktive Muster 0. Die numerische Begrenzung von `SingleDigit.DigitValue` betrifft dort jeweils nur das einzelne Zeichen, nicht den gesamten Wert.
+
+- **Verhaltensänderung:** Standardmäßig werden Segmente jetzt ohne Kantenglättung gezeichnet. Für die bisherige Darstellung muss `QualityMode` auf `SegmentQualityMode.HighQuality` gesetzt werden. Der Modus gilt auch für Dezimal- und Doppelpunkte.
 
 ---
 
@@ -99,13 +104,9 @@ Wertänderungen aktualisieren nur abweichende Einzelanzeigen; eine erneute Zuwei
 
 ### 7.4. Zeichnungsqualität steuerbar machen
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Smoothing/PixelOffset als QualityMode anbieten.
-
-- Default auf Performance, optional HighQuality.
+Beide Controls bieten `QualityMode` mit dem Standard `Performance` und dem optionalen Modus `HighQuality`. `MultiDigit` überträgt den Modus auf seine Einzelanzeigen; ungültige Werte werden abgelehnt.
 
 **Nutzen:** Besserer Kompromiss zwischen Schärfe und Geschwindigkeit.
 
@@ -137,8 +138,7 @@ Die Zeichenauflösung und die Begrenzung auf darstellbare Musterbits erfolgen ze
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. QualityMode
-2. Farbdefaults
+1. Farbdefaults
 
 ---
 

@@ -35,10 +35,30 @@ Namespace SevenSegmentControl
         Private _ShowDecimalPoint As Boolean    ' Gibt an, ob der Dezimalpunkt pro Digit sichtbar sein kann.
         ''' <summary>Qualitätseinstellung für alle enthaltenen Einzelanzeigen.</summary>
         Private _qualityMode As SegmentQualityMode = SegmentQualityMode.Performance
+        ''' <summary>Steuert die automatische Ableitung der inaktiven Segmentfarbe.</summary>
+        Private _autoInactiveColor As Boolean
 
 #End Region
 
 #Region "Definition der Eigenschaften"
+
+        ''' <summary>Aktiviert die automatische Ableitung der inaktiven Farbe für alle Einzelanzeigen.</summary>
+        ''' <remarks>Standard ist False. Die manuell eingestellte InactiveColor bleibt beim Umschalten erhalten.</remarks>
+        <Category("Appearance")>
+        <Description("Leitet die Farbe inaktiver Segmente aus Vorder- und Hintergrundfarbe ab.")>
+        <DefaultValue(False)>
+        Public Property AutoInactiveColor As Boolean
+            Get
+                Return Me._autoInactiveColor
+            End Get
+            Set(value As Boolean)
+                If Me._autoInactiveColor = value Then Return
+                Me._autoInactiveColor = value
+                For Each digit As SingleDigit In Me._Digits
+                    digit.AutoInactiveColor = value
+                Next
+            End Set
+        End Property
 
         ''' <summary>Legt die Zeichenqualität aller Einzelanzeigen fest.</summary>
         ''' <remarks>Standard ist Performance; HighQuality verwendet die bisherige Kantenglättung.</remarks>
@@ -63,9 +83,10 @@ Namespace SevenSegmentControl
         ''' <summary>
         ''' Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.
         ''' </summary>
+        ''' <remarks>Bei aktivem AutoInactiveColor wird dieser gespeicherte Wert nicht zum Zeichnen verwendet.</remarks>
         <Category("Appearance")>
         <Description("Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.")>
-        <DefaultValue(GetType(Color), "DarkGray")>
+        <DefaultValue(GetType(Color), "DarkGreen")>
         Public Property InactiveColor As Color
             Get
                 Return Me._InactiveColor
@@ -186,6 +207,7 @@ Namespace SevenSegmentControl
         ''' </summary>
         <Category("Appearance")>
         <Description("Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.")>
+        <DefaultValue(GetType(Color), "Black")>
         Public Overrides Property BackColor As Color
             Get
                 Return Me._BackgroundColor
@@ -201,6 +223,7 @@ Namespace SevenSegmentControl
         ''' </summary>
         <Category("Appearance")>
         <Description("Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.")>
+        <DefaultValue(GetType(Color), "Lime")>
         Public Overrides Property ForeColor As Color
             Get
                 Return Me._ForeColor
@@ -304,9 +327,9 @@ Namespace SevenSegmentControl
         Private Sub InitializeDefaults()
             Me._SegmentWidth = 10 ' Breite der LED-Segmente in Pixeln.
             Me._ItalicFactor = -0.1F ' Scherkoeffizient zur Simulation von Kursivschrift (negativ = nach links geneigt).
-            Me._BackgroundColor = SystemColors.Control ' Hintergrundfarbe des Controls.
-            Me._InactiveColor = Color.DarkGray ' Farbe, mit der inaktive Segmente gezeichnet werden.
-            Me._ForeColor = Color.DarkGreen ' Farbe, mit der aktive Segmente gezeichnet werden.
+            Me._BackgroundColor = Color.Black ' Hintergrundfarbe des Controls.
+            Me._InactiveColor = Color.DarkGreen ' Farbe, mit der inaktive Segmente gezeichnet werden.
+            Me._ForeColor = Color.Lime ' Farbe, mit der aktive Segmente gezeichnet werden.
             Me._ShowDecimalPoint = True ' Gibt an, ob der Dezimalpunkt pro Digit sichtbar sein kann.
         End Sub
 
@@ -396,6 +419,7 @@ Namespace SevenSegmentControl
                 Me._Digits(i).ItalicFactor = Me._ItalicFactor
                 Me._Digits(i).ShowDecimalPoint = Me._ShowDecimalPoint
                 Me._Digits(i).QualityMode = Me._qualityMode
+                Me._Digits(i).AutoInactiveColor = Me._autoInactiveColor
                 Me._Digits(i).Padding = Me._DigitPadding
             Next
         End Sub

@@ -37,7 +37,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
                         Assert.AreNotSame(originalTransform, GetTransform(digit))
                         Assert.IsTrue(BitmapsDiffer(baseline, changed))
                     End Using
-                    digit.ForeColor = Color.DarkGreen
+                    digit.ForeColor = Color.Lime
                     digit.SegmentWidth = 10
                     digit.ItalicFactor = -0.1F
                     Using restored As Bitmap = Render(digit)

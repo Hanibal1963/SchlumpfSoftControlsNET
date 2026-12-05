@@ -48,10 +48,28 @@ Namespace SevenSegmentControl
         Private _digitValuePattern As Int32
         ''' <summary>Qualitätseinstellung für die Ausgabe der Segmente.</summary>
         Private _qualityMode As SegmentQualityMode = SegmentQualityMode.Performance
+        ''' <summary>Steuert die automatische Ableitung der inaktiven Segmentfarbe.</summary>
+        Private _autoInactiveColor As Boolean
 
 #End Region
 
 #Region "Eigenschaften"
+
+        ''' <summary>Aktiviert die Ableitung der inaktiven Farbe aus Vorder- und Hintergrundfarbe.</summary>
+        ''' <remarks>Standard ist False. Die manuell eingestellte InactiveColor bleibt beim Umschalten erhalten.</remarks>
+        <Category("Appearance")>
+        <Description("Leitet die Farbe inaktiver Segmente aus Vorder- und Hintergrundfarbe ab.")>
+        <DefaultValue(False)>
+        Public Property AutoInactiveColor As Boolean
+            Get
+                Return Me._autoInactiveColor
+            End Get
+            Set(value As Boolean)
+                If Me._autoInactiveColor = value Then Return
+                Me._autoInactiveColor = value
+                Me.Invalidate()
+            End Set
+        End Property
 
         ''' <summary>Legt die Zeichenqualität der Segmentanzeige fest.</summary>
         ''' <remarks>Standard ist Performance; HighQuality verwendet die bisherige Kantenglättung.</remarks>
@@ -74,9 +92,10 @@ Namespace SevenSegmentControl
         ''' <summary>
         ''' Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.
         ''' </summary>
+        ''' <remarks>Bei aktivem AutoInactiveColor wird dieser gespeicherte Wert nicht zum Zeichnen verwendet.</remarks>
         <Category("Appearance")>
         <Description("Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.")>
-        <DefaultValue(GetType(Color), "DarkGray")>
+        <DefaultValue(GetType(Color), "DarkGreen")>
         Public Property InactiveColor As Color
             Get
                 Return Me._InactiveColor
@@ -238,6 +257,7 @@ Namespace SevenSegmentControl
         ''' <returns>Aktuelle Hintergrundfarbe.</returns>
         <Category("Appearance")>
         <Description("Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.")>
+        <DefaultValue(GetType(Color), "Black")>
         Public Overrides Property BackColor As Color
             Get
                 Return Me._BackgroundColor
@@ -254,6 +274,7 @@ Namespace SevenSegmentControl
         ''' <returns>Aktuelle Segment-Vordergrundfarbe.</returns>
         <Category("Appearance")>
         <Description("Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.")>
+        <DefaultValue(GetType(Color), "Lime")>
         Public Overrides Property ForeColor As Color
             Get
                 Return Me._ForeColor
@@ -442,9 +463,9 @@ Namespace SevenSegmentControl
         Private Sub InitializeDefaults()
             Me._SegmentWidth = 10 ' Aktuelle Segmentbreite (Dicke der LED-Balken) in Pixeln.
             Me._ItalicFactor = -0.1F ' Scherfaktor zur Erzeugung einer kursiven Darstellung (negativ neigt nach links).
-            Me._BackgroundColor = SystemColors.Control ' Zwischengespeicherte Hintergrundfarbe des Steuerelements.
-            Me._InactiveColor = Color.DarkGray ' Farbe für inaktive (nicht leuchtende) Segmente.
-            Me._ForeColor = Color.DarkGreen  ' Vordergrundfarbe für aktive (leuchtende) Segmente.
+            Me._BackgroundColor = Color.Black ' Zwischengespeicherte Hintergrundfarbe des Steuerelements.
+            Me._InactiveColor = Color.DarkGreen ' Farbe für inaktive (nicht leuchtende) Segmente.
+            Me._ForeColor = Color.Lime  ' Vordergrundfarbe für aktive (leuchtende) Segmente.
             Me._DigitValue = Nothing ' Zu darstellender Zeichenwert (Ziffer/Buchstabe/Sonderzeichen) als String.
             Me._ShowDecimalPoint = True ' Steuert, ob der Dezimalpunkt gezeichnet wird.
             Me._DecimalPointActive = False ' Status des Dezimalpunktes (aktiv = leuchtend).
@@ -460,7 +481,8 @@ Namespace SevenSegmentControl
         ''' <param name="e">Paint-Ereignisdaten mit Grafikobjekt.</param>
         Private Sub SevSegsingleDigit_Paint(sender As Object, e As PaintEventArgs) Handles Me.Paint
             Dim useValue = GetVisiblePattern(Me._CustomBitPattern)
-            Using brushLight As Brush = New SolidBrush(Me._ForeColor), brushDark As Brush = New SolidBrush(Me._InactiveColor)
+            Dim inactiveColor As Color = If(Me._autoInactiveColor, Me.GetAutomaticInactiveColor(), Me._InactiveColor)
+            Using brushLight As Brush = New SolidBrush(Me._ForeColor), brushDark As Brush = New SolidBrush(inactiveColor)
                 ' Das virtuelle Koordinatensystem bleibt unabhängig von Größe und Innenabstand.
                 Dim colonWidth As Int32 = CInt(Me._DigitWidth / 4)
                 Dim srcRect As RectangleF = If(Me._ShowColon,
@@ -485,6 +507,15 @@ Namespace SevenSegmentControl
                 End Try
             End Using
         End Sub
+
+        ''' <summary>Mengt ein Viertel der Vordergrundfarbe in die Hintergrundfarbe ein.</summary>
+        ''' <returns>Die aus den ARGB-Komponenten abgeleitete inaktive Farbe.</returns>
+        Private Function GetAutomaticInactiveColor() As Color
+            Return Color.FromArgb(((3 * CInt(Me._BackgroundColor.A)) + Me._ForeColor.A + 2) \ 4,
+                                  ((3 * CInt(Me._BackgroundColor.R)) + Me._ForeColor.R + 2) \ 4,
+                                  ((3 * CInt(Me._BackgroundColor.G)) + Me._ForeColor.G + 2) \ 4,
+                                  ((3 * CInt(Me._BackgroundColor.B)) + Me._ForeColor.B + 2) \ 4)
+        End Function
 
         ''' <summary>Liefert die Scherung und erstellt sie nur bei geändertem Faktor neu.</summary>
         ''' <returns>Die vom Control verwaltete Transformation.</returns>

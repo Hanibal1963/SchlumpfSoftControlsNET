@@ -19,7 +19,7 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 ## 3. Eigenschaften
 
 - `ShapeModus`: Legt die anzuzeigende Form fest oder gibt diese zurück.
-- `LineWidth`: Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück. Werte kleiner als 1 werden auf 1 gesetzt; der Standardwert ist 2.
+- `LineWidth`: Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück. Werte kleiner als 1 werden auf 1 gesetzt; der Standardwert ist 2. Endliche Bruchteile werden für die Darstellung auf ganze Pixel gerundet (Mittelpunkte aufwärts); der gespeicherte Wert bleibt unverändert.
 - `LineColor`: Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.
 - `FillColor`: Legt die Füllfarbe für die Form fest oder gibt diese zurück.
 - `DiagonalLineModus`: Legt fest, in welcher Richtung eine diagonale Linie gezeichnet wird.
@@ -59,6 +59,8 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 
 - **Verhaltensänderung:** Die fünf Shape-Setter erstellen bei Änderungen das Fensterhandle nicht mehr neu. Anwendungen dürfen sich daher nicht mehr auf dadurch ausgelöste Handle-Zerstörungs- und Erstellungsereignisse verlassen.
 
+- **Verhaltensänderung:** Linienbreiten werden für den normalen WinForms-Zeichenkontext auf ganze Pixel gerundet. Horizontale und vertikale Linien sowie Rechtecke werden ohne Kantenglättung gezeichnet; Diagonalen und Ellipsen werden geglättet. Der Grafikzustand wird nach dem Zeichnen wiederhergestellt. Bei zusätzlichen Grafiktransformationen durch Aufrufer ist eine Ausrichtung auf physische Gerätepixel nicht garantiert.
+
 ---
 
 ## 7. geplante Optimierungen
@@ -91,13 +93,9 @@ Zeichenstift und Füllpinsel werden bei unveränderten Parametern wiederverwende
 
 ### 7.4. Pixelgenauigkeit verbessern
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Linienstärken auf Device-Pixel ausrichten.
-
-- Antialiasing abhängig von Formtyp steuern.
+Im normalen WinForms-Zeichenkontext werden Linienbreiten auf ganze Pixel gerundet und Konturen abhängig vom Formtyp geglättet. Die Grenzen bei zusätzlichen Grafiktransformationen sind in Abschnitt 6 beschrieben.
 
 **Nutzen:** Schärfere Linien ohne „verwaschene“ Kanten.
 
@@ -129,7 +127,7 @@ Die Shape-Setter invalidieren nur bei Wertänderung; verschachtelte `BeginUpdate
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Pixelgenauigkeit
+Die aufgeführten Optimierungen sind umgesetzt; der nicht aufgeführte Punkt 7.6 folgt in Dokumentreihenfolge.
 
 Der separate Vorschlag enthielt außerdem die Überschrift „Designer-Metadaten“ ohne weiteren Inhalt; das Thema wird oben unter 7.6 behandelt.
 

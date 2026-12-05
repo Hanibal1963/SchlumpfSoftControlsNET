@@ -98,6 +98,7 @@ Namespace ShapeControl
 
         ''' <summary>Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück.</summary>
         ''' <value>Die Breite der Linie in Pixeln.</value>
+        ''' <remarks>Zum Zeichnen wird eine endliche Breite auf ganze Pixel gerundet; der eingestellte Wert bleibt erhalten.</remarks>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück.")>
@@ -278,12 +279,13 @@ Namespace ShapeControl
         ''' <summary>Stellt die für die aktuellen Zeichenparameter passenden GDI-Objekte bereit.</summary>
         Private Sub EnsureDrawingResources()
             ' Neue Objekte werden zuerst erstellt, damit ein Fehler den bisherigen Cache nicht beschädigt.
-            If Me._cachedPen Is Nothing OrElse Me._penColor <> Me._LineColor OrElse Not Me._penWidth.Equals(Me._LineWidth) Then
-                Dim newPen As New Pen(Me._LineColor, Me._LineWidth)
+            Dim pixelWidth As Single = Me.GetPixelLineWidth()
+            If Me._cachedPen Is Nothing OrElse Me._penColor <> Me._LineColor OrElse Not Me._penWidth.Equals(pixelWidth) Then
+                Dim newPen As New Pen(Me._LineColor, pixelWidth)
                 If Me._cachedPen IsNot Nothing Then Me._cachedPen.Dispose()
                 Me._cachedPen = newPen
                 Me._penColor = Me._LineColor
-                Me._penWidth = Me._LineWidth
+                Me._penWidth = pixelWidth
             End If
             If Me._cachedBrush Is Nothing OrElse Me._brushColor <> Me._FillColor Then
                 Dim newBrush As New SolidBrush(Me._FillColor)
@@ -292,6 +294,13 @@ Namespace ShapeControl
                 Me._brushColor = Me._FillColor
             End If
         End Sub
+
+        ''' <summary>Rundet die konfigurierte Linienbreite für den Zeichenstift auf ganze Gerätepixel.</summary>
+        ''' <returns>Die effektive Breite; nicht endliche Werte werden unverändert an GDI+ weitergegeben.</returns>
+        Private Function GetPixelLineWidth() As Single
+            If Single.IsNaN(Me._LineWidth) OrElse Single.IsInfinity(Me._LineWidth) Then Return Me._LineWidth
+            Return CSng(Math.Round(CDbl(Me._LineWidth), MidpointRounding.AwayFromZero))
+        End Function
 
         ''' <summary>Gibt die vom Control verwalteten Zeichenmittel frei.</summary>
         Private Sub DisposeDrawingResources()
@@ -309,16 +318,17 @@ Namespace ShapeControl
 
         ''' <summary>Berechnet die Zeichenkoordinaten nur bei geänderter Größe oder Linienbreite neu.</summary>
         Private Sub EnsureGeometry()
-            If Me._geometryValid AndAlso Me._geometrySize = Me.Size AndAlso Me._geometryLineWidth.Equals(Me._LineWidth) Then Return
+            Dim pixelWidth As Single = Me.GetPixelLineWidth()
+            If Me._geometryValid AndAlso Me._geometrySize = Me.Size AndAlso Me._geometryLineWidth.Equals(pixelWidth) Then Return
 
             ' Der bisherige Zeichenpfad verwendet dieselben virtuellen Maße für Rechtecke und Ellipsen.
-            Dim halfLineWidth As Single = Me._LineWidth / 2.0F
-            Me._outlineBounds = New RectangleF(halfLineWidth, halfLineWidth, Math.Max(0.0F, Me.Width - Me._LineWidth), Math.Max(0.0F, Me.Height - Me._LineWidth))
-            Me._fillBounds = New RectangleF(Me._LineWidth, Me._LineWidth, Math.Max(0.0F, Me.Width - (2.0F * Me._LineWidth)), Math.Max(0.0F, Me.Height - (2.0F * Me._LineWidth)))
+            Dim halfLineWidth As Single = pixelWidth / 2.0F
+            Me._outlineBounds = New RectangleF(halfLineWidth, halfLineWidth, Math.Max(0.0F, Me.Width - pixelWidth), Math.Max(0.0F, Me.Height - pixelWidth))
+            Me._fillBounds = New RectangleF(pixelWidth, pixelWidth, Math.Max(0.0F, Me.Width - (2.0F * pixelWidth)), Math.Max(0.0F, Me.Height - (2.0F * pixelWidth)))
             Me._center = New Point(CInt(Me.Width / 2), CInt(Me.Height / 2))
             Me._diagonalEnd = New Point(Me.Width, Me.Height)
             Me._geometrySize = Me.Size
-            Me._geometryLineWidth = Me._LineWidth
+            Me._geometryLineWidth = pixelWidth
             Me._geometryValid = True
         End Sub
 
@@ -393,40 +403,46 @@ Namespace ShapeControl
 
             Dim brush As SolidBrush = Me._cachedBrush ' Für gefüllte Formen
 
-                    Select Case Me._ShapeModus
-                        Case ShapeModes.HorizontalLine  ' horizontale Linie zeichnen (mittig im Rahmen des Controls)
-                            g.DrawLine(pen, 0, Me._center.Y, Me._diagonalEnd.X, Me._center.Y)
+            ' Kantenglättung nur bei schrägen oder gekrümmten Konturen; der Grafikzustand gehört dem Aufrufer.
+            Dim graphicsState As Drawing2D.GraphicsState = g.Save()
+            Try
+                g.SmoothingMode = If(Me._ShapeModus = ShapeModes.DiagonalLine OrElse Me._ShapeModus = ShapeModes.Ellipse OrElse Me._ShapeModus = ShapeModes.FilledEllipse, Drawing2D.SmoothingMode.AntiAlias, Drawing2D.SmoothingMode.None)
+                g.PixelOffsetMode = Drawing2D.PixelOffsetMode.Default
+                Select Case Me._ShapeModus
+                    Case ShapeModes.HorizontalLine  ' horizontale Linie zeichnen (mittig im Rahmen des Controls)
+                        g.DrawLine(pen, 0, Me._center.Y, Me._diagonalEnd.X, Me._center.Y)
 
-                        Case ShapeModes.VerticalLine ' vertikale Linie zeichnen (mittig im Rahmen des Controls)
-                            g.DrawLine(pen, Me._center.X, 0, Me._center.X, Me._diagonalEnd.Y)
+                    Case ShapeModes.VerticalLine ' vertikale Linie zeichnen (mittig im Rahmen des Controls)
+                        g.DrawLine(pen, Me._center.X, 0, Me._center.X, Me._diagonalEnd.Y)
 
-                        Case ShapeModes.DiagonalLine ' diagonale Linie zeichnen
+                    Case ShapeModes.DiagonalLine ' diagonale Linie zeichnen
 
-                            Select Case Me._DiagonalLineModus ' konkrete Richtung der Diagonale auswerten
-                                Case DiagonalLineModes.BottomLeftToTopRight
-                                    g.DrawLine(pen, 0, Me._diagonalEnd.Y, Me._diagonalEnd.X, 0)
+                        Select Case Me._DiagonalLineModus ' konkrete Richtung der Diagonale auswerten
+                            Case DiagonalLineModes.BottomLeftToTopRight
+                                g.DrawLine(pen, 0, Me._diagonalEnd.Y, Me._diagonalEnd.X, 0)
 
-                                Case DiagonalLineModes.TopLeftToBottomRight   ' von links oben nach rechts unten
-                                    g.DrawLine(pen, 0, 0, Me._diagonalEnd.X, Me._diagonalEnd.Y)
+                            Case DiagonalLineModes.TopLeftToBottomRight   ' von links oben nach rechts unten
+                                g.DrawLine(pen, 0, 0, Me._diagonalEnd.X, Me._diagonalEnd.Y)
 
-                            End Select
+                        End Select
+                    Case ShapeModes.Rectangle ' einfaches Rechteck zeichnen
+                        g.DrawRectangle(pen, Me._outlineBounds.X, Me._outlineBounds.Y, Me._outlineBounds.Width, Me._outlineBounds.Height)
 
-                        Case ShapeModes.Rectangle ' einfaches Rechteck zeichnen
-                            g.DrawRectangle(pen, Me._outlineBounds.X, Me._outlineBounds.Y, Me._outlineBounds.Width, Me._outlineBounds.Height)
+                    Case ShapeModes.FilledRectangle  ' einfaches Rechteck zeichnen und ausfüllen
+                        g.DrawRectangle(pen, Me._outlineBounds.X, Me._outlineBounds.Y, Me._outlineBounds.Width, Me._outlineBounds.Height)
+                        g.FillRectangle(brush, Me._fillBounds)
 
-                        Case ShapeModes.FilledRectangle  ' einfaches Rechteck zeichnen und ausfüllen
-                            g.DrawRectangle(pen, Me._outlineBounds.X, Me._outlineBounds.Y, Me._outlineBounds.Width, Me._outlineBounds.Height)
-                            g.FillRectangle(brush, Me._fillBounds)
+                    Case ShapeModes.Ellipse ' einfache Ellipse zeichnen
+                        g.DrawEllipse(pen, Me._outlineBounds)
 
-                        Case ShapeModes.Ellipse ' einfache Ellipse zeichnen
-                            g.DrawEllipse(pen, Me._outlineBounds)
+                    Case ShapeModes.FilledEllipse ' einfache Ellipse zeichnen und ausfüllen
+                        g.DrawEllipse(pen, Me._outlineBounds)
+                        g.FillEllipse(brush, Me._fillBounds)
 
-                        Case ShapeModes.FilledEllipse ' einfache Ellipse zeichnen und ausfüllen
-                            g.DrawEllipse(pen, Me._outlineBounds)
-                            g.FillEllipse(brush, Me._fillBounds)
-
-                    End Select
-
+                End Select
+            Finally
+                g.Restore(graphicsState)
+            End Try
         End Sub
 
         ''' <summary>Legt spezielle Parameter für das ShapeControl fest.</summary>

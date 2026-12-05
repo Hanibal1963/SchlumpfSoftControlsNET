@@ -5,13 +5,14 @@
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System.Drawing
+Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.ShapeControl
 
 Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 
-    ''' <summary>Vergleicht die zwischengespeicherte Geometrie mit dem bisherigen Zeichenpfad.</summary>
+    ''' <summary>Vergleicht die zwischengespeicherte Geometrie mit einem unabhängigen Zeichenpfad.</summary>
     <STATestClass>
     Public Class ShapeGeometryTests
         ''' <summary>Prüft alle Formen und beide Diagonalrichtungen vor und nach Geometrieänderungen.</summary>
@@ -35,7 +36,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
             End Using
         End Sub
 
-        ''' <summary>Vergleicht die gepufferte Darstellung pixelgenau mit den ursprünglichen Operationen.</summary>
+        ''' <summary>Vergleicht die Darstellung pixelgenau mit den gerundeten Referenzoperationen.</summary>
         ''' <param name="shape">Die zu prüfende Form.</param>
         Private Shared Sub AssertMatches(shape As PaintableShape)
             Using actual As New Bitmap(shape.Width, shape.Height), expected As New Bitmap(shape.Width, shape.Height)
@@ -43,13 +44,16 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
                     graphics.Clear(Color.White)
                     shape.PaintOn(graphics)
                 End Using
-                Using graphics As Graphics = Graphics.FromImage(expected), pen As New Pen(shape.LineColor, shape.LineWidth), brush As New SolidBrush(shape.FillColor)
+                Dim pixelWidth As Single = CSng(Math.Round(CDbl(shape.LineWidth), MidpointRounding.AwayFromZero))
+                Using graphics As Graphics = Graphics.FromImage(expected), pen As New Pen(shape.LineColor, pixelWidth), brush As New SolidBrush(shape.FillColor)
                     graphics.Clear(Color.White)
-                    Dim half As Single = shape.LineWidth / 2.0F
-                    Dim width As Single = Math.Max(0.0F, shape.Width - shape.LineWidth)
-                    Dim height As Single = Math.Max(0.0F, shape.Height - shape.LineWidth)
-                    Dim fillWidth As Single = Math.Max(0.0F, shape.Width - (2.0F * shape.LineWidth))
-                    Dim fillHeight As Single = Math.Max(0.0F, shape.Height - (2.0F * shape.LineWidth))
+                    graphics.SmoothingMode = If(shape.ShapeModus = ShapeModes.DiagonalLine OrElse shape.ShapeModus = ShapeModes.Ellipse OrElse shape.ShapeModus = ShapeModes.FilledEllipse, SmoothingMode.AntiAlias, SmoothingMode.None)
+                    graphics.PixelOffsetMode = PixelOffsetMode.Default
+                    Dim half As Single = pixelWidth / 2.0F
+                    Dim width As Single = Math.Max(0.0F, shape.Width - pixelWidth)
+                    Dim height As Single = Math.Max(0.0F, shape.Height - pixelWidth)
+                    Dim fillWidth As Single = Math.Max(0.0F, shape.Width - (2.0F * pixelWidth))
+                    Dim fillHeight As Single = Math.Max(0.0F, shape.Height - (2.0F * pixelWidth))
                     Select Case shape.ShapeModus
                         Case ShapeModes.HorizontalLine
                             graphics.DrawLine(pen, 0, CInt(shape.Height / 2), shape.Width, CInt(shape.Height / 2))
@@ -63,10 +67,10 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
                             End If
                         Case ShapeModes.Rectangle, ShapeModes.FilledRectangle
                             graphics.DrawRectangle(pen, half, half, width, height)
-                            If shape.ShapeModus = ShapeModes.FilledRectangle Then graphics.FillRectangle(brush, shape.LineWidth, shape.LineWidth, fillWidth, fillHeight)
+                            If shape.ShapeModus = ShapeModes.FilledRectangle Then graphics.FillRectangle(brush, pixelWidth, pixelWidth, fillWidth, fillHeight)
                         Case ShapeModes.Ellipse, ShapeModes.FilledEllipse
                             graphics.DrawEllipse(pen, half, half, width, height)
-                            If shape.ShapeModus = ShapeModes.FilledEllipse Then graphics.FillEllipse(brush, shape.LineWidth, shape.LineWidth, fillWidth, fillHeight)
+                            If shape.ShapeModus = ShapeModes.FilledEllipse Then graphics.FillEllipse(brush, pixelWidth, pixelWidth, fillWidth, fillHeight)
                     End Select
                 End Using
                 For y As Int32 = 0 To shape.Height - 1

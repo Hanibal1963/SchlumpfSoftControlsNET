@@ -126,17 +126,26 @@ Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
         ''' <summary>Prüft DPAPI-Rückgabe und unveränderte Fehler für beschädigte Eingaben.</summary>
         <TestMethod>
         Public Sub ProtectSecret_RoundTripsAndPreservesFailureTypes()
+
             Dim original As String = "example-" & ChrW(&H20AC)
             Dim protectedValue As String = InvokeService(Of String)("ProtectSecret", original)
+
             Assert.AreEqual(original, InvokeService(Of String)("UnprotectSecret", protectedValue))
-            Dim malformed = Assert.ThrowsExactly(Of TargetInvocationException)(Sub()
-                                                                                   Dim unused = InvokeService(Of String)("UnprotectSecret", "not-base64!")
-                                                                               End Sub)
-            Assert.IsInstanceOfType(Of FormatException)(malformed.InnerException)
-            Dim corrupted = Assert.ThrowsExactly(Of TargetInvocationException)(Sub()
-                                                                                   Dim unused = InvokeService(Of String)("UnprotectSecret", "AQID")
-                                                                               End Sub)
-            Assert.IsInstanceOfType(Of CryptographicException)(corrupted.InnerException)
+
+            Dim malformed = Assert.ThrowsExactly(Of TargetInvocationException)(
+                Sub()
+                    Dim unused = InvokeService(Of String)("UnprotectSecret", "not-base64!")
+                End Sub)
+
+            Dim unused1 = Assert.IsInstanceOfType(Of FormatException)(malformed.InnerException)
+
+            Dim corrupted = Assert.ThrowsExactly(Of TargetInvocationException)(
+                Sub()
+                    Dim unused = InvokeService(Of String)("UnprotectSecret", "AQID")
+                End Sub)
+
+            Dim unused2 = Assert.IsInstanceOfType(Of CryptographicException)(corrupted.InnerException)
+
         End Sub
 
         ''' <summary>Prüft das Format neuer Hashes, zufälligen Salt und Passwortvergleich.</summary>

@@ -43,6 +43,40 @@ Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
             End Using
         End Sub
 
+        ''' <summary>Prüft die einheitliche Schaltfläche für Maus und Tastatur sowie deren deaktivierten Zustand.</summary>
+        <TestMethod>
+        Public Sub VisibilityButton_TogglesMaskAndAccessibleAction()
+            Using control As New Password()
+                Dim text As TextBox = DirectCast(control.Controls.Find("TB", True)(0), TextBox)
+                Dim button As Button = DirectCast(control.Controls.Find("PB", True)(0), Button)
+                Assert.IsTrue(button.TabStop)
+                Assert.IsTrue(text.UseSystemPasswordChar)
+                Dim firstAction As String = button.AccessibleName
+                Assert.IsNotNull(firstAction)
+                Assert.AreNotEqual(String.Empty, firstAction)
+                button.PerformClick()
+                Assert.IsFalse(text.UseSystemPasswordChar)
+                Assert.AreNotEqual(firstAction, button.AccessibleName)
+                button.PerformClick()
+                Assert.IsTrue(text.UseSystemPasswordChar)
+                Assert.AreEqual(firstAction, button.AccessibleName)
+                control.Enabled = False
+                button.PerformClick()
+                Assert.IsTrue(text.UseSystemPasswordChar)
+            End Using
+        End Sub
+
+        ''' <summary>Prüft die standardmäßig deaktivierte und konfigurierbare Caps-Lock-Hinweisanzeige.</summary>
+        <TestMethod>
+        Public Sub CapsLockWarning_DefaultsToOffAndCanBeChanged()
+            Using control As New Password()
+                Assert.IsFalse(control.ShowCapsLockWarning)
+                control.ShowCapsLockWarning = True
+                Assert.IsTrue(control.ShowCapsLockWarning)
+                control.ShowCapsLockWarning = False
+                Assert.IsFalse(control.ShowCapsLockWarning)
+            End Using
+        End Sub
         ''' <summary>Prüft, dass ein gültiges Passwort einschließlich Randzeichen unverändert bestätigt wird.</summary>
         <TestMethod>
         Public Sub Enter_ValidInputRaisesOnlyVerifiablePasswordCode()

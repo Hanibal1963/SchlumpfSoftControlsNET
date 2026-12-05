@@ -27,7 +27,7 @@ Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
         Public Sub ToggleVisibility_ChangesPasswordMasking()
             Using control As New Password()
                 Dim tb As TextBox = FindControl(Of TextBox)(control, "TB")
-                Dim pb As PictureBox = FindControl(Of PictureBox)(control, "PB")
+                Dim pb As Button = FindControl(Of Button)(control, "PB")
 
                 RaiseClick(pb)
                 Assert.IsFalse(tb.UseSystemPasswordChar)

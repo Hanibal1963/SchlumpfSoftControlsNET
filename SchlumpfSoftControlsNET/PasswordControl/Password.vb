@@ -9,6 +9,7 @@ Imports System.ComponentModel
 Imports System.Windows.Forms
 Imports System.Drawing
 Imports System.Security.Cryptography
+Imports System.Resources
 
 Namespace PasswordControl
 
@@ -23,6 +24,18 @@ Namespace PasswordControl
 #Region "Variablen"
 
         Private _showpasswort As Boolean
+
+        ''' <summary>Stellt lokalisierte Beschriftungen für die Passwortinteraktion bereit.</summary>
+        Private Shared ReadOnly _uiResources As New ResourceManager("SchlumpfSoft.ControlsNET.PasswordSecurity", GetType(Password).Assembly)
+
+        ''' <summary>Zeigt den optionalen Hinweis während der Eingabe an.</summary>
+        Private ReadOnly _capsLockToolTip As New ToolTip()
+
+        ''' <summary>Speichert, ob der Caps-Lock-Hinweis aktiviert ist.</summary>
+        Private _showCapsLockWarning As Boolean
+
+        ''' <summary>Verhindert ein erneutes Öffnen des unveränderten Hinweises bei jeder Eingabe.</summary>
+        Private _capsLockWarningVisible As Boolean
 
 #End Region
 
@@ -39,6 +52,7 @@ Namespace PasswordControl
         ''' <summary>Tritt bei Bestätigung einer leeren oder nur aus Leerraum bestehenden Eingabe ein.</summary>
         ''' <param name="sender">Das Steuerelement, das die Eingabe abgelehnt hat.</param>
         ''' <param name="e">Ereignisdaten ohne Passwort oder Passwort-Code.</param>
+        <Description("Tritt bei Bestätigung einer leeren oder nur aus Leerraum bestehenden Eingabe ein.")>
         Public Event PasswordValidationFailed(sender As Object, e As EventArgs)
 
 #End Region
@@ -49,16 +63,30 @@ Namespace PasswordControl
         ''' Initialisiert eine neue Instanz des <see cref="Password" /> -Steuerelements.
         ''' </summary>
         Public Sub New()
+
             Me.InitializeComponent()
-            ' Legt eine Mindestgröße fest, damit Textfeld und Symbol stets sichtbar bleiben.
-            Me.MinimumSize = New Size(100, 20)
-            ' Setzt die Standardgröße des Steuerelements beim Einfügen in den Designer.
-            Me.Size = New Size(100, 20)
-            ' Zeigt beim Start das Symbol zum Ausblenden des Passworts an.
-            Me.PB.Image = My.Resources.PasswordControl_noshow
-            ' Aktiviert die maskierte Eingabe als Standardverhalten.
-            Me.TB.UseSystemPasswordChar = True
+            Me.MinimumSize = New Size(100, 20) ' Legt eine Mindestgröße fest, damit Textfeld und Symbol stets sichtbar bleiben.
+            Me.Size = New Size(100, 20) ' Setzt die Standardgröße des Steuerelements beim Einfügen in den Designer.
+            Me.PB.Image = My.Resources.PasswordControl_noshow ' Zeigt beim Start das Symbol zum Ausblenden des Passworts an.
+            Me.TB.UseSystemPasswordChar = True ' Aktiviert die maskierte Eingabe als Standardverhalten.
+            Me.UpdateToggleAccessibleName()
+
         End Sub
+
+        ''' <summary>Aktiviert den Hinweis auf eine eingeschaltete Feststelltaste während der Eingabe.</summary>
+        ''' <remarks>Standardmäßig ist der Hinweis deaktiviert.</remarks>
+        <DefaultValue(False)>
+        <Description("Aktiviert den Hinweis auf eine eingeschaltete Feststelltaste während der Eingabe.")>
+        Public Property ShowCapsLockWarning As Boolean
+            Get
+                Return Me._showCapsLockWarning
+            End Get
+            Set(value As Boolean)
+                If Me._showCapsLockWarning = value Then Return
+                Me._showCapsLockWarning = value
+                Me.UpdateCapsLockWarning()
+            End Set
+        End Property
 
         ''' <summary>
         ''' Prüft, ob das aktuell eingegebene Passwort zu einem zuvor erzeugten Passwort-Code passt.
@@ -81,10 +109,13 @@ Namespace PasswordControl
         ''' </exception>
         ''' <exception cref="NotSupportedException">Wenn der gespeicherte Hashalgorithmus auf der Zielplattform nicht verfügbar ist.</exception>
         Public Function VerifyPasswordCode(PasswordCode As String) As Boolean
+
             ' Hebt zuerst den Schutz des übergebenen Passwort-Codes auf, um den darin enthaltenen Hash wiederherzustellen.
             Dim pwhash As String = SecurityService.UnprotectSecret(PasswordCode)
+
             ' Vergleicht das aktuell eingegebene Passwort mit dem wiederhergestellten Hashwert.
             Return SecurityService.VerifyPassword(Me.TB.Text, pwhash)
+
         End Function
 
         ''' <summary>Prüft einen Passwort-Code und erzeugt bei Erfolg einen neu geschützten Code im aktuellen Hashformat.</summary>
@@ -97,25 +128,34 @@ Namespace PasswordControl
         ''' <exception cref="CryptographicException">Wenn der Passwort-Code nicht entschlüsselt oder der neue Code nicht geschützt werden kann.</exception>
         ''' <exception cref="NotSupportedException">Wenn der gespeicherte Hashalgorithmus auf der Zielplattform nicht verfügbar ist.</exception>
         Public Function TryUpgradePasswordCode(PasswordCode As String, ByRef upgradedPasswordCode As String) As Boolean
+
             upgradedPasswordCode = Nothing
             Dim storedHash As String = SecurityService.UnprotectSecret(PasswordCode)
             Dim password As String = Me.TB.Text
             Dim newHash As String
+
             Try
+
                 If Not SecurityService.VerifyPassword(password, storedHash) Then Return False
                 newHash = SecurityService.CreatePasswordHash(password)
+
             Finally
+
             End Try
+
             upgradedPasswordCode = SecurityService.ProtectSecret(newHash)
             Return True
+
         End Function
 
         ''' <summary>
         ''' Löscht den Inhalt des Passwortfeldes und setzt den Fokus darauf.
         ''' </summary>
         Public Sub ClearPassword()
+
             Me.TB.Clear()
             Dim unused = Me.TB.Focus()
+
         End Sub
 
 #End Region
@@ -124,6 +164,7 @@ Namespace PasswordControl
 
         ''' <summary>Prüft die Eingabe und meldet entweder einen neuen Code oder die abgelehnte Leereingabe.</summary>
         Private Sub CheckTBText()
+
             ' Liest den aktuell im Textfeld eingegebenen Passworttext aus.
             Dim tbtext As String = Me.TB.Text
             If String.IsNullOrWhiteSpace(tbtext) Then
@@ -139,6 +180,7 @@ Namespace PasswordControl
             Dim passwordcode As String = SecurityService.ProtectSecret(hash)
             ' Benachrichtigt Abonnenten über den neu berechneten Hashwert.
             RaiseEvent PasswortChanged(Me, New PasswordChangedEventArgs(passwordcode))
+
         End Sub
 
         Private Sub Password_Resize(sender As Object, e As EventArgs) Handles Me.Resize
@@ -156,9 +198,11 @@ Namespace PasswordControl
                 Me.TB.Enabled = False
                 Me.PB.Image = If(Me._showpasswort, My.Resources.PasswordControl_showgray, My.Resources.PasswordControl_noshowgray)
             End If
+            Me.UpdateCapsLockWarning()
         End Sub
 
         Private Sub PB_Click(sender As Object, e As EventArgs) Handles PB.Click
+            If Not Me.Enabled OrElse Not Me.PB.Enabled Then Return
             ' Wechselt zwischen der Anzeige des Passworts und der Maskierung.
             Me._showpasswort = Not Me._showpasswort
             If Me._showpasswort Then
@@ -170,6 +214,29 @@ Namespace PasswordControl
                 Me.PB.Image = My.Resources.PasswordControl_noshow
                 Me.TB.UseSystemPasswordChar = True
             End If
+            Me.UpdateToggleAccessibleName()
+        End Sub
+
+        ''' <summary>Aktualisiert den zugänglichen Namen entsprechend der nächsten Aktion.</summary>
+        Private Sub UpdateToggleAccessibleName()
+            Me.PB.AccessibleName = _uiResources.GetString(If(Me._showpasswort, "HidePassword", "ShowPassword"))
+        End Sub
+
+        ''' <summary>Aktualisiert den Hinweis nur bei fokussiertem, aktiviertem Eingabefeld.</summary>
+        Private Sub UpdateCapsLockWarning()
+            Dim shouldShow As Boolean = Me._showCapsLockWarning AndAlso Me.Enabled AndAlso Me.TB.Focused AndAlso Control.IsKeyLocked(Keys.CapsLock)
+            If shouldShow = Me._capsLockWarningVisible Then Return
+            If shouldShow Then
+                Me._capsLockToolTip.Show(_uiResources.GetString("CapsLockWarning"), Me.TB, 0, Me.TB.Height)
+            Else
+                Me._capsLockToolTip.Hide(Me.TB)
+            End If
+            Me._capsLockWarningVisible = shouldShow
+        End Sub
+
+        ''' <summary>Aktualisiert den Hinweis bei Fokus- und Tastaturänderungen.</summary>
+        Private Sub TB_CapsLockStateChanged(sender As Object, e As EventArgs) Handles TB.GotFocus, TB.LostFocus, TB.KeyUp
+            Me.UpdateCapsLockWarning()
         End Sub
 
         ''' <summary>Verarbeitet die Eingabetaste nur bei aktivierter Passworteingabe.</summary>

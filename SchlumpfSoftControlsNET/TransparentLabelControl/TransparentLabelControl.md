@@ -62,20 +62,6 @@ Stabiles transparentes Label ohne Flackern und mit guter Lesbarkeit.
 
 ---
 
-### 7.5. Kontrastunterstützung ergänzen
-
-**Status:** &#x1F4A1; offen
-
-**Umsetzung:**
-
-- Optionalen Schatten/Outline für Text anbieten.
-
-- Automatische Kontrastfarbe gegen Hintergrundprobe.
-
-**Nutzen:** Höhere Lesbarkeit über Bildern.
-
----
-
 ### 7.6. Parent-Wechsel robust machen
 
 **Status:** &#x2705; Umgesetzt: Die vorhandene WinForms-Basisklasse verwaltet die Parent-Ereignisse; eigene Abonnements sind nicht erforderlich. Wiederholte Parent-Wechsel, Entfernen und Entsorgen des früheren Parents sind unter .NET 8 bis 11 durch Tests abgesichert.
@@ -86,7 +72,7 @@ Stabiles transparentes Label ohne Flackern und mit guter Lesbarkeit.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Kontrastfeatures
+Keine offenen Optimierungspunkte.
 
 ---
 

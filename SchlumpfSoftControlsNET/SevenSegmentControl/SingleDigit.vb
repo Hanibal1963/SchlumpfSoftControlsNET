@@ -44,6 +44,8 @@ Namespace SevenSegmentControl
         Private _ShowColon As Boolean           ' Steuert, ob der Doppelpunkt (zwei Punkte) gezeichnet wird.
         Private _ColonActive As Boolean         ' Status des Doppelpunkts (aktiv = beide Punkte leuchten).
         Private _CustomBitPattern As Int32      ' Bitmaske für die 7 Segmente (Bit0..Bit6); ermöglicht benutzerdefinierte Muster.
+        ''' <summary>Zuletzt aus DigitValue erzeugtes Muster zum Erkennen externer Musteränderungen.</summary>
+        Private _digitValuePattern As Int32
 
 #End Region
 
@@ -122,6 +124,7 @@ Namespace SevenSegmentControl
                 Me._DigitValue = value
                 Me.Invalidate()
                 If Equals(value, Nothing) OrElse value.Length = 0 Then
+                    Me._digitValuePattern = 0
                     Return
                 End If
                 Dim tempValue As Int32
@@ -181,6 +184,7 @@ Namespace SevenSegmentControl
                         Case "¬"c : Me._CustomBitPattern = CharacterPattern.Not
                     End Select
                 End If
+                Me._digitValuePattern = Me._CustomBitPattern
             End Set
         End Property
 
@@ -394,6 +398,14 @@ Namespace SevenSegmentControl
 #End Region
 
 #Region "Interne Methoden"
+
+        ''' <summary>Übernimmt ein Zeichen nur bei geändertem Zeichen oder abweichendem Segmentmuster.</summary>
+        ''' <param name="value">Das auf dieser Einzelanzeige darzustellende Zeichen.</param>
+        Friend Sub SetDigitValueIfChanged(value As String)
+            If Not String.Equals(Me._DigitValue, value, StringComparison.Ordinal) OrElse Me._CustomBitPattern <> Me._digitValuePattern Then
+                Me.DigitValue = value
+            End If
+        End Sub
 
         Private Sub InitializeDefaults()
             Me._SegmentWidth = 10 ' Aktuelle Segmentbreite (Dicke der LED-Balken) in Pixeln.

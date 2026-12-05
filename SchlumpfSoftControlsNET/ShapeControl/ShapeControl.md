@@ -53,6 +53,8 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 
 - Die Koordinaten für Linien, Rahmen und Füllungen werden pro Control zwischengespeichert und beim nächsten Zeichnen nach einer Änderung von Größe oder Linienbreite neu berechnet. Formtyp, Diagonalrichtung und Farben wählen die bereits vorbereitete Geometrie beziehungsweise Zeichenmittel aus; es werden keine `GraphicsPath`-Objekte angelegt.
 
+- Zeichenstift und Füllpinsel werden pro Control wiederverwendet. Bei abweichender Linienfarbe oder Linienbreite beziehungsweise Füllfarbe wird das jeweilige Objekt beim nächsten Zeichnen ersetzt und freigegeben. `Dispose` gibt verbleibende Zeichenmittel frei; das Control muss wie andere WinForms-Steuerelemente nach der Verwendung entsorgt werden.
+
 - Änderungen an `ShapeModus`, `LineWidth`, `LineColor`, `FillColor` und `DiagonalLineModus` lösen nur bei tatsächlicher Änderung eine Neuzeichnung aus. Bei vorhandenem Handle wird für den transparenten Hintergrund der betreffende Elternbereich samt untergeordneten Controls invalidiert. Andere geerbte Eigenschaften, Größenänderungen und externe Neuzeichnungsanforderungen werden durch `BeginUpdate()` nicht unterdrückt.
 
 - **Verhaltensänderung:** Die fünf Shape-Setter erstellen bei Änderungen das Fensterhandle nicht mehr neu. Anwendungen dürfen sich daher nicht mehr auf dadurch ausgelöste Handle-Zerstörungs- und Erstellungsereignisse verlassen.
@@ -79,13 +81,9 @@ Die Koordinaten für Rechtecke, Ellipsen und Linien werden abhängig von Größe
 
 ### 7.3. GDI-Objekte wiederverwenden
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt:
 
-**Umsetzung:**
-
-- Pens/Brushes nur bei Farb- oder Breitenänderung neu erstellen.
-
-- Korrektes Dispose sicherstellen.
+Zeichenstift und Füllpinsel werden bei unveränderten Parametern wiederverwendet und bei Bedarf ersetzt. Ersetzte und verbleibende Zeichenmittel werden freigegeben.
 
 **Nutzen:** Bessere Stabilität über lange Laufzeit.
 
@@ -131,8 +129,7 @@ Die Shape-Setter invalidieren nur bei Wertänderung; verschachtelte `BeginUpdate
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. GDI-Management
-2. Pixelgenauigkeit
+1. Pixelgenauigkeit
 
 Der separate Vorschlag enthielt außerdem die Überschrift „Designer-Metadaten“ ohne weiteren Inhalt; das Thema wird oben unter 7.6 behandelt.
 

@@ -4,11 +4,17 @@
     Partial Class Shape
         Inherits System.Windows.Forms.Control
 
+        ''' <summary>Gibt Komponenten und zwischengespeicherte Zeichenmittel frei.</summary>
+        ''' <param name="disposing">Gibt an, ob verwaltete Ressourcen freigegeben werden.</param>
         <System.Diagnostics.DebuggerNonUserCode()>
         Protected Overrides Sub Dispose(ByVal disposing As Boolean)
             Try
-                If disposing AndAlso components IsNot Nothing Then
-                    components.Dispose()
+                If disposing Then
+                    Try
+                        If components IsNot Nothing Then components.Dispose()
+                    Finally
+                        Me.DisposeDrawingResources()
+                    End Try
                 End If
             Finally
                 MyBase.Dispose(disposing)

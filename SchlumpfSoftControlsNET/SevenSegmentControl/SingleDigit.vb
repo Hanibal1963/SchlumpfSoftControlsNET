@@ -46,10 +46,30 @@ Namespace SevenSegmentControl
         Private _CustomBitPattern As Int32      ' Bitmaske für die 7 Segmente (Bit0..Bit6); ermöglicht benutzerdefinierte Muster.
         ''' <summary>Zuletzt aus DigitValue erzeugtes Muster zum Erkennen externer Musteränderungen.</summary>
         Private _digitValuePattern As Int32
+        ''' <summary>Qualitätseinstellung für die Ausgabe der Segmente.</summary>
+        Private _qualityMode As SegmentQualityMode = SegmentQualityMode.Performance
 
 #End Region
 
 #Region "Eigenschaften"
+
+        ''' <summary>Legt die Zeichenqualität der Segmentanzeige fest.</summary>
+        ''' <remarks>Standard ist Performance; HighQuality verwendet die bisherige Kantenglättung.</remarks>
+        ''' <exception cref="InvalidEnumArgumentException">Wenn ein nicht unterstützter Modus zugewiesen wird.</exception>
+        <Category("Appearance")>
+        <Description("Legt die Zeichenqualität der Segmentanzeige fest.")>
+        <DefaultValue(SegmentQualityMode.Performance)>
+        Public Property QualityMode As SegmentQualityMode
+            Get
+                Return Me._qualityMode
+            End Get
+            Set(value As SegmentQualityMode)
+                ValidateQualityMode(value)
+                If Me._qualityMode = value Then Return
+                Me._qualityMode = value
+                Me.Invalidate()
+            End Set
+        End Property
 
         ''' <summary>
         ''' Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.
@@ -450,8 +470,8 @@ Namespace SevenSegmentControl
                 Dim containerState = e.Graphics.BeginContainer(destRect, srcRect, GraphicsUnit.Pixel)
                 Try
                     e.Graphics.Transform = Me.GetItalicTransform()
-                    e.Graphics.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias
-                    e.Graphics.PixelOffsetMode = Drawing2D.PixelOffsetMode.Default
+                    e.Graphics.SmoothingMode = If(Me._qualityMode = SegmentQualityMode.HighQuality, Drawing2D.SmoothingMode.AntiAlias, Drawing2D.SmoothingMode.HighSpeed)
+                    e.Graphics.PixelOffsetMode = If(Me._qualityMode = SegmentQualityMode.HighQuality, Drawing2D.PixelOffsetMode.Default, Drawing2D.PixelOffsetMode.HighSpeed)
                     PaintSegments(e, useValue, brushLight, brushDark, Me._SegmentPoints)
                     If Me._ShowDecimalPoint Then
                         e.Graphics.FillEllipse(If(Me._DecimalPointActive, brushLight, brushDark), Me._DigitWidth - 1, Me._DigitHeight - Me._SegmentWidth + 1, Me._SegmentWidth, Me._SegmentWidth)

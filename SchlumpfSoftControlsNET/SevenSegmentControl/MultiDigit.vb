@@ -33,10 +33,32 @@ Namespace SevenSegmentControl
         Private _InactiveColor As Color         ' Farbe, mit der inaktive Segmente gezeichnet werden.
         Private _ForeColor As Color             ' Farbe, mit der aktive Segmente gezeichnet werden.
         Private _ShowDecimalPoint As Boolean    ' Gibt an, ob der Dezimalpunkt pro Digit sichtbar sein kann.
+        ''' <summary>Qualitätseinstellung für alle enthaltenen Einzelanzeigen.</summary>
+        Private _qualityMode As SegmentQualityMode = SegmentQualityMode.Performance
 
 #End Region
 
 #Region "Definition der Eigenschaften"
+
+        ''' <summary>Legt die Zeichenqualität aller Einzelanzeigen fest.</summary>
+        ''' <remarks>Standard ist Performance; HighQuality verwendet die bisherige Kantenglättung.</remarks>
+        ''' <exception cref="InvalidEnumArgumentException">Wenn ein nicht unterstützter Modus zugewiesen wird.</exception>
+        <Category("Appearance")>
+        <Description("Legt die Zeichenqualität aller Einzelanzeigen fest.")>
+        <DefaultValue(SegmentQualityMode.Performance)>
+        Public Property QualityMode As SegmentQualityMode
+            Get
+                Return Me._qualityMode
+            End Get
+            Set(value As SegmentQualityMode)
+                ValidateQualityMode(value)
+                If Me._qualityMode = value Then Return
+                Me._qualityMode = value
+                For Each digit As SingleDigit In Me._Digits
+                    digit.QualityMode = value
+                Next
+            End Set
+        End Property
 
         ''' <summary>
         ''' Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.
@@ -373,6 +395,7 @@ Namespace SevenSegmentControl
                 Me._Digits(i).SegmentWidth = Me._SegmentWidth
                 Me._Digits(i).ItalicFactor = Me._ItalicFactor
                 Me._Digits(i).ShowDecimalPoint = Me._ShowDecimalPoint
+                Me._Digits(i).QualityMode = Me._qualityMode
                 Me._Digits(i).Padding = Me._DigitPadding
             Next
         End Sub

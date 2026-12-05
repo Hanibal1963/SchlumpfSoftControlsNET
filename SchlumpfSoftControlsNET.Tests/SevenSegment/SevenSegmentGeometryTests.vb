@@ -47,13 +47,23 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
             End Using
         End Sub
 
+        ''' <summary>Prüft die direkte Graphics-Konfiguration des Performance-Modus.</summary>
+        <TestMethod>
+        Public Sub SingleDigit_PerformanceRenderingMatchesDirectGraphicsSettings()
+            Using digit As New SingleDigit With {.Size = New Size(113, 159), .Padding = New Padding(4), .DigitValue = "5", .ShowColon = True, .ColonActive = True, .DecimalPointActive = True}
+                Using actual As Bitmap = Render(digit), expected As Bitmap = RenderOriginal(digit)
+                    Assert.IsFalse(BitmapsDiffer(expected, actual))
+                End Using
+            End Using
+        End Sub
+
         ''' <summary>Vergleicht die Ausgabe mit der bisherigen direkten Transformation in mehreren Geometrien.</summary>
         <TestMethod>
         <DataRow(100, 160, 10, -0.1F, False)>
         <DataRow(120, 100, 6, 0.25F, True)>
         <DataRow(65, 110, 14, 0.0F, True)>
         Public Sub SingleDigit_RenderMatchesOriginalTransform(width As Int32, height As Int32, segmentWidth As Int32, italic As Single, showColon As Boolean)
-            Using digit As New SingleDigit With {.Size = New Size(width, height), .Padding = New Padding(4), .DigitValue = "5", .SegmentWidth = segmentWidth, .ItalicFactor = italic, .ShowColon = showColon, .ColonActive = True, .DecimalPointActive = True}
+            Using digit As New SingleDigit With {.Size = New Size(width, height), .Padding = New Padding(4), .DigitValue = "5", .SegmentWidth = segmentWidth, .ItalicFactor = italic, .ShowColon = showColon, .ColonActive = True, .DecimalPointActive = True, .QualityMode = SegmentQualityMode.HighQuality}
                 Using actual As Bitmap = Render(digit), expected As Bitmap = RenderOriginal(digit)
                     Assert.IsFalse(BitmapsDiffer(expected, actual))
                 End Using
@@ -71,8 +81,8 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
                 Dim state As GraphicsContainer = graphics.BeginContainer(destination, source, GraphicsUnit.Pixel)
                 transform.Shear(digit.ItalicFactor, 0.0F)
                 graphics.Transform = transform
-                graphics.SmoothingMode = SmoothingMode.AntiAlias
-                graphics.PixelOffsetMode = PixelOffsetMode.Default
+                graphics.SmoothingMode = If(digit.QualityMode = SegmentQualityMode.HighQuality, SmoothingMode.AntiAlias, SmoothingMode.HighSpeed)
+                graphics.PixelOffsetMode = If(digit.QualityMode = SegmentQualityMode.HighQuality, PixelOffsetMode.Default, PixelOffsetMode.HighSpeed)
                 Dim points As Point()() = GetPoints(digit)
                 For index As Int32 = 0 To 6
                     graphics.FillPolygon(If((digit.CustomBitPattern And (1 << index)) <> 0, light, dark), points(index))

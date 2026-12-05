@@ -42,6 +42,7 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 
 - Die Darstellung nutzt `WS_EX_TRANSPARENT` und ist für überlagerte Texte auf bereits gezeichnetem Hintergrund vorgesehen. Die tatsächliche Darstellung hängt von Zeichenreihenfolge und übergeordnetem Steuerelement ab.
 - `TransparentLabel` verwaltet keine eigenen Parent-Ereignisabonnements; die Behandlung von Parent-Wechseln und transparentem Hintergrund erfolgt durch die WinForms-Basisklasse.
+- Mehrere Änderungen können durch `SuspendLayout()` und ein im `Finally`-Block aufgerufenes `ResumeLayout(True)` am Parent hinsichtlich des Parent-Layouts gebündelt werden. Eigenschaftsereignisse und Größenänderungen des Labels bleiben dabei unmittelbar wirksam.
 
 ---
 
@@ -55,13 +56,7 @@ Stabiles transparentes Label ohne Flackern und mit guter Lesbarkeit.
 
 ### 7.4. Layoutkosten reduzieren
 
-**Status:** &#x1F4A1; offen
-
-**Umsetzung:**
-
-- Größe nur bei Text-/Font-Änderung neu berechnen.
-
-- Mehrfache Property-Updates in Batch zusammenfassen.
+**Status:** &#x2705; Umgesetzt: Die vorhandene WinForms-Größenberechnung und die Bündelung des Parent-Layouts werden verwendet. Auf eine weitergehende Bündelung der Eigenschaftszuweisungen wird verzichtet. Layoutverhalten und Endgröße sind unter .NET 8 bis 11 durch Tests geprüft; .NET Framework wurde nicht getestet.
 
 **Nutzen:** Geringere Layoutlast in komplexen Forms.
 
@@ -91,9 +86,7 @@ Stabiles transparentes Label ohne Flackern und mit guter Lesbarkeit.
 
 ### 7.7. Empfohlene Reihenfolge
 
-1. Textmessung/Rendering
-2. Layout-Batching
-3. Kontrastfeatures
+1. Kontrastfeatures
 
 ---
 

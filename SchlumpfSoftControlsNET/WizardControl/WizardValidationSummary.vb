@@ -47,18 +47,18 @@ Namespace WizardControl
             If page Is Nothing Then Throw New ArgumentNullException(NameOf(page))
             If page.IsDisposed OrElse page.Disposing Then Throw New ObjectDisposedException(NameOf(page))
 #End If
-            _page = page
-            _provider = New ErrorProvider() With {.BlinkStyle = ErrorBlinkStyle.NeverBlink}
-            AddHandler _page.Disposed, AddressOf PageDisposed
-            WatchTree(_page)
+            Me._page = page
+            Me._provider = New ErrorProvider() With {.BlinkStyle = ErrorBlinkStyle.NeverBlink}
+            AddHandler Me._page.Disposed, AddressOf Me.PageDisposed
+            Me.WatchTree(Me._page)
         End Sub
 
         ''' <summary>Gibt eine unveränderliche Momentaufnahme der Fehler mit ihren Feldern zurück.</summary>
         ''' <returns>Feld- und Fehlermeldungspaare zum Zeitpunkt des Aufrufs.</returns>
         ''' <exception cref="ObjectDisposedException">Das Fehlermodell wurde freigegeben.</exception>
         Public Function GetErrors() As IReadOnlyDictionary(Of Control, String)
-            ThrowIfDisposed()
-            Return New ReadOnlyDictionary(Of Control, String)(New Dictionary(Of Control, String)(_errors))
+            Me.ThrowIfDisposed()
+            Return New ReadOnlyDictionary(Of Control, String)(New Dictionary(Of Control, String)(Me._errors))
         End Function
 
         ''' <summary>Setzt oder ersetzt einen Feldfehler und hinterlegt die Fehlermeldung beim ErrorProvider zur Anzeige.</summary>
@@ -68,7 +68,7 @@ Namespace WizardControl
         ''' <exception cref="ArgumentException">Das Feld gehört nicht zur Seite oder die Meldung ist leer beziehungsweise besteht nur aus Leerraum.</exception>
         ''' <exception cref="ObjectDisposedException">Das Fehlermodell oder das Feld wurde freigegeben.</exception>
         Public Sub SetError(field As Control, message As String)
-            ThrowIfDisposed()
+            Me.ThrowIfDisposed()
 #If NET8_0_OR_GREATER Then
             ArgumentNullException.ThrowIfNull(field)
             ArgumentNullException.ThrowIfNull(message)
@@ -78,10 +78,10 @@ Namespace WizardControl
             If message Is Nothing Then Throw New ArgumentNullException(NameOf(message))
             If field.IsDisposed OrElse field.Disposing Then Throw New ObjectDisposedException(NameOf(field))
 #End If
-            If field Is _page OrElse Not _page.Contains(field) Then Throw New ArgumentException("Das Feld muss zur Seite gehören.", NameOf(field))
+            If field Is Me._page OrElse Not Me._page.Contains(field) Then Throw New ArgumentException("Das Feld muss zur Seite gehören.", NameOf(field))
             If String.IsNullOrWhiteSpace(message) Then Throw New ArgumentException("Die Meldung darf nicht leer sein.", NameOf(message))
-            _provider.SetError(field, message)
-            _errors(field) = message
+            Me._provider.SetError(field, message)
+            Me._errors(field) = message
         End Sub
 
         ''' <summary>Entfernt einen Feldfehler und dessen Markierung; unbekannte Felder bleiben unverändert.</summary>
@@ -89,31 +89,31 @@ Namespace WizardControl
         ''' <exception cref="ArgumentNullException">Das Feld ist Nothing.</exception>
         ''' <exception cref="ObjectDisposedException">Das Fehlermodell wurde freigegeben.</exception>
         Public Sub ClearError(field As Control)
-            ThrowIfDisposed()
+            Me.ThrowIfDisposed()
 #If NET8_0_OR_GREATER Then
             ArgumentNullException.ThrowIfNull(field)
 #Else
             If field Is Nothing Then Throw New ArgumentNullException(NameOf(field))
 #End If
-            RemoveError(field)
+            Me.RemoveError(field)
         End Sub
 
         ''' <summary>Entfernt sämtliche Fehler und Markierungen dieser Instanz.</summary>
         ''' <exception cref="ObjectDisposedException">Das Fehlermodell wurde freigegeben.</exception>
         Public Sub ClearErrors()
-            ThrowIfDisposed()
-            _provider.Clear()
-            _errors.Clear()
+            Me.ThrowIfDisposed()
+            Me._provider.Clear()
+            Me._errors.Clear()
         End Sub
 
         ''' <summary>Entfernt Markierungen und Ereignisbindungen und gibt den internen ErrorProvider frei.</summary>
         Public Sub Dispose() Implements IDisposable.Dispose
-            If _disposed Then Return
-            _disposed = True
-            RemoveHandler _page.Disposed, AddressOf PageDisposed
-            UnwatchTree(_page)
-            _errors.Clear()
-            _provider.Dispose()
+            If Me._disposed Then Return
+            Me._disposed = True
+            RemoveHandler Me._page.Disposed, AddressOf Me.PageDisposed
+            Me.UnwatchTree(Me._page)
+            Me._errors.Clear()
+            Me._provider.Dispose()
         End Sub
 
 #End Region
@@ -123,20 +123,20 @@ Namespace WizardControl
         ''' <summary>Überwacht einen Teilbaum auf hinzugefügte und entfernte Felder.</summary>
         ''' <param name="control">Wurzel des Teilbaums.</param>
         Private Sub WatchTree(control As Control)
-            AddHandler control.ControlAdded, AddressOf ChildAdded
-            AddHandler control.ControlRemoved, AddressOf ChildRemoved
+            AddHandler control.ControlAdded, AddressOf Me.ChildAdded
+            AddHandler control.ControlRemoved, AddressOf Me.ChildRemoved
             For Each child As Control In control.Controls
-                WatchTree(child)
+                Me.WatchTree(child)
             Next
         End Sub
 
         ''' <summary>Entfernt die Überwachung eines Teilbaums.</summary>
         ''' <param name="control">Wurzel des Teilbaums.</param>
         Private Sub UnwatchTree(control As Control)
-            RemoveHandler control.ControlAdded, AddressOf ChildAdded
-            RemoveHandler control.ControlRemoved, AddressOf ChildRemoved
+            RemoveHandler control.ControlAdded, AddressOf Me.ChildAdded
+            RemoveHandler control.ControlRemoved, AddressOf Me.ChildRemoved
             For Each child As Control In control.Controls
-                UnwatchTree(child)
+                Me.UnwatchTree(child)
             Next
         End Sub
 
@@ -144,7 +144,7 @@ Namespace WizardControl
         ''' <param name="sender">Überwachtes übergeordnetes Steuerelement.</param>
         ''' <param name="e">Informationen zum hinzugefügten Steuerelement.</param>
         Private Sub ChildAdded(sender As Object, e As ControlEventArgs)
-            WatchTree(e.Control)
+            Me.WatchTree(e.Control)
         End Sub
 
         ''' <summary>Entfernt Fehler und Überwachung für einen abgetrennten Teilbaum.</summary>
@@ -152,33 +152,33 @@ Namespace WizardControl
         ''' <param name="e">Informationen zum entfernten Steuerelement.</param>
         Private Sub ChildRemoved(sender As Object, e As ControlEventArgs)
             Dim removed As New List(Of Control)()
-            For Each field As Control In _errors.Keys
+            For Each field As Control In Me._errors.Keys
                 If field Is e.Control OrElse e.Control.Contains(field) Then removed.Add(field)
             Next
             For Each field As Control In removed
-                RemoveError(field)
+                Me.RemoveError(field)
             Next
-            UnwatchTree(e.Control)
+            Me.UnwatchTree(e.Control)
         End Sub
 
         ''' <summary>Entfernt eine vorhandene Markierung und den zugehörigen Eintrag.</summary>
         ''' <param name="field">Das betroffene Steuerelement.</param>
         Private Sub RemoveError(field As Control)
-            If _errors.Remove(field) Then _provider.SetError(field, String.Empty)
+            If Me._errors.Remove(field) Then Me._provider.SetError(field, String.Empty)
         End Sub
 
         ''' <summary>Gibt das Modell mit seiner Seite frei.</summary>
         ''' <param name="sender">Die freigegebene Seite.</param>
         ''' <param name="e">Ereignisdaten.</param>
         Private Sub PageDisposed(sender As Object, e As EventArgs)
-            Dispose()
+            Me.Dispose()
         End Sub
 
         ''' <summary>Verhindert die Verwendung nach der Freigabe.</summary>
         ''' <exception cref="ObjectDisposedException">Das Fehlermodell wurde freigegeben.</exception>
         Private Sub ThrowIfDisposed()
 #If NET8_0_OR_GREATER Then
-            ObjectDisposedException.ThrowIf(_disposed, Me)
+            ObjectDisposedException.ThrowIf(Me._disposed, Me)
 #Else
             If _disposed Then Throw New ObjectDisposedException(NameOf(WizardValidationSummary))
 #End If

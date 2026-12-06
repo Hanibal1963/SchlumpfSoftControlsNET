@@ -56,6 +56,4 @@ Die Klasse definiert keine eigenen öffentlichen Hilfstypen oder Strukturen.
 
 Keine dokumentiert.
 
-## 8. geplante Erweiterungen
-
-Keine.
+## 8. bereits umgesetzte Erweiterungen

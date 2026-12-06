@@ -46,10 +46,4 @@ Keine.
 
 Keine dokumentiert.
 
-## 8. geplante Erweiterungen
-
-Keine geplant.
-
-### 8.1. Reihenfolge zur Durchführung
-
-Keine offenen Erweiterungen.
+## 8. bereits umgesetzte Erweiterungen

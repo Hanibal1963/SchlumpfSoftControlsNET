@@ -159,54 +159,6 @@ Die Fortschrittsanzeige zeichnet Füllung, Leerbereich und Glanz selbst und nutz
 
 ---
 
-## 8. geplante Erweiterungen
+## 8. bereits umgesetzte Erweiterungen
 
-### 8.1. Mehr Darstellungsmodi
-
-**Status:** &#x2705; umgesetzt
-
-**Vorschlag:** `ProgressStyle` mit `Solid`, `Gradient`, `Striped`, `Marquee`.
-
-**Umsetzung:** Renderingpfad je Style verzweigen, gemeinsame Geometrie wiederverwenden.
-
----
-
-### 8.2. Textanzeige integrieren
-
-**Status:** &#x2705; umgesetzt
-
-**Vorschlag:** Prozent-/Werttext im Balken (`ShowText`, `TextFormat`).
-
-**Umsetzung:** Textmessung zentralisieren, Kontrastfarbe automatisch wählen.
-
----
-
-### 8.3. Animierte Übergänge
-
-**Status:** &#x2705; umgesetzt
-
-**Vorschlag:** Weiches Interpolieren bei Sprüngen des `Value`.
-
-**Umsetzung:** Zielwert und Istwert trennen, Timer-basiertes easing.
-
----
-
-### 8.4. Segmentierter Fortschritt
-
-**Status:** &#x2705; umgesetzt
-
-**Vorschlag:** Optionale Segmentanzeige (z. B. 10 Blöcke).
-
-**Umsetzung:** Segmentanzahl und Abstand als Properties.
-
----
-
-### 8.5. Schwellenwertfarben
-
-**Status:** &#x2705; umgesetzt
-
-**Vorschlag:** Dynamischer Farbwechsel bei Schwellwerten.
-
-**Umsetzung:** `Thresholds`-Collection mit Bereich/Farbe.
-
----
+Die Anzeige bietet verschiedene Darstellungsmodi, integrierten Prozent- beziehungsweise Werttext, animierte Wertübergänge, segmentierten Fortschritt und Schwellenwertfarben.

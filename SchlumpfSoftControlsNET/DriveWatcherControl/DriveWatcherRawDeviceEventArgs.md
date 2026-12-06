@@ -42,13 +42,9 @@ Keine.
 
 - Die Zustellung vor der normalen Laufwerksverarbeitung erfolgt synchron oder wird asynchron vorgemerkt. Handlerfehler folgen den Zustellungs- und Windows-Forms-Fehlerregeln der Komponente.
 
-## 7. geplante Optimierungen
+## 7. bereits umgesetzte Optimierungen
 
-Keine geplant.
-
-### 7.1. Reihenfolge zur Durchführung
-
-Keine offenen Optimierungen.
+Keine dokumentiert.
 
 ## 8. geplante Erweiterungen
 

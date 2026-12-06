@@ -17,6 +17,7 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 ## 2. Ereignisse
 
 - `Password.PasswortChanged(sender As Object, e As PasswordChangedEventArgs)`: Tritt nach Bestätigung einer nicht leeren Eingabe ein, wenn ein neuer geschützter Passwort-Code erzeugt wurde.
+
 - `Password.PasswordValidationFailed(sender As Object, e As EventArgs)`: Tritt nach Bestätigung einer leeren oder nur aus Leerraum bestehenden Eingabe ein. `e` ist `EventArgs.Empty` und enthält weder Passwort noch Passwort-Code. Andere Tasten und Eingaben bei deaktiviertem Control lösen keines der beiden Ereignisse aus.
 
 ---
@@ -71,67 +72,9 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 ---
 
-## 7. geplante Optimierungen
+## 7. bereits umgesetzte Optimierungen
 
-### 7.1. Zielbild
-
-Sicheres Passwort-Control mit klarer API und minimierter Angriffsfläche.
-
----
-
-### 7.2. Kryptoparameter zentral versionieren
-
-**Status:** &#x2705; Umgesetzt:
-
-Das versionierte Format speichert die PBKDF2-Parameter. Bisherige Hashes können im Rahmen der in Abschnitt 6 genannten Plattformgrenzen geprüft werden; `TryUpgradePasswordCode` liefert nach erfolgreicher Prüfung einen neuen Code zur Speicherung durch die Anwendung.
-
-**Nutzen:** Zukunftssichere Passwortprüfung.
-
----
-
-### 7.3. Sensitive Daten im Speicher minimieren
-
-**Status:** &#x2705; Umgesetzt:
-
-Lokale Passwortreferenzen werden nach der Prüfung und Hashbildung freigegeben; temporäre Byte-Arrays werden auch bei vorzeitigem Abbruch überschrieben. Die Grenzen für unveränderliche Strings und Laufzeitkopien stehen in Abschnitt 6.
-
-**Nutzen:** Reduziert Risiko bei Memory-Dumps.
-
----
-
-### 7.4. Fehlerbehandlung bei DPAPI härten
-
-**Status:** &#x2705; Umgesetzt:
-
-Ungültiges Base64 wird von DPAPI-Fehlern getrennt. Schutz- und Entschlüsselungsfehler erhalten unterschiedliche neutrale Meldungen ohne Eingabewerte oder ursprüngliche Systemdetails. Tests decken beschädigte Daten, simulierte Schutzfehler und einen mit abweichender Entropie geschützten Wert ab; ein echter Benutzerwechsel und ein nicht verfügbares Profil wurden nicht geprüft. Die neutrale Zusammenfassung der Ursachen wurde auf ausdrücklichen Wunsch vorerst als ausreichend angenommen.
-
-**Nutzen:** Robustheit in Roaming/Service-Szenarien.
-
----
-
-### 7.5. Eventfluss präzisieren
-
-**Status:** &#x2705; Umgesetzt:
-
-`PasswortChanged` wird nur für erfolgreich verarbeitete, nicht leere Eingaben ausgelöst. `PasswordValidationFailed` meldet abgelehnte Leereingaben ohne Passwortdaten; die Demo zeigt einen Hinweis und deaktiviert gegebenenfalls zuvor freigegebene Aktionen.
-
-**Nutzen:** Eindeutigeres Verhalten für Konsumenten.
-
----
-
-### 7.6. UI-Interaktion verbessern
-
-**Status:** &#x2705; Umgesetzt:
-
-Die Symbolfläche ist als tastaturbedienbare Schaltfläche umgesetzt; ein optionaler Caps-Lock-Hinweis ist über `ShowCapsLockWarning` verfügbar. Maus- und Tastaturbedienung sowie der Hinweis wurden in einem sichtbaren Testfenster interaktiv geprüft.
-
-**Nutzen:** Bessere Usability ohne Sicherheitsverlust.
-
----
-
-### 7.7. Empfohlene Reihenfolge
-
-Alle aufgeführten Optimierungen sind umgesetzt.
+Das versionierte Passwortformat speichert PBKDF2-Parameter; `TryUpgradePasswordCode` ermöglicht nach erfolgreicher Prüfung ein Upgrade zur Speicherung durch die Anwendung. Lokale Passwortreferenzen werden freigegeben und temporäre Byte-Arrays überschrieben; Grenzen unveränderlicher Strings und Laufzeitkopien stehen in Abschnitt 6. Ungültiges Base64 und DPAPI-Fehler werden unterschieden und Schutz- beziehungsweise Entschlüsselungsfehler neutral gemeldet. Ein tatsächlicher Benutzerwechsel und ein nicht verfügbares Profil wurden nicht geprüft. `PasswortChanged` meldet erfolgreich verarbeitete nicht leere Eingaben, `PasswordValidationFailed` abgelehnte Leereingaben. Die Symbolfläche ist tastaturbedienbar; `ShowCapsLockWarning` bietet einen optionalen Hinweis.
 
 ---
 

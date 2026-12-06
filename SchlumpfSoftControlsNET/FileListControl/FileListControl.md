@@ -71,57 +71,9 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 
 ---
 
-## 7. geplante Optimierungen
+## 7. bereits umgesetzte Optimierungen
 
-### 7.1. Zielbild
-
-Große Verzeichnisse performant laden und bedienen.
-
----
-
-### 7.2. Virtuellen ListView-Modus prüfen
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** Deutlich bessere Performance bei vielen Dateien.
-
----
-
-### 7.3. Ordnergrößenberechnung entkoppeln
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** Sofortige Anzeige ohne UI-Blockade.
-
----
-
-### 7.4. Sortierung stabilisieren
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** Erwartbares Sortierverhalten.
-
----
-
-### 7.5. Persistenz robuster machen
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** Weniger Fehler nach Updates.
-
----
-
-### 7.6. Dateisystemfehler abfangen
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** Stabile Anzeige auch bei geschützten Pfaden.
-
----
-
-### 7.7. Empfohlene Reihenfolge
-
-Alle vorgesehenen Optimierungen sind umgesetzt.
+Für große Verzeichnisse wurden der virtuelle ListView-Modus und eine entkoppelte Ordnergrößenberechnung umgesetzt. Sortierung und Persistenz wurden stabilisiert; Dateisystemfehler werden für eine robuste Anzeige auch bei geschützten Pfaden behandelt.
 
 ---
 

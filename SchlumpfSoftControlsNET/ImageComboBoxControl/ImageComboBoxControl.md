@@ -132,67 +132,9 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 ---
 
-## 7. geplante Optimierungen
+## 7. bereits umgesetzte Optimierungen
 
-### 7.1. Zielbild
-
-Schnelle Darstellung vieler Einträge mit konsistenter Bildqualität.
-
----
-
-### 7.2. Draw-/Measure-Logik vereinheitlichen
-
-**Status:** &#x2705; Umgesetzt.
-
-Messung und Darstellung verwenden dasselbe einzeilige Textformat. Die bestehende, schriftabhängige beziehungsweise explizit gesetzte `ItemHeight` bleibt maßgeblich; Bilder werden passend skaliert. Text und Bild werden auf den verfügbaren Eintragsbereich begrenzt; die Darstellung berücksichtigt auch rechtsläufige Anordnung.
-
-**Nutzen:** Vorhersagbares Layout bei unterschiedlichen DPI.
-
----
-
-### 7.3. Bildhandling optimieren
-
-**Status:** &#x2705; Umgesetzt.
-
-Ein begrenzter, optionaler Cache hält skalierte Vorschaubilder unter anderem getrennt nach DPI vor. Für fehlende Bilder kann ein neutraler Platzhalter aktiviert werden; beide Optionen sind standardmäßig deaktiviert. Details zur Freigabe und zu veränderbaren Bildern stehen in Abschnitt 6.
-
-**Nutzen:** Weniger Rendering-Artefakte und bessere Performance.
-
----
-
-### 7.4. Collectionsynchronisation härten
-
-**Status:** &#x2705; Umgesetzt.
-
-**Nutzen:** Verhindert Inkonsistenzen im Designer und zur Laufzeit.
-
----
-
-### 7.5. Ressourcenbereinigung verbessern
-
-**Status:** &#x2705; Umgesetzt.
-
-Die standardmäßig deaktivierte Option `DisposeItemImages` lässt das Control die aktuell zugewiesenen Bilder beim eigenen `Dispose()` freigeben. Die Grenzen der Eigentumsübernahme stehen in Abschnitt 6.
-
-**Nutzen:** Reduziert Memory-Leaks bei dynamischen Bildern.
-
----
-
-### 7.6. Keyboard/Accessibility optimieren
-
-**Status:** &#x2705; Umgesetzt:
-
-Die native Tastaturnavigation mit Pfeiltasten sowie Pos1 und Ende und die Auswahlereignisse sind durch Tests für .NET 8 bis 11 abgesichert. Die Tests senden Tastennachrichten direkt an das Control und ersetzen keine Prüfung mit tatsächlicher Tastatureingabe oder Screenreader.
-
-Eintragsbezogene Accessibility-Namen und -Beschreibungen wurden nicht implementiert. Der untersuchte Provider ist ein isolierter Prototyp und nicht Bestandteil des Controls.
-
-**Nutzen:** Die Tastaturnavigation und Auswahlereignisse sind durch Tests abgesichert.
-
----
-
-### 7.7. Empfohlene Reihenfolge
-
-Keine offenen Optimierungspunkte.
+Messung und Darstellung verwenden ein gemeinsames einzeiliges Textformat; Text und skalierte Bilder werden auf den verfügbaren Bereich begrenzt, auch bei rechtsläufiger Anordnung. Ein optionaler begrenzter Cache für Vorschaubilder und ein Platzhalter für fehlende Bilder sind standardmäßig deaktiviert. Die Collectionsynchronisation wurde gehärtet; `DisposeItemImages` ermöglicht optional die Freigabe zugewiesener Bilder beim Entsorgen. Die native Tastaturnavigation und Auswahlereignisse sind für .NET 8 bis 11 durch Tests abgesichert, jedoch nicht mit tatsächlicher Tastatureingabe oder Screenreader geprüft. Eintragsbezogene Accessibility-Namen und -Beschreibungen wurden nicht implementiert; der untersuchte Provider ist nur ein isolierter Prototyp. Grenzen des Bild-Caches und der Eigentumsübernahme stehen in Abschnitt 6.
 
 ---
 

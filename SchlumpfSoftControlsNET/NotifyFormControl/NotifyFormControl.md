@@ -19,9 +19,13 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 ## 3. Eigenschaften
 
 - `Design`: Legt das Aussehen des Benachrichtigungsfensters fest (`Bright`, `Colorful`, `Dark`).
+
 - `Message`: Legt den Benachrichtigungstext fest. `Nothing` wird bei der Anzeige wie ein leerer Text behandelt; lange Texte werden umgebrochen.
+
 - `ShowTime`: Legt die Anzeigedauer des Benachrichtigungsfensters in Millisekunden fest (`0` = kein automatisches Schließen).
+
 - `Style`: Legt das anzuzeigende Symbol im Benachrichtigungsfenster fest (`Information`, `Question`, `CriticalError`, `Exclamation`).
+
 - `Title`: Legt den Text der Titelzeile des Benachrichtigungsfensters fest.
 
 ---
@@ -35,6 +39,7 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 ## 5. Hilfstypen/Strukturen
 
 - `NotifyFormStyle`: Definiert die unterstützten Symboltypen der Benachrichtigung.
+
 - `NotifyFormDesign`: Definiert die verfügbaren Designvarianten.
 
 ---
@@ -55,81 +60,9 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 
 ---
 
-## 7. geplante Optimierungen
+## 7. bereits umgesetzte Optimierungen
 
-### 7.1. Zielbild
-
-Ressourcenschonende, flüssige Benachrichtigungen mit konsistentem Verhalten.
-
----
-
-### 7.2. Animationslogik zentralisieren
-
-**Status:** &#x2705; Umgesetzt:
-
-Ein Zustandsautomat verhindert konkurrierende Animationen. Verschachtelte `Show()`-Aufrufe derselben Instanz während der Initialisierung werden abgewiesen; spätere Aufrufe erzeugen weiterhin separate Fenster.
-
-**Nutzen:** Keine flackernden oder überlappenden Zustände.
-
----
-
-### 7.3. Timer-/Handle-Management absichern
-
-**Status:** &#x2705; Umgesetzt:
-
-Animations- und Auto-Close-Timer laufen auf dem Formularthread und werden beim Freigeben des Fensters gestoppt und entsorgt. Schnelles Öffnen und Schließen, automatisches Schließen sowie `ShowTime = 0` sind getestet.
-
-**Nutzen:** Keine Lecks bei häufiger Nutzung.
-
----
-
-### 7.4. Multi-Monitor/Taskbar-Kollisionen verbessern
-
-**Status:** &#x2705; Umgesetzt:
-
-Benachrichtigungen werden auf dem Mausmonitor innerhalb des Arbeitsbereichs gestapelt. Platzmangel wird ausdrücklich gemeldet; Einzelheiten und Grenzen stehen in Abschnitt 6.
-
-**Nutzen:** Zuverlässige Sichtbarkeit auf allen Setups.
-
----
-
-### 7.5. Rendering-Qualität erhöhen
-
-**Status:** &#x2705; Umgesetzt:
-
-Icons werden pro Fenster auf die aktuelle Bildfläche skaliert und zwischengespeichert. Das Ausgangslayout wird vor Textmessung und Platzreservierung anhand der Fenster-DPI skaliert; die Einblendung beginnt überwiegend auf dem Zielmonitor.
-
-Bei einer Prüfung mit 144 und 96 DPI in einem Per-Monitor-DPI-bewussten .NET-Framework-4.8-Testhost lag das Fenster nach der Animation zwar auf dem 144-DPI-Monitor, meldete über `DeviceDpi` aber weiterhin 96 DPI; Windows meldete für dasselbe Fenster 144 DPI. Das feste Layout und die Iconvorschau wurden dabei nicht auf 150 % skaliert. Beim Öffnen lag das Fenster zunächst auf dem benachbarten 96-DPI-Monitor. Die Prüfung belegt daher noch keine korrekte High-DPI-Darstellung.
-
-Ein isolierter .NET-10-Testhost mit `PerMonitorV2` bestätigte den anfänglichen Monitorwechsel: Nach der Animation meldeten Windows und `DeviceDpi` auf dem 144-DPI-Monitor übereinstimmend 144 DPI. Fenster und Icon behielten jedoch ihre Pixelgröße. Bei einer mittellangen Nachricht entsprachen die Fenstergrößen den Reservierungen; zwei Fenster überlappten nicht und die letzte Textzeile lag innerhalb des Textfeldes. Eine allgemeine DPI-Korrektheit ist damit nicht belegt.
-
-Ein weiterer isolierter .NET-Framework-4.8-Testhost mit Windows-10-Kompatibilitätsmanifest und `PerMonitorV2`-App-Konfiguration meldete für ein direkt auf dem 96-DPI-Monitor erzeugtes Probeformular über Windows 96 DPI, über `DeviceDpi` jedoch 144 DPI. Bei Verwendung der Windows-Fenster-DPI skalierte die Probe ihre Geometrie auf dem 144-DPI-Monitor auf das 1,5-Fache. Die Übertragbarkeit auf alle unterstützten Framework-Versionen und Hostkonfigurationen sowie die korrekte Textdarstellung sind weiterhin offen.
-
-Nach der Anpassung wurden unter .NET 10 mit `PerMonitorV2` auf Monitoren mit 96 und 144 DPI Fenster- und Icongrößen, überlappungsfreie Reservierungen und die Erreichbarkeit langer Texte beim Scrollen geprüft. Ein .NET-Framework-4.8-Test bestätigte die Fenster- und Icongrößen sowie die Reservierungsgröße auf beiden Monitoren. Weitere Hostkonfigurationen und der Rückfallpfad auf älteren Windows-Versionen sind noch nicht geprüft.
-
-Beim ersten visuellen Vergleich war die Schrift auf dem 96-DPI-Monitor zu klein. Das Formular erhält deshalb nun vor der Textmessung die ursprüngliche Anwendungsschrift zurück. Ein automatisierter .NET-10-Test bestätigte denselben Schriftpunktwert auf beiden Monitoren; beim erneuten visuellen Vergleich wurde die Darstellung auf beiden Monitoren als in Ordnung beurteilt.
-
-Weitere isolierte .NET-10-Tests mit `DpiUnaware` und `SystemAware` bestätigten auf beiden Monitoren die zum jeweiligen Prozesskontext passenden Fenster- und Icongrößen, überlappungsfreie Reservierungen und das Scrollen langer Texte. Die visuelle Darstellung dieser beiden Hostkonfigurationen wurde nicht separat beurteilt.
-
-Der Rückfall auf die System-DPI bei fehlendem API-Einstiegspunkt wurde mit der tatsächlichen Gerätekontext-Abfrage simuliert. Ein Test auf einem älteren Windows-System fand nicht statt; der Rückfallpfad weist bei unterschiedlichen Monitor-DPI keine monitorbezogene Skalierung nach. Der Punkt wurde auf ausdrücklichen Wunsch mit dieser Einschränkung als umgesetzt markiert.
-
-**Nutzen:** Schärfere Darstellung bei High-DPI.
-
----
-
-### 7.6. Fehlertoleranz im Message-Input
-
-**Status:** &#x2705; Umgesetzt:
-
-`Nothing` wird als leerer Nachrichtentext angezeigt. Lange Nachrichten werden umgebrochen; das Fenster wächst bis zur Arbeitsbereichsgrenze und der Text bleibt scrollbar.
-
-**Nutzen:** Stabile Anzeige bei variierenden Inhalten.
-
----
-
-### 7.7. Empfohlene Reihenfolge
-
-Alle dokumentierten Optimierungspunkte sind umgesetzt.
+Ein Zustandsautomat verhindert konkurrierende Animationen und weist verschachtelte `Show()`-Aufrufe während der Initialisierung ab. Animations- und Auto-Close-Timer laufen auf dem Formularthread und werden beim Entsorgen freigegeben. Benachrichtigungen werden innerhalb des Arbeitsbereichs des Mausmonitors gestapelt; Platzmangel wird gemeldet. Icons werden je Fenster skaliert und zwischengespeichert, das Layout wird anhand der Fenster-DPI angepasst und die Anwendungsschrift vor der Textmessung wiederhergestellt. Tests auf Monitoren mit 96 und 144 DPI decken ausgewählte .NET- und DPI-Konfigurationen ab; weitere Hosts und ältere Windows-Versionen sind nicht vollständig geprüft. Der simulierte Rückfall auf System-DPI belegt keine monitorbezogene Skalierung bei unterschiedlichen Monitor-DPI. `Nothing` wird als leerer Nachrichtentext angezeigt; lange Texte werden umgebrochen und bleiben scrollbar. Weitere Grenzen stehen in Abschnitt 6.
 
 ---
 

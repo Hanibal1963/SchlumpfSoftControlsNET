@@ -82,63 +82,9 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 
 ---
 
-## 7. geplante Optimierungen
+## 7. bereits umgesetzte Optimierungen
 
-### 7.1. Zielbild
-
-Stabile RichText-Formatierung mit performantem Batch-Verhalten.
-
----
-
-### 7.2. Redraw-Suppression vereinheitlichen
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** Weniger Flackern und konsistentes Repaint-Verhalten.
-
----
-
-### 7.3. Font-Objekte und Stilwechsel optimieren
-
-**Status:** &#x2705; Umgesetzt
-
-Eine gemeinsame Font-Hilfsfunktion vermeidet unveränderte Zuweisungen. Bei Auswahltransformationen werden Fonts anhand der Ausgangsattribute wiederverwendet und anschließend freigegeben.
-
-**Nutzen:** Geringerer GC-Druck bei intensiver Bearbeitung.
-
----
-
-### 7.4. Mixed-State-Ermittlung beschleunigen
-
-**Status:** &#x2705; Umgesetzt
-
-Native Formatabfragen ersetzen die Selektionsscans. Ihre Ergebnisse werden nur während der jeweiligen Abfrage gehalten, damit auch Änderungen über geerbte Eigenschaften sofort sichtbar sind.
-
-**Nutzen:** Flüssigere Toolbar-Updates bei großer Selektion.
-
----
-
-### 7.5. RTF-Interoperabilität härten
-
-**Status:** &#x2705; Umgesetzt
-
-Ein expliziter Import mit erkennbarer Rückgabe verwendet bei Ablehnung durch Rich Edit einen Klartext-Fallback. Byte-Eingaben erhalten die RTF-Codepage; Klartext wird mit der angegebenen Kodierung streng dekodiert.
-
-**Nutzen:** Weniger Laufzeitfehler bei externen Inhalten.
-
----
-
-### 7.6. API-Dokumentation präzisieren
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** Weniger Integrationsfehler in Host-Apps.
-
----
-
-### 7.7. Empfohlene Reihenfolge
-
-Alle aufgeführten Optimierungen sind umgesetzt.
+Die Redraw-Suppression wurde vereinheitlicht. Eine gemeinsame Font-Hilfsfunktion vermeidet unveränderte Zuweisungen; bei Auswahltransformationen werden Fonts wiederverwendet und anschließend freigegeben. Native Formatabfragen ersetzen Selektionsscans und halten Ergebnisse nur für die jeweilige Abfrage. Der explizite RTF-Import bietet bei Ablehnung einen Klartext-Fallback, erhält bei Byte-Eingaben die RTF-Codepage und dekodiert Klartext streng. Die API-Dokumentation wurde präzisiert.
 
 ---
 

@@ -153,97 +153,9 @@ Da die Downloads auf der Seite nicht mehr zu funktionieren scheinen und die Besc
 
 ---
 
-## 7. geplante Optimierungen
+## 7. bereits umgesetzte Optimierungen
 
-### 7.1. Zielbild
-
-Flüssige Fortschrittsdarstellung ohne Flackern bei hoher Updatefrequenz.
-
----
-
-### 7.2. Vollständig owner-drawn rendern
-
-**Status:** &#x2705; Umgesetzt.
-
-**Umsetzung:**
-
-- Füllung, Leerbereich und Glanz werden in `OnPaint` gezeichnet; der Rahmen entsteht weiterhin durch Hintergrundfarbe und Padding.
-
-- `DoubleBuffered`, `UserPaint`, `AllPaintingInWmPaint` und `ResizeRedraw` sind aktiviert.
-
-**Nutzen:** Weniger Control-Overhead, stabilere Darstellung.
-
----
-
-### 7.3. Layout-Neuberechnung minimieren
-
-**Status:** &#x2705; Umgesetzt.
-
-**Umsetzung:**
-
-- `Value` und `ProgressMaximumValue` werden begrenzt. Nur Änderungen des jeweils begrenzten Werts lösen eine Invalidierung aus; bei einem kleineren Maximum wird `Value` nötigenfalls angepasst.
-
-- Inhalts- und Glanzrechteck werden zwischengespeichert und bei Änderungen von `ClientRectangle`, `Size` oder `Padding` beim nächsten Zeichnen neu berechnet.
-
-- Füll- und Leerrechteck werden zusätzlich bei Änderungen von `Value` oder `ProgressMaximumValue` neu berechnet. Farben und `IsGlossy` benötigen keine neue Geometrie.
-
-- Der Rahmen entsteht weiterhin durch Hintergrundfarbe und Padding; ein eigenes Rahmenrechteck ist nicht erforderlich. Explizites Neuzeichnen und das `Paint`-Ereignis bleiben erhalten.
-
-**Nutzen:** Weniger unnötige Invalidierungen und Geometrieberechnungen bei häufigen Fortschrittsupdates.
-
----
-
-### 7.4. Farbübergänge effizient gestalten
-
-**Status:** &#x2705; Umgesetzt.
-
-**Umsetzung:**
-
-- Die Brushes für Füllung, Leerbereich und Glanz werden bei Bedarf pro Control erzeugt und bei weiteren Zeichenvorgängen wiederverwendet.
-
-- Bei Änderungen von `BarColor` oder `EmptyColor` wird der jeweilige Brush freigegeben und erst beim nächsten Zeichnen neu erzeugt. Systemfarben werden beim Ereignis `SystemColorsChanged` entsprechend aktualisiert.
-
-- Die verbleibenden Brushes werden beim Entsorgen des Controls freigegeben. Der Rahmen benötigt weiterhin keinen eigenen Pen.
-
-**Nutzen:** Weniger wiederholte GDI+-Brush-Erzeugungen und zuverlässige Freigabe der Zeichenressourcen.
-
----
-
-### 7.5. API-Konsistenz verbessern
-
-**Status:** &#x2705; Umgesetzt.
-
-**Umsetzung:**
-
-- `ProgressMaximumValue` und `Value` werden gemeinsam validiert: Das Maximum beträgt mindestens `1`, der Fortschrittswert liegt zwischen `0` und dem Maximum.
-
-- Änderungen beider Werte werden vor einer gemeinsamen Invalidierung übernommen; unveränderte begrenzte Werte lösen keine Invalidierung aus.
-
-- Das optionale konfigurierbare `Minimum` wurde nicht ergänzt, um die bestehende API und das feste Minimum `0` beizubehalten.
-
-**Nutzen:** Vorhersagbares Verhalten für Integratoren.
-
----
-
-### 7.6. Accessibility-Basis ergänzen
-
-**Status:** &#x2705; Umgesetzt.
-
-**Umsetzung:**
-
-- Die Standardrolle ist `ProgressBar`. Name und Beschreibung können über `AccessibleName` und `AccessibleDescription` angepasst werden; andernfalls werden eine zugeordnete Beschriftung beziehungsweise lokalisierte Standardtexte verwendet.
-
-- MSAA und UI Automation stellen den Fortschritt schreibgeschützt bereit: als lokalisierten Prozenttext sowie über `RangeValue` mit aktuellem Wert und Maximum. Änderungen werden an Accessibility-Clients gemeldet.
-
-- Die sichtbare Darstellung bleibt unverändert; ein Text-Overlay wurde nicht hinzugefügt.
-
-**Nutzen:** Bessere Nutzbarkeit und Compliance.
-
----
-
-### 7.7. Empfohlene Reihenfolge
-
-Aktuell sind keine Optimierungspunkte mehr offen.
+Die Fortschrittsanzeige zeichnet Füllung, Leerbereich und Glanz selbst und nutzt Double Buffering. Begrenzte Fortschrittswerte lösen nur bei Änderungen eine Invalidierung aus; die benötigte Geometrie wird zwischengespeichert und bei relevanten Änderungen neu berechnet. Zeichen-Brushes werden wiederverwendet, bei Farbänderungen aktualisiert und beim Entsorgen freigegeben. Das Maximum beträgt mindestens 1, das Minimum bleibt bei 0. Die Accessibility-Unterstützung stellt den Fortschritt schreibgeschützt über MSAA und UI Automation bereit und meldet Änderungen; ein Text-Overlay wurde nicht hinzugefügt.
 
 ---
 
@@ -296,3 +208,5 @@ Aktuell sind keine Optimierungspunkte mehr offen.
 **Vorschlag:** Dynamischer Farbwechsel bei Schwellwerten.
 
 **Umsetzung:** `Thresholds`-Collection mit Bereich/Farbe.
+
+---

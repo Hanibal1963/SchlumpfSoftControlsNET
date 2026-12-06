@@ -32,7 +32,7 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 ## 4. Funktionen
 
-- `Password.VerifyPasswordCode(PasswordCode As String) As Boolean`: Entschlüsselt einen zuvor erzeugten Passwort-Code und vergleicht ihn mit dem aktuell eingegebenen Passwort. Leere Eingaben oder ein leerer entschlüsselter Hash verursachen `ArgumentException`, ungültiges Base64 `FormatException`, nicht entschlüsselbare Daten `CryptographicException` und ein auf der Zielplattform nicht verfügbarer Algorithmus `NotSupportedException`.
+- `Password.VerifyPasswordCode(PasswordCode As String) A...
 
 - `Password.TryUpgradePasswordCode(PasswordCode As String, ByRef upgradedPasswordCode As String) As Boolean`: Prüft den Code gegen das eingegebene Passwort. Bei Erfolg liefert die Methode `True` und einen neu geschützten Code mit frischem Salt im aktuellen Format; der Aufrufer muss ihn selbst speichern. Bei falschem Passwort liefert sie `False` und setzt `upgradedPasswordCode` auf `Nothing`. Leere Eingaben verursachen `ArgumentException`, ungültiges Base64 `FormatException`, DPAPI-Fehler `CryptographicException` und ein nicht verfügbarer Hashalgorithmus `NotSupportedException`.
 
@@ -78,62 +78,4 @@ Das versionierte Passwortformat speichert PBKDF2-Parameter; `TryUpgradePasswordC
 
 ---
 
-## 8. geplante Erweiterungen
-
-### 8.1. Passwortregeln konfigurierbar
-
-**Status:** &#x1F4A1; offen.
-
-**Vorschlag:** Mindestlänge, Zeichenklassen, verbotene Muster.
-
-**Umsetzung:** `PasswordPolicy`-Klasse und Validierungsereignis.
-
----
-
-### 8.2. Stärkeanzeige
-
-**Status:** &#x1F4A1; offen.
-
-**Vorschlag:** Visuelle Bewertung (schwach/mittel/stark).
-
-**Umsetzung:** Entropie- oder regelbasierte Berechnung mit Farbfeedback.
-
----
-
-### 8.3. Bestätigungsmodus
-
-**Status:** &#x1F4A1; offen.
-
-**Vorschlag:** Optional zweites Eingabefeld zur Bestätigung.
-
-**Umsetzung:** Modus-Property und Event `PasswordsMismatch`.
-
----
-
-### 8.4. Provider-Modell für Kryptographie
-
-**Status:** &#x1F4A1; offen.
-
-**Vorschlag:** Austauschbarer Hash-/Schutzprovider.
-
-**Umsetzung:** Interface (z. B. `IPasswordCryptoProvider`) und Standardimplementierung.
-
----
-
-### 8.5. Sichere Zwischenablage
-
-**Status:** &#x1F4A1; offen.
-
-**Vorschlag:** Optionales, zeitlich begrenztes Kopieren des Passwortcodes.
-
-**Umsetzung:** Clipboard-Timer mit automatischem Zurücksetzen.
-
----
-
-### 8.6. Empfohlene Reihenfolge
-
-1. Passwortregeln konfigurierbar
-2. Stärkeanzeige
-3. Bestätigungsmodus
-4. Provider-Modell für Kryptographie
-5. Sichere Zwischenablage
+## 8. bereits umgesetzte Erweiterungen

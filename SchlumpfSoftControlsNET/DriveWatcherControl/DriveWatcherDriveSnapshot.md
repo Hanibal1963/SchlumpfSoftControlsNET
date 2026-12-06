@@ -42,6 +42,4 @@ Die Werte werden nacheinander gelesen und sind nicht atomar. `AvailableFreeSpace
 
 Keine dokumentiert.
 
-## 8. geplante Erweiterungen
-
-Derzeit keine.
+## 8. bereits umgesetzte Erweiterungen

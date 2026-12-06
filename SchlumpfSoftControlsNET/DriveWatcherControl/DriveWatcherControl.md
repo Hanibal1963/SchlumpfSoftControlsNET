@@ -163,56 +163,6 @@ Gleiche Laufwerksereignisse werden je Laufwerk und Ereignistyp innerhalb von 200
 
 ---
 
-## 8. geplante Erweiterungen
+## 8. bereits umgesetzte Erweiterungen
 
-### 8.1. Filterbare Events
-
-**Status:** &#x2705; Umgesetzt.
-
-**Vorschlag:** Nur bestimmte DriveTypes oder Buchstaben melden.
-
-**Umsetzung:** `IncludeDriveTypes` und `IncludeLetters` filtern alle sechs Ereignisse vor der Entprellung; Entfernungen verwenden den zuletzt beobachteten Laufwerkstyp beziehungsweise `Unknown`.
-
----
-
-### 8.2. Snapshot-API
-
-**Status:** &#x2705; Umgesetzt.
-
-**Vorschlag:** `GetCurrentDrives()` mit Metadaten (Typ, Label, Dateisystem, frei/belegt).
-
-**Umsetzung:** `GetCurrentDrives()` liefert schreibgeschützte `DriveWatcherDriveSnapshot`-Einträge einschließlich Metadaten und feldbezogener Lesefehler.
-
----
-
-### 8.3. Erweiterte EventArgs
-
-**Status:** &#x2705; Umgesetzt.
-
-**Vorschlag:** Seriennummer und IsNetwork. Dateisystem (`DriveFormat`) und `VolumeLabel` sind bereits in `DriveWatcherAddedEventArgs` enthalten.
-
-**Umsetzung:** `DriveWatcherAddedEventArgs` stellt die optionale Windows-Volumeseriennummer und `IsNetwork` bereit. Bestehende Konstruktoren bleiben erhalten; Fehler der Seriennummernabfrage werden in `ReadErrors` erfasst.
-
----
-
-### 8.4. Polling-Fallback
-
-**Status:** &#x2705; Umgesetzt.
-
-**Vorschlag:** Optionaler Fallback-Modus bei fehlenden Systemevents.
-
-**Umsetzung:** `PollingEnabled` schaltet auf den intervallbasierten Vergleich um; `PollingInterval` bestimmt den Abstand. Der erste Zustand dient als Ausgangsbasis, danach werden Änderungen über die vorhandenen Ereignisse, Filter und Zustellungsmechanismen gemeldet.
-
----
-
-### 8.5. Diagnosemodus
-
-**Status:** &#x2705; Umgesetzt.
-
-**Vorschlag:** `DiagnosticMode` mit Rohereignis- Feed.
-
-**Umsetzung:** `DiagnosticMode` aktiviert das separate Ereignis `RawDeviceEventReceived` mit kopierten nativen Meldungsdaten, unabhängig von Filtern, Entprellung und Polling.
-
-### 8.6. Empfohlene Reihenfolge
-
-Aktuell sind keine Erweiterungspunkte mehr offen.
+`IncludeDriveTypes` und `IncludeLetters` filtern Ereignisse; `GetCurrentDrives()` liefert Laufwerkssnapshots mit Metadaten und Lesefehlern. Erweiterte Ereignisdaten enthalten eine optionale Volumeseriennummer und `IsNetwork`. Der Polling-Modus meldet Zustandsänderungen über die vorhandenen Mechanismen; `DiagnosticMode` stellt zusätzlich kopierte native Rohereignisdaten bereit.

@@ -5,17 +5,25 @@ Ein Set von Controls zum Verwalten und Bearbeiten von INI-Dateien.
 Das Set beinhaltet die folgenden Controls:
 
 - **IniFile**: Eine Komponente zum Laden und Bearbeiten von INI-Dateien.
+
 - **ContentView**: Ein Control zum Anzeigen des Inhalts einer INI-Datei.
+
 - **CommentEdit**: Ein Control zum Bearbeiten des Datei- oder Abschnittskommentars.
+
 - **ListEdit**: Ein Control zum Auswählen, Hinzufügen, Umbenennen oder Löschen von Abschnitten oder Einträgen.
+
 - **EntryValueEdit**: Ein Control zum Bearbeiten des Wertes eines Eintrags.
 
 ## 1. Konstruktoren
 
 - `IniFile.New()`: Initialisiert die Komponente und ihren Anfangszustand.
+
 - `ContentView.New()`: Initialisiert das Control und übernimmt den initialen Titel.
+
 - `CommentEdit.New()`: Initialisiert das Control und setzt den Startzustand.
+
 - `ListEdit.New()`: Initialisiert das Control und übernimmt den Starttitel.
+
 - `EntryValueEdit.New()`: Initialisiert das Control und übernimmt den Starttitel.
 
 ---
@@ -23,14 +31,23 @@ Das Set beinhaltet die folgenden Controls:
 ## 2. Ereignisse
 
 - `IniFile.FileContentChanged`: Wird ausgelöst, wenn sich der Dateiinhalt geändert hat.
+
 - `IniFile.StructureChanged(sender, e As IniStructureChangedEventArgs)`: Meldet hinzugefügte, umbenannte oder gelöschte Abschnitte und Einträge nach `FileContentChanged`; Einzelheiten zur Reihenfolge und zu Fehlerfällen stehen in Abschnitt 6.
+
 - `IniFile.SectionNameExist`: Wird ausgelöst, wenn ein Abschnittsname bereits vorhanden ist.
+
 - `IniFile.EntryNameExist`: Wird ausgelöst, wenn ein Eintragsname bereits vorhanden ist.
+
 - `CommentEdit.CommentChanged`: Wird ausgelöst, wenn der bearbeitete Kommentar übernommen wurde.
+
 - `ListEdit.ItemAdd`: Wird ausgelöst, wenn ein neuer Eintrag angefordert wurde.
+
 - `ListEdit.ItemRename`: Wird ausgelöst, wenn ein Eintrag umbenannt werden soll.
+
 - `ListEdit.ItemRemove`: Wird ausgelöst, wenn ein Eintrag gelöscht werden soll.
+
 - `ListEdit.SelectedItemChanged`: Wird ausgelöst, wenn sich die Auswahl geändert hat.
+
 - `EntryValueEdit.ValueChanged`: Wird ausgelöst, wenn ein bearbeiteter Wert übernommen wurde.
 
 ---
@@ -38,22 +55,39 @@ Das Set beinhaltet die folgenden Controls:
 ## 3. Eigenschaften
 
 - `IniFile.FileSaved`: Gibt an, ob der aktuelle Zustand bereits gespeichert wurde.
+
 - `IniFile.ParseWarnings As String()`: Unabhängige Kopie der Warnungen der letzten Analyse mit einbasierten Zeilennummern; zunächst leer und bei erfolgreichem Laden oder `CreateNewFile` ersetzt.
+
 - `IniFile.CommentPrefix`: Gibt das Präfixzeichen für Kommentare zurück oder legt es fest.
+
 - `IniFile.FileName`: Gibt den aktuellen Dateinamen zurück oder legt ihn fest.
+
 - `IniFile.FilePath`: Gibt den Pfad zur INI-Datei zurück oder legt ihn fest.
+
 - `IniFile.AutoSave`: Legt fest, ob Änderungen automatisch gespeichert werden.
+
 - `ContentView.TitelText`: Gibt den Titeltext der GroupBox zurück oder legt ihn fest.
+
 - `ContentView.Lines`: Gibt den angezeigten Inhalt als Zeilenarray zurück oder legt ihn fest.
+
 - `CommentEdit.TitelText`: Gibt den Titeltext der GroupBox zurück oder legt ihn fest.
+
 - `CommentEdit.Comment`: Gibt den Kommentar als Zeilenarray zurück oder legt ihn fest.
+
 - `CommentEdit.SectionName`: Gibt den Namen des aktuell bearbeiteten Abschnitts zurück oder legt ihn fest.
+
 - `ListEdit.TitelText`: Gibt den Titeltext der GroupBox zurück oder legt ihn fest.
+
 - `ListEdit.ListItems`: Gibt die anzuzeigenden Listeneinträge zurück oder ersetzt diese.
+
 - `ListEdit.SelectedElement`: Gibt das aktuell ausgewählte Element zurück.
+
 - `EntryValueEdit.TitelText`: Gibt den Titeltext der GroupBox zurück oder legt ihn fest.
+
 - `EntryValueEdit.SelectedSection`: Gibt den aktuell ausgewählten Abschnitt zurück oder legt ihn fest.
+
 - `EntryValueEdit.SelectedEntry`: Gibt den aktuell ausgewählten Eintrag zurück oder legt ihn fest.
+
 - `EntryValueEdit.Value`: Gibt den aktuell bearbeiteten Eintragswert zurück oder legt ihn fest.
 
 ---
@@ -111,15 +145,25 @@ Das Set beinhaltet die folgenden Controls:
 ## 5. Hilfstypen/Strukturen
 
 - `IniFile`: Kernkomponente für Laden, Speichern und Bearbeiten von INI-Dateien.
+
 - `IniStructureChangedEventArgs`: Unveränderliche Ereignisdaten mit `Action`, `ElementType`, `SectionName`, `OldName` und `NewName`. Die Komponente erzeugt die Ereignisdaten; es gibt keinen öffentlichen Konstruktor. Bei Abschnittsänderungen ist `SectionName` `Nothing`, beim Hinzufügen `OldName` und beim Löschen `NewName`.
+
 - `IniStructureChangeAction`: `Added`, `Renamed` oder `Deleted`.
+
 - `IniStructureElementType`: `Section` oder `Entry`.
+
 - `ContentView`: Anzeige-Control für den aktuellen INI-Inhalt.
+
 - `CommentEdit`: Editor-Control für Datei- und Abschnittskommentare.
+
 - `ListEdit`: Editor-Control für Abschnitte und Einträge.
+
 - `EntryValueEdit`: Editor-Control für Eintragswerte.
+
 - `CommentEditEventArgs`: Enthält Abschnitt und Kommentar.
+
 - `EntryValueEditEventArgs`: Enthält Abschnitt, Eintrag und neuen Wert.
+
 - `ListEditAddEventArgs`, `ListEditRemoveEventArgs`, `ListEditRenameEventArgs` und `ListEditSelectedElementChangedEventArgs`: Enthalten die jeweiligen Werte der Listenereignisse.
 
 ---
@@ -144,67 +188,9 @@ Das Set beinhaltet die folgenden Controls:
 
 ---
 
-## 7. geplante Optimierungen
+## 7. bereits umgesetzte Optimierungen
 
-### 7.1. Zielbild
-
-Konsistente, robuste INI-Verarbeitung und reaktive UI-Teilcontrols.
-
----
-
-### 7.2. Datenmodell von UI trennen
-
-**Status:** &#x2705; Umgesetzt:
-
-Das interne Datenmodell sowie Parsing, Serialisierung und Dateizugriff liegen im darstellungsunabhängigen Core. Die öffentliche Komponente und die Präsentationscontrols behalten ihre bisherigen Schnittstellen.
-
-**Nutzen:** Bessere Testbarkeit und geringere Kopplung.
-
----
-
-### 7.3. Parser robuster machen
-
-**Status:** &#x2705; Umgesetzt:
-
-Warnungen mit Zeilennummern melden ungültige Zeilen und Duplikate. Die Regeln für doppelte Schlüssel, literale Backslashes und Kodierungen sind in Abschnitt 6 beschrieben.
-
-**Nutzen:** Stabileres Verhalten bei realen INI-Varianten.
-
----
-
-### 7.4. Änderungsverfolgung verbessern
-
-**Status:** &#x2705; Umgesetzt:
-
-Abschnitts- und Eintragsänderungen werden bis zum erfolgreichen Laden oder Speichern verfolgt; die Speicherung erfolgt über einen atomischen Dateiaustausch. Das Entprellen von `AutoSave` wurde auf Wunsch aus dem Umfang genommen.
-
-**Nutzen:** Weniger I/O-Spitzen, geringeres Datenverlustrisiko.
-
----
-
-### 7.5. Eventmodell konsolidieren
-
-**Status:** &#x2705; Umgesetzt:
-
-`IniFile.StructureChanged` verwendet gemeinsame Ereignisdaten für Add-, Rename- und Delete-Operationen an Abschnitten und Einträgen. Bestehende Ereignisse bleiben erhalten; Reihenfolge und Fehlerfälle stehen in Abschnitt 6.
-
-**Nutzen:** Einfachere Anbindung im Host-Code.
-
----
-
-### 7.6. Performance bei großen Dateien
-
-**Status:** &#x2705; Umgesetzt:
-
-Abschnitte, Einträge und Abschnittskommentare werden bereits in Dictionaries verwaltet. Die gezielte Abfrage verwendet Dictionary-Zugriffe; die Auflistungs- und Kommentarabfragen kopieren weiterhin die zurückgegebenen Elemente. Eine zusätzliche Lookup-Struktur ist dafür nicht erforderlich. Ein messbarer Geschwindigkeitsgewinn gegenüber einer früheren Implementierung wurde nicht nachgewiesen.
-
-**Nutzen:** Spürbar schneller bei großen INI-Dateien.
-
----
-
-### 7.7. Empfohlene Reihenfolge
-
-Keine offenen Optimierungspunkte.
+Datenmodell, Parsing, Serialisierung und Dateizugriff liegen in einem darstellungsunabhängigen Core; öffentliche Schnittstellen bleiben erhalten. Parserwarnungen melden ungültige Zeilen und Duplikate mit Zeilennummern. Änderungen werden bis zum erfolgreichen Laden oder Speichern verfolgt und atomisch gespeichert; `AutoSave`-Entprellung wurde aus dem Umfang genommen. `IniFile.StructureChanged` vereinheitlicht Ereignisdaten für Änderungen an Abschnitten und Einträgen, ohne bestehende Ereignisse zu entfernen. Gezielte Abfragen nutzen vorhandene Dictionaries; Auflistungen und Kommentare werden weiterhin kopiert. Ein messbarer Geschwindigkeitsgewinn gegenüber früher wurde nicht nachgewiesen. Weitere Regeln und Ereignisdetails stehen in Abschnitt 6.
 
 ---
 

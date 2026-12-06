@@ -3,11 +3,13 @@
 Diese Bibliothek enthält zwei Controls:
 
 - **SingleDigit**: Ein Control, das ein einzelnes unterstütztes Zeichen anzeigt.
+
 - **MultiDigit**: Ein Control, das mehrere Zeichen und Dezimalpunkte anzeigen kann.
 
 ## 1. Konstruktoren
 
 - `SingleDigit.New()`: Initialisiert eine neue Instanz der `SingleDigit`-Klasse.
+
 - `MultiDigit.New()`: Initialisiert eine neue Instanz von `MultiDigit`.
 
 ---
@@ -15,6 +17,7 @@ Diese Bibliothek enthält zwei Controls:
 ## 2. Ereignisse
 
 - `SingleDigit`: Keine eigenen öffentlichen Ereignisse.
+
 - `MultiDigit`: Keine eigenen öffentlichen Ereignisse.
 
 ---
@@ -22,28 +25,51 @@ Diese Bibliothek enthält zwei Controls:
 ## 3. Eigenschaften
 
 - `SingleDigit.InactiveColor`: Legt die manuelle Farbe inaktiver Segmente fest oder gibt diese zurück. Standard ist `DarkGreen`; bei aktiviertem `AutoInactiveColor` bleibt der Wert gespeichert, wird aber nicht zum Zeichnen verwendet.
+
 - `SingleDigit.AutoInactiveColor As Boolean`: Leitet die Zeichenfarbe inaktiver Segmente bei `True` aus Vorder- und Hintergrundfarbe ab. Standard ist `False`; beim Abschalten wird wieder `InactiveColor` verwendet.
+
 - `SingleDigit.SegmentWidth`: Legt die Breite der LED-Segmente fest oder gibt diese zurück.
+
 - `SingleDigit.ItalicFactor`: Scherkoeffizient für die Kursivschrift der Anzeige.
+
 - `SingleDigit.QualityMode As SegmentQualityMode`: Steuert Kantenglättung und Pixelversatz. Standard ist `Performance`; `HighQuality` verwendet die bisherige Darstellung. Ein nicht unterstützter Wert verursacht `InvalidEnumArgumentException` und lässt den bisherigen Modus unverändert.
+
 - `SingleDigit.DigitValue As String`: Speichert die Eingabe unverändert und bestimmt daraus das Segmentmuster. Eine gemäß der aktuellen Kultur als `Int32` lesbare ganze Zahl wird auf 0 bis 9 begrenzt; sonst entscheidet ausschließlich das erste Zeichen. `Nothing`, eine leere Eingabe oder ein nicht unterstütztes erstes Zeichen ergeben das Muster 0 (alle Segmente inaktiv). Ein Zahlenüberlauf wird wie eine nicht numerische Eingabe anhand des ersten Zeichens behandelt. Diese Fälle lösen keine Ausnahme aus.
+
 - `SingleDigit.CustomBitPattern As Int32`: Speichert jeden `Int32`-Wert unverändert. Nur die Bits 0 bis 6 beeinflussen die sieben Segmente; höhere Bits, auch bei negativen Werten, werden beim Zeichnen ignoriert. Ungültige Werte oder ein Fallback-Zeichen gibt es bei dieser Eigenschaft nicht. Eine spätere Zuweisung an `DigitValue` ersetzt das Muster.
+
 - `SingleDigit.ShowDecimalPoint`: Gibt an, ob die Dezimalpunkt-LED angezeigt wird.
+
 - `SingleDigit.DecimalPointActive`: Gibt an, ob die Dezimalpunkt-LED aktiv ist.
+
 - `SingleDigit.ShowColon`: Gibt an, ob die Doppelpunkt-LEDs angezeigt werden.
+
 - `SingleDigit.ColonActive`: Gibt an, ob die Doppelpunkt-LEDs aktiv sind.
+
 - `SingleDigit.BackColor`: Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück; Standard ist `Black`.
+
 - `SingleDigit.ForeColor`: Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück; Standard ist `Lime`.
+
 - `MultiDigit.InactiveColor`: Legt die manuelle Farbe inaktiver Segmente fest oder gibt diese zurück; Standard ist `DarkGreen`. Bei aktiviertem `AutoInactiveColor` bleibt sie gespeichert.
+
 - `MultiDigit.AutoInactiveColor As Boolean`: Aktiviert die Farbableitung für alle vorhandenen und neu erzeugten Einzelanzeigen; Standard ist `False`.
+
 - `MultiDigit.SegmentWidth`: Legt die Breite der LED-Segmente fest oder gibt diese zurück.
+
 - `MultiDigit.ItalicFactor`: Scherkoeffizient für die Kursivschrift der Anzeige.
+
 - `MultiDigit.QualityMode As SegmentQualityMode`: Legt den Qualitätsmodus aller vorhandenen und künftig erzeugten Einzelanzeigen fest. Standard ist `Performance`; ungültige Werte verursachen `InvalidEnumArgumentException` und ändern weder Modus noch Einzelanzeigen.
+
 - `MultiDigit.ShowDecimalPoint`: Gibt an, ob die Dezimalpunkt-LED angezeigt wird.
+
 - `MultiDigit.DigitCount`: Anzahl der Digits; Werte von 1 bis 100 werden übernommen, andere ignoriert.
+
 - `MultiDigit.DigitPadding`: Auffüllung, die für jedes Digit im Control gilt.
+
 - `MultiDigit.Value`: Der auf dem Control anzuzeigende Wert. Eine erneute Zuweisung desselben Werts verändert die Einzelanzeigen nicht und löst keine wertbedingte Neuzeichnung aus.
+
 - `MultiDigit.BackColor`: Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück; Standard ist `Black`.
+
 - `MultiDigit.ForeColor`: Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück; Standard ist `Lime`.
 
 ---
@@ -57,7 +83,9 @@ Diese Bibliothek enthält zwei Controls:
 ## 5. Hilfstypen/Strukturen
 
 - `SingleDigit`: Einzelnes 7-Segment-Control.
+
 - `MultiDigit`: Mehrstelliges 7-Segment-Control.
+
 - `SegmentQualityMode`: `Performance` verwendet `SmoothingMode.HighSpeed` und `PixelOffsetMode.HighSpeed`; `HighQuality` verwendet `SmoothingMode.AntiAlias` und `PixelOffsetMode.Default`.
 
 ---
@@ -80,67 +108,9 @@ Diese Bibliothek enthält zwei Controls:
 
 ---
 
-## 7. geplante Optimierungen
+## 7. bereits umgesetzte Optimierungen
 
-### 7.1. Zielbild
-
-Schnelles, präzises Segment-Rendering für Single- und MultiDigit-Varianten.
-
----
-
-### 7.2. Geometrie-Caching einführen
-
-**Status:** &#x2705; Umgesetzt:
-
-Die virtuellen Segmentpolygone und die Schertransformation werden je Anzeige wiederverwendet. Eine Skalierung über den Grafikcontainer erhält die Darstellung bei Größenänderungen, ohne größenabhängige Polygonkopien anzulegen. Pinsel und Transformation werden freigegeben.
-
-**Nutzen:** Deutlich weniger Rechenaufwand beim Repaint.
-
----
-
-### 7.3. Repaint-Granularität verbessern
-
-**Status:** &#x2705; Umgesetzt:
-
-Wertänderungen aktualisieren nur abweichende Einzelanzeigen; eine erneute Zuweisung desselben Werts erzeugt keine wertbedingte Invalidierung. Der gespeicherte Wert wird nach einer Änderung der Stellenanzahl erneut angewendet.
-
-**Nutzen:** Bessere Performance bei häufigen Updates.
-
----
-
-### 7.4. Zeichnungsqualität steuerbar machen
-
-**Status:** &#x2705; Umgesetzt:
-
-Beide Controls bieten `QualityMode` mit dem Standard `Performance` und dem optionalen Modus `HighQuality`. `MultiDigit` überträgt den Modus auf seine Einzelanzeigen; ungültige Werte werden abgelehnt.
-
-**Nutzen:** Besserer Kompromiss zwischen Schärfe und Geschwindigkeit.
-
----
-
-### 7.5. Eingabevalidierung konsolidieren
-
-**Status:** &#x2705; Umgesetzt:
-
-Die Zeichenauflösung und die Begrenzung auf darstellbare Musterbits erfolgen zentral. Die bisherigen Fallback- und Speicherregeln bleiben erhalten und sind in Abschnitt 3 dokumentiert; sie sind auch für `MultiDigit` beschrieben.
-
-**Nutzen:** Vorhersagbares API-Verhalten.
-
----
-
-### 7.6. Farb- und Kontrastdefaults optimieren
-
-**Status:** &#x2705; Umgesetzt:
-
-Beide Controls verwenden kontrastreiche Standardfarben und unterstützen die optionale Ableitung inaktiver Segmentfarben aus Vorder- und Hintergrundfarbe. Die manuell eingestellte Farbe bleibt beim Umschalten erhalten.
-
-**Nutzen:** Lesbarkeit out-of-the-box verbessern.
-
----
-
-### 7.7. Empfohlene Reihenfolge
-
-Alle aufgeführten Optimierungen sind umgesetzt.
+Segmentpolygone und Schertransformationen werden wiederverwendet; Skalierung erfolgt über den Grafikcontainer, Zeichenmittel werden freigegeben. Wertänderungen invalidieren nur abweichende Einzelanzeigen; nach einer Änderung der Stellenanzahl wird der gespeicherte Wert erneut angewendet. Beide Controls bieten `QualityMode` mit `Performance` als Standard und optionalem `HighQuality`. Zeichenauflösung und Musterbitbegrenzung sind zentralisiert; die bestehenden Fallback- und Speicherregeln bleiben erhalten. Kontrastreiche Standardfarben und eine optionale Ableitung inaktiver Segmentfarben verbessern die Lesbarkeit, ohne manuell eingestellte Farben beim Umschalten zu verlieren.
 
 ---
 

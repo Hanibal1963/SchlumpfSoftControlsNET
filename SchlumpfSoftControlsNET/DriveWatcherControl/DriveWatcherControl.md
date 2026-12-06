@@ -38,7 +38,7 @@ DriveWatcher Control wurde mit folgenden Geräten getestet:
 
 Ohne `SynchronizingObject` werden alle Ereignisse synchron auf dem Thread ausgelöst, der das Empfangsfenster erstellt hat. Bei einem konfigurierten Synchronisierungsobjekt erfolgt die Zustellung auf dessen Thread. Geschützte `On...`-Methoden, die von abgeleiteten Klassen direkt aufgerufen werden, verwenden ohne Synchronisierungsobjekt den jeweiligen aufrufenden Thread.
 
-Bei den sechs Laufwerksereignissen werden gleiche Ereignisse desselben Laufwerks innerhalb von 200 Millisekunden nach der ersten zugelassenen Meldung unterdrückt. Laufwerksnamen werden ohne Beachtung der Groß-/Kleinschreibung verglichen; andere Laufwerke und Ereignistypen besitzen jeweils eigene Einträge. Ein entgegengesetzter Zustandswechsel (hinzugefügt/entfernt beziehungsweise Medium eingelegt/entfernt) hebt den Eintrag seines Ereignispartners auf, sodass beispielsweise Hinzufügen–Entfernen–Hinzufügen vollständig gemeldet wird. Unterdrückte Duplikate verlängern das Zeitfenster nicht. Die Prüfung erfolgt vor einer gegebenenfalls asynchronen Zustellung. Der Rohereignis-Feed wird nicht entprellt.
+Bei den sechs Laufwerksereignissen werden gleiche Ereignisse desselben Laufwerks innerhalb von 200 Millisekunden nach der ersten zugelassenen Meldung unterdrückt. Laufwerksnamen werden ohne Beachtung der Groß-/Kleinschreibung verglichen; andere Laufwerke und Ereignistypen besitzen jeweils eigene Einträge. Ein entgegengesetzter Zustandswechsel (hinzugefügt/entfernt beziehungsweise Medium eingelegt/entfernt) hebt den Eintrag seines Ereignispartners auf, sodass beispielsweise Hinzufügen–Entfernen–Hinzufügen vollständig gemeldet wird. Unterdrückte Duplikate verlängern das Zeitfenster nicht. Die Prüfung erfolgt vor einer gegebenenfalls asynchronen Zustellung. Der Rohereignis- Feed wird nicht entprellt.
 
 - `DriveAdded`: Wird ausgelöst, wenn ein logisches Laufwerk (Volume) hinzugefügt wurde.
 
@@ -75,7 +75,7 @@ DriveWatcher1.IncludeLetters = {"E"c, "F"c}
 DriveWatcher1.TraceLevel = System.Diagnostics.TraceLevel.Verbose
 ```
 
-- `DiagnosticMode As Boolean`: Aktiviert den Rohereignis-Feed; standardmäßig `False`. Die Einstellung ist unabhängig von `TraceLevel` und `PollingEnabled`. Das Ausschalten betrifft neue Meldungen, nicht bereits vorgemerkte Zustellungen. Nach `Dispose()` löst das Setzen `ObjectDisposedException` aus.
+- `DiagnosticMode As Boolean`: Aktiviert den Rohereignis- Feed; standardmäßig `False`. Die Einstellung ist unabhängig von `TraceLevel` und `PollingEnabled`. Das Ausschalten betrifft neue Meldungen, nicht bereits vorgemerkte Zustellungen. Nach `Dispose()` löst das Setzen `ObjectDisposedException` aus.
 
 - `PollingEnabled As Boolean`: Aktiviert den Polling-Fallback; standardmäßig `False`. Beim Einschalten wird synchron ein Ausgangszustand gelesen, ohne Ereignisse auszulösen. Während Polling aktiv ist, ersetzt es die nativen Ereignisse; beim Ausschalten werden diese wieder verwendet. Das Setzen muss auf dem Thread des Empfangsfensters erfolgen; andernfalls wird `InvalidOperationException` ausgelöst. Ein erneutes Aktivieren während einer laufenden Abfrage ist nicht möglich. Das Ausschalten aus einem Ereignishandler ist zulässig. Nach `Dispose()` löst das Setzen `ObjectDisposedException` aus. Ein Fehler der initialen Aufzählung wird weitergegeben und der Modus bleibt ausgeschaltet.
 
@@ -157,87 +157,9 @@ DriveWatcher1.SynchronizingObject = Me
 
 ---
 
-## 7. geplante Optimierungen
+## 7. bereits umgesetzte Optimierungen
 
-### 7.1. Zielbild
-
-Robustes und fehlertolerantes Laufwerks-Monitoring mit stabilen Events.
-
----
-
-### 7.2. Event-Deduplizierung einführen
-
-**Status:** &#x2705; Umgesetzt.
-
-**Umsetzung:**
-
-- Kurzzeit-Cache je Laufwerk und Ereignistyp mit monotoner Zeitmessung und automatischer Entfernung abgelaufener Einträge.
-
-- Gleiche Ereignisse innerhalb von 200 Millisekunden unterdrücken. Entgegengesetzte Zustandswechsel geben das zugehörige Ereignis wieder frei; verschiedene Laufwerke und Ereignistypen bleiben unabhängig.
-
-**Nutzen:** Verhindert Event-Stürme bei USB-/Volume-Flapping.
-
----
-
-### 7.3. Threading klarstellen
-
-**Status:** &#x2705; Umgesetzt.
-
-**Umsetzung:**
-
-- Über das optionale `SynchronizingObject` können alle Ereignisse auf dessen Thread zugestellt werden; bei erforderlichem Threadwechsel erfolgt dies asynchron.
-
-- Ohne Synchronisierungsobjekt bleiben Geräteereignisse auf dem Thread des Empfangsfensters. Ein Windows Forms-Ziel benötigt ein erstelltes Fensterhandle und eine Nachrichtenschleife.
-
-- Vorgemerkte, noch nicht begonnene Zustellungen werden bei `Dispose` verworfen; bereits laufende Rückrufe können noch beendet werden.
-
-**Nutzen:** Weniger Cross-Thread-Fehler in Host-Anwendungen.
-
-### 7.4. WMI/Win32-Fehlerpfade absichern
-
-**Status:** &#x2705; Umgesetzt.
-
-**Umsetzung:**
-
-- Laufwerksinformationen werden unabhängig voneinander abgefragt; erwartete Fehler werden in `ReadErrors` bereitgestellt. WMI wird nicht verwendet.
-
-- Teilinformationen bleiben in den EventArgs erhalten. Ungültige Win32-Nachrichten werden geprüft und diagnostiziert.
-
-**Nutzen:** Höhere Stabilität bei exotischer Hardware.
-
----
-
-### 7.5. Lifecycle und Cleanup schärfen
-
-**Status:** &#x2705; Umgesetzt.
-
-**Umsetzung:**
-
-- Pro Instanz wird genau ein Empfangsfenster erstellt; eine zusätzliche Anmeldung für die standardmäßigen Volume-Broadcasts ist nicht erforderlich.
-
-- Die Ereignishandler werden vor der Freigabe des Fensters abgemeldet. Ein vorhandenes Fensterhandle kann nicht doppelt erstellt und nach `Dispose` nicht erneut registriert werden.
-
-- Schlägt das Hinzufügen zu einem Komponentencontainer fehl, werden bereits angelegte Ressourcen freigegeben. Der Container kann eine erfolgreich hinzugefügte Instanz ebenfalls freigeben.
-
-**Nutzen:** Keine Handle-Leaks bei dynamischem Laden/Entladen.
-
----
-
-### 7.6. Diagnoselogs optional bereitstellen
-
-**Status:** &#x2705; Umgesetzt.
-
-**Umsetzung:**
-
-- Die instanzbezogene Eigenschaft `TraceLevel` ist standardmäßig ausgeschaltet. Ab `Info` werden Ereignistyp, Laufwerk, UTC-Zeitstempel und Unterdrückungsentscheidung protokolliert; `Verbose` ergänzt die nativen Rohdaten. Lesefehler sind ab `Error` sichtbar.
-
-**Nutzen:** Schnellere Ursachenanalyse in Produktion.
-
----
-
-### 7.7. Empfohlene Reihenfolge
-
-Aktuell sind keine Optimierungspunkte mehr offen.
+Gleiche Laufwerksereignisse werden je Laufwerk und Ereignistyp innerhalb von 200 ms dedupliziert; entgegengesetzte Zustandswechsel geben sie wieder frei. Das optionale `SynchronizingObject` ermöglicht die asynchrone Zustellung auf dessen Thread; ohne dieses erfolgen Geräteereignisse auf dem Thread des Empfangsfensters. Bei `Dispose` werden noch nicht begonnene Zustellungen verworfen. Laufwerksinformationen werden unabhängig abgefragt, erwartete Fehler über `ReadErrors` bereitgestellt und ungültige Win32-Nachrichten diagnostiziert; WMI wird nicht verwendet. Pro Instanz wird ein Empfangsfenster kontrolliert angelegt und freigegeben. Das standardmäßig deaktivierte `TraceLevel` ermöglicht abgestufte Diagnoseausgaben.
 
 ---
 
@@ -287,7 +209,7 @@ Aktuell sind keine Optimierungspunkte mehr offen.
 
 **Status:** &#x2705; Umgesetzt.
 
-**Vorschlag:** `DiagnosticMode` mit Rohereignis-Feed.
+**Vorschlag:** `DiagnosticMode` mit Rohereignis- Feed.
 
 **Umsetzung:** `DiagnosticMode` aktiviert das separate Ereignis `RawDeviceEventReceived` mit kopierten nativen Meldungsdaten, unabhängig von Filtern, Entprellung und Polling.
 

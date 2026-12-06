@@ -19,16 +19,27 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 ## 3. Eigenschaften
 
 - `ShapeModus`: Legt die anzuzeigende Form fest oder gibt diese zurück.
+
 - `LineWidth`: Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück. Werte kleiner als 1 werden auf 1 gesetzt; der Standardwert ist 2. Endliche Bruchteile werden für die Darstellung auf ganze Pixel gerundet (Mittelpunkte aufwärts); der gespeicherte Wert bleibt unverändert.
+
 - `LineColor`: Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.
+
 - `FillColor`: Legt die Füllfarbe für die Form fest oder gibt diese zurück.
+
 - `DiagonalLineModus`: Legt fest, in welcher Richtung eine diagonale Linie gezeichnet wird.
+
 - `BackColor`: Im Designer ausgeblendet, da für dieses Steuerelement nicht relevant.
+
 - `BackgroundImage`: Im Designer ausgeblendet, da für dieses Steuerelement nicht relevant.
+
 - `BackgroundImageLayout`: Im Designer ausgeblendet, da für dieses Steuerelement nicht relevant.
+
 - `Font`: Im Designer ausgeblendet, da für dieses Steuerelement nicht relevant.
+
 - `ForeColor`: Im Designer ausgeblendet, da für dieses Steuerelement nicht relevant.
+
 - `RightToLeft`: Im Designer ausgeblendet, da für dieses Steuerelement nicht relevant.
+
 - `Text`: Im Designer ausgeblendet, da für dieses Steuerelement nicht relevant.
 
 ---
@@ -36,6 +47,7 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 ## 4. Funktionen
 
 - `BeginUpdate()`: Beginnt einen Aktualisierungsblock für die Shape-Eigenschaften. Aufrufe dürfen verschachtelt werden und müssen jeweils mit `EndUpdate()` abgeschlossen werden.
+
 - `EndUpdate()`: Beendet einen Aktualisierungsblock. Nach dem äußersten Aufruf wird bei geänderten Shape-Eigenschaften eine Neuzeichnung angefordert. Ohne passenden `BeginUpdate()`-Aufruf wird `InvalidOperationException` ausgelöst. `EndUpdate()` sollte in einem `Finally`-Block aufgerufen werden.
 
 ---
@@ -43,6 +55,7 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 ## 5. Hilfstypen/Strukturen
 
 - `ShapeModes`: Horizontale, vertikale und diagonale Linie sowie Rechteck und Ellipse, letztere auch gefüllt.
+
 - `DiagonalLineModes`: Diagonale von links oben nach rechts unten oder von links unten nach rechts oben.
 
 ---
@@ -65,67 +78,9 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 
 ---
 
-## 7. geplante Optimierungen
+## 7. bereits umgesetzte Optimierungen
 
-### 7.1. Zielbild
-
-Leichtgewichtiges Vektor-Control mit sauberer Zeichenqualität.
-
----
-
-### 7.2. Zeichenpfade cachen
-
-**Status:** &#x2705; Umgesetzt:
-
-Die Koordinaten für Rechtecke, Ellipsen und Linien werden abhängig von Größe und Linienbreite zwischengespeichert. Die Berechnung erfolgt bei Bedarf vor dem nächsten Zeichnen; die bisherigen Zeichenoperationen bleiben erhalten.
-
-**Nutzen:** Weniger CPU-Last bei häufigen Repaints.
-
----
-
-### 7.3. GDI-Objekte wiederverwenden
-
-**Status:** &#x2705; Umgesetzt:
-
-Zeichenstift und Füllpinsel werden bei unveränderten Parametern wiederverwendet und bei Bedarf ersetzt. Ersetzte und verbleibende Zeichenmittel werden freigegeben.
-
-**Nutzen:** Bessere Stabilität über lange Laufzeit.
-
----
-
-### 7.4. Pixelgenauigkeit verbessern
-
-**Status:** &#x2705; Umgesetzt:
-
-Im normalen WinForms-Zeichenkontext werden Linienbreiten auf ganze Pixel gerundet und Konturen abhängig vom Formtyp geglättet. Die Grenzen bei zusätzlichen Grafiktransformationen sind in Abschnitt 6 beschrieben.
-
-**Nutzen:** Schärfere Linien ohne „verwaschene“ Kanten.
-
----
-
-### 7.5. Property-Setter optimieren
-
-**Status:** &#x2705; Umgesetzt:
-
-Die Shape-Setter invalidieren nur bei Wertänderung; verschachtelte `BeginUpdate`-/`EndUpdate`-Blöcke fassen ihre Neuzeichnungen zusammen. Der transparente Elternbereich wird berücksichtigt, ohne das Fensterhandle neu zu erstellen.
-
-**Nutzen:** Reduziert redundante Repaints.
-
----
-
-### 7.6. Designer-Verhalten härten
-
-**Status:** &#x2705; Umgesetzt:
-
-Die Designer-Standardwerte sind typgerecht angegeben; für die Farben bestimmen `ShouldSerialize` und `Reset` die Speicherung und Rücksetzung. Die Behandlung aller fünf Eigenschaften wird über `PropertyDescriptor` geprüft.
-
-**Nutzen:** Sauberere Designer-Serialisierung.
-
----
-
-### 7.7. Empfohlene Reihenfolge
-
-Alle aufgeführten Optimierungen sind umgesetzt.
+Geometrie für Rechtecke, Ellipsen und Linien wird abhängig von Größe und Linienbreite zwischengespeichert. Zeichenstift und Füllpinsel werden wiederverwendet und bei Bedarf ersetzt oder freigegeben. Im normalen WinForms-Zeichenkontext werden Linienbreiten auf ganze Pixel gerundet und Konturen formabhängig geglättet; Grenzen bei Transformationen stehen in Abschnitt 6. Setter invalidieren nur bei Änderungen, und verschachtelte `BeginUpdate`-/`EndUpdate`-Blöcke bündeln Neuzeichnungen. Typgerechte Designer-Standardwerte sowie `ShouldSerialize` und `Reset` verbessern die Serialisierung.
 
 ---
 

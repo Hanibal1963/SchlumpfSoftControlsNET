@@ -1,0 +1,74 @@
+﻿' --------------------------------------------------------------------------------------------------------
+' Datei: RTFExporterTests.vb
+' Author: Andreas Sauer
+' Datum: 06.12.2026
+' --------------------------------------------------------------------------------------------------------
+
+Imports System
+Imports System.IO
+Imports System.Text
+
+Imports Microsoft.VisualStudio.TestTools.UnitTesting
+
+Imports SchlumpfSoft.ControlsNET.RTFExporterControl
+
+Namespace SchlumpfSoftControlsNET.Tests.RTFExporterControl
+
+    <STATestClass>
+    Public Class RTFExporterTests
+
+        Private Const Document As String = "{\rtf1\ansi\ansicpg1252 Gr\'fc\u223?e \b Welt\b0\par Zweite Zeile}"
+        Private Const ImageDocument As String = "{\rtf1\ansi Bild: {\pict\pngblip\picw1\pich1 89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000D49444154789C63606060F80F0001040100B5B8E5C50000000049454E44AE426082}}"
+
+        ''' <summary>Alle Formate enthalten den Unicode-Text des gesamten Dokuments.</summary>
+        <TestMethod>
+        Public Sub Export_UnicodeAndFormatting()
+            Dim text = RTFExporter.Export(Document, RTFExportFormat.PlainText)
+            Dim html = RTFExporter.Export(Document, RTFExportFormat.Html)
+            Dim markdown = RTFExporter.Export(Document, RTFExportFormat.Markdown)
+            Assert.Contains("Grüße Welt", text)
+            Assert.Contains("Zweite Zeile", text)
+            Assert.Contains("Welt", html)
+            Assert.Contains("Zweite Zeile", html)
+            Assert.Contains("<", html)
+            Assert.AreEqual(html, markdown)
+        End Sub
+
+        ''' <summary>PNG-Bilder bleiben in HTML und Markdown als Daten-URI erhalten.</summary>
+        <TestMethod>
+        Public Sub Export_EmbedsPng()
+            For Each exportFormat As RTFExportFormat In {RTFExportFormat.Html, RTFExportFormat.Markdown}
+                Dim result = RTFExporter.Export(ImageDocument, exportFormat)
+                Assert.Contains("data:image/png;base64,", result)
+                Assert.Contains("Bild:", result)
+            Next
+        End Sub
+
+        ''' <summary>Der Datei-Export schreibt unveränderten Inhalt in UTF-8 ohne BOM.</summary>
+        <TestMethod>
+        Public Sub ExportToFile_WritesUtf8()
+            Dim path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "rtf-export-test.txt")
+            Try
+                RTFExporter.ExportToFile(Document, RTFExportFormat.PlainText, path)
+                Dim bytes = File.ReadAllBytes(path)
+                Assert.AreEqual(RTFExporter.Export(Document, RTFExportFormat.PlainText), New UTF8Encoding(False, True).GetString(bytes))
+                Assert.AreNotEqual(CByte(&HEF), bytes(0))
+            Finally
+                If File.Exists(path) Then File.Delete(path)
+            End Try
+        End Sub
+
+        ''' <summary>Ungültige Eingaben werden nicht als Text interpretiert.</summary>
+        <TestMethod>
+        Public Sub Export_RejectsInvalidInput()
+            Dim nullError = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() RTFExporter.Export(Nothing, RTFExportFormat.Html))
+            Assert.AreEqual("rtf", nullError.ParamName)
+            Dim formatError = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() RTFExporter.Export(Document, CType(99, RTFExportFormat)))
+            Assert.AreEqual("format", formatError.ParamName)
+            Dim invalidError = Assert.ThrowsExactly(Of ArgumentException)(Sub() RTFExporter.Export("kein RTF", RTFExportFormat.Html))
+            Assert.IsNotNull(invalidError)
+        End Sub
+
+    End Class
+
+End Namespace

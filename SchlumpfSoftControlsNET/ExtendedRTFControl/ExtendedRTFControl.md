@@ -80,6 +80,13 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 
 - Der Import verwendet den Windows-Rich-Edit-Parser; dessen Akzeptanz ist keine vollständige RTF-Syntaxvalidierung. Nicht unterstützte oder bereits fehlerhaft dekodierte Eingaben können nicht automatisch repariert werden. Die geerbten APIs `Rtf`, `SelectedRtf` und `LoadFile` behalten ihr bisheriges Verhalten; der Klartext-Fallback ist nur über `LoadRtfOrPlainText` verfügbar.
 
+- Das vollständige Dokument kann über die separate Komponente [`RTFExporter`](../RTFExporterControl/RTFExporter.md) exportiert werden. Dafür wird die geerbte Eigenschaft `Rtf` übergeben, nicht `SelectedRtf`. Unterstützt werden Klartext, HTML und Markdown als String oder UTF-8-Datei; die Einschränkungen der Konvertierung stehen in der Dokumentation des Exporters.
+
+  ```vb
+  Dim html = RTFExporterControl.RTFExporter.Export(editor.Rtf, RTFExporterControl.RTFExportFormat.Html)
+  RTFExporterControl.RTFExporter.ExportToFile(editor.Rtf, RTFExporterControl.RTFExportFormat.Markdown, "dokument.md")
+  ```
+
 ---
 
 ## 7. bereits umgesetzte Optimierungen

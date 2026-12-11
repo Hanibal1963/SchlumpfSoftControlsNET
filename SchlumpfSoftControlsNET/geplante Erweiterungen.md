@@ -78,12 +78,6 @@
 
 ### 6.4. Exportoptionen
 
-**Status:** &#x1F4A1; offen
-
-**Vorschlag:** Export nach PlainText/HTML/Markdown (Basis).
-
-**Umsetzung:** Adapter-Layer je Zielformat.
-
 ### 6.5. Ereignisse für Editorintegration
 
 **Status:** &#x1F4A1; offen

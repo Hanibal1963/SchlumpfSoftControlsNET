@@ -12,6 +12,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
 
     ''' <summary>Prüft die native Tastaturbedienung der ImageComboBox.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class ImageComboBoxKeyboardTests
 
         ''' <summary>Die Pfeiltasten ändern die Auswahl ohne eigene Tastaturverarbeitung.</summary>

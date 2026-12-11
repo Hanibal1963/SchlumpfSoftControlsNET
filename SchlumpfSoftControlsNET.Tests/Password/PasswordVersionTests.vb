@@ -17,6 +17,7 @@ Imports SchlumpfSoft.ControlsNET.PasswordControl
 Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
     ''' <summary>Prüft versionierte und bisherige Passwort-Hashes sowie deren Migration.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class PasswordVersionTests
         Private Const PasswordText As String = "example-password"
         Private Const Salt As String = "AAECAwQFBgcICQoLDA0ODw=="

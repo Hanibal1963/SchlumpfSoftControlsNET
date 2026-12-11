@@ -20,6 +20,7 @@ Imports SchlumpfSoft.ControlsNET.DriveWatcherControl
 Namespace SchlumpfSoftControlsNET.Tests.DriveWatcherControl
 
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class DriveWatcherLifecycleTests
 
         ''' <summary>Stellt das Abbruchtoken für wartende Testoperationen bereit.</summary>

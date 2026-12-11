@@ -16,6 +16,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
 
     ''' <summary>Prüft Standardkontraste und die optionale Ableitung inaktiver Farben.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class SevenSegmentColorTests
 
         ''' <summary>Prüft die Kontrastverhältnisse der Standardfarben anhand relativer sRGB-Luminanz.</summary>

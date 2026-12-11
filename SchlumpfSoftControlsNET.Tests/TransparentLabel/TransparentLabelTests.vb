@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: TransparentLabelTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -11,7 +11,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.TransparentLabelControl
 
 Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class TransparentLabelTests
         <TestMethod>
         Public Sub Constructor_SetsExpectedDefaults()

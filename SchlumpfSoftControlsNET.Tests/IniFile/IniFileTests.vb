@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: IniFileTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -14,7 +14,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.IniFileControl
 
 Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class IniFileTests
 
         ''' <summary>Erwartete Kommentare und Namen aus der Beispiel-INI-Datei.</summary>
@@ -406,7 +407,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.IsFalse(ini.FileSaved)
                 Assert.AreEqual(1, changeCount)
 
-                CollectionAssert.AreEqual(_germanSections, ini.GetSectionNames())
+                Assert.AreSequenceEqual(_germanSections, ini.GetSectionNames())
 
                 Assert.AreEqual("MeineApp", ini.GetEntryValue("Allgemein", "AppName"))
                 Assert.AreEqual("3306", ini.GetEntryValue("Datenbank", "Port"))
@@ -421,9 +422,9 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 ini.CreateNewFile("#"c)
 
                 Assert.AreEqual("#"c, ini.CommentPrefix)
-                CollectionAssert.AreEqual(New String() {"INI - Datei Beispiel", "Diese Datei wurde von " & Application.ProductName & " erzeugt"}, ini.GetFileComment())
+                Assert.AreSequenceEqual(New String() {"INI - Datei Beispiel", "Diese Datei wurde von " & Application.ProductName & " erzeugt"}, ini.GetFileComment())
 
-                CollectionAssert.AreEqual(_germanSectionComment, ini.GetSectionComment("Allgemein"))
+                Assert.AreSequenceEqual(_germanSectionComment, ini.GetSectionComment("Allgemein"))
 
                 Assert.Contains("# INI - Datei Beispiel", ini.GetFileContent())
             End Using
@@ -452,10 +453,10 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.AreEqual(Me._tempDirectory, ini.FilePath)
                 Assert.AreEqual("sample.ini", ini.FileName)
 
-                CollectionAssert.AreEqual(_sampleHeader, ini.GetFileComment())
-                CollectionAssert.AreEqual(_sampleSections, ini.GetSectionNames())
-                CollectionAssert.AreEqual(_sampleSectionComment, ini.GetSectionComment("General"))
-                CollectionAssert.AreEqual(_sampleEntryNames, ini.GetEntryNames("General"))
+                Assert.AreSequenceEqual(_sampleHeader, ini.GetFileComment())
+                Assert.AreSequenceEqual(_sampleSections, ini.GetSectionNames())
+                Assert.AreSequenceEqual(_sampleSectionComment, ini.GetSectionComment("General"))
+                Assert.AreSequenceEqual(_sampleEntryNames, ini.GetEntryNames("General"))
 
                 Assert.AreEqual("value", ini.GetEntryValue("General", "Name"))
                 Assert.AreEqual("server=local;port=1433", ini.GetEntryValue("General", "Connection"))
@@ -481,7 +482,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
 
                 ini.LoadFile(filePath)
 
-                CollectionAssert.AreEqual(_replacementSections, ini.GetSectionNames())
+                Assert.AreSequenceEqual(_replacementSections, ini.GetSectionNames())
 
                 Assert.AreEqual("new", ini.GetEntryValue("Replacement", "Key"))
                 Assert.IsTrue(ini.FileSaved)
@@ -519,7 +520,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.AreEqual(1, duplicateCount)
                 Assert.Contains("Custom", ini.GetSectionNames())
                 Assert.HasCount(4, ini.GetSectionNames())
-                CollectionAssert.AreEqual(contentAfterFirstAdd, ini.GetFileContent())
+                Assert.AreSequenceEqual(contentAfterFirstAdd, ini.GetFileContent())
             End Using
         End Sub
 
@@ -562,7 +563,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.AreEqual(0, changeCount)
                 Assert.AreEqual(1, duplicateCount)
 
-                CollectionAssert.AreEqual(_germanEntryNames, ini.GetEntryNames("Allgemein"))
+                Assert.AreSequenceEqual(_germanEntryNames, ini.GetEntryNames("Allgemein"))
 
             End Using
         End Sub
@@ -576,8 +577,8 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
 
                 Assert.IsNull(ini.GetEntryNames("Allgemein"))
 
-                CollectionAssert.AreEqual(_renamedGermanSections, ini.GetSectionNames())
-                CollectionAssert.AreEqual(_germanSectionComment, ini.GetSectionComment("Application"))
+                Assert.AreSequenceEqual(_renamedGermanSections, ini.GetSectionNames())
+                Assert.AreSequenceEqual(_germanSectionComment, ini.GetSectionComment("Application"))
 
                 Assert.AreEqual("MeineApp", ini.GetEntryValue("Application", "AppName"))
                 Assert.Contains("[Application]", ini.GetFileContent())
@@ -657,8 +658,8 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
 
                 ini.SetFileComment(_updatedHeader)
                 ini.SetSectionComment("Allgemein", _updatedSection)
-                CollectionAssert.AreEqual(_updatedHeader, ini.GetFileComment())
-                CollectionAssert.AreEqual(_updatedSection, ini.GetSectionComment("Allgemein"))
+                Assert.AreSequenceEqual(_updatedHeader, ini.GetFileComment())
+                Assert.AreSequenceEqual(_updatedSection, ini.GetSectionComment("Allgemein"))
 
                 Assert.Contains("# Updated header", ini.GetFileContent())
                 Assert.Contains("# Updated section", ini.GetFileContent())
@@ -728,7 +729,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.AreEqual("INI-Inhalt", control.TitelText)
                 Assert.AreEqual("INI-Inhalt", groupBox.Text)
                 Assert.AreSame(lines, control.Lines)
-                CollectionAssert.AreEqual(lines, textBox.Lines)
+                Assert.AreSequenceEqual(lines, textBox.Lines)
                 Assert.IsTrue(textBox.ReadOnly)
             End Using
         End Sub
@@ -752,9 +753,9 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
                 Assert.IsNotNull(eventArgs)
                 Assert.AreEqual("General", eventArgs.Section)
 
-                CollectionAssert.AreEqual(_expectedEventComment, eventArgs.Comment)
+                Assert.AreSequenceEqual(_expectedEventComment, eventArgs.Comment)
 
-                CollectionAssert.AreEqual(eventArgs.Comment, control.Comment)
+                Assert.AreSequenceEqual(eventArgs.Comment, control.Comment)
                 Assert.IsFalse(button.Enabled)
             End Using
         End Sub
@@ -773,8 +774,8 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
 
                 Assert.AreEqual("Kommentar", groupBox.Text)
                 Assert.AreEqual("General", control.SectionName)
-                CollectionAssert.AreEqual(lines, control.Comment)
-                CollectionAssert.AreEqual(lines, textBox.Lines)
+                Assert.AreSequenceEqual(lines, control.Comment)
+                Assert.AreSequenceEqual(lines, textBox.Lines)
                 Assert.IsFalse(button.Enabled)
             End Using
         End Sub
@@ -841,7 +842,7 @@ Namespace SchlumpfSoftControlsNET.Tests.IniFileControl
 
                 Assert.AreEqual("Abschnitte", groupBox.Text)
 
-                CollectionAssert.AreEqual(_expectedListItems, control.ListItems)
+                Assert.AreSequenceEqual(_expectedListItems, control.ListItems)
 
                 Assert.AreEqual(2, listBox.Items.Count)
                 Assert.AreEqual(String.Empty, control.SelectedElement)

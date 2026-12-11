@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: DriveWatcherDiagnosticTests.vb
 ' Author: Andreas Sauer
 ' Datum: 26.11.2026
@@ -65,7 +65,7 @@ Namespace SchlumpfSoftControlsNET.Tests.DriveWatcherControl
                 SendVolume(watcher, &H8004, volume)
                 SendVolume(watcher, &H8004, volume)
                 Dim strvar As String() = New String() {"raw", "removed", "raw"}
-                CollectionAssert.AreEqual(strvar, events)
+                Assert.AreSequenceEqual(strvar, events)
             End Using
         End Sub
 

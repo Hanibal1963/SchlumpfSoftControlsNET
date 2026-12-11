@@ -16,6 +16,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
 
     ''' <summary>Prüft Qualitätsmodi und ihre Übertragung auf Einzelanzeigen.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class SevenSegmentQualityTests
 
         ''' <summary>Prüft Standard, Invalidierung und unterschiedliche Bildausgabe beider Qualitätsmodi.</summary>

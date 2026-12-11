@@ -10,6 +10,14 @@ Namespace WizardControl
         <DebuggerNonUserCode()>
         Protected Overrides Sub Dispose(disposing As Boolean)
             Try
+                If disposing AndAlso Me._Pages IsNot Nothing Then
+                    For Each page As WizardPage In Me._Pages
+                        page.Dispose()
+                    Next
+                    Me._Pages.Clear()
+                    Me._SelectedPage = Nothing
+                    Me.ButtonHelp.Dispose()
+                End If
                 If disposing AndAlso Me.components IsNot Nothing Then
                     Me.components.Dispose()
                 End If

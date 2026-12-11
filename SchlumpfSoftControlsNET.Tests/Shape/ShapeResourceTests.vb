@@ -15,6 +15,7 @@ Imports SchlumpfSoft.ControlsNET.ShapeControl
 Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
     ''' <summary>Prüft Lebensdauer und Wiederverwendung der GDI-Zeichenmittel.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class ShapeResourceTests
         ''' <summary>Prüft getrennten Austausch bei Änderungen und Freigabe beim Dispose.</summary>
         <TestMethod>

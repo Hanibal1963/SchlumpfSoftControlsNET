@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: SevenSegmentTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -12,8 +12,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.SevenSegmentControl
 
 Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
-
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class SevenSegmentTests
 
         <TestMethod>

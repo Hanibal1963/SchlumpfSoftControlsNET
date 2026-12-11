@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: ShapeTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -10,7 +10,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.ShapeControl
 
 Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class ShapeTests
 
         <TestMethod>

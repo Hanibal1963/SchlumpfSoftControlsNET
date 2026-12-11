@@ -15,6 +15,7 @@ Imports SchlumpfSoft.ControlsNET.ShapeControl
 Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
     ''' <summary>Prüft Linienbreiten, Kantenglättung und Erhaltung des Grafikzustands.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class ShapePixelTests
         ''' <summary>Achsenparallele Linien für die Breitenprüfung.</summary>
         Private Shared ReadOnly _straightModes As ShapeModes() = {ShapeModes.HorizontalLine, ShapeModes.VerticalLine}

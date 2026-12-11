@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: NotifyFormTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -14,7 +14,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.NotifyFormControl
 
 Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class NotifyFormTests
 
         ''' <summary>Ermittelt die tatsächliche Fenster-DPI für den Vergleich mit der Layoutgröße.</summary>

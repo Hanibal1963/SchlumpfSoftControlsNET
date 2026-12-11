@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: FileListFileSystemTests.vb
 ' Author: Andreas Sauer
 ' Datum: 28.11.2026
@@ -14,7 +14,8 @@ Imports SchlumpfSoft.ControlsNET.FileListControl
 Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 
     ''' <summary>Prüft Teilresultate und Abbruch der Dateisystemaufzählung.</summary>
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class FileListFileSystemTests
 
         ''' <summary>Erwartete Reihenfolge der erfolgreich gelesenen Einträge.</summary>
@@ -41,7 +42,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                             Return entry.Name
                     End Select
                 End Function, "Testordner", CancellationToken.None)
-            CollectionAssert.AreEqual(_expectedAvailableEntries, result.ToArray())
+            Assert.AreSequenceEqual(_expectedAvailableEntries, result.ToArray())
         End Sub
 
         ''' <summary>Ein während des Lesens ausgelöster Abbruch verhindert die Verarbeitung weiterer Einträge.</summary>
@@ -59,7 +60,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                             Return entry.Name
                         End Function, "Testordner", cancellation.Token)
                     End Sub)
-                CollectionAssert.AreEqual(_expectedFirstEntry, visited.ToArray())
+                Assert.AreSequenceEqual(_expectedFirstEntry, visited.ToArray())
             End Using
         End Sub
 
@@ -67,7 +68,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
         <TestMethod>
         Public Sub ReadAvailableEntries_EnumerationErrorKeepsPartialResults()
             Dim result = FileList.ReadAvailableEntries(Function() EnumerateUntilError(), Function(entry) entry.Name, "Testordner", CancellationToken.None)
-            CollectionAssert.AreEqual(_expectedFirstEntry, result.ToArray())
+            Assert.AreSequenceEqual(_expectedFirstEntry, result.ToArray())
         End Sub
 
         ''' <summary>Ein Abbruch wird weitergereicht und nicht als Dateisystemfehler behandelt.</summary>

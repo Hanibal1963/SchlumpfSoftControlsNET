@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: MultiDigitRepaintTests.vb
 ' Author: Andreas Sauer
 ' Datum: 05.12.2026
@@ -39,16 +39,16 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
                 Next
 
                 display.Value = "1234"
-                CollectionAssert.AreEqual(_noInvalidations, counts)
+                Assert.AreSequenceEqual(_noInvalidations, counts)
                 display.Value = "1235"
-                CollectionAssert.AreEqual(_rightInvalidation, counts)
+                Assert.AreSequenceEqual(_rightInvalidation, counts)
                 Array.Clear(counts, 0, counts.Length)
                 display.Value = "12.35"
-                CollectionAssert.AreEqual(_decimalInvalidation, counts)
+                Assert.AreSequenceEqual(_decimalInvalidation, counts)
                 Assert.IsTrue(digits(2).DecimalPointActive)
                 Array.Clear(counts, 0, counts.Length)
                 display.Value = "912.35"
-                CollectionAssert.AreEqual(_noInvalidations, counts)
+                Assert.AreSequenceEqual(_noInvalidations, counts)
                 Assert.AreEqual("912.35", display.Value)
             End Using
         End Sub

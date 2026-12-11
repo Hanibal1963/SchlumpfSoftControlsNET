@@ -14,6 +14,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 
     ''' <summary>Vergleicht die zwischengespeicherte Geometrie mit einem unabhängigen Zeichenpfad.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class ShapeGeometryTests
         ''' <summary>Prüft alle Formen und beide Diagonalrichtungen vor und nach Geometrieänderungen.</summary>
         <TestMethod>

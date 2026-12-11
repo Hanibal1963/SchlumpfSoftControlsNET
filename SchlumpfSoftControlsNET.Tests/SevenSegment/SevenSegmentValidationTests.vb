@@ -15,6 +15,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
 
     ''' <summary>Prüft die Eingabeauflösung und den Umgang mit nicht darstellbaren Musterbits.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class SevenSegmentValidationTests
 
         ''' <summary>Prüft die bisherigen Fallback- und Begrenzungsregeln einschließlich übergroßer Zahlen.</summary>

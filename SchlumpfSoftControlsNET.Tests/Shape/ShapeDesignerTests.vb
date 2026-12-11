@@ -14,6 +14,7 @@ Imports SchlumpfSoft.ControlsNET.ShapeControl
 Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
     ''' <summary>Prüft die Standardwerte, Serialisierung und Rücksetzung der Shape-Eigenschaften.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class ShapeDesignerTests
         ''' <summary>Prüft Designer-Metadaten vor und nach Änderungen sowie nach der Rücksetzung.</summary>
         <TestMethod>

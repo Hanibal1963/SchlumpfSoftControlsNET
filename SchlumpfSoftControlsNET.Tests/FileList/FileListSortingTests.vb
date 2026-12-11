@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: FileListSortingTests.vb
 ' Author: Andreas Sauer
 ' Datum: 28.11.2026
@@ -14,7 +14,8 @@ Imports SchlumpfSoft.ControlsNET.FileListControl
 Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 
     ''' <summary>Prüft die typisierte Sortierung unabhängig von der Anzeigeformatierung.</summary>
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class FileListSortingTests
 
         ''' <summary>Erwartete Reihenfolge für aufsteigend sortierte Einträge mit Bytegrößen.</summary>
@@ -47,9 +48,9 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                 CreateEntry("small", "999,00 B", 999, New DateTime(2024, 1, 1)),
                 CreateEntry("unknown", "Wird berechnet…", Nothing, New DateTime(2024, 1, 1))}
             Array.Sort(entries, New ListViewColumnComparer(2, SortOrder.Ascending))
-            CollectionAssert.AreEqual(_sizeAscendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
+            Assert.AreSequenceEqual(_sizeAscendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
             Array.Sort(entries, New ListViewColumnComparer(2, SortOrder.Descending))
-            CollectionAssert.AreEqual(_sizeDescendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
+            Assert.AreSequenceEqual(_sizeDescendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
         End Sub
 
         ''' <summary>Auch innerhalb derselben angezeigten Minute entscheidet der ursprüngliche Zeitwert.</summary>
@@ -60,7 +61,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
             Dim entries As FileList.FileEntry() = {CreateEntry("a", "0 B", 0, later), CreateEntry("z", "0 B", 0, earlier)}
             Assert.AreEqual(entries(0).Texts(5), entries(1).Texts(5))
             Array.Sort(entries, New ListViewColumnComparer(5, SortOrder.Ascending))
-            CollectionAssert.AreEqual(_timeAscendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
+            Assert.AreSequenceEqual(_timeAscendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
         End Sub
 
         ''' <summary>Alle Datumsspalten verwenden Zeitwerte einschließlich Sekunden und Namensgleichstände.</summary>
@@ -74,9 +75,9 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                 CreateEntry("older", "0 B", 0, earlier)}
             For column As Int32 = 3 To 5
                 Array.Sort(entries, New ListViewColumnComparer(column, SortOrder.Ascending))
-                CollectionAssert.AreEqual(_dateAscendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
+                Assert.AreSequenceEqual(_dateAscendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
                 Array.Sort(entries, New ListViewColumnComparer(column, SortOrder.Descending))
-                CollectionAssert.AreEqual(_dateDescendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
+                Assert.AreSequenceEqual(_dateDescendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
             Next
         End Sub
 
@@ -89,9 +90,9 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                 CreateEntry("b", "0 B", 0, DateTime.MinValue)}
             entries(2).Texts(1) = "Andere"
             Array.Sort(entries, New ListViewColumnComparer(1, SortOrder.Ascending))
-            CollectionAssert.AreEqual(_textAscendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
+            Assert.AreSequenceEqual(_textAscendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
             Array.Sort(entries, New ListViewColumnComparer(1, SortOrder.Descending))
-            CollectionAssert.AreEqual(_textDescendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
+            Assert.AreSequenceEqual(_textDescendingExpected, entries.Select(Function(entry) entry.Texts(0)).ToArray())
         End Sub
 
         ''' <summary>Erstellt einen Dateneintrag mit absichtlich nicht chronologisch sortierbaren Datumstexten.</summary>

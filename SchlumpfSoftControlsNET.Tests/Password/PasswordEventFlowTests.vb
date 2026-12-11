@@ -14,6 +14,7 @@ Imports SchlumpfSoft.ControlsNET.PasswordControl
 Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
     ''' <summary>Prüft die Ereignisse für bestätigte und abgelehnte Passworteingaben.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class PasswordEventFlowTests
         ''' <summary>Prüft, dass leere Eingaben nur das Validierungsereignis ohne Passwortdaten auslösen.</summary>
         <TestMethod>

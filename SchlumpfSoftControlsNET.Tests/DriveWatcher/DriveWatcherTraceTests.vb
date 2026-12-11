@@ -20,6 +20,7 @@ Namespace SchlumpfSoftControlsNET.Tests.DriveWatcherControl
 
     <STATestClass>
     <DoNotParallelize>
+    <OSCondition(OperatingSystems.Windows)>
     Public NotInheritable Class DriveWatcherTraceTests
         <TestMethod>
         Public Sub TraceLevel_DefaultAndInvalidValues_AreHandledExplicitly()

@@ -15,6 +15,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 
     ''' <summary>Prüft zusammengefasste Änderungen und die Invalidierung transparenter Formen.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class ShapeUpdateTests
 
         ''' <summary>Prüft alle Shape-Setter auf Wertegleichheit, Mindestbreite und stabilen Handle.</summary>

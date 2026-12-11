@@ -24,6 +24,7 @@ Imports SchlumpfSoft.ControlsNET.ColorProgressBarControl
 Namespace SchlumpfSoftControlsNET.Tests.ColorProgressBarControl
 
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class ColorProgressBarAccessibilityTests
 
         ''' <summary>Stellt das Abbruchtoken für wartende UI-Automationstests bereit.</summary>

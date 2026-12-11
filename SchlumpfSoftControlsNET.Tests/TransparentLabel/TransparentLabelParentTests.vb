@@ -12,6 +12,7 @@ Imports SchlumpfSoft.ControlsNET.TransparentLabelControl
 Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
     ''' <summary>Prüft die geerbte Behandlung von Elternwechseln transparenter Labels.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class TransparentLabelParentTests
         ''' <summary>Prüft Parent-Wechsel, Entfernen und erneutes Hinzufügen bei vorhandenen Handles.</summary>
         <TestMethod>

@@ -15,6 +15,7 @@ Namespace SchlumpfSoftControlsNET.Tests.WizardControl
 
     ''' <summary>Prüft das optionale Fehlermodell und die Lebensdauer seiner Markierungen.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class WizardValidationSummaryTests
 
         ''' <summary>Fehler, Markierungen und Momentaufnahmen bleiben pro Seite getrennt.</summary>

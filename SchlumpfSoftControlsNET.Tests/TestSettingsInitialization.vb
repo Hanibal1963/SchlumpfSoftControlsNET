@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: TestSettingsInitialization.vb
 ' Author: Andreas Sauer
 ' Datum: 30.11.2026
@@ -11,7 +11,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 
 #Disable Warning MSTEST0016 ' Die Testklasse muss eine Testmethode aufweisen.
 ''' <summary>Isoliert die Benutzereinstellungen der Controls vor dem ersten Testzugriff.</summary>
-<TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
 Public NotInheritable Class TestSettingsInitialization
 #Enable Warning MSTEST0016 ' Die Testklasse muss eine Testmethode aufweisen.
 

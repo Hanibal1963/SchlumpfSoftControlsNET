@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: ExtendedRTFTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -14,7 +14,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.ExtendedRTFControl
 
 Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class ExtendedRTFTests
         ''' <summary>Gemischte Stile bleiben bei Nothing unverändert und werden durch Toggles einheitlich aktiviert.</summary>
         <TestMethod>

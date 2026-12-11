@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: TestSettingsProviderTests.vb
 ' Author: Andreas Sauer
 ' Datum: 30.11.2026
@@ -12,7 +12,8 @@ Imports System.Runtime.Versioning
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
 
 ''' <summary>Prüft die Isolation und den Dateizugriff des testseitigen Einstellungsanbieters.</summary>
-<TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
 Public Class TestSettingsProviderTests
 
     ''' <summary>Stellt sicher, dass die tatsächlichen Control-Einstellungen den Testanbieter verwenden.</summary>

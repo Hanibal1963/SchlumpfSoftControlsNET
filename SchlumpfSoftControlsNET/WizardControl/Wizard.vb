@@ -46,6 +46,9 @@ Namespace WizardControl
         ''' <summary>Sammlung der Seiten des Assistenten.</summary>
         Friend _Pages As PagesCollection
 
+        ''' <summary>Verhindert erneute Navigation während eines Seitenwechselereignisses.</summary>
+        Private _navigating As Boolean
+
         ''' <summary>Gesetzter Sichtbarkeitsstatus der Hilfeschaltfläche.</summary>
         Friend _ButtonHelpVisible As Boolean
 
@@ -390,6 +393,9 @@ Namespace WizardControl
 
         ''' <summary>Fordert den Wechsel zur nächsten Seite an oder deaktiviert "Weiter" auf der letzten Seite.</summary>
         Public Sub [Next]()
+            If Me._navigating OrElse Me.SelectedIndex < 0 Then
+                Return
+            End If
             If Me.SelectedIndex = Me._Pages.Count - 1 Then
                 Me.ButtonNext.Enabled = False
             Else
@@ -399,6 +405,9 @@ Namespace WizardControl
 
         ''' <summary>Fordert den Wechsel zur vorherigen Seite an oder deaktiviert "Zurück" auf der ersten Seite.</summary>
         Public Sub Back()
+            If Me._navigating OrElse Me.SelectedIndex < 0 Then
+                Return
+            End If
             If Me.SelectedIndex = 0 Then
                 Me.ButtonBack.Enabled = False
             Else
@@ -519,11 +528,21 @@ Namespace WizardControl
         ''' <summary>Löst das Ereignis vor dem Seitenwechsel aus und führt diesen aus, sofern er nicht abgebrochen wird.</summary>
         ''' <param name="e">Die Ereignisdaten.</param>
         Protected Overridable Sub OnBeforeSwitchPages(e As BeforeSwitchPagesEventArgs)
-            RaiseEvent BeforeSwitchPages(Me, e)
-            If Not e.Cancel Then
+            If Me._navigating Then Return
+            Me._navigating = True
+            Try
+                Dim originalPage = Me.SelectedPage
+                Dim originalVersion = Me._Pages.Version
+                RaiseEvent BeforeSwitchPages(Me, e)
+                If e.Cancel OrElse Me.SelectedPage IsNot originalPage OrElse Me._Pages.Version <> originalVersion OrElse
+                    e.NewIndex < 0 OrElse e.NewIndex >= Me._Pages.Count Then
+                    Return
+                End If
                 Me.ActivatePage(e.NewIndex)
                 Me.OnAfterSwitchPages(e)
-            End If
+            Finally
+                Me._navigating = False
+            End Try
         End Sub
 
         ''' <summary>Löst das Ereignis nach dem Seitenwechsel aus.</summary>

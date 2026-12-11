@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: WizardNavigationTests.vb
 ' Author: Andreas Sauer
 ' Datum: 06.12.2026
@@ -14,7 +14,8 @@ Imports SchlumpfSoft.ControlsNET.WizardControl
 Namespace SchlumpfSoftControlsNET.Tests.WizardControl
 
     ''' <summary>Prüft Auswahl und Ereignisfluss bei der Navigation im Assistenten.</summary>
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class WizardNavigationTests
 
         ''' <summary>Prüft die Navigationsgrenze nach dem Entfernen einer anderen Seite.</summary>

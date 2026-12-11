@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: WizardTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -13,8 +13,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.WizardControl
 
 Namespace SchlumpfSoftControlsNET.Tests.WizardControl
-
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class WizardTests
 
         <TestMethod>
@@ -62,10 +62,10 @@ Namespace SchlumpfSoftControlsNET.Tests.WizardControl
                 Assert.IsNotNull(wizard.ButtonNext)
                 Assert.IsNotNull(wizard.ButtonCancel)
 
-                CollectionAssert.Contains(wizard.Controls, wizard.ButtonHelp)
-                CollectionAssert.Contains(wizard.Controls, wizard.ButtonBack)
-                CollectionAssert.Contains(wizard.Controls, wizard.ButtonNext)
-                CollectionAssert.Contains(wizard.Controls, wizard.ButtonCancel)
+                Assert.Contains(wizard.ButtonHelp, wizard.Controls)
+                Assert.Contains(wizard.ButtonBack, wizard.Controls)
+                Assert.Contains(wizard.ButtonNext, wizard.Controls)
+                Assert.Contains(wizard.ButtonCancel, wizard.Controls)
             End Using
         End Sub
 
@@ -73,15 +73,15 @@ Namespace SchlumpfSoftControlsNET.Tests.WizardControl
         Public Sub VisibleHelp_TogglesControlInControlsCollection()
             Using wizard As New Wizard()
                 Assert.IsTrue(wizard.VisibleHelp)
-                CollectionAssert.Contains(wizard.Controls, wizard.ButtonHelp)
+                Assert.Contains(wizard.ButtonHelp, wizard.Controls)
 
                 wizard.VisibleHelp = False
                 Assert.IsFalse(wizard.VisibleHelp)
-                CollectionAssert.DoesNotContain(wizard.Controls, wizard.ButtonHelp)
+                Assert.DoesNotContain(wizard.ButtonHelp, wizard.Controls)
 
                 wizard.VisibleHelp = True
                 Assert.IsTrue(wizard.VisibleHelp)
-                CollectionAssert.Contains(wizard.Controls, wizard.ButtonHelp)
+                Assert.Contains(wizard.ButtonHelp, wizard.Controls)
             End Using
         End Sub
 

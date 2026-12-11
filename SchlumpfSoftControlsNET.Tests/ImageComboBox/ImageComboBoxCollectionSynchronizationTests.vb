@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: ImageComboBoxCollectionSynchronizationTests.vb
 ' --------------------------------------------------------------------------------------------------------
 
@@ -13,7 +13,8 @@ Imports SchlumpfSoft.ControlsNET.ImageComboBoxControl
 Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
 
     ''' <summary>Prüft die Synchronisierung der unterschiedlichen Sammlungszugriffe.</summary>
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class ImageComboBoxCollectionSynchronizationTests
 
         ''' <summary>Nichtgenerische Änderungen müssen die Basissammlung in gleicher Reihenfolge aktualisieren.</summary>

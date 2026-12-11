@@ -14,6 +14,7 @@ Namespace SchlumpfSoftControlsNET.Tests.WizardControl
 
     ''' <summary>Prüft die Freigabe der Seiten und die Besitzverhältnisse externer Ressourcen.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class WizardLifetimeTests
 
         ''' <summary>Auch eine vom Parent gelöste Seite und die ausgeblendete Hilfe werden freigegeben.</summary>
@@ -29,7 +30,7 @@ Namespace SchlumpfSoftControlsNET.Tests.WizardControl
                 wizard.Dispose()
                 Assert.IsTrue(page.IsDisposed)
                 Assert.IsTrue(help.IsDisposed)
-                Assert.HasCount(0, wizard.Pages)
+                Assert.IsEmpty(wizard.Pages)
                 Assert.IsNull(wizard.SelectedPage)
                 Assert.AreEqual(10, image.Width)
             End Using

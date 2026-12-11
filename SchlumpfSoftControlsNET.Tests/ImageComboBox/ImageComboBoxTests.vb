@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: ImageComboBoxTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -14,8 +14,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.ImageComboBoxControl
 
 Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
-
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class ImageComboBoxTests
 
         <TestMethod>
@@ -26,7 +26,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                 Assert.IsNotNull(control.Elements)
                 Assert.AreSame(control.Elements, control.Items)
                 Assert.HasCount(0, control.Elements)
-                Assert.AreEqual(0, BaseItemsCount(control))
+                Assert.HasCount(0, DirectCast(control, ComboBox).Items)
             End Using
         End Sub
 
@@ -154,7 +154,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                 Assert.AreEqual(0, firstIndex)
                 Assert.AreEqual(1, secondIndex)
                 Assert.HasCount(3, collection)
-                Assert.AreEqual(3, BaseItemsCount(control))
+                Assert.HasCount(3, DirectCast(control, ComboBox).Items)
                 Assert.AreEqual(4, eventCount)
 
                 Assert.AreSame(replacement, collection(0))
@@ -189,7 +189,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                 Assert.IsTrue(removedExisting)
                 Assert.IsFalse(removedMissing)
                 Assert.HasCount(0, collection)
-                Assert.AreEqual(0, BaseItemsCount(control))
+                Assert.HasCount(0, DirectCast(control, ComboBox).Items)
                 Assert.AreEqual(3, eventCount)
             End Using
         End Sub

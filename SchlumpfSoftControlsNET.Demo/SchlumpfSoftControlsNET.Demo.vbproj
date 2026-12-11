@@ -9,6 +9,7 @@
     <NeutralLanguage>de-DE</NeutralLanguage>
     <GenerateNeutralResourcesLanguageAttribute>true</GenerateNeutralResourcesLanguageAttribute>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <NuGetAuditMode>all</NuGetAuditMode>
   </PropertyGroup>
 
   <ItemGroup>

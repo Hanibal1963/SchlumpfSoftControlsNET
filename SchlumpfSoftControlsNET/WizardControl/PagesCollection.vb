@@ -23,6 +23,9 @@ Namespace WizardControl
         ''' <summary>Der Assistent, dessen Seitenauswahl bei Änderungen aktualisiert wird.</summary>
         Private ReadOnly _Owner As Wizard
 
+        ''' <summary>Erkennt Änderungen der Seitenfolge während eines Navigationsereignisses.</summary>
+        Friend Property Version As Int64
+
 #End Region
 
 #Region "öffentliche Eigenschaften"
@@ -173,6 +176,7 @@ Namespace WizardControl
         ''' <param name="value">Die eingefügte Seite.</param>
         Protected Overrides Sub OnInsertComplete(index As Int32, value As Object)
             MyBase.OnInsertComplete(index, value)
+            Me.Version += 1
             Me._Owner.SelectedIndex = index
         End Sub
 
@@ -181,6 +185,7 @@ Namespace WizardControl
         ''' <param name="value">Die entfernte Seite.</param>
         Protected Overrides Sub OnRemoveComplete(index As Int32, value As Object)
             MyBase.OnRemoveComplete(index, value)
+            Me.Version += 1
             If Object.ReferenceEquals(Me._Owner.SelectedPage, value) Then
                 If Me.InnerList.Count = 0 Then
                     Me._Owner.SelectedPage = Nothing
@@ -188,7 +193,24 @@ Namespace WizardControl
                     ' Nach Möglichkeit die nachfolgende Seite auswählen, sonst die letzte verbleibende Seite.
                     Me._Owner.SelectedIndex = If(index < Me.InnerList.Count, index, Me.InnerList.Count - 1)
                 End If
+            ElseIf Me._Owner.SelectedPage IsNot Nothing Then
+                Me._Owner.SelectedPage = Me._Owner.SelectedPage
             End If
+        End Sub
+
+        ''' <summary>Erfasst das Ersetzen einer Seite für laufende Navigationsvorgänge.</summary>
+        ''' <param name="index">Der Index der ersetzten Seite.</param>
+        ''' <param name="oldValue">Die bisherige Seite.</param>
+        ''' <param name="newValue">Die neue Seite.</param>
+        Protected Overrides Sub OnSetComplete(index As Int32, oldValue As Object, newValue As Object)
+            MyBase.OnSetComplete(index, oldValue, newValue)
+            Me.Version += 1
+        End Sub
+
+        ''' <summary>Erfasst das Leeren der Sammlung für laufende Navigationsvorgänge.</summary>
+        Protected Overrides Sub OnClearComplete()
+            MyBase.OnClearComplete()
+            Me.Version += 1
         End Sub
 
 #End Region

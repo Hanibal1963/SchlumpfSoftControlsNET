@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: ImageComboBoxOwnershipTests.vb
 ' --------------------------------------------------------------------------------------------------------
 
@@ -10,7 +10,8 @@ Imports SchlumpfSoft.ControlsNET.ImageComboBoxControl
 Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
 
     ''' <summary>Prüft die optionale Übernahme aktuell zugewiesener Bilder.</summary>
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class ImageComboBoxOwnershipTests
 
         ''' <summary>Ohne aktivierte Option bleibt das Bild nach Control-Dispose verwendbar.</summary>

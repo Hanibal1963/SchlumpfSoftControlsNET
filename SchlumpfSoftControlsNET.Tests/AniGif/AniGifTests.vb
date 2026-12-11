@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: AniGifTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -21,7 +21,8 @@ Imports System.Windows.Forms
 Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
     ''' <summary>Prüft Wiedergabe, Zeichnung und Diagnose des animierten GIF-Steuerelements.</summary>
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Partial Public Class AniGifTests
         ''' <summary>Erwartete Ereignisfolgen für Start und Stopp der Wiedergabe.</summary>
         Private Shared ReadOnly _started As String() = {"started"}
@@ -322,7 +323,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                             Assert.AreEqual(0L, GetLastFrameTimestamp(control))
                             control.StopAnimation()
                             Assert.AreEqual(0L, GetLastFrameTimestamp(control))
-                            CollectionAssert.AreEqual(_startedStoppedThrice, events.ToArray())
+                            Assert.AreSequenceEqual(_startedStoppedThrice, events.ToArray())
                         End Using
                     End Using
                 Next
@@ -355,7 +356,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsGreaterThan(0L, GetLastFrameTimestamp(control))
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(_started, events.ToArray())
+                        Assert.AreSequenceEqual(_started, events.ToArray())
                     End Using
                 End Using
             Next
@@ -431,7 +432,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     Assert.IsFalse(timer.Enabled)
                     Assert.AreEqual(1, timer.StartCalls)
                     Assert.AreEqual(1, timer.StopCalls)
-                    CollectionAssert.AreEqual(_startedStopped, events.ToArray())
+                    Assert.AreSequenceEqual(_startedStopped, events.ToArray())
                 End Using
             End Using
         End Sub
@@ -682,7 +683,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     Assert.AreEqual(50, timer.Interval)
                     Assert.AreEqual(1, timer.StartCalls)
                     Assert.AreEqual(0, timer.StopCalls)
-                    CollectionAssert.AreEqual(_autoplayStarted, events.ToArray())
+                    Assert.AreSequenceEqual(_autoplayStarted, events.ToArray())
                 End Using
             End Using
         End Sub
@@ -990,7 +991,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(3, GetCurrentFrame(control))
                         Assert.IsTrue(GetTimer(control).Enabled)
                         control.StopAnimation()
-                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
+                        Assert.AreSequenceEqual(_startedStopped, events.ToArray())
                     End Using
                 Next
             Next
@@ -1092,8 +1093,8 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
 
                             baseline.StopAnimation()
                             measured.StopAnimation()
-                            CollectionAssert.AreEqual(baselineEvents.ToArray(), measuredEvents.ToArray())
-                            CollectionAssert.AreEqual(_startedStopped, measuredEvents.ToArray())
+                            Assert.AreSequenceEqual(baselineEvents.ToArray(), measuredEvents.ToArray())
+                            Assert.AreSequenceEqual(_startedStopped, measuredEvents.ToArray())
                             Assert.AreEqual(0L, baseline.Diagnostics.RenderOperations)
                             Assert.AreEqual(1L, measured.Diagnostics.RenderOperations)
                         End Using
@@ -1464,11 +1465,11 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(1L, control.Diagnostics.RenderedFrames)
                         Assert.AreEqual(0L, control.Diagnostics.DroppedFrames)
                         Assert.AreEqual(1L, control.Diagnostics.RenderOperations)
-                        CollectionAssert.AreEqual(_started, events.ToArray())
+                        Assert.AreSequenceEqual(_started, events.ToArray())
                     End Using
                 End Using
                 control.StopAnimation()
-                CollectionAssert.AreEqual(_startedStopped, events.ToArray())
+                Assert.AreSequenceEqual(_startedStopped, events.ToArray())
             End Using
         End Sub
 
@@ -1601,7 +1602,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     control.Dispose()
                     Assert.AreEqual(1, GetCurrentFrame(control))
                     Assert.AreEqual(1, timerDisposedCount)
-                    CollectionAssert.AreEqual(_started, events.ToArray())
+                    Assert.AreSequenceEqual(_started, events.ToArray())
                 End Using
             Next
         End Sub
@@ -1706,16 +1707,16 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(100, GetFrameDelays(control)(0))
 
                         control.Gif = stillImage
-                        CollectionAssert.AreEqual(Array.Empty(Of Int32)(), GetFrameDelays(control))
-                        CollectionAssert.AreEqual(Array.Empty(Of Int32)(), GetRawFrameDelays(control))
+                        Assert.AreSequenceEqual(Array.Empty(Of Int32)(), GetFrameDelays(control))
+                        Assert.AreSequenceEqual(Array.Empty(Of Int32)(), GetRawFrameDelays(control))
                         control.Gif = Nothing
                         Assert.AreEqual(100, GetFrameDelays(control)(0))
                         Assert.IsGreaterThan(0, GetRawFrameDelays(control).Length)
 
                         control.Dispose()
                         Assert.IsNull(control.Gif)
-                        CollectionAssert.AreEqual(Array.Empty(Of Int32)(), GetFrameDelays(control))
-                        CollectionAssert.AreEqual(Array.Empty(Of Int32)(), GetRawFrameDelays(control))
+                        Assert.AreSequenceEqual(Array.Empty(Of Int32)(), GetFrameDelays(control))
+                        Assert.AreSequenceEqual(Array.Empty(Of Int32)(), GetRawFrameDelays(control))
                     End Using
                 End Using
             End Using
@@ -1839,7 +1840,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(timer.Enabled)
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(_started, events.ToArray())
+                        Assert.AreSequenceEqual(_started, events.ToArray())
                     End Using
                 End Using
             Next
@@ -1903,10 +1904,10 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                 Dim unused1 = Assert.ThrowsExactly(Of OverflowException)(Sub() control.FramesPerSecond = 20D)
                 Assert.AreEqual(20D, control.FramesPerSecond)
                 Assert.AreSame(oldDelays, GetFrameDelays(control))
-                CollectionAssert.AreEqual(oldValues, GetFrameDelays(control))
+                Assert.AreSequenceEqual(oldValues, GetFrameDelays(control))
                 Dim unused = Assert.ThrowsExactly(Of OverflowException)(Sub() control.MaximumFrameIntervalMs = 400)
                 Assert.AreSame(oldDelays, GetFrameDelays(control))
-                CollectionAssert.AreEqual(oldValues, GetFrameDelays(control))
+                Assert.AreSequenceEqual(oldValues, GetFrameDelays(control))
 
                 Buffer.BlockCopy(BitConverter.GetBytes(30), 0, delayProperty.Value, 4, 4)
                 image.SetPropertyItem(delayProperty)
@@ -1980,7 +1981,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                             Assert.IsTrue(timer.Enabled)
                             Assert.AreEqual(0, timer.StartCalls)
                             Assert.AreEqual(0, timer.StopCalls)
-                            CollectionAssert.AreEqual(_started, events.ToArray())
+                            Assert.AreSequenceEqual(_started, events.ToArray())
                         Next
                     End Using
                 End Using
@@ -2195,7 +2196,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(0, GetCurrentFrame(control))
                         Assert.AreEqual(PlaybackState.Playing, control.GetPlaybackState())
                         Assert.IsTrue(timer.Enabled)
-                        CollectionAssert.AreEqual(_startedStarted, events.ToArray())
+                        Assert.AreSequenceEqual(_startedStarted, events.ToArray())
 
                         control.SeekFrame(1)
                         control.PauseAnimation()
@@ -2209,13 +2210,13 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(0, GetCurrentFrame(control))
                         Assert.AreEqual(PlaybackState.Paused, control.GetPlaybackState())
                         Assert.IsFalse(timer.Enabled)
-                        CollectionAssert.AreEqual(_startedStartedStopped, events.ToArray())
+                        Assert.AreSequenceEqual(_startedStartedStopped, events.ToArray())
 
                         control.ResumeAnimation()
                         Assert.IsTrue(timer.Enabled)
                         InvokeTimerTick(control)
                         Assert.AreEqual(1, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(_startedStartedStoppedStarted, events.ToArray())
+                        Assert.AreSequenceEqual(_startedStartedStoppedStarted, events.ToArray())
                     End Using
                 End Using
             Next
@@ -2503,7 +2504,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(GetTimer(control).Enabled)
                         Assert.AreEqual(PlaybackState.Playing, control.GetPlaybackState())
                         Assert.AreEqual(0, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(_noAnimationStarted, events.ToArray())
+                        Assert.AreSequenceEqual(_noAnimationStarted, events.ToArray())
                     End Using
                 End Using
             End Using
@@ -3557,7 +3558,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                 control.StartAnimation()
                 InvokeTimerTick(control)
                 Dim intvar As Int32() = New Int32() {1, 2}
-                CollectionAssert.AreEqual(intvar, changes.ToArray())
+                Assert.AreSequenceEqual(intvar, changes.ToArray())
                 Assert.IsTrue(control.IsDisposed)
             End Using
         End Sub
@@ -3581,9 +3582,9 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                 InvokeTimerTick(control)
                 InvokeTimerTick(control)
                 Dim strvar1 As String() = New String() {"0:1", "1:2"}
-                CollectionAssert.AreEqual(strvar1, changes.ToArray())
+                Assert.AreSequenceEqual(strvar1, changes.ToArray())
                 Dim strvar2 As String() = New String() {"stopped", "completed"}
-                CollectionAssert.AreEqual(strvar2, events.ToArray())
+                Assert.AreSequenceEqual(strvar2, events.ToArray())
                 Assert.AreEqual(PlaybackState.Stopped, control.GetPlaybackState())
             End Using
         End Sub
@@ -4278,7 +4279,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         control.StopAnimation()
                         Assert.AreEqual(1, GetCurrentFrame(control))
                         AssertSamePixels(source, control.Gif)
-                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
+                        Assert.AreSequenceEqual(_startedStopped, events.ToArray())
                     End Using
                 End Using
             Next
@@ -4326,7 +4327,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(2, tickCount)
                         Assert.IsGreaterThan(0, assignmentCount)
                         Assert.AreEqual(2, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
+                        Assert.AreSequenceEqual(_startedStopped, events.ToArray())
                     End Using
                 End Using
             End Using
@@ -4360,9 +4361,9 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     Assert.AreEqual(PlaybackState.Playing, control.GetPlaybackState())
                     Assert.AreEqual(1, GetCurrentFrame(control))
                     Assert.AreEqual(If(customSpeed, 100, 240), timer.Interval)
-                    CollectionAssert.AreEqual(_started, events.ToArray())
+                    Assert.AreSequenceEqual(_started, events.ToArray())
                     control.StopAnimation()
-                    CollectionAssert.AreEqual(_startedStopped, events.ToArray())
+                    Assert.AreSequenceEqual(_startedStopped, events.ToArray())
                 End Using
             Next
         End Sub
@@ -4509,9 +4510,9 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                                         InvokeTimerTick(control)
                                         Assert.AreEqual(2, GetCurrentFrame(control))
                                         If reparent Then
-                                            CollectionAssert.AreEqual(_startedStoppedTwiceStarted, events.ToArray())
+                                            Assert.AreSequenceEqual(_startedStoppedTwiceStarted, events.ToArray())
                                         Else
-                                            CollectionAssert.AreEqual(_started, events.ToArray())
+                                            Assert.AreSequenceEqual(_started, events.ToArray())
                                         End If
                                     End Using
                                 End Using
@@ -4547,7 +4548,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     Assert.AreEqual(123L, GetLastFrameTimestamp(control))
                     Assert.AreEqual(0, timer.StartCalls)
                     Assert.AreEqual(0, timer.StopCalls)
-                    CollectionAssert.AreEqual(_started, events.ToArray())
+                    Assert.AreSequenceEqual(_started, events.ToArray())
                 End Using
             End Using
         End Sub
@@ -4590,7 +4591,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                     Assert.AreEqual(70, timer.Interval)
                     control.SeekFrame(3)
                     Assert.AreEqual(60, timer.Interval)
-                    CollectionAssert.AreEqual(_started, events.ToArray())
+                    Assert.AreSequenceEqual(_started, events.ToArray())
                 End Using
             End Using
         End Sub
@@ -4675,7 +4676,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(20, GetFrameDelays(control)(0))
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(_started, events.ToArray())
+                        Assert.AreSequenceEqual(_started, events.ToArray())
                     End Using
                 End Using
             Next
@@ -4728,7 +4729,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(timer.Enabled)
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(_started, events.ToArray())
+                        Assert.AreSequenceEqual(_started, events.ToArray())
                     End Using
                 End Using
             Next
@@ -4762,7 +4763,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(0, GetCurrentFrame(control))
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(_started, events.ToArray())
+                        Assert.AreSequenceEqual(_started, events.ToArray())
                     End Using
                 End Using
             Next
@@ -4871,11 +4872,11 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(timer.Enabled)
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
-                        CollectionAssert.AreEqual(_started, events.ToArray())
+                        Assert.AreSequenceEqual(_started, events.ToArray())
 
                         control.StopAnimation()
                         Assert.AreEqual(1, timer.StopCalls)
-                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
+                        Assert.AreSequenceEqual(_startedStopped, events.ToArray())
                     End Using
                 End Using
             Next
@@ -4898,7 +4899,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         parent.Visible = False
                         control.FramesPerSecond = 20D
                         Assert.IsFalse(timer.Enabled)
-                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
+                        Assert.AreSequenceEqual(_startedStopped, events.ToArray())
                         timer.ResetCounts()
 
                         Dim hiddenDelays As Int32() = GetFrameDelays(control)
@@ -4909,7 +4910,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.AreEqual(0, timer.StartCalls)
                         Assert.AreEqual(0, timer.StopCalls)
                         Assert.AreEqual(1, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(_startedStopped, events.ToArray())
+                        Assert.AreSequenceEqual(_startedStopped, events.ToArray())
 
                         control.PauseAnimation()
                         timer.ResetCounts()
@@ -4925,7 +4926,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(timer.Enabled)
                         Assert.AreEqual(50, timer.Interval)
                         Assert.AreEqual(1, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(_startedStoppedStarted, events.ToArray())
+                        Assert.AreSequenceEqual(_startedStoppedStarted, events.ToArray())
                     End Using
                 End Using
             End Using
@@ -4966,7 +4967,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                         Assert.IsTrue(timer.Enabled)
                         InvokeTimerTick(control)
                         Assert.AreEqual(2, GetCurrentFrame(control))
-                        CollectionAssert.AreEqual(_startedStoppedStarted, events.ToArray())
+                        Assert.AreSequenceEqual(_startedStoppedStarted, events.ToArray())
 
                         parent.Visible = False
                         Assert.IsFalse(control.Visible)
@@ -5056,7 +5057,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                                     Assert.IsTrue(timer.Enabled)
                                     InvokeTimerTick(control)
                                     Assert.AreEqual(3, GetCurrentFrame(control))
-                                    CollectionAssert.AreEqual(_startedStoppedThriceStarted, events.ToArray())
+                                    Assert.AreSequenceEqual(_startedStoppedThriceStarted, events.ToArray())
                                 End Using
                             End Using
                         End Using
@@ -5148,7 +5149,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                                 Assert.IsTrue(hiddenTimerEnabled)
                                 Assert.IsTrue(resumedTimerEnabled)
                                 Assert.AreEqual(hiddenStart, hiddenEnd)
-                                CollectionAssert.AreEqual(_startedStoppedTwice, events.ToArray(), String.Join(", ", events))
+                                Assert.AreSequenceEqual(_startedStoppedTwice, events.ToArray(), String.Join(", ", events))
                             End Using
                         End Using
                     End Using
@@ -5203,7 +5204,7 @@ Namespace SchlumpfSoftControlsNET.Tests.AniGifControl
                                     Assert.IsTrue(timer.Enabled)
                                     InvokeTimerTick(control)
                                     Assert.AreEqual(3, GetCurrentFrame(control))
-                                    CollectionAssert.AreEqual(_startedStoppedStarted, events.ToArray())
+                                    Assert.AreSequenceEqual(_startedStoppedStarted, events.ToArray())
                                 End Using
                             End Using
                         End Using

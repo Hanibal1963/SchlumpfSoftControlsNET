@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: DriveWatcherPollingTests.vb
 ' Author: Andreas Sauer
 ' Datum: 25.11.2026
@@ -18,7 +18,8 @@ Imports SchlumpfSoft.ControlsNET.DriveWatcherControl
 Namespace SchlumpfSoftControlsNET.Tests.DriveWatcherControl
 
     ''' <summary>Prüft die Polling-Zustandswechsel ohne reale Geräteänderungen.</summary>
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public NotInheritable Class DriveWatcherPollingTests
 
         ''' <summary>Prüft Ausgangszustand, Laufwerke, Medien und Netzlaufwerke.</summary>
@@ -39,11 +40,11 @@ Namespace SchlumpfSoftControlsNET.Tests.DriveWatcherControl
                 watcher.PollNow()
                 watcher.PollNow()
                 Dim strvar1 As String() = New String() {"insert:e:\", "network+:Z:\", "add:F:\"}
-                CollectionAssert.AreEquivalent(strvar1, events)
+                Assert.AreSequenceEqual(strvar1, events, SequenceOrder.InAnyOrder)
                 drives = {New DriveWatcherAddedEventArgs("E:\", DriveType.CDRom, False)}
                 watcher.PollNow()
                 Dim strvar2 As String() = New String() {"insert:e:\", "network+:Z:\", "add:F:\", "eject:E:\", "network-:Z:\", "remove:F:\"}
-                CollectionAssert.AreEquivalent(strvar2, events)
+                Assert.AreSequenceEqual(strvar2, events, SequenceOrder.InAnyOrder)
             End Using
         End Sub
 
@@ -71,7 +72,7 @@ Namespace SchlumpfSoftControlsNET.Tests.DriveWatcherControl
                 drives = {New DriveWatcherAddedEventArgs("Z:\", DriveType.Fixed, True)}
                 watcher.PollNow()
                 Dim strvar As String() = New String() {"network-:Z:\", "add:Z:\"}
-                CollectionAssert.AreEqual(strvar, events)
+                Assert.AreSequenceEqual(strvar, events)
             End Using
         End Sub
 

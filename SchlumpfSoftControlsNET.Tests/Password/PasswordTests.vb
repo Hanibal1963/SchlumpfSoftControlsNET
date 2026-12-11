@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: PasswordTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -10,7 +10,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.PasswordControl
 
 Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class PasswordTests
         <TestMethod>
         Public Sub Constructor_SetsDefaultMaskingAndSizing()

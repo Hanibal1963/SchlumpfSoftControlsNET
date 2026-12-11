@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: ImageComboBoxImageCacheTests.vb
 ' --------------------------------------------------------------------------------------------------------
 
@@ -11,7 +11,8 @@ Imports SchlumpfSoft.ControlsNET.ImageComboBoxControl
 Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
 
     ''' <summary>Prüft die optionale Bildzwischenspeicherung und den Platzhalter.</summary>
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class ImageComboBoxImageCacheTests
 
         ''' <summary>Ein geändertes Original wird nach explizitem Leeren erneut übernommen.</summary>

@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: ColorProgressBarTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -661,10 +661,10 @@ Namespace SchlumpfSoftControlsNET.Tests.ColorProgressBarControl
                             End Try
 
                             Dim intvar1 As Int32() = New Int32() {4, 4, 7}
-                            CollectionAssert.AreEqual(intvar1, observedValues.ToArray())
+                            Assert.AreSequenceEqual(intvar1, observedValues.ToArray())
 
                             Dim intvar2 As Int32() = New Int32() {4, 20, 20}
-                            CollectionAssert.AreEqual(intvar2, observedMaximums.ToArray())
+                            Assert.AreSequenceEqual(intvar2, observedMaximums.ToArray())
 
                             Assert.AreEqual(7, control.Value)
                             Assert.AreEqual(20, control.ProgressMaximumValue)

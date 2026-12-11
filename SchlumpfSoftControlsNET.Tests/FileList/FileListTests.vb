@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: FileListTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -13,7 +13,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.FileListControl
 
 Namespace SchlumpfSoftControlsNET.Tests.FileListControl
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class FileListTests
         ''' <summary>Bewahrt die ursprüngliche Benutzereinstellung während eines Tests auf.</summary>
         Private _originalColumnOrder As String
@@ -155,18 +156,18 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
                     Assert.AreEqual(3, list.Items.Count)
                     Dim onColumnClick = GetType(ListView).GetMethod("OnColumnClick", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
                     Dim unused3 = onColumnClick.Invoke(list, {New ColumnClickEventArgs(2)})
-                    CollectionAssert.AreEqual(_expectedBAZ, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
+                    Assert.AreSequenceEqual(_expectedBAZ, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
                     list.Items(1).Selected = True
                     Dim unused2 = onColumnClick.Invoke(list, {New ColumnClickEventArgs(2)})
-                    CollectionAssert.AreEqual(_expectedAZB, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
+                    Assert.AreSequenceEqual(_expectedAZB, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
                     Assert.AreEqual(1, list.SelectedIndices.Count)
                     Assert.AreEqual("a.txt", list.Items(list.SelectedIndices(0)).Text)
                     Dim unused1 = onColumnClick.Invoke(list, {New ColumnClickEventArgs(5)})
-                    CollectionAssert.AreEqual(_expectedBAZ, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
+                    Assert.AreSequenceEqual(_expectedBAZ, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
                     Dim unused = onColumnClick.Invoke(list, {New ColumnClickEventArgs(5)})
-                    CollectionAssert.AreEqual(_expectedAZB, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
+                    Assert.AreSequenceEqual(_expectedAZB, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
                     control.VirtualModeEnabled = Not virtualMode
-                    CollectionAssert.AreEqual(_expectedAZB, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
+                    Assert.AreSequenceEqual(_expectedAZB, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
                 End Using
             Finally
                 If Directory.Exists(root) Then Directory.Delete(root, True)

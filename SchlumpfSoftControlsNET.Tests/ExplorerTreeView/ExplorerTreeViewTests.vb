@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: ExplorerTreeViewTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -15,7 +15,8 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.ExplorerTreeViewControl
 
 Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class ExplorerTreeViewTests
 
         ''' <summary>Stellt das Abbruchtoken für wartende Testoperationen bereit.</summary>
@@ -29,8 +30,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                 Dim firstImages As ImageList = FindControl(Of TreeView)(first, "TV").ImageList
                 Dim secondImages As ImageList = FindControl(Of TreeView)(second, "TV").ImageList
                 Assert.AreNotSame(firstImages, secondImages)
-                Assert.AreEqual(17, firstImages.Images.Count)
-                Assert.AreEqual(firstImages.Images.Count, secondImages.Images.Count)
+                Assert.HasCount(17, firstImages.Images)
+                Assert.HasCount(firstImages.Images.Count, secondImages.Images)
                 For Each key As String In {ICON_COMPUTER, ICON_DRIVE_NOROOT, ICON_DRIVE_RAM, ICON_FOLDER_FOLDER, ICON_FOLDER_DOWNLOADS}
                     Assert.IsTrue(firstImages.Images.ContainsKey(key))
                     Assert.IsTrue(secondImages.Images.ContainsKey(key))
@@ -48,9 +49,9 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
         Public Sub DirectoryNode_FailedRefresh_RestoresRetryPlaceholder()
             Dim node As New FolderNode("test", "C:\test")
             Assert.IsTrue(node.ApplyLoadResult(New DirectoryNode.LoadResult(DirectoryNode.DirectoryStatus.Accessible, Array.Empty(Of String)())))
-            Assert.AreEqual(0, node.Nodes.Count)
+            Assert.HasCount(0, node.Nodes)
             Assert.IsFalse(node.ApplyLoadResult(New DirectoryNode.LoadResult(DirectoryNode.DirectoryStatus.Unavailable, Nothing)))
-            Assert.AreEqual(1, node.Nodes.Count)
+            Assert.HasCount(1, node.Nodes)
             Assert.IsFalse(node.ChildrenLoaded)
         End Sub
 
@@ -62,7 +63,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
             Dim tasks = Enumerable.Range(0, 16).Select(Function(index) Threading.Tasks.Task.Run(Function() names.Select(Function(name) GetSpezialFolderPath(name)).ToArray())).ToArray()
             Threading.Tasks.Task.WaitAll(tasks, Me.TestContext.CancellationToken)
             For Each task In tasks
-                CollectionAssert.AreEqual(expected, task.Result)
+                Assert.AreSequenceEqual(expected, task.Result)
             Next
         End Sub
 
@@ -158,7 +159,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                     Assert.IsTrue(navigation.GetAwaiter().GetResult())
                     Assert.AreEqual(target, control.SelectedPath, True)
                     Assert.AreEqual("nested", tv.SelectedNode.Text)
-                    CollectionAssert.AreEqual(New String() {target}, paths)
+                    Assert.AreSequenceEqual(New String() {target}, paths)
                 End Using
             Finally
                 Directory.Delete(root, True)
@@ -275,7 +276,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                 Assert.AreNotEqual(beforeRecreate, pending(drivePath))
                 Assert.IsTrue(WaitForCondition(Function() matchingDrives() = 1), "Das Laufwerk wurde nicht erneut eingefügt.")
                 Assert.IsFalse(pending.ContainsKey(drivePath))
-                Assert.AreEqual(initialCount, root.Nodes.Count)
+                Assert.HasCount(initialCount, root.Nodes)
             End Using
         End Sub
 
@@ -289,13 +290,15 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                 Dim root As TreeNode = tv.Nodes(0)
                 Assert.IsTrue(root.Nodes.Cast(Of TreeNode)().Any(Function(node) TypeOf node IsNot DirectoryNode))
                 Assert.IsTrue(WaitForCondition(Function() root.Nodes.Cast(Of TreeNode)().Any(Function(node) TypeOf node Is DriveNode)), "Die Laufwerke wurden nicht geladen.")
-                Assert.AreEqual(6, root.Nodes.Cast(Of TreeNode)().Count(Function(node) TypeOf node Is SpecialFolderNode))
+                Assert.HasCount(
+                    6,
+                    root.Nodes.Cast(Of TreeNode)().Where(Function(node) TypeOf node Is SpecialFolderNode))
                 Assert.IsFalse(root.Nodes.Cast(Of TreeNode)().Any(Function(node) TypeOf node IsNot DirectoryNode))
                 Dim existingDrive As DriveNode = root.Nodes.Cast(Of TreeNode)().OfType(Of DriveNode)().First()
                 Dim previousCount As Int32 = root.Nodes.Count
                 Dim handler = GetType(ExplorerTreeView).GetMethod("DW_DriveAdded", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
                 Dim ignored = handler.Invoke(control, {Nothing, New SchlumpfSoft.ControlsNET.DriveWatcherControl.DriveWatcherAddedEventArgs(existingDrive.FullPath)})
-                Assert.AreEqual(previousCount, root.Nodes.Count)
+                Assert.HasCount(previousCount, root.Nodes)
             End Using
         End Sub
 
@@ -321,7 +324,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                     Dim pending = GetType(ExplorerTreeView).GetField("_pendingSelection", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
                     Assert.IsTrue(WaitForCondition(Function() pending.GetValue(control) Is Nothing), "Die fehlgeschlagene Prüfung wurde nicht beendet.")
                     Assert.AreEqual(root, control.SelectedPath)
-                    CollectionAssert.AreEqual(New String() {root}, paths)
+                    Assert.AreSequenceEqual(New String() {root}, paths)
                 End Using
             Finally
                 Directory.Delete(root, True)
@@ -354,7 +357,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                     Assert.IsEmpty(paths)
                     Assert.IsTrue(WaitForCondition(Function() paths.Count > 0), "Die Auswahl wurde nicht bestätigt.")
                     Assert.AreEqual(second, control.SelectedPath)
-                    CollectionAssert.AreEqual(New String() {second}, paths)
+                    Assert.AreSequenceEqual(New String() {second}, paths)
                 End Using
             Finally
                 Directory.Delete(root, True)
@@ -382,7 +385,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
 
                     Assert.IsTrue(control.ExpandPath(target))
                     Assert.AreEqual(target, control.SelectedPath, True)
-                    CollectionAssert.AreEqual(New String() {target}, paths)
+                    Assert.AreSequenceEqual(New String() {target}, paths)
                 End Using
             Finally
                 Directory.Delete(root, True)
@@ -402,7 +405,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                 Dim original As FolderNode = DirectCast(node.Nodes(0), FolderNode)
                 Dim created = Directory.CreateDirectory(second)
                 Assert.IsTrue(node.LoadChildren(True))
-                Assert.AreEqual(2, node.Nodes.Count)
+                Assert.HasCount(2, node.Nodes)
                 Assert.AreSame(original, node.Nodes(0))
                 Assert.AreEqual(second, DirectCast(node.Nodes(1), FolderNode).FullPath)
             Finally
@@ -566,7 +569,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                     End While
                     Assert.IsTrue(node.ChildrenLoaded)
                     Assert.AreEqual(DirectoryNode.DirectoryStatus.Accessible, node.Status)
-                    Assert.AreEqual(1, node.Nodes.Count)
+                    Assert.HasCount(1, node.Nodes)
                     Assert.AreEqual(child, DirectCast(node.Nodes(0), FolderNode).FullPath)
                 End Using
             Finally
@@ -621,7 +624,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                 Dim node As New FolderNode("root", root)
                 Dim result As DirectoryNode.LoadResult = DirectoryNode.ReadChildren(root)
                 Assert.AreEqual(DirectoryNode.DirectoryStatus.Accessible, result.Status)
-                CollectionAssert.AreEquivalent(New String() {child}, result.Directories)
+                Assert.AreSequenceEqual(New String() {child}, result.Directories, SequenceOrder.InAnyOrder)
                 Assert.AreEqual(DirectoryNode.DirectoryStatus.Unknown, node.Status)
                 Assert.IsFalse(node.ChildrenLoaded)
                 Assert.IsNotInstanceOfType(Of FolderNode)(node.Nodes(0))
@@ -662,23 +665,23 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
             Try
                 Dim node As New FolderNode("root", root)
                 Assert.AreEqual(DirectoryNode.DirectoryStatus.Unknown, node.Status)
-                Assert.AreEqual(1, node.Nodes.Count)
+                Assert.HasCount(1, node.Nodes)
                 Assert.IsNotInstanceOfType(Of FolderNode)(node.Nodes(0))
 
                 Assert.IsTrue(node.LoadChildren())
                 Assert.AreEqual(DirectoryNode.DirectoryStatus.Accessible, node.Status)
-                Assert.AreEqual(1, node.Nodes.Count)
+                Assert.HasCount(1, node.Nodes)
                 Dim child As FolderNode = DirectCast(node.Nodes(0), FolderNode)
                 Assert.AreEqual("first", child.Text)
                 Assert.AreEqual(DirectoryNode.DirectoryStatus.Unknown, child.Status)
-                Assert.AreEqual(1, child.Nodes.Count)
+                Assert.HasCount(1, child.Nodes)
                 Assert.IsNotInstanceOfType(Of FolderNode)(child.Nodes(0))
 
                 Dim unused = Directory.CreateDirectory(Path.Combine(root, "second"))
                 Assert.IsTrue(node.LoadChildren())
-                Assert.AreEqual(1, node.Nodes.Count)
+                Assert.HasCount(1, node.Nodes)
                 Assert.IsTrue(node.LoadChildren(True))
-                Assert.AreEqual(2, node.Nodes.Count)
+                Assert.HasCount(2, node.Nodes)
             Finally
                 Directory.Delete(root, True)
             End Try
@@ -691,12 +694,12 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
             Dim node As New FolderNode("root", root)
             Assert.IsFalse(node.LoadChildren())
             Assert.AreEqual(DirectoryNode.DirectoryStatus.Missing, node.Status)
-            Assert.AreEqual(1, node.Nodes.Count)
+            Assert.HasCount(1, node.Nodes)
             Dim unused = Directory.CreateDirectory(root)
             Try
                 Assert.IsTrue(node.LoadChildren())
                 Assert.AreEqual(DirectoryNode.DirectoryStatus.Accessible, node.Status)
-                Assert.AreEqual(0, node.Nodes.Count)
+                Assert.HasCount(0, node.Nodes)
             Finally
                 Directory.Delete(root, True)
             End Try
@@ -708,7 +711,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                 Dim tv As TreeView = FindControl(Of TreeView)(control, "TV")
 
                 Assert.IsNotNull(tv)
-                Assert.AreEqual(1, tv.Nodes.Count)
+                Assert.HasCount(1, tv.Nodes)
                 Assert.StartsWith("Dieser Computer", tv.Nodes(0).Text)
                 Assert.IsNull(control.SelectedPath)
             End Using

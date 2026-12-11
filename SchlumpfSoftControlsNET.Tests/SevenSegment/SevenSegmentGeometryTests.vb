@@ -17,6 +17,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
 
     ''' <summary>Prüft die Wiederverwendung und Aktualisierung der Segmentgeometrie.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class SevenSegmentGeometryTests
 
         ''' <summary>Prüft Geometrie und Scherung bei wiederholtem Zeichnen und relevanten Änderungen.</summary>

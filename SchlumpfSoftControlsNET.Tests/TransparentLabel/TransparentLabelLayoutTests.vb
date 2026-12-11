@@ -12,6 +12,7 @@ Imports SchlumpfSoft.ControlsNET.TransparentLabelControl
 Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
     ''' <summary>Prüft die geerbte automatische Größenanpassung.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class TransparentLabelLayoutTests
         ''' <summary>Prüft, dass auch eine geänderte Innenabstands-Eigenschaft die automatische Größe beeinflusst.</summary>
         <TestMethod>

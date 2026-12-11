@@ -1,4 +1,4 @@
-﻿' --------------------------------------------------------------------------------------------------------
+' --------------------------------------------------------------------------------------------------------
 ' Datei: WizardRenderingTests.vb
 ' Author: Andreas Sauer
 ' Datum: 06.12.2026
@@ -15,7 +15,8 @@ Imports SchlumpfSoft.ControlsNET.WizardControl
 Namespace SchlumpfSoftControlsNET.Tests.WizardControl
 
     ''' <summary>Prüft Sichtbarkeit und Darstellung der Assistentenseiten.</summary>
-    <TestClass>
+        <TestClass>
+        <OSCondition(OperatingSystems.Windows)>
     Public Class WizardRenderingTests
 
         ''' <summary>Prüft die Sichtbarkeit beim Wechsel zwischen Assistentenseiten.</summary>

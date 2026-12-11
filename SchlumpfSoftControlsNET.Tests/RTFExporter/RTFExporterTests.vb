@@ -10,6 +10,7 @@ Imports System.Text
 
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
 
+Imports SchlumpfSoft.ControlsNET.ExtendedRTFControl
 Imports SchlumpfSoft.ControlsNET.RTFExporterControl
 
 Namespace SchlumpfSoftControlsNET.Tests.RTFExporterControl
@@ -19,6 +20,28 @@ Namespace SchlumpfSoftControlsNET.Tests.RTFExporterControl
 
         Private Const Document As String = "{\rtf1\ansi\ansicpg1252 Gr\'fc\u223?e \b Welt\b0\par Zweite Zeile}"
         Private Const ImageDocument As String = "{\rtf1\ansi Bild: {\pict\pngblip\picw1\pich1 89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000D49444154789C63606060F80F0001040100B5B8E5C50000000049454E44AE426082}}"
+        Private Shared ReadOnly ExportFormats As RTFExportFormat() = {RTFExportFormat.PlainText, RTFExportFormat.Html, RTFExportFormat.Markdown}
+
+        ''' <summary>Der Export verwendet das gesamte Editor-Dokument und verändert dessen Auswahl nicht.</summary>
+        <TestMethod>
+        Public Sub Export_ExtendedRtfExportsWholeDocumentWithoutChangingSelection()
+            Using editor As New ExtendedRTF()
+                editor.Text = "Erster Teil und zweiter Teil"
+                editor.Select(0, 6)
+                editor.SelectionBold = True
+                editor.Select(7, 4)
+                Dim originalRtf = editor.Rtf
+
+                For Each exportFormat In ExportFormats
+                    Dim result = RTFExporter.Export(editor.Rtf, exportFormat)
+                    Assert.Contains("Erster", result)
+                    Assert.Contains("zweiter Teil", result)
+                    Assert.AreEqual(7, editor.SelectionStart)
+                    Assert.AreEqual(4, editor.SelectionLength)
+                    Assert.AreEqual(originalRtf, editor.Rtf)
+                Next
+            End Using
+        End Sub
 
         ''' <summary>Alle Formate enthalten den Unicode-Text des gesamten Dokuments.</summary>
         <TestMethod>

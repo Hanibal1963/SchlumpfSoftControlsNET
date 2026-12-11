@@ -180,7 +180,7 @@ Namespace WizardControl
 #If NET8_0_OR_GREATER Then
             ObjectDisposedException.ThrowIf(Me._disposed, Me)
 #Else
-            If _disposed Then Throw New ObjectDisposedException(NameOf(WizardValidationSummary))
+            If Me._disposed Then Throw New ObjectDisposedException(NameOf(WizardValidationSummary))
 #End If
         End Sub
 

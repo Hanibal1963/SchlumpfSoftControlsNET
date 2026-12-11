@@ -61,8 +61,9 @@ Namespace RTFExporterControl
 #If NETCOREAPP Then
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance)
 #End If
-            Dim settings As New RtfHtmlSettings()
-            settings.ImageUriGetter = AddressOf EmbedImage
+            Dim settings As New RtfHtmlSettings With {
+                .ImageUriGetter = AddressOf EmbedImage
+            }
             Dim source As New RtfSource(New StringReader(rtf))
             Dim html = Global.RtfPipe.Rtf.ToHtml(source, settings)
             Return html

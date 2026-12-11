@@ -144,6 +144,24 @@ Public Class FormExtendedRTF
         Me.SetAlignmentCheckedState()
     End Sub
 
+    Private Sub ToolStripButton_Export_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Export.Click
+        ' Exportfunktion: den Inhalt der ExtendedRTF in eine Datei exportieren (Text, HTML oder Markdown)
+        Me.SaveFileDialog_Export.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+        Dim result As DialogResult = Me.SaveFileDialog_Export.ShowDialog()
+        Dim filterindex As Int32
+        If result = DialogResult.OK Then
+            filterindex = Me.SaveFileDialog_Export.FilterIndex
+            Select Case filterindex
+                Case 1 ' Text-Datei
+                    RTFExporterControl.RTFExporter.ExportToFile(Me.ExtendedRTF.Rtf, RTFExporterControl.RTFExportFormat.PlainText, Me.SaveFileDialog_Export.FileName)
+                Case 2 ' HTML-Datei
+                    RTFExporterControl.RTFExporter.ExportToFile(Me.ExtendedRTF.Rtf, RTFExporterControl.RTFExportFormat.Html, Me.SaveFileDialog_Export.FileName)
+                Case 3 ' Markdown-Datei
+                    RTFExporterControl.RTFExporter.ExportToFile(Me.ExtendedRTF.Rtf, RTFExporterControl.RTFExportFormat.Markdown, Me.SaveFileDialog_Export.FileName)
+            End Select
+        End If
+    End Sub
+
     Private Sub ExtendedRTF_SelectionChanged(sender As Object, e As EventArgs) Handles ExtendedRTF.SelectionChanged
         ' Wenn sich die Textauswahl ändert, müssen die UI-Checkboxen den neuen Status der Auswahl widerspiegeln.
         Me.SetBoldCheckedState()

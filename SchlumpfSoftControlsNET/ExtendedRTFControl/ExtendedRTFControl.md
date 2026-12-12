@@ -52,13 +52,24 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 
   Eine Ausnahme innerhalb eines `Using`-Blocks beendet den Bereich, führt aber keinen Rollback durch. Zerstörung oder Neuerstellung des Handles beendet die offene native Gruppierung und invalidiert ihre Bereiche; weitere Änderungen auf einem neuen Handle erfordern eine neue Transaktion. Der Verlust der nativen Undo-Historie bei einer Handle-Neuerstellung folgt dem Verhalten der geerbten `RichTextBox`.
 
+  Das folgende Beispiel formatiert die aktuelle Auswahl und macht beide Änderungen anschließend gemeinsam rückgängig. `editor` bezeichnet ein vorhandenes `ExtendedRTF` auf seinem STA-Erzeugungsthread:
+
   ```vb
   Using editor.BeginUndoTransaction()
     editor.SelectionBold = True
     editor.SetSelectionAlignment(HorizontalAlignment.Center)
   End Using
-  ' Ein editor.Undo() macht die gruppierten Änderungen rückgängig.
+
+  If editor.CanUndo Then
+    editor.Undo()
+  End If
+
+  If editor.CanRedo Then
+    editor.Redo()
+  End If
   ```
+
+  In einer Anwendung können `Undo()` und `Redo()` beispielsweise durch Schaltflächen oder Tastenkombinationen aufgerufen werden. `CanUndo` und `CanRedo` beziehen sich auf den gesamten nativen Verlauf, nicht ausschließlich auf die zuletzt geöffnete Transaktion.
 
 - `Export(format As RTFExportFormat) As String`: Exportiert das vollständige Dokument als Klartext, HTML oder Markdown, ohne Inhalt oder Auswahl zu verändern. Ein leerer Editor wird als leeres Dokument exportiert. Ein unbekanntes Format löst `ArgumentOutOfRangeException`, ein Thread ohne STA-Apartment `InvalidOperationException` aus.
 

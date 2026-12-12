@@ -74,7 +74,7 @@
 
   - Abschnitt `## 8. geplante Erweiterungen` mit allen Vorschlägen zur Erweiterung der Funktionalität (als Unterpunkte ### 8.x.) und dem letzten Abschnitt mit der Reihenfolge zur Durchführung.
 
-  - Optionale kurze Beispiele, wenn für die Nutzung hilfreich.
+  - Anwendungsbeispiele für neue Funktionen; weitere kurze Beispiele, wenn sie für die Nutzung hilfreich sind.
 
   - Die Unterpunkte der abschnitte 7 und 8 sollen jeweils einen Punkt `**Status** &#x1F4A1; offen:` oder `**Status** &#x2705; Umgesetzt:` oder `**Status** &#x26A0; Teilweise umgesetzt:`, einen Punkt `**Umsetzung**` (mit einer Auflistung der Schritte) und einen Punkt `**Nutzen**` (mit der erwarteten Wirkung) haben.
 
@@ -91,3 +91,7 @@
 ## Übersetzungen
 
 - Bei der Auslagerung von Meldungstexten in Ressourcen gelten die deutschen Texte als maßgebliche Quelle für Übersetzungen; Englisch (und eventuelle weitere Sprachen) wird daraus abgeleitet.
+
+## Anwendungsbeispiele für neue Funktionen
+
+- Füge für jede neue Funktion ein Anwendungsbeispiel in die zugehörige Dokumentation ein, das ihre Verwendung und Funktionsweise verdeutlicht.

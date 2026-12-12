@@ -8,8 +8,7 @@ root = true
 #### Wichtige EditorConfig-Optionen ####
 
 # Einzüge und Abstände
-indent_size = 4
-indent_style = space
+indent_style = tab
 tab_width = 4
 
 # Einstellungen für neue Zeilen

@@ -54,11 +54,9 @@
 
 ### 6.1. Undo/Redo-Transaktionen
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt
 
-**Vorschlag:** Batch-Formatierungen als eine Undo-Operation gruppieren.
-
-**Umsetzung:** Native Nachrichten oder internes Kommandomodell kapseln.
+**Nutzen:** Manuell geöffnete, verschachtelbare Bereiche gruppieren Formatierungen und Einfügungen im nativen Undo-/Redo-Verlauf, ohne einen eigenen Undo-Stapel einzuführen.
 
 ### 6.2. Stilvorlagen
 

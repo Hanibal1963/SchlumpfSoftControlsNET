@@ -5,8 +5,11 @@
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System
+Imports System.Diagnostics
 Imports System.IO
 Imports System.Text
+Imports System.Threading
+Imports System.Windows.Forms
 
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
 
@@ -49,14 +52,42 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
                 For Each exportFormat In ExportFormats
                     Dim result = editor.Export(exportFormat)
                     Assert.AreEqual(RTFExporter.Export(originalRtf, exportFormat), result)
-                    Assert.Contains("Erster", result)
-                    Assert.Contains("zweiter Teil", result)
+                    Dim visibleText = If(exportFormat = RTFExportFormat.PlainText, result, GetVisibleHtmlText(result))
+                    Assert.Contains("Erster", visibleText)
+                    Assert.Contains("zweiter Teil", visibleText)
                     Assert.AreEqual(7, editor.SelectionStart)
                     Assert.AreEqual(4, editor.SelectionLength)
                     Assert.AreEqual(originalRtf, editor.Rtf)
                 Next
             End Using
         End Sub
+
+        ''' <summary>Der HTML-Texttest berücksichtigt getrennte Formatierungselemente und HTML-Entities.</summary>
+        <TestMethod>
+        Public Sub VisibleHtmlText_CombinesElementsAndDecodesEntities()
+            Dim text = GetVisibleHtmlText("<div><strong>E</strong><strong>rster</strong> &amp; zweiter Teil</div>")
+            Assert.Contains("Erster & zweiter Teil", text)
+        End Sub
+
+        ''' <summary>Liest den dargestellten Text eines kontrollierten HTML-Testfragments über das Browser-DOM.</summary>
+        ''' <param name="html">Ein vom Test erzeugtes HTML-Fragment ohne externe Ressourcen oder Skripte.</param>
+        ''' <returns>Der vom Browser dargestellte Text des Dokuments.</returns>
+        Private Shared Function GetVisibleHtmlText(html As String) As String
+            Using browser As New WebBrowser()
+                Dim loaded = False
+                AddHandler browser.DocumentCompleted, Sub(sender, args) loaded = True
+                browser.DocumentText = html
+                Dim timeout = Stopwatch.StartNew()
+                While Not loaded AndAlso timeout.Elapsed < TimeSpan.FromSeconds(10)
+                    Application.DoEvents()
+                    Thread.Sleep(10)
+                End While
+                Assert.IsTrue(loaded, "Das HTML-Testdokument wurde nicht rechtzeitig geladen.")
+                Assert.IsNotNull(browser.Document)
+                Assert.IsNotNull(browser.Document.Body)
+                Return browser.Document.Body.InnerText
+            End Using
+        End Function
 
         ''' <summary>Die direkte Datei-API exportiert den Editorinhalt und erhält die Auswahl.</summary>
         <TestMethod>

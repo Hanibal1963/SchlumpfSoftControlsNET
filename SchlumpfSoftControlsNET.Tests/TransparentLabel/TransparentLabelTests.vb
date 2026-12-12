@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: TransparentLabelTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -36,15 +36,9 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
         <TestMethod>
         Public Sub BackColor_RejectsNonTransparentColor()
             Using control As New TransparentLabel()
-                Try
-                    control.BackColor = Color.Red
-                    Assert.Fail("Es wurde keine ArgumentException ausgelöst.")
-                Catch ex As ArgumentException
-                    Assert.AreEqual("value", ex.ParamName)
-#Disable Warning MSTEST0046 ' Verwenden Sie Assert anstelle von StringAssert
-                    StringAssert.Contains(ex.Message, "nur Color.Transparent")
-#Enable Warning MSTEST0046 ' Verwenden Sie Assert anstelle von StringAssert
-                End Try
+                Dim ex = Assert.Throws(Of ArgumentException)(Sub() control.BackColor = Color.Red)
+                Assert.AreEqual("value", ex.ParamName)
+                Assert.Contains("nur Color.Transparent", ex.Message)
             End Using
         End Sub
 

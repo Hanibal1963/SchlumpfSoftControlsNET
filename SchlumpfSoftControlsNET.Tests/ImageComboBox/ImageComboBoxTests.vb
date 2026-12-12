@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: ImageComboBoxTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -25,8 +25,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                 Assert.AreEqual(DrawMode.OwnerDrawVariable, control.DrawMode)
                 Assert.IsNotNull(control.Elements)
                 Assert.AreSame(control.Elements, control.Items)
-                Assert.HasCount(0, control.Elements)
-                Assert.HasCount(0, DirectCast(control, ComboBox).Items)
+                Assert.IsEmpty(control.Elements)
+                Assert.IsEmpty(DirectCast(control, ComboBox).Items)
             End Using
         End Sub
 
@@ -188,8 +188,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
 
                 Assert.IsTrue(removedExisting)
                 Assert.IsFalse(removedMissing)
-                Assert.HasCount(0, collection)
-                Assert.HasCount(0, DirectCast(control, ComboBox).Items)
+                Assert.IsEmpty(collection)
+                Assert.IsEmpty(DirectCast(control, ComboBox).Items)
                 Assert.AreEqual(3, eventCount)
             End Using
         End Sub
@@ -289,6 +289,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
             Public Function ExposeNewItemTypes() As Type()
                 Return MyBase.CreateNewItemTypes()
             End Function
+
         End Class
 
     End Class

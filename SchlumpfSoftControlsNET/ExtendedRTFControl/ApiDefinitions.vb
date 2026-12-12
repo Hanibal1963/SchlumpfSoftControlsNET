@@ -9,6 +9,7 @@ Imports System
 
 Namespace ExtendedRTFControl
 
+    ''' <summary>Stellt die für ExtendedRTF benötigten nativen Windows-Nachrichtenaufrufe bereit.</summary>
     Friend Module ApiDefinitions
 
         ''' <summary>Fragt eine native Zeichenformatstruktur ab.</summary>

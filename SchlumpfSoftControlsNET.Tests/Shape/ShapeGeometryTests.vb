@@ -20,9 +20,9 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
         <TestMethod>
         Public Sub CachedGeometry_MatchesOriginalAfterChanges()
             Using shape As New PaintableShape With {.Size = New Size(71, 53), .LineColor = Color.Black, .FillColor = Color.Red}
-                For Each mode As ShapeModes In [Enum].GetValues(GetType(ShapeModes))
+                For Each mode As ShapeModes In [Enum].GetValues(Of ShapeModes)()
                     shape.ShapeModus = mode
-                    For Each direction As DiagonalLineModes In [Enum].GetValues(GetType(DiagonalLineModes))
+                    For Each direction As DiagonalLineModes In [Enum].GetValues(Of DiagonalLineModes)()
                         shape.DiagonalLineModus = direction
                         AssertMatches(shape)
                         AssertMatches(shape)

@@ -52,7 +52,6 @@ Die Tests verwenden für die benutzerbezogenen Control-Einstellungen einen eigen
 
 - **[PasswordControl](SchlumpfSoftControlsNET/PasswordControl/PasswordControl.md)** - Ein Control zum Eingeben und Validieren von Passwörtern.
 
-- **[RTFExporterControl](SchlumpfSoftControlsNET/RTFExporterControl/RTFExporter.md)** - Ein Control zum Exportieren von Rich Text Format (RTF) Inhalten nach Plaintext, HTML und Markdown. (Die Exportfunktionen werden für die RTF Inhalte des [ExtendedRTFControl](SchlumpfSoftControlsNET/ExtendedRTFControl/ExtendedRTFControl.md) bereitgestellt.)
 
 ---
 

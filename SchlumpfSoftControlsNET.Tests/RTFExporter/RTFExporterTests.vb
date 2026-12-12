@@ -11,9 +11,8 @@ Imports System.Text
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
 
 Imports SchlumpfSoft.ControlsNET.ExtendedRTFControl
-Imports SchlumpfSoft.ControlsNET.RTFExporterControl
 
-Namespace SchlumpfSoftControlsNET.Tests.RTFExporterControl
+Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
 
     <STATestClass>
     Public Class RTFExporterTests
@@ -21,6 +20,14 @@ Namespace SchlumpfSoftControlsNET.Tests.RTFExporterControl
         Private Const Document As String = "{\rtf1\ansi\ansicpg1252 Gr\'fc\u223?e \b Welt\b0\par Zweite Zeile}"
         Private Const ImageDocument As String = "{\rtf1\ansi Bild: {\pict\pngblip\picw1\pich1 89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000D49444154789C63606060F80F0001040100B5B8E5C50000000049454E44AE426082}}"
         Private Shared ReadOnly ExportFormats As RTFExportFormat() = {RTFExportFormat.PlainText, RTFExportFormat.Html, RTFExportFormat.Markdown}
+
+        ''' <summary>Der Exporthelfer ist keine öffentliche oder als Komponente verwendbare Klasse.</summary>
+        <TestMethod>
+        Public Sub Exporter_IsNotAPublicComponent()
+            Assert.IsFalse(GetType(RTFExporter).IsPublic)
+            Assert.IsFalse(GetType(System.ComponentModel.Component).IsAssignableFrom(GetType(RTFExporter)))
+            Assert.AreEqual(GetType(ExtendedRTF).Namespace, GetType(RTFExportFormat).Namespace)
+        End Sub
 
         ''' <summary>Der Export verwendet das gesamte Editor-Dokument und verändert dessen Auswahl nicht.</summary>
         <TestMethod>
@@ -33,13 +40,46 @@ Namespace SchlumpfSoftControlsNET.Tests.RTFExporterControl
                 Dim originalRtf = editor.Rtf
 
                 For Each exportFormat In ExportFormats
-                    Dim result = RTFExporter.Export(editor.Rtf, exportFormat)
+                    Dim result = editor.Export(exportFormat)
+                    Assert.AreEqual(RTFExporter.Export(originalRtf, exportFormat), result)
                     Assert.Contains("Erster", result)
                     Assert.Contains("zweiter Teil", result)
                     Assert.AreEqual(7, editor.SelectionStart)
                     Assert.AreEqual(4, editor.SelectionLength)
                     Assert.AreEqual(originalRtf, editor.Rtf)
                 Next
+            End Using
+        End Sub
+
+        ''' <summary>Die direkte Datei-API exportiert den Editorinhalt und erhält die Auswahl.</summary>
+        <TestMethod>
+        Public Sub ExportToFile_ExtendedRtfWritesWholeDocument()
+            Dim path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString() & ".txt")
+            Try
+                Using editor As New ExtendedRTF()
+                    editor.Rtf = Document
+                    editor.Select(1, 2)
+                    Dim originalRtf = editor.Rtf
+                    editor.ExportToFile(RTFExportFormat.PlainText, path)
+                    Assert.AreEqual(editor.Export(RTFExportFormat.PlainText), File.ReadAllText(path, New UTF8Encoding(False, True)))
+                    Assert.AreEqual(1, editor.SelectionStart)
+                    Assert.AreEqual(2, editor.SelectionLength)
+                    Assert.AreEqual(originalRtf, editor.Rtf)
+                End Using
+            Finally
+                If File.Exists(path) Then File.Delete(path)
+            End Try
+        End Sub
+
+        ''' <summary>Die direkte Export-API gibt Fehler für ungültige Formate und Pfade weiter.</summary>
+        <TestMethod>
+        Public Sub Export_ExtendedRtfRejectsInvalidArguments()
+            Using editor As New ExtendedRTF()
+                Assert.AreEqual(String.Empty, editor.Export(RTFExportFormat.PlainText))
+                Dim formatError = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() editor.Export(CType(99, RTFExportFormat)))
+                Assert.AreEqual("format", formatError.ParamName)
+                Dim pathError = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() editor.ExportToFile(RTFExportFormat.PlainText, Nothing))
+                Assert.AreEqual("path", pathError.ParamName)
             End Using
         End Sub
 

@@ -83,7 +83,10 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
         Public Sub Export_ExtendedRtfRejectsInvalidArguments()
             Using editor As New ExtendedRTF()
                 Assert.AreEqual(String.Empty, editor.Export(RTFExportFormat.PlainText))
-                Dim formatError = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() editor.Export(CType(99, RTFExportFormat)))
+                Dim formatError = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+                    Sub()
+                        Dim unused = editor.Export(CType(99, RTFExportFormat))
+                    End Sub)
                 Assert.AreEqual("format", formatError.ParamName)
                 Dim pathError = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() editor.ExportToFile(RTFExportFormat.PlainText, Nothing))
                 Assert.AreEqual("path", pathError.ParamName)
@@ -131,11 +134,20 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
         ''' <summary>Ungültige Eingaben werden nicht als Text interpretiert.</summary>
         <TestMethod>
         Public Sub Export_RejectsInvalidInput()
-            Dim nullError = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() RTFExporter.Export(Nothing, RTFExportFormat.Html))
+            Dim nullError = Assert.ThrowsExactly(Of ArgumentNullException)(
+                Sub()
+                    Dim unused = RTFExporter.Export(Nothing, RTFExportFormat.Html)
+                End Sub)
             Assert.AreEqual("rtf", nullError.ParamName)
-            Dim formatError = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() RTFExporter.Export(Document, CType(99, RTFExportFormat)))
+            Dim formatError = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+                Sub()
+                    Dim unused = RTFExporter.Export(Document, CType(99, RTFExportFormat))
+                End Sub)
             Assert.AreEqual("format", formatError.ParamName)
-            Dim invalidError = Assert.ThrowsExactly(Of ArgumentException)(Sub() RTFExporter.Export("kein RTF", RTFExportFormat.Html))
+            Dim invalidError = Assert.ThrowsExactly(Of ArgumentException)(
+                Sub()
+                    Dim unused = RTFExporter.Export("kein RTF", RTFExportFormat.Html)
+                End Sub)
             Assert.IsNotNull(invalidError)
         End Sub
 

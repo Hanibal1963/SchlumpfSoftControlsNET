@@ -154,12 +154,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
         <DataRow(5.0F)>
         Public Sub SelectionFontSize_RejectsValueBelowMinimum(size As Single)
             Using control As New ExtendedRTF()
-                Try
-                    control.SelectionFontSize = size
-                    Assert.Fail("Es wurde keine ArgumentOutOfRangeException ausgelöst.")
-                Catch ex As ArgumentOutOfRangeException
-                    Assert.AreEqual("value", ex.ParamName)
-                End Try
+                Dim exception As ArgumentOutOfRangeException = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.SelectionFontSize = size)
+                Assert.AreEqual("value", exception.ParamName)
             End Using
         End Sub
 
@@ -349,12 +345,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
         <TestMethod>
         Public Sub SelectionLeftIndent_RejectsNegativeValue()
             Using control As New ExtendedRTF()
-                Try
-                    control.SelectionLeftIndent = -1
-                    Assert.Fail("Es wurde keine ArgumentOutOfRangeException ausgelöst.")
-                Catch ex As ArgumentOutOfRangeException
-                    Assert.AreEqual("value", ex.ParamName)
-                End Try
+                Dim exception As ArgumentOutOfRangeException = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.SelectionLeftIndent = -1)
+                Assert.AreEqual("value", exception.ParamName)
             End Using
         End Sub
 

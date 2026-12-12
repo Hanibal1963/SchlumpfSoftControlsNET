@@ -20,6 +20,9 @@ Namespace ExtendedRTFControl
         ''' <summary>Ermittelt die Absatzformatierung der aktuellen Auswahl.</summary>
         Friend Const EM_GETPARAFORMAT As Int32 = &H43D
 
+        ''' <summary>Fordert die OLE-Schnittstelle des Rich-Edit-Steuerelements an.</summary>
+        Friend Const EM_GETOLEINTERFACE As Int32 = &H43C
+
         ''' <summary>Wählt die aktuelle Auswahl für eine Zeichenformatabfrage.</summary>
         Friend Const SCF_SELECTION As Int32 = 1
 

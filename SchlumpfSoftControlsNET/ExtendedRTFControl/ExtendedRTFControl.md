@@ -46,6 +46,20 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 
 ## 4. Funktionen
 
+- `BeginUndoTransaction() As IDisposable`: Beginnt manuell eine native Undo-Gruppierung und gibt einen mit `Using` oder `Dispose` zu schließenden Bereich zurück. Aufruf und Freigabe müssen auf dem STA-Erzeugungsthread des Controls erfolgen. Verschachtelte Bereiche werden in umgekehrter Öffnungsreihenfolge geschlossen und gemeinsam als eine Undo-Einheit behandelt; ein wiederholtes `Dispose` ist wirkungslos. Außerhalb dieser Bereiche erfolgt keine zusätzliche automatische Gruppierung durch `ExtendedRTF`.
+
+  Das Control erzeugt bei Bedarf sein Handle. `ObjectDisposedException` meldet ein bereits freigegebenes oder gerade freigegeben werdendes Control. `InvalidOperationException` meldet einen falschen Thread, eine laufende Handle-Zerstörung, nicht verfügbares oder deaktiviertes Undo sowie eine falsche Schließreihenfolge; nach einer falschen Reihenfolge können die Bereiche korrekt geschlossen werden. Native COM-Fehler werden weitergegeben.
+
+  Eine Ausnahme innerhalb eines `Using`-Blocks beendet den Bereich, führt aber keinen Rollback durch. Zerstörung oder Neuerstellung des Handles beendet die offene native Gruppierung und invalidiert ihre Bereiche; weitere Änderungen auf einem neuen Handle erfordern eine neue Transaktion. Der Verlust der nativen Undo-Historie bei einer Handle-Neuerstellung folgt dem Verhalten der geerbten `RichTextBox`.
+
+  ```vb
+  Using editor.BeginUndoTransaction()
+    editor.SelectionBold = True
+    editor.SetSelectionAlignment(HorizontalAlignment.Center)
+  End Using
+  ' Ein editor.Undo() macht die gruppierten Änderungen rückgängig.
+  ```
+
 - `Export(format As RTFExportFormat) As String`: Exportiert das vollständige Dokument als Klartext, HTML oder Markdown, ohne Inhalt oder Auswahl zu verändern. Ein leerer Editor wird als leeres Dokument exportiert. Ein unbekanntes Format löst `ArgumentOutOfRangeException`, ein Thread ohne STA-Apartment `InvalidOperationException` aus.
 
 - `ExportToFile(format As RTFExportFormat, path As String)`: Schreibt denselben Export als UTF-8 ohne BOM; vorhandene Dateien werden überschrieben. `Nothing` als Pfad löst `ArgumentNullException` aus; Format-, Konvertierungs- und Dateifehler werden weitergegeben.
@@ -81,6 +95,8 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 ## 6. Hinweise
 
 - Die Konstante `MIN_FONT_SIZE` ist in `ExtendedRTFConstants` mit dem Wert `8.0F` definiert.
+
+- Die manuelle Undo-Gruppierung verwendet das Text Object Model des Windows-Rich-Edit-Controls und dessen vorhandenen Undo-/Redo-Verlauf. `ExecuteBatch` unterdrückt weiterhin unabhängig davon das Neuzeichnen; ein eigener Undo-Stapel wird nicht eingeführt. Der Bereich garantiert keinen Rollback und darf nicht über einen Handle-Wechsel hinaus für weitere Änderungen verwendet werden.
 
 - Der Import verwendet den Windows-Rich-Edit-Parser; dessen Akzeptanz ist keine vollständige RTF-Syntaxvalidierung. Nicht unterstützte oder bereits fehlerhaft dekodierte Eingaben können nicht automatisch repariert werden. Die geerbten APIs `Rtf`, `SelectedRtf` und `LoadFile` behalten ihr bisheriges Verhalten; der Klartext-Fallback ist nur über `LoadRtfOrPlainText` verfügbar.
 

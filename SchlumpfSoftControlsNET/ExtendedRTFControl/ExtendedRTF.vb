@@ -41,6 +41,15 @@ Namespace ExtendedRTFControl
         Private _updateNesting As Int32 ' Zähler für geschachtelte Update-Blöcke.
         Private _redrawHandle As IntPtr ' Handle, für das Redraw tatsächlich unterdrückt wurde.
 
+        ''' <summary>Der Erzeugungsthread, auf dem die WinForms- und TOM-Aufrufe stattfinden müssen.</summary>
+        Private ReadOnly _ownerThread As Thread = Thread.CurrentThread
+        ''' <summary>Die native Dokumentreferenz der aktuell geöffneten Undo-Transaktion.</summary>
+        Private _undoDocument As ITextDocument
+        ''' <summary>Der zuletzt geöffnete und noch nicht geschlossene Undo-Scope.</summary>
+        Private _currentUndoScope As UndoTransactionScope
+        ''' <summary>Verhindert erneute Transaktionen während der nativen Handle-Zerstörung.</summary>
+        Private _destroyingHandle As Boolean
+
 #End Region
 
 #Region "Eigenschaften"
@@ -277,337 +286,492 @@ Namespace ExtendedRTFControl
 
         End Sub
 
-        ''' <summary>Exportiert das vollständige Dokument, ohne die Auswahl zu verändern.</summary>
-        ''' <param name="format">Das gewünschte Exportformat.</param>
-        ''' <returns>Der exportierte Inhalt.</returns>
-        ''' <exception cref="ArgumentOutOfRangeException">Das Exportformat ist unbekannt.</exception>
-        ''' <exception cref="InvalidOperationException">Der aufrufende Thread ist kein STA-Thread.</exception>
-        ''' <remarks>HTML und Markdown sind nicht für die Anzeige nicht vertrauenswürdiger Inhalte bereinigt.</remarks>
-        Public Function Export(format As RTFExportFormat) As String
-            Return RTFExporter.Export(If(Me.Rtf, "{\rtf1\ansi }"), format)
-        End Function
+        ''' <summary>Beginnt eine manuelle, verschachtelbare Gruppierung des nativen Undo-Verlaufs.</summary>
+        ''' <returns>Ein auf dem Erzeugungsthread in umgekehrter Öffnungsreihenfolge freizugebender Bereich.</returns>
+        ''' <exception cref="ObjectDisposedException">Das Steuerelement wird bereits freigegeben oder wurde freigegeben.</exception>
+        ''' <exception cref="InvalidOperationException">Der Aufruf erfolgt nicht auf dem STA-Erzeugungsthread, das Handle wird zerstört oder natives Undo ist nicht verfügbar.</exception>
+        ''' <exception cref="COMException">Die native TOM-Schnittstelle meldet einen Fehler.</exception>
+        ''' <remarks>Nur der äußerste Bereich beginnt und beendet die native Gruppierung. Eine Ausnahme im Bereich löst keinen automatischen Rollback aus; bei Handle-Zerstörung werden offene Bereiche beendet.</remarks>
+        Public Function BeginUndoTransaction() As IDisposable
+            Me.EnsureUndoThread()
+			ObjectDisposedException.ThrowIf(Me.IsDisposed OrElse Me.Disposing, Me)
+			If Me._destroyingHandle Then Throw New InvalidOperationException("Während der Handle-Zerstörung kann keine Undo-Transaktion begonnen werden.")
 
-        ''' <summary>Exportiert das vollständige Dokument als UTF-8-Datei ohne Byte-Reihenfolge-Markierung.</summary>
-        ''' <param name="format">Das gewünschte Exportformat.</param>
-        ''' <param name="path">Der Dateipfad; vorhandene Dateien werden überschrieben.</param>
-        ''' <exception cref="ArgumentNullException">Der Pfad ist <see langword="Nothing"/>.</exception>
-        ''' <exception cref="ArgumentOutOfRangeException">Das Exportformat ist unbekannt.</exception>
-        ''' <exception cref="InvalidOperationException">Der aufrufende Thread ist kein STA-Thread.</exception>
-        Public Sub ExportToFile(format As RTFExportFormat, path As String)
-            RTFExporter.ExportToFile(If(Me.Rtf, "{\rtf1\ansi }"), format, path)
-        End Sub
+			If Me._currentUndoScope IsNot Nothing Then
+				Dim nestedScope As New UndoTransactionScope(Me, Me._currentUndoScope)
+				Me._currentUndoScope = nestedScope
+				Return nestedScope
+			End If
 
-        ''' <summary>Lädt RTF oder übernimmt bei Ablehnung durch Rich Edit den unveränderten Eingabetext als Klartext.</summary>
-        ''' <param name="content">Bereits dekodierter RTF- oder Klartext; darf nicht <see langword="Nothing"/> sein.</param>
-        ''' <returns><see langword="True"/> bei RTF-Import, sonst <see langword="False"/> für Klartext einschließlich leerer Eingaben.</returns>
-        ''' <exception cref="ArgumentNullException"><paramref name="content"/> ist <see langword="Nothing"/>.</exception>
-        ''' <remarks>Das Ergebnis meldet den gewählten Importweg; die geerbte Rtf-Eigenschaft bleibt unverändert.</remarks>
-        Public Function LoadRtfOrPlainText(content As String) As Boolean
+			' Die Handle-Erzeugung kann Ereignisse auslösen, die ihrerseits eine Transaktion beginnen.
+			Dim handle = Me.Handle
+			ObjectDisposedException.ThrowIf(Me.IsDisposed OrElse Me.Disposing, Me)
+			If Me._destroyingHandle OrElse Not Me.IsHandleCreated OrElse Me.Handle <> handle Then
+				Throw New InvalidOperationException("Das Handle wurde während des Transaktionsbeginns geändert.")
+			End If
+			If Me._currentUndoScope IsNot Nothing Then
+				Dim nestedScope As New UndoTransactionScope(Me, Me._currentUndoScope)
+				Me._currentUndoScope = nestedScope
+				Return nestedScope
+			End If
+
+			Dim scope As New UndoTransactionScope(Me, Nothing)
+			Dim document = GetUndoDocument(handle)
+			Try
+				Dim result = document.BeginEditCollection()
+				ThrowIfUndoOperationFailed(result, "Die native Undo-Gruppierung konnte nicht gestartet werden.")
+			Catch
+				Dim unused = Marshal.ReleaseComObject(document)
+				Throw
+			End Try
+			Me._undoDocument = document
+			Me._currentUndoScope = scope
+			Return scope
+		End Function
+
+		''' <summary>Exportiert das vollständige Dokument, ohne die Auswahl zu verändern.</summary>
+		''' <param name="format">Das gewünschte Exportformat.</param>
+		''' <returns>Der exportierte Inhalt.</returns>
+		''' <exception cref="ArgumentOutOfRangeException">Das Exportformat ist unbekannt.</exception>
+		''' <exception cref="InvalidOperationException">Der aufrufende Thread ist kein STA-Thread.</exception>
+		''' <remarks>HTML und Markdown sind nicht für die Anzeige nicht vertrauenswürdiger Inhalte bereinigt.</remarks>
+		Public Function Export(format As RTFExportFormat) As String
+			Return RTFExporter.Export(If(Me.Rtf, "{\rtf1\ansi }"), format)
+		End Function
+
+		''' <summary>Exportiert das vollständige Dokument als UTF-8-Datei ohne Byte-Reihenfolge-Markierung.</summary>
+		''' <param name="format">Das gewünschte Exportformat.</param>
+		''' <param name="path">Der Dateipfad; vorhandene Dateien werden überschrieben.</param>
+		''' <exception cref="ArgumentNullException">Der Pfad ist <see langword="Nothing"/>.</exception>
+		''' <exception cref="ArgumentOutOfRangeException">Das Exportformat ist unbekannt.</exception>
+		''' <exception cref="InvalidOperationException">Der aufrufende Thread ist kein STA-Thread.</exception>
+		Public Sub ExportToFile(format As RTFExportFormat, path As String)
+			RTFExporter.ExportToFile(If(Me.Rtf, "{\rtf1\ansi }"), format, path)
+		End Sub
+
+		''' <summary>Lädt RTF oder übernimmt bei Ablehnung durch Rich Edit den unveränderten Eingabetext als Klartext.</summary>
+		''' <param name="content">Bereits dekodierter RTF- oder Klartext; darf nicht <see langword="Nothing"/> sein.</param>
+		''' <returns><see langword="True"/> bei RTF-Import, sonst <see langword="False"/> für Klartext einschließlich leerer Eingaben.</returns>
+		''' <exception cref="ArgumentNullException"><paramref name="content"/> ist <see langword="Nothing"/>.</exception>
+		''' <remarks>Das Ergebnis meldet den gewählten Importweg; die geerbte Rtf-Eigenschaft bleibt unverändert.</remarks>
+		Public Function LoadRtfOrPlainText(content As String) As Boolean
 #If NET6_0_OR_GREATER Then
-            ArgumentNullException.ThrowIfNull(content, NameOf(content))
+			ArgumentNullException.ThrowIfNull(content, NameOf(content))
 #Else
             If content Is Nothing Then Throw New ArgumentNullException(NameOf(content))
 #End If
-            If content.Length = 0 Then
-                Me.Text = String.Empty
-                Return False
-            End If
+			If content.Length = 0 Then
+				Me.Text = String.Empty
+				Return False
+			End If
 
-            Using candidate As New RichTextBox()
-                Dim handle = candidate.Handle
-                Try
-                    candidate.Rtf = content
-                Catch ex As ArgumentException
-                    Me.Text = content
-                    Return False
-                End Try
-                Me.Rtf = candidate.Rtf
-            End Using
-            Return True
-        End Function
+			Using candidate As New RichTextBox()
+				Dim handle = candidate.Handle
+				Try
+					candidate.Rtf = content
+				Catch ex As ArgumentException
+					Me.Text = content
+					Return False
+				End Try
+				Me.Rtf = candidate.Rtf
+			End Using
+			Return True
+		End Function
 
-        ''' <summary>Lädt RTF-Bytes oder dekodiert bei Ablehnung den Inhalt als Klartext.</summary>
-        ''' <param name="content">Bytes des RTF- oder Klartextdokuments; dürfen nicht <see langword="Nothing"/> sein.</param>
-        ''' <param name="plainTextEncoding">Explizite Kodierung für den Klartext-Fallback; darf nicht <see langword="Nothing"/> sein.</param>
-        ''' <returns><see langword="True"/> bei RTF-Import, sonst <see langword="False"/> für Klartext einschließlich leerer Eingaben.</returns>
-        ''' <exception cref="ArgumentNullException">Ein Parameter ist <see langword="Nothing"/>.</exception>
-        ''' <exception cref="DecoderFallbackException">Die Bytes sind mit der angegebenen Klartextkodierung nicht dekodierbar.</exception>
-        ''' <remarks>RTF wird aus den Originalbytes gelesen, damit die im Dokument angegebene Codepage erhalten bleibt.
-        ''' Eine zur Klartextkodierung passende Byte-Reihenfolge-Markierung wird entfernt; andere Kodierungen werden nicht erraten.</remarks>
-        Public Function LoadRtfOrPlainText(content As Byte(), plainTextEncoding As Encoding) As Boolean
+		''' <summary>Lädt RTF-Bytes oder dekodiert bei Ablehnung den Inhalt als Klartext.</summary>
+		''' <param name="content">Bytes des RTF- oder Klartextdokuments; dürfen nicht <see langword="Nothing"/> sein.</param>
+		''' <param name="plainTextEncoding">Explizite Kodierung für den Klartext-Fallback; darf nicht <see langword="Nothing"/> sein.</param>
+		''' <returns><see langword="True"/> bei RTF-Import, sonst <see langword="False"/> für Klartext einschließlich leerer Eingaben.</returns>
+		''' <exception cref="ArgumentNullException">Ein Parameter ist <see langword="Nothing"/>.</exception>
+		''' <exception cref="DecoderFallbackException">Die Bytes sind mit der angegebenen Klartextkodierung nicht dekodierbar.</exception>
+		''' <remarks>RTF wird aus den Originalbytes gelesen, damit die im Dokument angegebene Codepage erhalten bleibt.
+		''' Eine zur Klartextkodierung passende Byte-Reihenfolge-Markierung wird entfernt; andere Kodierungen werden nicht erraten.</remarks>
+		Public Function LoadRtfOrPlainText(content As Byte(), plainTextEncoding As Encoding) As Boolean
 #If NET6_0_OR_GREATER Then
-            ArgumentNullException.ThrowIfNull(content, NameOf(content))
-            ArgumentNullException.ThrowIfNull(plainTextEncoding, NameOf(plainTextEncoding))
+			ArgumentNullException.ThrowIfNull(content, NameOf(content))
+			ArgumentNullException.ThrowIfNull(plainTextEncoding, NameOf(plainTextEncoding))
 #Else
             If content Is Nothing Then Throw New ArgumentNullException(NameOf(content))
             If plainTextEncoding Is Nothing Then Throw New ArgumentNullException(NameOf(plainTextEncoding))
 #End If
 
-            If content.Length > 0 Then
-                Using candidate As New RichTextBox(), source As New MemoryStream(content, False)
-                    Dim handle = candidate.Handle
-                    Dim parsed = True
-                    Try
-                        candidate.LoadFile(source, RichTextBoxStreamType.RichText)
-                    Catch ex As ArgumentException
-                        parsed = False
-                    End Try
-                    If parsed Then
-                        Me.Rtf = candidate.Rtf
-                        Return True
-                    End If
-                End Using
-            End If
+			If content.Length > 0 Then
+				Using candidate As New RichTextBox(), source As New MemoryStream(content, False)
+					Dim handle = candidate.Handle
+					Dim parsed = True
+					Try
+						candidate.LoadFile(source, RichTextBoxStreamType.RichText)
+					Catch ex As ArgumentException
+						parsed = False
+					End Try
+					If parsed Then
+						Me.Rtf = candidate.Rtf
+						Return True
+					End If
+				End Using
+			End If
 
-            Dim strictEncoding = DirectCast(plainTextEncoding.Clone(), Encoding)
-            strictEncoding.DecoderFallback = DecoderFallback.ExceptionFallback
-            Dim preamble = plainTextEncoding.GetPreamble()
-            Dim offset = 0
-            If preamble.Length > 0 AndAlso content.Length >= preamble.Length Then
-                Dim matches = True
-                For i = 0 To preamble.Length - 1
-                    If content(i) <> preamble(i) Then
-                        matches = False
-                        Exit For
-                    End If
-                Next
-                If matches Then offset = preamble.Length
-            End If
-            Dim text = strictEncoding.GetString(content, offset, content.Length - offset)
-            Me.Text = text
-            Return False
-        End Function
+			Dim strictEncoding = DirectCast(plainTextEncoding.Clone(), Encoding)
+			strictEncoding.DecoderFallback = DecoderFallback.ExceptionFallback
+			Dim preamble = plainTextEncoding.GetPreamble()
+			Dim offset = 0
+			If preamble.Length > 0 AndAlso content.Length >= preamble.Length Then
+				Dim matches = True
+				For i = 0 To preamble.Length - 1
+					If content(i) <> preamble(i) Then
+						matches = False
+						Exit For
+					End If
+				Next
+				If matches Then offset = preamble.Length
+			End If
+			Dim text = strictEncoding.GetString(content, offset, content.Length - offset)
+			Me.Text = text
+			Return False
+		End Function
 
-        ''' <summary>
-        ''' Entfernt Formatierungen (Schriftstil, Vorder-/Hintergrundfarbe, Bullet-Aufzählung) vollständig aus aktueller
-        ''' Auswahl oder – ohne Auswahl – ab der Caret-Position.
-        ''' </summary>
-        ''' <remarks>
-        ''' Setzt den Schriftstil auf Regular, Vorder- und Hintergrundfarbe auf die Control-Farben und entfernt
-        ''' die Bullet-Formatierung der betroffenen Absätze. Als Grundlage dient <see cref="RichTextBox.SelectionFont"/>
-        ''' oder, falls dieser <see langword="Nothing"/> ist, der Control-Font. Bei keiner Auswahl wird das Format
-        ''' am Caret zurückgesetzt; Absatz-Einzug und -Ausrichtung werden nicht ausdrücklich geändert.
-        ''' </remarks>
-        Public Sub ClearFormatting()
-            Me.ExecuteBatch(Sub()
-                                Dim baseFont = Me.SelectionFont
-                                Dim mixedFont = baseFont Is Nothing
-                                If mixedFont Then baseFont = Me.Font
-                                Dim forceReset = mixedFont
-                                If Me.SelectionLength > 0 Then
-                                    Dim format = Me.GetSelectionCharacterFormat()
-                                    Const requiredMask As Int32 = CFM_SIZE Or CFM_FACE Or CFM_CHARSET Or CFM_FONT_STYLES
-                                    forceReset = forceReset OrElse (format.Mask And requiredMask) <> requiredMask
-                                End If
-                                Dim resetFont = CreateFont(baseFont, baseFont.Size, FontStyle.Regular, forceReset)
-                                If resetFont IsNot baseFont Then
-                                    Using resetFont
-                                        Me.SelectionFont = resetFont
-                                    End Using
-                                End If
-                                Me.SelectionColor = Me.ForeColor
-                                Me.SelectionBackColor = Me.BackColor
-                                Me.SelectionBullet = False
-                            End Sub)
-        End Sub
+		''' <summary>
+		''' Entfernt Formatierungen (Schriftstil, Vorder-/Hintergrundfarbe, Bullet-Aufzählung) vollständig aus aktueller
+		''' Auswahl oder – ohne Auswahl – ab der Caret-Position.
+		''' </summary>
+		''' <remarks>
+		''' Setzt den Schriftstil auf Regular, Vorder- und Hintergrundfarbe auf die Control-Farben und entfernt
+		''' die Bullet-Formatierung der betroffenen Absätze. Als Grundlage dient <see cref="RichTextBox.SelectionFont"/>
+		''' oder, falls dieser <see langword="Nothing"/> ist, der Control-Font. Bei keiner Auswahl wird das Format
+		''' am Caret zurückgesetzt; Absatz-Einzug und -Ausrichtung werden nicht ausdrücklich geändert.
+		''' </remarks>
+		Public Sub ClearFormatting()
+			Me.ExecuteBatch(Sub()
+								Dim baseFont = Me.SelectionFont
+								Dim mixedFont = baseFont Is Nothing
+								If mixedFont Then baseFont = Me.Font
+								Dim forceReset = mixedFont
+								If Me.SelectionLength > 0 Then
+									Dim format = Me.GetSelectionCharacterFormat()
+									Const requiredMask As Int32 = CFM_SIZE Or CFM_FACE Or CFM_CHARSET Or CFM_FONT_STYLES
+									forceReset = forceReset OrElse (format.Mask And requiredMask) <> requiredMask
+								End If
+								Dim resetFont = CreateFont(baseFont, baseFont.Size, FontStyle.Regular, forceReset)
+								If resetFont IsNot baseFont Then
+									Using resetFont
+										Me.SelectionFont = resetFont
+									End Using
+								End If
+								Me.SelectionColor = Me.ForeColor
+								Me.SelectionBackColor = Me.BackColor
+								Me.SelectionBullet = False
+							End Sub)
+		End Sub
 
-        ''' <summary>
-        ''' Setzt die horizontale Ausrichtung der aktuellen Absatz-/Absatzauswahl.
-        ''' </summary>
-        ''' <remarks>
-        ''' Wirkt absatzweise. Bei keiner Auswahl wird der aktuelle Absatz ausgerichtet.
-        ''' </remarks>
-        ''' <param name="alignment">Die gewünschte horizontale Ausrichtung.</param>
-        Public Sub SetSelectionAlignment(alignment As HorizontalAlignment)
-            Me.ExecuteBatch(Sub() Me.SelectionAlignment = alignment)
-        End Sub
+		''' <summary>
+		''' Setzt die horizontale Ausrichtung der aktuellen Absatz-/Absatzauswahl.
+		''' </summary>
+		''' <remarks>
+		''' Wirkt absatzweise. Bei keiner Auswahl wird der aktuelle Absatz ausgerichtet.
+		''' </remarks>
+		''' <param name="alignment">Die gewünschte horizontale Ausrichtung.</param>
+		Public Sub SetSelectionAlignment(alignment As HorizontalAlignment)
+			Me.ExecuteBatch(Sub() Me.SelectionAlignment = alignment)
+		End Sub
 
-        ''' <summary>
-        ''' Schaltet Fettdruck für aktuelle Auswahl bzw. Caret um.
-        ''' </summary>
-        ''' <remarks>
-        ''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
-        ''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
-        ''' Interne temporäre Auswahländerungen können <see cref="RichTextBox.SelectionChanged"/> auslösen.
-        ''' </remarks>
-        Public Sub ToggleBold()
-            Me.SelectionBold = Not Me.SelectionBold.GetValueOrDefault(False)
-        End Sub
+		''' <summary>
+		''' Schaltet Fettdruck für aktuelle Auswahl bzw. Caret um.
+		''' </summary>
+		''' <remarks>
+		''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
+		''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
+		''' Interne temporäre Auswahländerungen können <see cref="RichTextBox.SelectionChanged"/> auslösen.
+		''' </remarks>
+		Public Sub ToggleBold()
+			Me.SelectionBold = Not Me.SelectionBold.GetValueOrDefault(False)
+		End Sub
 
-        ''' <summary>
-        ''' Schaltet Kursiv für aktuelle Auswahl bzw. Caret um.
-        ''' </summary>
-        ''' <remarks>
-        ''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
-        ''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
-        ''' Interne temporäre Auswahländerungen können <see cref="RichTextBox.SelectionChanged"/> auslösen.
-        ''' </remarks>
-        Public Sub ToggleItalic()
-            Me.SelectionItalic = Not Me.SelectionItalic.GetValueOrDefault(False)
-        End Sub
+		''' <summary>
+		''' Schaltet Kursiv für aktuelle Auswahl bzw. Caret um.
+		''' </summary>
+		''' <remarks>
+		''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
+		''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
+		''' Interne temporäre Auswahländerungen können <see cref="RichTextBox.SelectionChanged"/> auslösen.
+		''' </remarks>
+		Public Sub ToggleItalic()
+			Me.SelectionItalic = Not Me.SelectionItalic.GetValueOrDefault(False)
+		End Sub
 
-        ''' <summary>
-        ''' Schaltet Unterstreichung für aktuelle Auswahl bzw. Caret um.
-        ''' </summary>
-        ''' <remarks>
-        ''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
-        ''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
-        ''' Interne temporäre Auswahländerungen können <see cref="RichTextBox.SelectionChanged"/> auslösen.
-        ''' </remarks>
-        Public Sub ToggleUnderline()
-            Me.SelectionUnderline = Not Me.SelectionUnderline.GetValueOrDefault(False)
-        End Sub
+		''' <summary>
+		''' Schaltet Unterstreichung für aktuelle Auswahl bzw. Caret um.
+		''' </summary>
+		''' <remarks>
+		''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
+		''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
+		''' Interne temporäre Auswahländerungen können <see cref="RichTextBox.SelectionChanged"/> auslösen.
+		''' </remarks>
+		Public Sub ToggleUnderline()
+			Me.SelectionUnderline = Not Me.SelectionUnderline.GetValueOrDefault(False)
+		End Sub
 
-        ''' <summary>
-        ''' Schaltet Durchstreichung für aktuelle Auswahl bzw. Caret um.
-        ''' </summary>
-        ''' <remarks>
-        ''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
-        ''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
-        ''' Interne temporäre Auswahländerungen können <see cref="RichTextBox.SelectionChanged"/> auslösen.
-        ''' </remarks>
-        Public Sub ToggleStrikeout()
-            Me.SelectionStrikeout = Not Me.SelectionStrikeout.GetValueOrDefault(False)
-        End Sub
+		''' <summary>
+		''' Schaltet Durchstreichung für aktuelle Auswahl bzw. Caret um.
+		''' </summary>
+		''' <remarks>
+		''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
+		''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
+		''' Interne temporäre Auswahländerungen können <see cref="RichTextBox.SelectionChanged"/> auslösen.
+		''' </remarks>
+		Public Sub ToggleStrikeout()
+			Me.SelectionStrikeout = Not Me.SelectionStrikeout.GetValueOrDefault(False)
+		End Sub
 
-        ''' <summary>
-        ''' Schaltet Bullet-Aufzählung für aktuelle Absatz-/Absatzauswahl um.
-        ''' </summary>
-        ''' <remarks>
-        ''' Invertiert den von <see cref="RichTextBox.SelectionBullet"/> gemeldeten Wert und weist ihn den betroffenen
-        ''' Absätzen zu. Ohne Auswahl wirkt die Änderung am aktuellen Absatz; ein separater Mischzustand wird nicht ermittelt.
-        ''' </remarks>
-        Public Sub ToggleBullet()
-            Me.ExecuteBatch(Sub() Me.SelectionBullet = Not Me.SelectionBullet)
-        End Sub
+		''' <summary>
+		''' Schaltet Bullet-Aufzählung für aktuelle Absatz-/Absatzauswahl um.
+		''' </summary>
+		''' <remarks>
+		''' Invertiert den von <see cref="RichTextBox.SelectionBullet"/> gemeldeten Wert und weist ihn den betroffenen
+		''' Absätzen zu. Ohne Auswahl wirkt die Änderung am aktuellen Absatz; ein separater Mischzustand wird nicht ermittelt.
+		''' </remarks>
+		Public Sub ToggleBullet()
+			Me.ExecuteBatch(Sub() Me.SelectionBullet = Not Me.SelectionBullet)
+		End Sub
 
 #End Region
 
 #Region "Interne Methoden"
 
-        ''' <summary>
-        ''' Liefert ein einheitliches Bool-Stil-Flag für die aktuelle Auswahl oder Nothing bei Mischzustand.
-        ''' </summary>
-        ''' <param name="flag">Das abzufragende Stil-Flag.</param>
-        ''' <returns>Ein einheitliches Bool-Stil-Flag oder Nothing bei Mischzustand.</returns>
-        Private Function GetUniformFontFlag(flag As FontStyle) As Boolean?
-            Dim format = Me.GetSelectionCharacterFormat()
-            Dim mask = CInt(flag)
-            If (format.Mask And mask) = 0 Then Return Nothing
-            Return (format.Effects And mask) <> 0
-        End Function
+		''' <summary>
+		''' Liefert ein einheitliches Bool-Stil-Flag für die aktuelle Auswahl oder Nothing bei Mischzustand.
+		''' </summary>
+		''' <param name="flag">Das abzufragende Stil-Flag.</param>
+		''' <returns>Ein einheitliches Bool-Stil-Flag oder Nothing bei Mischzustand.</returns>
+		Private Function GetUniformFontFlag(flag As FontStyle) As Boolean?
+			Dim format = Me.GetSelectionCharacterFormat()
+			Dim mask = CInt(flag)
+			If (format.Mask And mask) = 0 Then Return Nothing
+			Return (format.Effects And mask) <> 0
+		End Function
 
-        ''' <summary>Ermittelt die einheitlichen Zeichenattribute ohne Änderung der Auswahl.</summary>
-        ''' <returns>Die temporär gespeicherten nativen Formatierungsattribute.</returns>
-        Private Function GetSelectionCharacterFormat() As CharacterFormat
-            Dim format As New CharacterFormat With {.Size = Marshal.SizeOf(Of CharacterFormat)()}
-            Dim unused = GetCharacterFormat(Me.Handle, EM_GETCHARFORMAT, New IntPtr(SCF_SELECTION), format)
-            Return format
-        End Function
+		''' <summary>Ermittelt die einheitlichen Zeichenattribute ohne Änderung der Auswahl.</summary>
+		''' <returns>Die temporär gespeicherten nativen Formatierungsattribute.</returns>
+		Private Function GetSelectionCharacterFormat() As CharacterFormat
+			Dim format As New CharacterFormat With {.Size = Marshal.SizeOf(Of CharacterFormat)()}
+			Dim unused = GetCharacterFormat(Me.Handle, EM_GETCHARFORMAT, New IntPtr(SCF_SELECTION), format)
+			Return format
+		End Function
 
-        ''' <summary>
-        ''' Setzt die Schriftgröße der aktuellen Auswahl oder des Carets.
-        ''' </summary>
-        ''' <param name="newSize">Die bereits durch die Eigenschaft validierte Schriftgröße.</param>
-        Private Sub SetSelectionFontSize(newSize As Single)
-            Dim currentSize = Me.SelectionFontSize
-            If currentSize.HasValue AndAlso currentSize.Value = newSize Then Return
-            Me.ApplyFontTransformation(
-                    Function(f)
-                        Return CreateFont(f, newSize, f.Style)
-                    End Function)
-        End Sub
+		''' <summary>
+		''' Setzt die Schriftgröße der aktuellen Auswahl oder des Carets.
+		''' </summary>
+		''' <param name="newSize">Die bereits durch die Eigenschaft validierte Schriftgröße.</param>
+		Private Sub SetSelectionFontSize(newSize As Single)
+			Dim currentSize = Me.SelectionFontSize
+			If currentSize.HasValue AndAlso currentSize.Value = newSize Then Return
+			Me.ApplyFontTransformation(
+					Function(f)
+						Return CreateFont(f, newSize, f.Style)
+					End Function)
+		End Sub
 
-        ''' <summary>
-        ''' Wendet oder entfernt ein einzelnes FontStyle-Flag auf die aktuelle Auswahl oder den Caret an.
-        ''' </summary>
-        ''' <param name="flag">Das FontStyle-Flag, das angewendet oder entfernt werden soll.</param>
-        ''' <param name="enabled">Gibt an, ob das Flag angewendet (True) oder entfernt (False) werden soll.</param>
-        Private Sub ApplyStyleFlag(flag As FontStyle, enabled As Boolean)
-            Dim current = If(Me.SelectionLength = 0, CType(Nothing, Boolean?), Me.GetUniformFontFlag(flag))
-            If current.HasValue AndAlso current.Value = enabled Then Return
-            Me.ApplyFontTransformation(
-                    Function(f)
-                        Dim targetStyle = If(enabled, f.Style Or flag, f.Style And Not flag)
-                        Return CreateFont(f, f.Size, targetStyle)
-                    End Function)
-        End Sub
+		''' <summary>
+		''' Wendet oder entfernt ein einzelnes FontStyle-Flag auf die aktuelle Auswahl oder den Caret an.
+		''' </summary>
+		''' <param name="flag">Das FontStyle-Flag, das angewendet oder entfernt werden soll.</param>
+		''' <param name="enabled">Gibt an, ob das Flag angewendet (True) oder entfernt (False) werden soll.</param>
+		Private Sub ApplyStyleFlag(flag As FontStyle, enabled As Boolean)
+			Dim current = If(Me.SelectionLength = 0, CType(Nothing, Boolean?), Me.GetUniformFontFlag(flag))
+			If current.HasValue AndAlso current.Value = enabled Then Return
+			Me.ApplyFontTransformation(
+					Function(f)
+						Dim targetStyle = If(enabled, f.Style Or flag, f.Style And Not flag)
+						Return CreateFont(f, f.Size, targetStyle)
+					End Function)
+		End Sub
 
-        ''' <summary>Erstellt nur bei einer Änderung der Schriftattribute einen neuen Font.</summary>
-        ''' <param name="source">Schrift mit den zu erhaltenden Eigenschaften.</param>
-        ''' <param name="size">Gewünschte Schriftgröße in der Einheit der Ausgangsschrift.</param>
-        ''' <param name="style">Gewünschter Schriftstil.</param>
-        ''' <param name="force">Erstellt auch bei gleichen Attributen einen Font für gemischte Auswahlen.</param>
-        ''' <returns>Den Ausgangsfont oder einen vom Aufrufer freizugebenden neuen Font.</returns>
-        Private Shared Function CreateFont(source As Font, size As Single, style As FontStyle, Optional force As Boolean = False) As Font
-            If Not force AndAlso source.Size = size AndAlso source.Style = style Then Return source
-            Return New Font(source.FontFamily, size, style, source.Unit, source.GdiCharSet, source.GdiVerticalFont)
-        End Function
+		''' <summary>Erstellt nur bei einer Änderung der Schriftattribute einen neuen Font.</summary>
+		''' <param name="source">Schrift mit den zu erhaltenden Eigenschaften.</param>
+		''' <param name="size">Gewünschte Schriftgröße in der Einheit der Ausgangsschrift.</param>
+		''' <param name="style">Gewünschter Schriftstil.</param>
+		''' <param name="force">Erstellt auch bei gleichen Attributen einen Font für gemischte Auswahlen.</param>
+		''' <returns>Den Ausgangsfont oder einen vom Aufrufer freizugebenden neuen Font.</returns>
+		Private Shared Function CreateFont(source As Font, size As Single, style As FontStyle, Optional force As Boolean = False) As Font
+			If Not force AndAlso source.Size = size AndAlso source.Style = style Then Return source
+			Return New Font(source.FontFamily, size, style, source.Unit, source.GdiCharSet, source.GdiVerticalFont)
+		End Function
 
-        ''' <summary>
-        ''' Wendet eine Transformation auf den aktuellen Font der Auswahl oder des Carets an.
-        ''' </summary>
-        ''' <param name="transform">Eine Funktion, die den aktuellen Font nimmt und einen neuen Font zurückgibt.</param>
-        Private Sub ApplyFontTransformation(transform As Func(Of Font, Font))
-            Me.ExecuteBatch(Sub() Me.ApplyFontTransformationCore(transform))
-        End Sub
+		''' <summary>
+		''' Wendet eine Transformation auf den aktuellen Font der Auswahl oder des Carets an.
+		''' </summary>
+		''' <param name="transform">Eine Funktion, die den aktuellen Font nimmt und einen neuen Font zurückgibt.</param>
+		Private Sub ApplyFontTransformation(transform As Func(Of Font, Font))
+			Me.ExecuteBatch(Sub() Me.ApplyFontTransformationCore(transform))
+		End Sub
 
-        ''' <summary>Transformiert die Auswahl innerhalb des bereits gestarteten Batch-Blocks.</summary>
-        ''' <param name="transform">Erzeugt den gewünschten Font aus dem aktuellen Font.</param>
-        Private Sub ApplyFontTransformationCore(transform As Func(Of Font, Font))
-            If Me.SelectionLength = 0 Then
-                Dim f = Me.SelectionFont ' Nur Caret: Einfach einmal transformieren
-                If f Is Nothing Then f = Me.Font
-                Dim nf = transform(f)
-                If nf Is Nothing Then Exit Sub
-                If nf Is f Then Exit Sub ' keine Änderung
-                Try
-                    Me.SelectionFont = nf
-                Finally
-                    If nf IsNot f Then nf.Dispose()
-                End Try
-                Return
-            End If
-            Dim start = Me.SelectionStart ' Auswahl: pro Zeichen anwenden (RichTextBox hat kein native Multi-Teil-Transform API auf .NET-Level)
-            Dim len = Me.SelectionLength
-            Dim cache As New Collections.Generic.Dictionary(Of String, Font)(StringComparer.Ordinal)
-            Try
-                For i = 0 To len - 1
-                    Me.[Select](start + i, 1)
-                    Dim f = Me.SelectionFont
-                    If f Is Nothing Then f = Me.Font
-                    Dim key = FontCacheKey(f)
-                    Dim apply As Font = Nothing
-                    If Not cache.TryGetValue(key, apply) Then
-                        Dim transformed = transform(f)
-                        If transformed IsNot f Then apply = transformed
-                        cache.Add(key, apply)
-                    End If
-                    If apply IsNot Nothing Then Me.SelectionFont = apply
-                Next
-            Finally
-                Try
-                    Me.[Select](start, len)
-                Finally
-                    For Each cachedFont In cache.Values
-                        If cachedFont IsNot Nothing Then cachedFont.Dispose()
-                    Next
-                End Try
-            End Try
-        End Sub
+		''' <summary>Transformiert die Auswahl innerhalb des bereits gestarteten Batch-Blocks.</summary>
+		''' <param name="transform">Erzeugt den gewünschten Font aus dem aktuellen Font.</param>
+		Private Sub ApplyFontTransformationCore(transform As Func(Of Font, Font))
+			If Me.SelectionLength = 0 Then
+				Dim f = Me.SelectionFont ' Nur Caret: Einfach einmal transformieren
+				If f Is Nothing Then f = Me.Font
+				Dim nf = transform(f)
+				If nf Is Nothing Then Exit Sub
+				If nf Is f Then Exit Sub ' keine Änderung
+				Try
+					Me.SelectionFont = nf
+				Finally
+					If nf IsNot f Then nf.Dispose()
+				End Try
+				Return
+			End If
+			Dim start = Me.SelectionStart ' Auswahl: pro Zeichen anwenden (RichTextBox hat kein native Multi-Teil-Transform API auf .NET-Level)
+			Dim len = Me.SelectionLength
+			Dim cache As New Collections.Generic.Dictionary(Of String, Font)(StringComparer.Ordinal)
+			Try
+				For i = 0 To len - 1
+					Me.[Select](start + i, 1)
+					Dim f = Me.SelectionFont
+					If f Is Nothing Then f = Me.Font
+					Dim key = FontCacheKey(f)
+					Dim apply As Font = Nothing
+					If Not cache.TryGetValue(key, apply) Then
+						Dim transformed = transform(f)
+						If transformed IsNot f Then apply = transformed
+						cache.Add(key, apply)
+					End If
+					If apply IsNot Nothing Then Me.SelectionFont = apply
+				Next
+			Finally
+				Try
+					Me.[Select](start, len)
+				Finally
+					For Each cachedFont In cache.Values
+						If cachedFont IsNot Nothing Then cachedFont.Dispose()
+					Next
+				End Try
+			End Try
+		End Sub
 
-        ''' <summary>
-        ''' Erzeugt einen konsistenten Cache-Schlüssel für einen Font basierend auf seinen Eigenschaften.
-        ''' </summary>
-        ''' <param name="f">Der Font, für den der Cache-Schlüssel erstellt werden soll.</param>
-        ''' <returns>Ein String, der den Font eindeutig identifiziert.</returns>
-        Private Shared Function FontCacheKey(f As Font) As String
-            Return $"{f.FontFamily.Name}|{f.Size}|{CInt(f.Style)}|{CInt(f.Unit)}|{f.GdiCharSet}|{f.GdiVerticalFont}"
-        End Function
+		''' <summary>
+		''' Erzeugt einen konsistenten Cache-Schlüssel für einen Font basierend auf seinen Eigenschaften.
+		''' </summary>
+		''' <param name="f">Der Font, für den der Cache-Schlüssel erstellt werden soll.</param>
+		''' <returns>Ein String, der den Font eindeutig identifiziert.</returns>
+		Private Shared Function FontCacheKey(f As Font) As String
+			Return $"{f.FontFamily.Name}|{f.Size}|{CInt(f.Style)}|{CInt(f.Unit)}|{f.GdiCharSet}|{f.GdiVerticalFont}"
+		End Function
 
-        ''' <summary>Führt eine Formatierung aus und beendet den Batch auch bei Fehlern.</summary>
-        ''' <param name="operation">Die im Batch auszuführende Formatierung.</param>
-        Private Sub ExecuteBatch(operation As Action)
+		''' <summary>Prüft den Erzeugungsthread und das für Rich Edit erforderliche STA-Apartment.</summary>
+		Private Sub EnsureUndoThread()
+			If Thread.CurrentThread IsNot Me._ownerThread OrElse Thread.CurrentThread.GetApartmentState() <> ApartmentState.STA Then
+				Throw New InvalidOperationException("Undo-Transaktionen müssen auf dem STA-Erzeugungsthread des Steuerelements verwendet werden.")
+			End If
+		End Sub
+
+		''' <summary>Ermittelt das TOM-Dokument und gibt beide nativen Abfragereferenzen zuverlässig frei.</summary>
+		''' <param name="handle">Das gültige Handle des Rich-Edit-Steuerelements.</param>
+		''' <returns>Eine vom Aufrufer freizugebende verwaltete COM-Referenz.</returns>
+		Private Shared Function GetUndoDocument(handle As IntPtr) As ITextDocument
+			Dim richEditOle As IntPtr = IntPtr.Zero
+			Dim textDocument As IntPtr = IntPtr.Zero
+			Try
+				Dim messageResult = GetRichEditOle(handle, EM_GETOLEINTERFACE, IntPtr.Zero, richEditOle)
+				If messageResult = IntPtr.Zero OrElse richEditOle = IntPtr.Zero Then
+					Throw New InvalidOperationException("Die OLE-Schnittstelle des Rich-Edit-Steuerelements ist nicht verfügbar.")
+				End If
+
+				Dim interfaceId = GetType(ITextDocument).GUID
+				Dim queryResult = Marshal.QueryInterface(richEditOle, interfaceId, textDocument)
+				Marshal.ThrowExceptionForHR(queryResult)
+				If textDocument = IntPtr.Zero Then Throw New InvalidOperationException("Die TOM-Dokumentschnittstelle ist nicht verfügbar.")
+				Return DirectCast(Marshal.GetTypedObjectForIUnknown(textDocument, GetType(ITextDocument)), ITextDocument)
+			Finally
+				If textDocument <> IntPtr.Zero Then
+					Dim unused = Marshal.Release(textDocument)
+				End If
+				If richEditOle <> IntPtr.Zero Then
+					Dim unused = Marshal.Release(richEditOle)
+				End If
+			End Try
+		End Function
+
+		''' <summary>Behandelt native HRESULT-Fehler und positive Rückgabewerte ohne erfolgreiche Gruppierung.</summary>
+		''' <param name="result">Das unveränderte HRESULT der TOM-Methode.</param>
+		''' <param name="message">Fehlermeldung für einen positiven Rückgabewert.</param>
+		Private Shared Sub ThrowIfUndoOperationFailed(result As Int32, message As String)
+			If result < 0 Then Marshal.ThrowExceptionForHR(result)
+			If result <> 0 Then Throw New InvalidOperationException(message)
+		End Sub
+
+		''' <summary>Schließt den aktuellen Scope und beendet bei Bedarf die native Gruppierung.</summary>
+		''' <param name="scope">Der zuletzt geöffnete Scope der aktuellen Transaktion.</param>
+		Private Sub EndUndoScope(scope As UndoTransactionScope)
+			Me.EnsureUndoThread()
+			If Me._currentUndoScope IsNot scope Then
+				Throw New InvalidOperationException("Undo-Transaktionen müssen in umgekehrter Öffnungsreihenfolge beendet werden.")
+			End If
+			If scope.Parent IsNot Nothing Then
+				Me._currentUndoScope = scope.Parent
+				Return
+			End If
+			Me.CloseUndoTransaction()
+		End Sub
+
+		''' <summary>Beendet und invalidiert die aktuelle Transaktion einschließlich aller verschachtelten Scopes.</summary>
+		Private Sub CloseUndoTransaction()
+			Dim document = Me._undoDocument
+			If document Is Nothing Then Return
+
+			' Vor dem COM-Aufruf invalidieren, damit Reentranz keine alte Transaktion wiederverwendet.
+			Me._undoDocument = Nothing
+			Dim scope = Me._currentUndoScope
+			Me._currentUndoScope = Nothing
+			While scope IsNot Nothing
+				Dim parent = scope.Parent
+				scope.Invalidate()
+				scope = parent
+			End While
+
+			Try
+				Dim result = document.EndEditCollection()
+				ThrowIfUndoOperationFailed(result, "Die native Undo-Gruppierung konnte nicht beendet werden.")
+			Finally
+				Dim unused = Marshal.ReleaseComObject(document)
+			End Try
+		End Sub
+
+		''' <summary>Kapselt einen manuell geöffneten Undo-Bereich und seine Verschachtelung.</summary>
+		Private NotInheritable Class UndoTransactionScope
+			Implements IDisposable
+
+			''' <summary>Das Control, bis der Bereich beendet oder invalidiert wurde.</summary>
+			Private _owner As ExtendedRTF
+
+			''' <summary>Erstellt einen Bereich für das Control und seinen äußeren Bereich.</summary>
+			''' <param name="owner">Das zugehörige Steuerelement.</param>
+			''' <param name="parent">Der äußere Bereich oder <see langword="Nothing"/>.</param>
+			Public Sub New(owner As ExtendedRTF, parent As UndoTransactionScope)
+				Me._owner = owner
+				Me.Parent = parent
+			End Sub
+
+			''' <summary>Liefert den beim Öffnen unmittelbar äußeren Bereich.</summary>
+			''' <value>Der äußere Bereich oder <see langword="Nothing"/>.</value>
+			Public ReadOnly Property Parent As UndoTransactionScope
+
+			''' <summary>Verhindert nach dem Transaktionsende weitere Zugriffe auf das Control.</summary>
+			Public Sub Invalidate()
+				Me._owner = Nothing
+			End Sub
+
+			''' <summary>Beendet den Bereich auf dem Erzeugungsthread; wiederholte Aufrufe sind wirkungslos.</summary>
+			Public Sub Dispose() Implements IDisposable.Dispose
+				Dim owner = Me._owner
+				If owner Is Nothing Then Return
+				owner.EndUndoScope(Me)
+				Me._owner = Nothing
+			End Sub
+		End Class
+
+		''' <summary>Führt eine Formatierung aus und beendet den Batch auch bei Fehlern.</summary>
+		''' <param name="operation">Die im Batch auszuführende Formatierung.</param>
+		Private Sub ExecuteBatch(operation As Action)
             Me.BeginUpdate()
             Try
                 operation()
@@ -649,11 +813,20 @@ Namespace ExtendedRTFControl
             End If
         End Sub
 
-        ''' <summary>Vergisst ein zerstörtes Handle, damit es nicht erneut verwendet wird.</summary>
+        ''' <summary>Beendet offene Undo-Bereiche und vergisst das zerstörte Handle.</summary>
         ''' <param name="e">Die Ereignisdaten der Handle-Zerstörung.</param>
         Protected Overrides Sub OnHandleDestroyed(e As EventArgs)
-            Me._redrawHandle = IntPtr.Zero
-            MyBase.OnHandleDestroyed(e)
+            Me._destroyingHandle = True
+            Try
+                Try
+                    Me.CloseUndoTransaction()
+                Finally
+                    Me._redrawHandle = IntPtr.Zero
+                    MyBase.OnHandleDestroyed(e)
+                End Try
+            Finally
+                Me._destroyingHandle = False
+            End Try
         End Sub
 
         ''' <summary>Unterdrückt Redraw nur für sichtbare Controls, da WM_SETREDRAW deren Sichtbarkeit verändert.</summary>

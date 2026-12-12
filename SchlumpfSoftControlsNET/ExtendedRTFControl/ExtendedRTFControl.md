@@ -46,6 +46,10 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 
 ## 4. Funktionen
 
+- `Export(format As RTFExportFormat) As String`: Exportiert das vollständige Dokument als Klartext, HTML oder Markdown, ohne Inhalt oder Auswahl zu verändern. Ein leerer Editor wird als leeres Dokument exportiert. Ein unbekanntes Format löst `ArgumentOutOfRangeException`, ein Thread ohne STA-Apartment `InvalidOperationException` aus.
+
+- `ExportToFile(format As RTFExportFormat, path As String)`: Schreibt denselben Export als UTF-8 ohne BOM; vorhandene Dateien werden überschrieben. `Nothing` als Pfad löst `ArgumentNullException` aus; Format-, Konvertierungs- und Dateifehler werden weitergegeben.
+
 - `LoadRtfOrPlainText(content As String) As Boolean`: Ersetzt den Inhalt durch das bereits dekodierte RTF-Dokument. Leere Eingaben und von Rich Edit abgelehntes RTF werden als Klartext übernommen; die Rückgabe ist dann `False`, bei RTF `True`. `Nothing` löst `ArgumentNullException` aus.
 
 - `LoadRtfOrPlainText(content As Byte(), plainTextEncoding As Encoding) As Boolean`: Liest RTF aus den Originalbytes einschließlich der darin deklarierten Codepage. Bei Ablehnung wird Klartext mit der ausdrücklich angegebenen Kodierung dekodiert; eine dazu passende BOM wird entfernt. `True` meldet RTF, `False` Klartext einschließlich leerer Eingaben. `Nothing` löst `ArgumentNullException` aus; nicht dekodierbare Klartextbytes lösen `DecoderFallbackException` aus, ohne den bisherigen Inhalt zu ändern.
@@ -70,21 +74,23 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 
 ## 5. Hilfstypen/Strukturen
 
-- Keine zusätzlichen öffentlichen Hilfstypen oder Strukturen dokumentiert.
+- `RTFExportFormat` im Namespace `SchlumpfSoft.ControlsNET.ExtendedRTFControl`: `PlainText`, `Html` oder `Markdown`. Markdown besteht aus einem HTML-Block; der Renderer muss HTML und Data-URIs unterstützen.
 
 ---
 
 ## 6. Hinweise
 
-- Die Konstante `MIN_FONT_SIZE` ist in `ApiDefinitions` mit dem Wert `8.0F` definiert.
+- Die Konstante `MIN_FONT_SIZE` ist in `ExtendedRTFConstants` mit dem Wert `8.0F` definiert.
 
 - Der Import verwendet den Windows-Rich-Edit-Parser; dessen Akzeptanz ist keine vollständige RTF-Syntaxvalidierung. Nicht unterstützte oder bereits fehlerhaft dekodierte Eingaben können nicht automatisch repariert werden. Die geerbten APIs `Rtf`, `SelectedRtf` und `LoadFile` behalten ihr bisheriges Verhalten; der Klartext-Fallback ist nur über `LoadRtfOrPlainText` verfügbar.
 
-- Das vollständige Dokument kann über die separate Komponente [`RTFExporter`](../RTFExporterControl/RTFExporter.md) exportiert werden. Dafür wird die geerbte Eigenschaft `Rtf` übergeben, nicht `SelectedRtf`. Unterstützt werden Klartext, HTML und Markdown als String oder UTF-8-Datei; die Einschränkungen der Konvertierung stehen in der Dokumentation des Exporters.
+- Die Exportmethoden verwenden das vollständige Dokument, nicht nur `SelectedRtf`, und benötigen einen STA-Thread. Klartext enthält keine Bilder oder Formatierung. HTML und Markdown betten PNG- und JPEG-Bilder als Data-URI ein; andere erkannte Bildformate lösen `NotSupportedException` aus. Nicht alle RTF-Konstrukte werden von RtfPipe unterstützt.
+
+- HTML und Markdown sind nicht bereinigt und können gekapseltes HTML oder externe Verweise enthalten. Nicht vertrauenswürdige Dokumente dürfen nicht ungeprüft im Browser dargestellt werden. RtfPipe steht unter der [MIT-Lizenz](https://github.com/erdomke/RtfPipe/blob/master/LICENSE); für moderne .NET-Ziele wird `System.Text.Encoding.CodePages` registriert.
 
   ```vb
-  Dim html = RTFExporterControl.RTFExporter.Export(editor.Rtf, RTFExporterControl.RTFExportFormat.Html)
-  RTFExporterControl.RTFExporter.ExportToFile(editor.Rtf, RTFExporterControl.RTFExportFormat.Markdown, "dokument.md")
+  Dim html = editor.Export(RTFExportFormat.Html)
+  editor.ExportToFile(RTFExportFormat.Markdown, "dokument.md")
   ```
 
 ---

@@ -5,7 +5,6 @@
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System
-Imports System.ComponentModel
 Imports System.IO
 Imports System.Text
 Imports System.Threading
@@ -13,27 +12,15 @@ Imports System.Windows.Forms
 
 Imports RtfPipe
 
-Namespace RTFExporterControl
+Namespace ExtendedRTFControl
 
-    ''' <summary>Zielformat für den Export eines vollständigen RTF-Dokuments.</summary>
-    Public Enum RTFExportFormat
-
-        ''' <summary>Unformatierter Text ohne eingebettete Bilder.</summary>
-        PlainText
-
-        ''' <summary>HTML mit eingebetteten Bildern.</summary>
-        Html
-
-        ''' <summary>Markdown mit einem HTML-Block zur Erhaltung der Formatierung.</summary>
-        Markdown
-
-    End Enum
-
-    ''' <summary>Exportiert ein vollständiges RTF-Dokument unabhängig von einem Editor.</summary>
+    ''' <summary>Stellt die gemeinsame Konvertierungslogik für ExtendedRTF bereit.</summary>
     ''' <remarks>Die Validierung und der Klartext-Export verwenden Windows Rich Edit und erfordern einen STA-Thread. HTML ist nicht für die Anzeige nicht vertrauenswürdiger Eingaben bereinigt.</remarks>
-    Public Class RTFExporter
+    Friend NotInheritable Class RTFExporter
 
-        Inherits Component
+        ''' <summary>Verhindert die Instanziierung des internen Exporthelfers.</summary>
+        Private Sub New()
+        End Sub
 
         ''' <summary>Konvertiert das vollständige RTF-Dokument in das gewünschte Format.</summary>
         ''' <param name="rtf">Vollständiger RTF-Inhalt.</param>
@@ -43,7 +30,7 @@ Namespace RTFExporterControl
         ''' <exception cref="ArgumentException">Der RTF-Inhalt ist ungültig.</exception>
         ''' <exception cref="ArgumentOutOfRangeException">Das Ausgabeformat ist unbekannt.</exception>
         ''' <exception cref="InvalidOperationException">Der aufrufende Thread ist kein STA-Thread.</exception>
-        Public Shared Function Export(rtf As String, format As RTFExportFormat) As String
+        Friend Shared Function Export(rtf As String, format As RTFExportFormat) As String
 #If NET8_0_OR_GREATER Then
             ArgumentNullException.ThrowIfNull(rtf)
 #Else
@@ -73,7 +60,7 @@ Namespace RTFExporterControl
         ''' <param name="rtf">Vollständiger RTF-Inhalt.</param>
         ''' <param name="format">Gewünschtes Ausgabeformat.</param>
         ''' <param name="path">Pfad der Ausgabedatei; vorhandene Dateien werden überschrieben.</param>
-        Public Shared Sub ExportToFile(rtf As String, format As RTFExportFormat, path As String)
+        Friend Shared Sub ExportToFile(rtf As String, format As RTFExportFormat, path As String)
 #If NET8_0_OR_GREATER Then
             ArgumentNullException.ThrowIfNull(path)
 #Else

@@ -153,11 +153,11 @@ Public Class FormExtendedRTF
             filterindex = Me.SaveFileDialog_Export.FilterIndex
             Select Case filterindex
                 Case 1 ' Text-Datei
-                    RTFExporterControl.RTFExporter.ExportToFile(Me.ExtendedRTF.Rtf, RTFExporterControl.RTFExportFormat.PlainText, Me.SaveFileDialog_Export.FileName)
+                    Me.ExtendedRTF.ExportToFile(RTFExportFormat.PlainText, Me.SaveFileDialog_Export.FileName)
                 Case 2 ' HTML-Datei
-                    RTFExporterControl.RTFExporter.ExportToFile(Me.ExtendedRTF.Rtf, RTFExporterControl.RTFExportFormat.Html, Me.SaveFileDialog_Export.FileName)
+                    Me.ExtendedRTF.ExportToFile(RTFExportFormat.Html, Me.SaveFileDialog_Export.FileName)
                 Case 3 ' Markdown-Datei
-                    RTFExporterControl.RTFExporter.ExportToFile(Me.ExtendedRTF.Rtf, RTFExporterControl.RTFExportFormat.Markdown, Me.SaveFileDialog_Export.FileName)
+                    Me.ExtendedRTF.ExportToFile(RTFExportFormat.Markdown, Me.SaveFileDialog_Export.FileName)
             End Select
         End If
     End Sub

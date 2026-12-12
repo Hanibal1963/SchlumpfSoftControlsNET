@@ -10,7 +10,7 @@
     <GenerateNeutralResourcesLanguageAttribute>true</GenerateNeutralResourcesLanguageAttribute>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <NuGetAuditMode>all</NuGetAuditMode>
-    <ImportedNamespaces>SchlumpfSoft.ControlsNET.AniGifControl=False,SchlumpfSoft.ControlsNET.ColorProgressBarControl=False,SchlumpfSoft.ControlsNET.DriveWatcherControl=False,SchlumpfSoft.ControlsNET.ExplorerTreeViewControl=False,SchlumpfSoft.ControlsNET.ExtendedRTFControl=False,SchlumpfSoft.ControlsNET.FileListControl=False,SchlumpfSoft.ControlsNET.ImageComboBoxControl=False,SchlumpfSoft.ControlsNET.IniFileControl=False,SchlumpfSoft.ControlsNET.NotifyFormControl=False,SchlumpfSoft.ControlsNET.PasswordControl=False,SchlumpfSoft.ControlsNET.RTFExporterControl=False,SchlumpfSoft.ControlsNET.SevenSegmentControl=False,SchlumpfSoft.ControlsNET.ShapeControl=False,SchlumpfSoft.ControlsNET.TransparentLabelControl=False,SchlumpfSoft.ControlsNET.WizardControl=False,System.Data=False,System.Drawing=False,System.Windows.Forms=False,Microsoft.VisualBasic=True,System=True,System.Collections=True,System.Collections.Generic=True,System.Diagnostics=True,System.Linq=True,System.Xml.Linq=True,System.Threading.Tasks=True,SchlumpfSoftControlsNET.Demo=True</ImportedNamespaces>
+    <ImportedNamespaces>SchlumpfSoft.ControlsNET.AniGifControl=False,SchlumpfSoft.ControlsNET.ColorProgressBarControl=False,SchlumpfSoft.ControlsNET.DriveWatcherControl=False,SchlumpfSoft.ControlsNET.ExplorerTreeViewControl=False,SchlumpfSoft.ControlsNET.ExtendedRTFControl=False,SchlumpfSoft.ControlsNET.FileListControl=False,SchlumpfSoft.ControlsNET.ImageComboBoxControl=False,SchlumpfSoft.ControlsNET.IniFileControl=False,SchlumpfSoft.ControlsNET.NotifyFormControl=False,SchlumpfSoft.ControlsNET.PasswordControl=False,SchlumpfSoft.ControlsNET.SevenSegmentControl=False,SchlumpfSoft.ControlsNET.ShapeControl=False,SchlumpfSoft.ControlsNET.TransparentLabelControl=False,SchlumpfSoft.ControlsNET.WizardControl=False,System.Data=False,System.Drawing=False,System.Windows.Forms=False,Microsoft.VisualBasic=True,System=True,System.Collections=True,System.Collections.Generic=True,System.Diagnostics=True,System.Linq=True,System.Xml.Linq=True,System.Threading.Tasks=True,SchlumpfSoftControlsNET.Demo=True</ImportedNamespaces>
   </PropertyGroup>
 
   <ItemGroup>
@@ -90,7 +90,6 @@
     <Import Include="SchlumpfSoft.ControlsNET.IniFileControl" />
     <Import Include="SchlumpfSoft.ControlsNET.NotifyFormControl" />
     <Import Include="SchlumpfSoft.ControlsNET.PasswordControl" />
-    <Import Include="SchlumpfSoft.ControlsNET.RTFExporterControl" />
     <Import Include="SchlumpfSoft.ControlsNET.SevenSegmentControl" />
     <Import Include="SchlumpfSoft.ControlsNET.ShapeControl" />
     <Import Include="SchlumpfSoft.ControlsNET.TransparentLabelControl" />

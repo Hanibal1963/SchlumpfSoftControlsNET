@@ -277,6 +277,26 @@ Namespace ExtendedRTFControl
 
         End Sub
 
+        ''' <summary>Exportiert das vollständige Dokument, ohne die Auswahl zu verändern.</summary>
+        ''' <param name="format">Das gewünschte Exportformat.</param>
+        ''' <returns>Der exportierte Inhalt.</returns>
+        ''' <exception cref="ArgumentOutOfRangeException">Das Exportformat ist unbekannt.</exception>
+        ''' <exception cref="InvalidOperationException">Der aufrufende Thread ist kein STA-Thread.</exception>
+        ''' <remarks>HTML und Markdown sind nicht für die Anzeige nicht vertrauenswürdiger Inhalte bereinigt.</remarks>
+        Public Function Export(format As RTFExportFormat) As String
+            Return RTFExporter.Export(If(Me.Rtf, "{\rtf1\ansi }"), format)
+        End Function
+
+        ''' <summary>Exportiert das vollständige Dokument als UTF-8-Datei ohne Byte-Reihenfolge-Markierung.</summary>
+        ''' <param name="format">Das gewünschte Exportformat.</param>
+        ''' <param name="path">Der Dateipfad; vorhandene Dateien werden überschrieben.</param>
+        ''' <exception cref="ArgumentNullException">Der Pfad ist <see langword="Nothing"/>.</exception>
+        ''' <exception cref="ArgumentOutOfRangeException">Das Exportformat ist unbekannt.</exception>
+        ''' <exception cref="InvalidOperationException">Der aufrufende Thread ist kein STA-Thread.</exception>
+        Public Sub ExportToFile(format As RTFExportFormat, path As String)
+            RTFExporter.ExportToFile(If(Me.Rtf, "{\rtf1\ansi }"), format, path)
+        End Sub
+
         ''' <summary>Lädt RTF oder übernimmt bei Ablehnung durch Rich Edit den unveränderten Eingabetext als Klartext.</summary>
         ''' <param name="content">Bereits dekodierter RTF- oder Klartext; darf nicht <see langword="Nothing"/> sein.</param>
         ''' <returns><see langword="True"/> bei RTF-Import, sonst <see langword="False"/> für Klartext einschließlich leerer Eingaben.</returns>

@@ -38,17 +38,23 @@ Namespace ExtendedRTFControl
 
 #Region "Variablen"
 
-        Private _updateNesting As Int32 ' Zähler für geschachtelte Update-Blöcke.
-        Private _redrawHandle As IntPtr ' Handle, für das Redraw tatsächlich unterdrückt wurde.
+		''' <summary>Erfasst die Anzahl der noch nicht beendeten, geschachtelten Update-Blöcke.</summary>
+		Private _updateNesting As Int32
 
-        ''' <summary>Der Erzeugungsthread, auf dem die WinForms- und TOM-Aufrufe stattfinden müssen.</summary>
-        Private ReadOnly _ownerThread As Thread = Thread.CurrentThread
-        ''' <summary>Die native Dokumentreferenz der aktuell geöffneten Undo-Transaktion.</summary>
-        Private _undoDocument As ITextDocument
-        ''' <summary>Der zuletzt geöffnete und noch nicht geschlossene Undo-Scope.</summary>
-        Private _currentUndoScope As UndoTransactionScope
-        ''' <summary>Verhindert erneute Transaktionen während der nativen Handle-Zerstörung.</summary>
-        Private _destroyingHandle As Boolean
+		''' <summary>Speichert das native Handle, für das die Neuzeichnung unterdrückt wurde.</summary>
+		Private _redrawHandle As IntPtr
+
+		''' <summary>Der Erzeugungsthread, auf dem die WinForms- und TOM-Aufrufe stattfinden müssen.</summary>
+		Private ReadOnly _ownerThread As Thread = Thread.CurrentThread
+
+		''' <summary>Die native Dokumentreferenz der aktuell geöffneten Undo-Transaktion.</summary>
+		Private _undoDocument As ITextDocument
+
+		''' <summary>Der zuletzt geöffnete und noch nicht geschlossene Undo-Scope.</summary>
+		Private _currentUndoScope As UndoTransactionScope
+
+		''' <summary>Verhindert erneute Transaktionen während der nativen Handle-Zerstörung.</summary>
+		Private _destroyingHandle As Boolean
 
 #End Region
 
@@ -278,6 +284,7 @@ Namespace ExtendedRTFControl
 
 #Region "Öffentliche Methoden"
 
+        ''' <summary>Initialisiert das Steuerelement und seine Designerkomponenten.</summary>
         Public Sub New()
 
             ' Dieser Aufruf ist für den Designer erforderlich.

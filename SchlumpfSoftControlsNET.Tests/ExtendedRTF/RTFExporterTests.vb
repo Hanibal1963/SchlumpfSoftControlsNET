@@ -14,11 +14,18 @@ Imports SchlumpfSoft.ControlsNET.ExtendedRTFControl
 
 Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
 
+    ''' <summary>Prüft die Exportformate und die Integration des Exporthelfers in ExtendedRTF.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class RTFExporterTests
 
+        ''' <summary>RTF-Testdokument mit Unicodezeichen, Formatierung und mehreren Zeilen.</summary>
         Private Const Document As String = "{\rtf1\ansi\ansicpg1252 Gr\'fc\u223?e \b Welt\b0\par Zweite Zeile}"
+
+        ''' <summary>RTF-Testdokument mit einem eingebetteten PNG-Bild.</summary>
         Private Const ImageDocument As String = "{\rtf1\ansi Bild: {\pict\pngblip\picw1\pich1 89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000D49444154789C63606060F80F0001040100B5B8E5C50000000049454E44AE426082}}"
+
+        ''' <summary>Die von der direkten Export-API unterstützten Ausgabeformate.</summary>
         Private Shared ReadOnly ExportFormats As RTFExportFormat() = {RTFExportFormat.PlainText, RTFExportFormat.Html, RTFExportFormat.Markdown}
 
         ''' <summary>Der Exporthelfer ist keine öffentliche oder als Komponente verwendbare Klasse.</summary>

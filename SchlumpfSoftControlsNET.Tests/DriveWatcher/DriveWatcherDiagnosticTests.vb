@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: DriveWatcherDiagnosticTests.vb
 ' Author: Andreas Sauer
 ' Datum: 26.11.2026
@@ -20,6 +20,7 @@ Namespace SchlumpfSoftControlsNET.Tests.DriveWatcherControl
 
     ''' <summary>Prüft den Diagnosefeed über echte Nachrichten an das Empfangsfenster.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public NotInheritable Class DriveWatcherDiagnosticTests
 
         ''' <summary>Prüft Standardeinstellung, nicht ausgewertete Codes und Lebensdauer.</summary>

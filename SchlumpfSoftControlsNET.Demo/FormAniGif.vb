@@ -35,7 +35,7 @@ Public Class FormAniGif
 
     Private Sub AniGif_NoAnimation(sender As Object, e As EventArgs) Handles AniGif.NoAnimation
 
-        Me._AniName = Me.GetAniResName(Me._AniGifAnimationNumber)
+        Me._AniName = FormAniGif.GetAniResName(Me._AniGifAnimationNumber)
         Dim msg As String = $"Das Bild {Me._AniName} kann nicht animiert werden!"
         Me.Label_EventMessage.Text = msg
 
@@ -263,7 +263,7 @@ Public Class FormAniGif
 
     Private Sub ChangeAni()
 
-        Dim aniresname As String = Me.GetAniResName(Me._AniGifAnimationNumber)
+        Dim aniresname As String = FormAniGif.GetAniResName(Me._AniGifAnimationNumber)
         Me.Label_Animation.Text = $"Es wird ""{aniresname}"" angezeigt."
         Me.AniGif.Gif = CType(My.Resources.ResourceManager.GetObject(aniresname), Bitmap)
 
@@ -299,7 +299,10 @@ Public Class FormAniGif
 
     End Sub
 
-    Private Function GetAniResName(AniNumber As Int32) As String
+    ''' <summary><c>Ermittelt den Namen der Ressourcenanimation für die angegebene Nummer.</c></summary>
+    ''' <param name="AniNumber"><c>Die relative Nummer der Animation.</c></param>
+    ''' <returns><c>Der Name der zugehörigen Ressourcenanimation.</c></returns>
+    Private Shared Function GetAniResName(AniNumber As Int32) As String
         Return $"AniGif_Anim{CStr(100 + AniNumber)}"
     End Function
 

@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: DriveWatcherSnapshotTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -87,7 +87,7 @@ Namespace SchlumpfSoftControlsNET.Tests.DriveWatcherControl
             Dim snapshots = DriveWatcher.GetCurrentDrives()
             Dim systemRoot = Path.GetPathRoot(Environment.SystemDirectory)
             Assert.IsNotNull(systemRoot)
-            Assert.IsTrue(snapshots.Any(Function(drive) String.Equals(drive.DriveName, systemRoot, StringComparison.OrdinalIgnoreCase)))
+            Assert.IsNotEmpty(snapshots.Where(Function(drive) String.Equals(drive.DriveName, systemRoot, StringComparison.OrdinalIgnoreCase)))
         End Sub
 
         <TestMethod>

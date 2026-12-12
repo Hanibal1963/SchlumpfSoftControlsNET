@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: MultiDigitRepaintTests.vb
 ' Author: Andreas Sauer
 ' Datum: 05.12.2026
@@ -15,6 +15,7 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
 
     ''' <summary>Prüft die gezielte Invalidierung der Einzelanzeigen beim Wertwechsel.</summary>
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class MultiDigitRepaintTests
 
         ''' <summary>Erwartete Invalidierungen, wenn keine Anzeige geändert wird.</summary>

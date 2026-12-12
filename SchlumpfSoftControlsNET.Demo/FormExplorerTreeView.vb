@@ -27,11 +27,11 @@ Public Class FormExplorerTreeView
         Try
 
             For Each dir As String In Directory.GetDirectories(selpath)  ' Unterverzeichnisse auslesen
-                Dim unused1 = Me.ListView.Items.Add(Me.GetName(dir))
+                Dim unused1 = Me.ListView.Items.Add(GetName(dir))
             Next
 
             For Each file As String In Directory.GetFiles(selpath) ' Dateien auslesen
-                Dim unused2 = Me.ListView.Items.Add(Me.GetName(file))
+                Dim unused2 = Me.ListView.Items.Add(GetName(file))
             Next
 
         Catch ex As UnauthorizedAccessException
@@ -51,7 +51,10 @@ Public Class FormExplorerTreeView
         End If
     End Sub
 
-    Private Function GetName(FileOrDirectory As String) As String
+    ''' <summary>Gibt den Dateinamen oder Verzeichnisnamen eines Pfads zurück.</summary>
+    ''' <param name="FileOrDirectory">Der vollständige Datei- oder Verzeichnis-Pfad.</param>
+    ''' <returns>Der letzte Pfadbestandteil ohne übergeordnetes Verzeichnis.</returns>
+    Private Shared Function GetName(FileOrDirectory As String) As String
         Return Path.GetFileName(FileOrDirectory)
     End Function
 

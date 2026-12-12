@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: ExtendedRTFTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -14,9 +14,12 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.ExtendedRTFControl
 
 Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
-        <TestClass>
-        <OSCondition(OperatingSystems.Windows)>
+
+    ''' <summary>Prüft Import und Formatierung sowie den Umgang mit Auswahl und Mischzuständen in ExtendedRTF.</summary>
+    <TestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class ExtendedRTFTests
+
         ''' <summary>Gemischte Stile bleiben bei Nothing unverändert und werden durch Toggles einheitlich aktiviert.</summary>
         <TestMethod>
         Public Sub MixedStyleToggles_EnableEntireSelectionAndPreserveSelection()
@@ -59,6 +62,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
                 Assert.IsGreaterThan(0, eventCount)
             End Using
         End Sub
+
         ''' <summary>RTF wird mit Formatierung übernommen und als solcher gemeldet.</summary>
         <TestMethod>
         Public Sub LoadRtfOrPlainText_ValidRtfPreservesFormatting()
@@ -142,6 +146,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
             End Using
         End Sub
 
+        ''' <summary>Prüft, dass Schriftgrößen unterhalb des Mindestwerts zurückgewiesen werden.</summary>
+        ''' <param name="size">Zu prüfende Schriftgröße unterhalb des Mindestwerts.</param>
         <TestMethod>
         <DataRow(-1.0F)>
         <DataRow(0.0F)>
@@ -339,6 +345,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
             End Using
         End Sub
 
+        ''' <summary>Prüft, dass ein negativer Absatzeinzug eine Ausnahme auslöst.</summary>
         <TestMethod>
         Public Sub SelectionLeftIndent_RejectsNegativeValue()
             Using control As New ExtendedRTF()
@@ -351,6 +358,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
             End Using
         End Sub
 
+        ''' <summary>Prüft das Ein- und Ausschalten von Fettdruck für die Auswahl.</summary>
         <TestMethod>
         Public Sub ToggleBold_TogglesBoldState()
             Using control As New ExtendedRTF()
@@ -366,6 +374,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
             End Using
         End Sub
 
+        ''' <summary>Prüft das Ein- und Ausschalten von Kursivschrift für die Auswahl.</summary>
         <TestMethod>
         Public Sub ToggleItalic_TogglesItalicState()
             Using control As New ExtendedRTF()
@@ -381,6 +390,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
             End Using
         End Sub
 
+        ''' <summary>Prüft das Ein- und Ausschalten der Unterstreichung für die Auswahl.</summary>
         <TestMethod>
         Public Sub ToggleUnderline_TogglesUnderlineState()
             Using control As New ExtendedRTF()
@@ -396,6 +406,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
             End Using
         End Sub
 
+        ''' <summary>Prüft das Ein- und Ausschalten der Durchstreichung für die Auswahl.</summary>
         <TestMethod>
         Public Sub ToggleStrikeout_TogglesStrikeoutState()
             Using control As New ExtendedRTF()
@@ -411,6 +422,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
             End Using
         End Sub
 
+        ''' <summary>Prüft die zentrierte und rechtsbündige Ausrichtung des ausgewählten Absatzes.</summary>
         <TestMethod>
         Public Sub SetSelectionAlignment_UpdatesSelectionAlignment()
             Using control As New ExtendedRTF()
@@ -425,6 +437,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
             End Using
         End Sub
 
+        ''' <summary>Prüft das Ein- und Ausschalten der Aufzählungsformatierung.</summary>
         <TestMethod>
         Public Sub ToggleBullet_TogglesBulletState()
             Using control As New ExtendedRTF()
@@ -440,6 +453,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
             End Using
         End Sub
 
+        ''' <summary>Prüft das Setzen und Lesen der Vordergrundfarbe der Auswahl.</summary>
         <TestMethod>
         Public Sub SelectionForeColor_SetsAndReadsColor()
             Using control As New ExtendedRTF()
@@ -451,6 +465,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
             End Using
         End Sub
 
+        ''' <summary>Prüft, dass ClearFormatting Fettdruck und Kursivschrift der Auswahl entfernt.</summary>
         <TestMethod>
         Public Sub ClearFormatting_ResetsFontStyles()
             Using control As New ExtendedRTF()
@@ -466,5 +481,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
                 Assert.IsFalse(control.SelectionItalic.GetValueOrDefault())
             End Using
         End Sub
+
     End Class
+
 End Namespace

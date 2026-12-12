@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: ExplorerTreeViewTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -49,7 +49,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
         Public Sub DirectoryNode_FailedRefresh_RestoresRetryPlaceholder()
             Dim node As New FolderNode("test", "C:\test")
             Assert.IsTrue(node.ApplyLoadResult(New DirectoryNode.LoadResult(DirectoryNode.DirectoryStatus.Accessible, Array.Empty(Of String)())))
-            Assert.HasCount(0, node.Nodes)
+            Assert.IsEmpty(node.Nodes)
             Assert.IsFalse(node.ApplyLoadResult(New DirectoryNode.LoadResult(DirectoryNode.DirectoryStatus.Unavailable, Nothing)))
             Assert.HasCount(1, node.Nodes)
             Assert.IsFalse(node.ChildrenLoaded)
@@ -288,12 +288,12 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                 Dim tv As TreeView = FindControl(Of TreeView)(control, "TV")
                 Dim handle As IntPtr = tv.Handle
                 Dim root As TreeNode = tv.Nodes(0)
-                Assert.IsTrue(root.Nodes.Cast(Of TreeNode)().Any(Function(node) TypeOf node IsNot DirectoryNode))
+                Assert.IsNotEmpty(root.Nodes.Cast(Of TreeNode)().Where(Function(node) TypeOf node IsNot DirectoryNode))
                 Assert.IsTrue(WaitForCondition(Function() root.Nodes.Cast(Of TreeNode)().Any(Function(node) TypeOf node Is DriveNode)), "Die Laufwerke wurden nicht geladen.")
                 Assert.HasCount(
                     6,
                     root.Nodes.Cast(Of TreeNode)().Where(Function(node) TypeOf node Is SpecialFolderNode))
-                Assert.IsFalse(root.Nodes.Cast(Of TreeNode)().Any(Function(node) TypeOf node IsNot DirectoryNode))
+                Assert.IsEmpty(root.Nodes.Cast(Of TreeNode)().Where(Function(node) TypeOf node IsNot DirectoryNode))
                 Dim existingDrive As DriveNode = root.Nodes.Cast(Of TreeNode)().OfType(Of DriveNode)().First()
                 Dim previousCount As Int32 = root.Nodes.Count
                 Dim handler = GetType(ExplorerTreeView).GetMethod("DW_DriveAdded", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
@@ -699,7 +699,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
             Try
                 Assert.IsTrue(node.LoadChildren())
                 Assert.AreEqual(DirectoryNode.DirectoryStatus.Accessible, node.Status)
-                Assert.HasCount(0, node.Nodes)
+                Assert.IsEmpty(node.Nodes)
             Finally
                 Directory.Delete(root, True)
             End Try

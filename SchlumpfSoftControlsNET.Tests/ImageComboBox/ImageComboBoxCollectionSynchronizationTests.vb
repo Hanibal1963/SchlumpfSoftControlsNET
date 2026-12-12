@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: ImageComboBoxCollectionSynchronizationTests.vb
 ' --------------------------------------------------------------------------------------------------------
 
@@ -36,7 +36,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                 Assert.HasCount(1, baseItems)
                 Assert.AreSame(replacement, baseItems(0))
                 list.Clear()
-                Assert.HasCount(0, baseItems)
+                Assert.IsEmpty(baseItems)
             End Using
         End Sub
 
@@ -49,8 +49,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                     Sub()
                         Dim unusedIndex = control.Elements.Add(first)
                     End Sub)
-                Assert.HasCount(0, control.Elements)
-                Assert.HasCount(0, DirectCast(control, ComboBox).Items)
+                Assert.IsEmpty(control.Elements)
+                Assert.IsEmpty(DirectCast(control, ComboBox).Items)
             End Using
         End Sub
 
@@ -144,8 +144,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                     Sub()
                         Dim unused = control.Elements.Add(first)
                     End Sub)
-                Assert.HasCount(0, control.Elements)
-                Assert.HasCount(0, DirectCast(control, ComboBox).Items)
+                Assert.IsEmpty(control.Elements)
+                Assert.IsEmpty(DirectCast(control, ComboBox).Items)
             End Using
         End Sub
 
@@ -158,8 +158,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                     Sub()
                         Dim unusedIndex = list.Add("ungueltig")
                     End Sub)
-                Assert.HasCount(0, control.Elements)
-                Assert.HasCount(0, DirectCast(control, ComboBox).Items)
+                Assert.IsEmpty(control.Elements)
+                Assert.IsEmpty(DirectCast(control, ComboBox).Items)
             End Using
         End Sub
 
@@ -173,8 +173,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ImageComboBoxControl
                     Sub()
                         Dim unusedIndex = list.Add(item)
                     End Sub)
-                Assert.HasCount(0, control.Elements)
-                Assert.HasCount(0, DirectCast(control, ComboBox).Items)
+                Assert.IsEmpty(control.Elements)
+                Assert.IsEmpty(DirectCast(control, ComboBox).Items)
             End Using
         End Sub
     End Class

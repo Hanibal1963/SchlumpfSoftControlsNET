@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: ColorProgressBarTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -17,6 +17,7 @@ Imports SchlumpfSoft.ControlsNET.ColorProgressBarControl
 Namespace SchlumpfSoftControlsNET.Tests.ColorProgressBarControl
 
     <STATestClass>
+    <OSCondition(OperatingSystems.Windows)>
     Public Class ColorProgressBarTests
 
         ''' <summary>Prüft Bereiche, Priorität, Begrenzungen und Änderungen der Sammlung.</summary>

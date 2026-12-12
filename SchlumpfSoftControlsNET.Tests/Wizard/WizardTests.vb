@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: WizardTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -52,7 +52,7 @@ Namespace SchlumpfSoftControlsNET.Tests.WizardControl
                 Assert.AreEqual(DockStyle.Fill, wizard.Dock)
                 Assert.IsTrue(wizard.VisibleHelp)
                 Assert.IsNotNull(wizard.Pages)
-                Assert.HasCount(0, wizard.Pages)
+                Assert.IsEmpty(wizard.Pages)
 
                 Assert.IsNull(wizard.SelectedPage)
                 Assert.AreEqual(-1, GetSelectedIndex(wizard))
@@ -132,7 +132,7 @@ Namespace SchlumpfSoftControlsNET.Tests.WizardControl
                 Assert.AreSame(page1, wizard.SelectedPage)
                 Assert.AreEqual(0, GetSelectedIndex(wizard))
                 wizard.Pages.Remove(page1)
-                Assert.HasCount(0, wizard.Pages)
+                Assert.IsEmpty(wizard.Pages)
 
                 Assert.IsNull(wizard.SelectedPage)
                 Assert.AreEqual(-1, GetSelectedIndex(wizard))

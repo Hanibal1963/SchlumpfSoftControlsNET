@@ -1,7 +1,7 @@
 ﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: ApiDefinitions.vb
 ' Author: Andreas Sauer
-' Datum: 06.05.2026
+' Datum: 13.12.2026
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System.Runtime.InteropServices
@@ -53,45 +53,5 @@ Namespace ExtendedRTFControl
 		End Function
 
 	End Module
-
-	''' <summary>Beschreibt die benötigten Methoden der nativen TOM-Dokumentschnittstelle.</summary>
-	''' <remarks>Die nicht verwendeten Methoden erhalten ihre Plätze in der COM-VTable; ausschließlich die beiden Edit-Collection-Methoden werden aufgerufen.</remarks>
-	<ComImport, Guid("8CC497C0-A1DF-11CE-8098-00AA0047BE5D"), InterfaceType(ComInterfaceType.InterfaceIsDual)>
-	Friend Interface ITextDocument
-		''' <summary>Reserviert den nativen VTable-Platz für GetName.</summary>
-		Sub GetName()
-		''' <summary>Reserviert den nativen VTable-Platz für GetSelection.</summary>
-		Sub GetSelection()
-		''' <summary>Reserviert den nativen VTable-Platz für GetStoryCount.</summary>
-		Sub GetStoryCount()
-		''' <summary>Reserviert den nativen VTable-Platz für GetStoryRanges.</summary>
-		Sub GetStoryRanges()
-		''' <summary>Reserviert den nativen VTable-Platz für GetSaved.</summary>
-		Sub GetSaved()
-		''' <summary>Reserviert den nativen VTable-Platz für SetSaved.</summary>
-		Sub SetSaved()
-		''' <summary>Reserviert den nativen VTable-Platz für GetDefaultTabStop.</summary>
-		Sub GetDefaultTabStop()
-		''' <summary>Reserviert den nativen VTable-Platz für SetDefaultTabStop.</summary>
-		Sub SetDefaultTabStop()
-		''' <summary>Reserviert den nativen VTable-Platz für New.</summary>
-		Sub NewDocument()
-		''' <summary>Reserviert den nativen VTable-Platz für Open.</summary>
-		Sub Open()
-		''' <summary>Reserviert den nativen VTable-Platz für Save.</summary>
-		Sub Save()
-		''' <summary>Reserviert den nativen VTable-Platz für Freeze.</summary>
-		Sub Freeze()
-		''' <summary>Reserviert den nativen VTable-Platz für Unfreeze.</summary>
-		Sub Unfreeze()
-		''' <summary>Beginnt die native Gruppierung von Undo-Operationen.</summary>
-		''' <returns>Das unveränderte native HRESULT, insbesondere S_OK oder S_FALSE.</returns>
-		<PreserveSig>
-		Function BeginEditCollection() As Int32
-		''' <summary>Beendet die native Gruppierung von Undo-Operationen.</summary>
-		''' <returns>Das unveränderte native HRESULT.</returns>
-		<PreserveSig>
-		Function EndEditCollection() As Int32
-	End Interface
 
 End Namespace

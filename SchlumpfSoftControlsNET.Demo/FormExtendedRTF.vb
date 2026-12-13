@@ -268,16 +268,33 @@ Public Class FormExtendedRTF
 		End If
 	End Sub
 
-	''' <summary>
-	''' Öffnet den Dialog zum Einfügen eines Links und fügt den ausgewählten Link in das ExtendedRTF-Steuerelement ein.
-	''' </summary>
+	''' <summary>Öffnet den Dialog zum Einfügen eines Links und fügt den ausgewählten Link in das ExtendedRTF-Steuerelement ein.</summary>
 	''' <param name="sender">Die auslösende Schaltfläche.</param>
 	''' <param name="e">Die Ereignisdaten.</param>
 	Private Sub ToolstripButton_InsertLink_Click(sender As Object, e As EventArgs) Handles ToolStripButton_InsertLink.Click
+		' Öffnet den Dialog zum Einfügen eines Links und fügt den ausgewählten Link in das ExtendedRTF-Steuerelement ein.
 		Dim result As DialogResult = DialogInsertLink.ShowDialog(Me.ExtendedRTF)
 		If result = DialogResult.OK Then
 			Me.ExtendedRTF.InsertLink(displayText:=DialogInsertLink.LinkDescription, target:=DialogInsertLink.Link)
 		End If
+	End Sub
+
+	''' <summary>Öffnet den Dialog zum Einfügen einer Tabelle und fügt die ausgewählte Tabelle in das ExtendedRTF-Steuerelement ein.</summary>
+	''' <param name="sender">Die auslösende Schaltfläche.</param>
+	''' <param name="e">Die Ereignisdaten.</param>
+	Private Sub ToolstripButton_InsertTable_Click(sender As Object, e As EventArgs) Handles ToolStripButton_InsertTable.Click
+		'Dim result As DialogResult = DialogInsertTable.ShowDialog(Me.ExtendedRTF)
+		'If result = DialogResult.OK Then
+		'	Me.ExtendedRTF.InsertTable(DialogInsertTable.Rows, DialogInsertTable.Columns)
+		'End If
+
+
+		'NOTE: zum Testen der Tabellenfunktionalität wird hier eine 2x2-Tabelle eingefügt, da der Dialog noch nicht implementiert ist.
+		Dim rows As IEnumerable(Of IEnumerable(Of String)) = {New String() {"Name", "Wert"}, New String() {"Beispiel", "42"}}
+		Me.ExtendedRTF.InsertTableLikeText(rows)
+
+
+
 	End Sub
 
 #End Region

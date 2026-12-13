@@ -18,6 +18,8 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 
 ## 2. Ereignisse
 
+- `LinkTargetClicked As LinkClickedEventHandler`: Meldet beim linken Mausdruck auf einen nativen Link den von Rich Edit gelieferten Linkbereich in `LinkText`, ohne das Ziel zu öffnen. Auch importierte Links können ungeprüfte Ziele enthalten; die Anwendung muss diese vor einer Weiterverwendung selbst prüfen. Das geerbte `LinkClicked` bleibt separat bestehen.
+
 - `FormattingChanged As EventHandler`: Wird synchron nach dem äußersten internen Formatierungsblock ausgelöst, wenn eine eigene Formatierungsoperation ein Attribut geändert hat. Zusammengesetzte Operationen wie `ClearFormatting` melden einmal. Unveränderte Werte und `Nothing` melden nicht; die Vereinheitlichung gemischter Attribute gilt als Änderung. Änderungen innerhalb einer manuellen Undo-Transaktion melden pro Formatierungsoperation und nicht erst bei deren Abschluss. Bereits ausgeführte Teiländerungen werden auch bei einem späteren Fehler gemeldet.
 
 - `SelectionStyleChanged As EventHandler`: Fordert zur erneuten Abfrage des Auswahlstils auf. Auswahlwechsel und eigene Formatierungsänderungen werden nach einer Ruhezeit von 75 ms über einen WinForms-Timer auf dem UI-Thread zusammengefasst. Eine laufende Nachrichtenpumpe ist erforderlich; das Ereignis besagt nicht, dass sich der Stil tatsächlich unterscheidet. Bei gemischter Auswahl sind die dokumentierten `Nothing`- bzw. `Color.Empty`-Ergebnisse zu beachten. Interne zeichenweise Auswahlpositionen werden nicht einzeln gemeldet; `SelectionChanged` bleibt unverändert. Eine während eines Handlers ausgelöste Auswahländerung wird erneut zeitversetzt gemeldet. Ausstehende Meldungen werden bei Handle-Zerstörung oder Dispose verworfen.
@@ -59,6 +61,31 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 ---
 
 ## 4. Funktionen
+
+- `InsertImage(imageData As Byte())`: Ersetzt die Auswahl beziehungsweise fügt am Caret ein Bild aus von GDI+ dekodierbaren Bytes ein. Das aktuelle Einzelbild wird als PNG eingebettet; Animationen und zusätzliche Seiten werden nicht übernommen. Die Zwischenablage bleibt unverändert und die Bytes bleiben Eigentum des Aufrufers. Leere oder ungültige Daten lösen `ArgumentException`, `Nothing` löst `ArgumentNullException` aus. Die Bildgröße wird mit 96 DPI interpretiert.
+
+  ```vb
+  editor.InsertImage(File.ReadAllBytes("bild.png"))
+  ```
+
+- `InsertLink(displayText As String, target As String)`: Ersetzt die Auswahl beziehungsweise fügt am Caret ein natives Linkfeld mit einzeiliger, nicht leerer Beschriftung und absoluter URI ein. Das Ziel wird kanonisiert und nicht automatisch geöffnet. `Nothing` löst `ArgumentNullException`, ungültiger Text oder eine ungültige URI `ArgumentException` aus. Der unveränderte Klartextexport kann die versteckte Feldanweisung enthalten.
+
+  ```vb
+  AddHandler editor.LinkTargetClicked, Sub(sender, e) statusLabel.Text = e.LinkText
+  editor.InsertLink("Dokumentation", "https://example.org/dokumentation")
+  ```
+
+- `InsertTableLikeText(rows As IEnumerable(Of IEnumerable(Of String)))`: Ersetzt die Auswahl durch tabulatorgetrennte Zellen und zeilenumbruchgetrennte Zeilen; es wird keine RTF-Tabelle erzeugt. Tabs und Zeilenumbrüche innerhalb von Zellen werden durch Leerzeichen ersetzt. `Nothing` als Aufzählung löst `ArgumentNullException` aus; `Nothing` als Zeile oder Zelle und Nullzeichen in Zellen lösen `ArgumentException` aus. Eine leere Eingabe verändert die Auswahl nicht.
+
+  ```vb
+  Dim rows As IEnumerable(Of IEnumerable(Of String)) = {
+      New String() {"Name", "Wert"},
+      New String() {"Beispiel", "42"}
+  }
+  editor.InsertTableLikeText(rows)
+  ```
+
+  Alle drei Methoden benötigen den UI-Thread, lösen bei `ReadOnly` eine `InvalidOperationException` aus und öffnen keine Undo-Transaktion. Für eine gemeinsame Undo-Einheit können sie innerhalb von `BeginUndoTransaction()` aufgerufen werden.
 
 - `ApplyStyle(style As RTFTextStyle)`: Wendet gesetzte Zeichen- und Absatzattribute auf die Auswahl beziehungsweise am Caret an. Nicht gesetzte Attribute bleiben je Zeichen beziehungsweise Absatz erhalten. Der Aufruf erhält die Auswahl, verwendet einen Redraw-Batch und meldet tatsächliche Änderungen einmal über `FormattingChanged`. Geerbtes `SelectionChanged` kann interne Auswahlbewegungen melden. Eine Undo-Transaktion wird nicht automatisch begonnen.
 

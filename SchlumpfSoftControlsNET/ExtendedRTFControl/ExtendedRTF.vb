@@ -8,6 +8,7 @@ Imports System
 Imports System.ComponentModel
 Imports System.Windows.Forms
 Imports System.Drawing
+Imports System.Drawing.Imaging
 Imports System.Threading
 Imports System.Runtime.InteropServices
 Imports System.IO
@@ -82,6 +83,10 @@ Namespace ExtendedRTFControl
 #End Region
 
 #Region "Ereignisse"
+
+		''' <summary>Meldet das Ziel eines aktivierten Rich-Edit-Links, ohne es zu öffnen.</summary>
+		''' <remarks>Das Ziel stammt aus dem nativen Linkbereich; Anwendungen müssen es vor einer Verwendung selbst prüfen.</remarks>
+		Public Event LinkTargetClicked As LinkClickedEventHandler
 
 		''' <summary>Wird nach einer Änderung durch eine eigene Formatierungsoperation des Controls ausgelöst.</summary>
 		''' <remarks>Verschachtelte Formatierungsblöcke melden gemeinsam; geerbte APIs und Undo/Redo werden nicht vollständig überwacht.</remarks>
@@ -333,11 +338,152 @@ Namespace ExtendedRTFControl
 
 		''' <summary>Initialisiert das Steuerelement und seine Designerkomponenten.</summary>
 		Public Sub New()
-
 			' Dieser Aufruf ist für den Designer erforderlich.
 			Me.InitializeComponent()
 			' Fügen Sie Initialisierungen nach dem InitializeComponent()-Aufruf hinzu.
+		End Sub
 
+		''' <summary>Ersetzt die Auswahl durch ein natives Linkfeld mit unabhängigem Anzeigetext.</summary>
+		''' <param name="displayText">Nicht leerer, einzeiliger Text für die sichtbare Linkbeschriftung.</param>
+		''' <param name="target">Absolute URI des Linkziels; sie wird nicht automatisch geöffnet.</param>
+		''' <exception cref="ArgumentNullException">Ein Parameter ist Nothing.</exception>
+		''' <exception cref="ArgumentException">Der Anzeigetext oder das Linkziel ist ungültig.</exception>
+		''' <exception cref="InvalidOperationException">Das Steuerelement ist schreibgeschützt.</exception>
+		''' <remarks>Die URI wird kanonisiert und im nativen Feld gespeichert; der bestehende Klartextexport kann die versteckte Feldanweisung enthalten.</remarks>
+		Public Sub InsertLink(displayText As String, target As String)
+			ArgumentNullException.ThrowIfNull(displayText)
+			ArgumentNullException.ThrowIfNull(target)
+			Me.EnsureInsertionAllowed()
+			If String.IsNullOrWhiteSpace(displayText) OrElse displayText.Any(Function(c) Char.IsControl(c)) Then Throw New ArgumentException("Die Linkbeschriftung muss einzeilig und nicht leer sein.", NameOf(displayText))
+			Dim address As Uri = Nothing
+			If Not Uri.TryCreate(target, UriKind.Absolute, address) Then Throw New ArgumentException("Das Linkziel muss eine absolute URI sein.", NameOf(target))
+			Dim escapedTarget = address.AbsoluteUri.Replace("""", "%22", StringComparison.Ordinal)
+			Dim rtf = "{\rtf1\ansi\uc1{\field{\*\fldinst HYPERLINK """ & EscapeRtfText(escapedTarget) & """}{\fldrslt " & EscapeRtfText(displayText) & "}}}"
+			Me.SelectedRtf = rtf
+		End Sub
+
+		''' <summary>Kodiert Text so, dass er keine RTF-Steuerwörter oder Gruppen erzeugt.</summary>
+		''' <param name="text">Zu kodierender Unicode-Text.</param>
+		''' <returns>Der RTF-sichere Text.</returns>
+		Private Shared Function EscapeRtfText(text As String) As String
+			Dim builder As New StringBuilder()
+			For Each character In text
+				Dim code = AscW(character)
+				If character = "\"c OrElse character = "{"c OrElse character = "}"c Then
+					builder.Append("\"c).Append(character)
+				ElseIf code < 32 OrElse code > 126 Then
+					If code > Int16.MaxValue Then code -= 65536
+					builder.Append("\u").Append(code.ToString(Globalization.CultureInfo.InvariantCulture)).Append("?"c)
+				Else
+					builder.Append(character)
+				End If
+			Next
+			Return builder.ToString()
+		End Function
+
+		''' <summary>Liest einen nativen Linkbereich ohne Änderung der UI-Auswahl oder der Undo-Historie.</summary>
+		''' <param name="start">Anfang des von Rich Edit gemeldeten Linkziels.</param>
+		''' <param name="finish">Exklusives Ende des Linkziels.</param>
+		''' <returns>Der Text des nativen Linkbereichs.</returns>
+		Private Function ReadNativeLinkTarget(start As Int32, finish As Int32) As String
+			Dim document = GetUndoDocument(Me.Handle)
+			Try
+				Dim range As ITextRange = Nothing
+				Marshal.ThrowExceptionForHR(document.Range(start, finish, range))
+				If range Is Nothing Then Throw New InvalidOperationException("Der native Linkbereich ist nicht verfügbar.")
+				Try
+					Dim value As String = Nothing
+					Marshal.ThrowExceptionForHR(range.GetText(value))
+					Return value
+				Finally
+					Dim unused = Marshal.ReleaseComObject(range)
+				End Try
+			Finally
+				Dim unused = Marshal.ReleaseComObject(document)
+			End Try
+		End Function
+
+		''' <summary>Leitet native Linkaktivierungen an das separate Zielereignis weiter.</summary>
+		''' <param name="m">Die von WinForms reflektierte Fensternachricht.</param>
+		Protected Overrides Sub WndProc(ByRef m As Message)
+			Const wmReflectNotify As Int32 = &H204E
+			Const enLink As Int32 = &H70B
+			Const wmLeftButtonDown As Int32 = &H201
+			If m.Msg = wmReflectNotify AndAlso m.LParam <> IntPtr.Zero Then
+				Dim header = Marshal.PtrToStructure(Of RichEditNotificationHeader)(m.LParam)
+				If header.Code = enLink Then
+					Dim notification = Marshal.PtrToStructure(Of RichEditLinkNotification)(m.LParam)
+					If notification.Message = wmLeftButtonDown AndAlso notification.Start >= 0 AndAlso notification.Finish > notification.Start Then
+						Dim target = Me.ReadNativeLinkTarget(notification.Start, notification.Finish)
+						If Not String.IsNullOrEmpty(target) Then RaiseEvent LinkTargetClicked(Me, New LinkClickedEventArgs(target))
+					End If
+				End If
+			End If
+			MyBase.WndProc(m)
+		End Sub
+
+		''' <summary>Ersetzt die Auswahl durch ein aus Bildbytes dekodiertes und als PNG eingebettetes Bild.</summary>
+		''' <param name="imageData">Bilddaten eines von GDI+ unterstützten Formats; die Daten bleiben Eigentum des Aufrufers.</param>
+		''' <exception cref="ArgumentNullException">Die Bilddaten sind Nothing.</exception>
+		''' <exception cref="ArgumentException">Die Bilddaten sind leer, ungültig oder werden von GDI+ nicht unterstützt.</exception>
+		''' <exception cref="InvalidOperationException">Das Steuerelement ist schreibgeschützt.</exception>
+		''' <remarks>Das aktuelle Einzelbild wird ohne Zwischenablage eingebettet. Eine Undo-Transaktion wird nicht automatisch begonnen.</remarks>
+		Public Sub InsertImage(imageData As Byte())
+			ArgumentNullException.ThrowIfNull(imageData)
+			Me.EnsureInsertionAllowed()
+			If imageData.Length = 0 Then Throw New ArgumentException("Die Bilddaten dürfen nicht leer sein.", NameOf(imageData))
+			Dim rtf As String
+			Using source As New MemoryStream(imageData, False)
+				Using decodedImage = Image.FromStream(source, True, True)
+					Using bitmap As New Bitmap(decodedImage.Width, decodedImage.Height)
+						Using canvas = Graphics.FromImage(bitmap)
+							canvas.DrawImage(decodedImage, 0, 0, decodedImage.Width, decodedImage.Height)
+						End Using
+						Using encoded As New MemoryStream()
+							bitmap.Save(encoded, ImageFormat.Png)
+							Dim width = CLng(decodedImage.Width) * 15
+							Dim height = CLng(decodedImage.Height) * 15
+							rtf = $"{{\rtf1\ansi{{\pict\pngblip\picw{decodedImage.Width}\pich{decodedImage.Height}\picwgoal{width}\pichgoal{height} {Convert.ToHexString(encoded.ToArray())}}}}}"
+						End Using
+					End Using
+				End Using
+			End Using
+			Me.EnsureInsertionAllowed()
+			Me.SelectedRtf = rtf
+		End Sub
+
+		''' <summary>Fügt Zeilen mit durch Tabulatoren getrennten Zellen als normalen Text ein.</summary>
+		''' <param name="rows">Zeilen und Zellen; weder die Aufzählungen noch einzelne Zellen dürfen Nothing sein.</param>
+		''' <exception cref="ArgumentNullException">Die Zeilenaufzählung ist Nothing.</exception>
+		''' <exception cref="ArgumentException">Eine Zeile oder Zelle ist Nothing oder enthält ein Nullzeichen.</exception>
+		''' <exception cref="InvalidOperationException">Das Steuerelement ist schreibgeschützt.</exception>
+		''' <remarks>Tabulatoren und Zeilenumbrüche innerhalb von Zellen werden durch Leerzeichen ersetzt; eine leere Aufzählung ändert die Auswahl nicht.</remarks>
+		Public Sub InsertTableLikeText(rows As Collections.Generic.IEnumerable(Of Collections.Generic.IEnumerable(Of String)))
+			ArgumentNullException.ThrowIfNull(rows)
+			Me.EnsureInsertionAllowed()
+			Dim builder As New StringBuilder()
+			Dim firstRow = True
+			For Each row In rows
+				If row Is Nothing Then Throw New ArgumentException("Eine Zeile darf nicht Nothing sein.", NameOf(rows))
+				If Not firstRow Then builder.Append(vbCrLf)
+				firstRow = False
+				Dim firstCell = True
+				For Each cell In row
+					If cell Is Nothing OrElse cell.Contains(ChrW(0)) Then Throw New ArgumentException("Eine Zelle darf nicht Nothing sein oder ein Nullzeichen enthalten.", NameOf(rows))
+					If Not firstCell Then builder.Append(ChrW(9))
+					firstCell = False
+					builder.Append(cell.Replace(vbCrLf, " ", StringComparison.Ordinal).Replace(ChrW(13), " "c).Replace(ChrW(10), " "c).Replace(ChrW(9), " "c))
+				Next
+			Next
+			If builder.Length = 0 Then Return
+			Me.EnsureInsertionAllowed()
+			Me.SelectedText = builder.ToString()
+		End Sub
+
+		''' <summary>Prüft vor einer Einfügung den Lebenszyklus und den Schreibschutz des Controls.</summary>
+		Private Sub EnsureInsertionAllowed()
+			ObjectDisposedException.ThrowIf(Me.IsDisposed OrElse Me.Disposing, Me)
+			If Me.ReadOnly Then Throw New InvalidOperationException("Das Steuerelement ist schreibgeschützt.")
 		End Sub
 
 		''' <summary>Wendet die gesetzten Attribute einer Stilvorlage auf die Auswahl oder den Caret an.</summary>
@@ -512,15 +658,13 @@ Namespace ExtendedRTFControl
 			Return False
 		End Function
 
-		''' <summary>
-		''' Entfernt Formatierungen (Schriftstil, Vorder-/Hintergrundfarbe, Bullet-Aufzählung) vollständig aus aktueller
-		''' Auswahl oder – ohne Auswahl – ab der Caret-Position.
-		''' </summary>
+		''' <summary>Entfernt Formatierungen (Schriftstil, Vorder-/Hintergrundfarbe, Bullet-Aufzählung) vollständig aus aktueller
+		''' Auswahl oder – ohne Auswahl – ab der Caret-Position.</summary>
 		''' <remarks>
-		''' Setzt den Schriftstil auf Regular, Vorder- und Hintergrundfarbe auf die Control-Farben und entfernt
-		''' die Bullet-Formatierung der betroffenen Absätze. Als Grundlage dient <see cref="RichTextBox.SelectionFont"/>
-		''' oder, falls dieser <see langword="Nothing"/> ist, der Control-Font. Bei keiner Auswahl wird das Format
-		''' am Caret zurückgesetzt; Absatz-Einzug und -Ausrichtung werden nicht ausdrücklich geändert.
+		''' Setzt den Schriftstil auf Regular, Vorder- und Hintergrundfarbe auf die Control-Farben und entfernt die
+		''' Bullet-Formatierung der betroffenen Absätze. Als Grundlage dient <see cref="RichTextBox.SelectionFont"/> oder,
+		''' falls dieser <see langword="Nothing"/> ist, der Control-Font. Bei keiner Auswahl wird das Format am Caret
+		''' zurückgesetzt; Absatz-Einzug und -Ausrichtung werden nicht ausdrücklich geändert.
 		''' </remarks>
 		Public Sub ClearFormatting()
 			Me.ExecuteBatch(Sub()
@@ -548,24 +692,19 @@ Namespace ExtendedRTFControl
 							End Sub)
 		End Sub
 
-		''' <summary>
-		''' Setzt die horizontale Ausrichtung der aktuellen Absatz-/Absatzauswahl.
-		''' </summary>
-		''' <remarks>
-		''' Wirkt absatzweise. Bei keiner Auswahl wird der aktuelle Absatz ausgerichtet.
-		''' </remarks>
+		''' <summary>Setzt die horizontale Ausrichtung der aktuellen Absatz-/Absatzauswahl.</summary>
+		''' <remarks> Wirkt absatzweise. Bei keiner Auswahl wird der aktuelle Absatz ausgerichtet.</remarks>
 		''' <param name="alignment">Die gewünschte horizontale Ausrichtung.</param>
 		Public Sub SetSelectionAlignment(alignment As HorizontalAlignment)
-			Me.ExecuteBatch(Sub()
-								Dim changed = Me.IsParagraphFormatMixed(&H8) OrElse Me.SelectionAlignment <> alignment
-								Me.SelectionAlignment = alignment
-								If changed Then Me.MarkFormattingChanged()
-							End Sub)
+			Me.ExecuteBatch(
+				Sub()
+					Dim changed = Me.IsParagraphFormatMixed(&H8) OrElse Me.SelectionAlignment <> alignment
+					Me.SelectionAlignment = alignment
+					If changed Then Me.MarkFormattingChanged()
+				End Sub)
 		End Sub
 
-		''' <summary>
-		''' Schaltet Fettdruck für aktuelle Auswahl bzw. Caret um.
-		''' </summary>
+		''' <summary>Schaltet Fettdruck für aktuelle Auswahl bzw. Caret um.</summary>
 		''' <remarks>
 		''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
 		''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
@@ -575,9 +714,7 @@ Namespace ExtendedRTFControl
 			Me.SelectionBold = Not Me.SelectionBold.GetValueOrDefault(False)
 		End Sub
 
-		''' <summary>
-		''' Schaltet Kursiv für aktuelle Auswahl bzw. Caret um.
-		''' </summary>
+		''' <summary>Schaltet Kursiv für aktuelle Auswahl bzw. Caret um.</summary>
 		''' <remarks>
 		''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
 		''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
@@ -587,9 +724,7 @@ Namespace ExtendedRTFControl
 			Me.SelectionItalic = Not Me.SelectionItalic.GetValueOrDefault(False)
 		End Sub
 
-		''' <summary>
-		''' Schaltet Unterstreichung für aktuelle Auswahl bzw. Caret um.
-		''' </summary>
+		''' <summary>Schaltet Unterstreichung für aktuelle Auswahl bzw. Caret um.</summary>
 		''' <remarks>
 		''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
 		''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
@@ -599,9 +734,7 @@ Namespace ExtendedRTFControl
 			Me.SelectionUnderline = Not Me.SelectionUnderline.GetValueOrDefault(False)
 		End Sub
 
-		''' <summary>
-		''' Schaltet Durchstreichung für aktuelle Auswahl bzw. Caret um.
-		''' </summary>
+		''' <summary>Schaltet Durchstreichung für aktuelle Auswahl bzw. Caret um.</summary>
 		''' <remarks>
 		''' Ein einheitlich gesetztes Flag wird entfernt, ein nicht gesetztes oder gemischtes Flag für alle
 		''' ausgewählten Zeichen gesetzt. Andere Stil-Flags bleiben erhalten. Ohne Auswahl wirkt die Änderung am Caret.
@@ -611,18 +744,17 @@ Namespace ExtendedRTFControl
 			Me.SelectionStrikeout = Not Me.SelectionStrikeout.GetValueOrDefault(False)
 		End Sub
 
-		''' <summary>
-		''' Schaltet Bullet-Aufzählung für aktuelle Absatz-/Absatzauswahl um.
-		''' </summary>
+		''' <summary>Schaltet Bullet-Aufzählung für aktuelle Absatz-/Absatzauswahl um.</summary>
 		''' <remarks>
 		''' Invertiert den von <see cref="RichTextBox.SelectionBullet"/> gemeldeten Wert und weist ihn den betroffenen
 		''' Absätzen zu. Ohne Auswahl wirkt die Änderung am aktuellen Absatz; ein separater Mischzustand wird nicht ermittelt.
 		''' </remarks>
 		Public Sub ToggleBullet()
-			Me.ExecuteBatch(Sub()
-								Me.SelectionBullet = Not Me.SelectionBullet
-								Me.MarkFormattingChanged()
-							End Sub)
+			Me.ExecuteBatch(
+				Sub()
+					Me.SelectionBullet = Not Me.SelectionBullet
+					Me.MarkFormattingChanged()
+				End Sub)
 		End Sub
 
 #End Region

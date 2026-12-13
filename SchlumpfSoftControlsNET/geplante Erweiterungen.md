@@ -66,11 +66,9 @@
 
 ### 6.3. Einfüge-APIs erweitern
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt
 
-**Vorschlag:** `InsertImage`, `InsertLink`, `InsertTableLikeText`.
-
-**Umsetzung:** RTF-Snippet-Builder mit Validierung.
+**Nutzen:** Bilder, Links mit frei wählbarem Anzeigetext und tabellarischer Text lassen sich validiert an Auswahl oder Caret einfügen; Linkziele werden ohne automatisches Öffnen gemeldet.
 
 ### 6.4. Exportoptionen
 

@@ -22,6 +22,7 @@ Partial Class FormExtendedRTF
 	'Das Bearbeiten mit dem Code-Editor ist nicht möglich.
 	<System.Diagnostics.DebuggerStepThrough()>
 	Private Sub InitializeComponent()
+		Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(FormExtendedRTF))
 		Me.ExtendedRTF = New ExtendedRTF()
 		Me.TableLayoutPanel = New TableLayoutPanel()
 		Me.ToolStrip_Format = New ToolStrip()
@@ -41,19 +42,24 @@ Partial Class FormExtendedRTF
 		Me.ToolStripButton_TextLeft = New ToolStripButton()
 		Me.ToolStripButton_TextCenter = New ToolStripButton()
 		Me.ToolStripButton_TextRight = New ToolStripButton()
-		Me.ToolStripButton_Export = New ToolStripButton()
 		Me.SaveFileDialog_Export = New SaveFileDialog()
+		Me.ToolStrip_Bearbeiten = New ToolStrip()
+		Me.ToolStripSeparator1 = New ToolStripSeparator()
+		Me.ToolStripButton_Undo = New ToolStripButton()
+		Me.ToolStripButton_Redo = New ToolStripButton()
+		Me.ToolStripButton_Export = New ToolStripButton()
 		Me.TableLayoutPanel.SuspendLayout()
 		Me.ToolStrip_Format.SuspendLayout()
+		Me.ToolStrip_Bearbeiten.SuspendLayout()
 		Me.SuspendLayout()
 		' 
 		' ExtendedRTF
 		' 
 		Me.ExtendedRTF.Dock = DockStyle.Fill
-		Me.ExtendedRTF.Location = New Point(4, 28)
+		Me.ExtendedRTF.Location = New Point(4, 51)
 		Me.ExtendedRTF.Margin = New Padding(4, 3, 4, 3)
 		Me.ExtendedRTF.Name = "ExtendedRTF"
-		Me.ExtendedRTF.Size = New Size(935, 617)
+		Me.ExtendedRTF.Size = New Size(935, 594)
 		Me.ExtendedRTF.TabIndex = 0
 		Me.ExtendedRTF.Text = ""
 		' 
@@ -62,21 +68,23 @@ Partial Class FormExtendedRTF
 		Me.TableLayoutPanel.ColumnCount = 1
 		Me.TableLayoutPanel.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
 		Me.TableLayoutPanel.Controls.Add(Me.ToolStrip_Format, 0, 0)
-		Me.TableLayoutPanel.Controls.Add(Me.ExtendedRTF, 0, 2)
+		Me.TableLayoutPanel.Controls.Add(Me.ExtendedRTF, 0, 3)
+		Me.TableLayoutPanel.Controls.Add(Me.ToolStrip_Bearbeiten, 0, 2)
 		Me.TableLayoutPanel.Dock = DockStyle.Fill
 		Me.TableLayoutPanel.Location = New Point(0, 0)
 		Me.TableLayoutPanel.Margin = New Padding(4, 3, 4, 3)
 		Me.TableLayoutPanel.Name = "TableLayoutPanel"
-		Me.TableLayoutPanel.RowCount = 3
+		Me.TableLayoutPanel.RowCount = 4
 		Me.TableLayoutPanel.RowStyles.Add(New RowStyle())
 		Me.TableLayoutPanel.RowStyles.Add(New RowStyle())
 		Me.TableLayoutPanel.RowStyles.Add(New RowStyle(SizeType.Absolute, 23F))
+		Me.TableLayoutPanel.RowStyles.Add(New RowStyle(SizeType.Absolute, 20F))
 		Me.TableLayoutPanel.Size = New Size(943, 648)
 		Me.TableLayoutPanel.TabIndex = 1
 		' 
 		' ToolStrip_Format
 		' 
-		Me.ToolStrip_Format.Items.AddRange(New ToolStripItem() {Me.ToolStripButton_Bold, Me.ToolStripButton_Italic, Me.ToolStripButton_UnderLine, Me.ToolStripButton_Strikeout, Me.ToolStripButton_FontFormat, Me.ToolStripButton_FontSizeUp, Me.ToolStripButton_FontSizeDown, Me.ToolStripButton_ForeColor, Me.ToolStripButton_BackColor, Me.ToolStripButton_DelFormat, Me.ToolStripButton_ToggleBullets, Me.ToolStripButton_LeftIndentUp, Me.ToolStripButton_LeftIndentDown, Me.ToolStripButton_TextLeft, Me.ToolStripButton_TextCenter, Me.ToolStripButton_TextRight, Me.ToolStripButton_Export})
+		Me.ToolStrip_Format.Items.AddRange(New ToolStripItem() {Me.ToolStripButton_Bold, Me.ToolStripButton_Italic, Me.ToolStripButton_UnderLine, Me.ToolStripButton_Strikeout, Me.ToolStripButton_FontFormat, Me.ToolStripButton_FontSizeUp, Me.ToolStripButton_FontSizeDown, Me.ToolStripButton_ForeColor, Me.ToolStripButton_BackColor, Me.ToolStripButton_DelFormat, Me.ToolStripButton_ToggleBullets, Me.ToolStripButton_LeftIndentUp, Me.ToolStripButton_LeftIndentDown, Me.ToolStripButton_TextLeft, Me.ToolStripButton_TextCenter, Me.ToolStripButton_TextRight})
 		Me.ToolStrip_Format.Location = New Point(0, 0)
 		Me.ToolStrip_Format.Name = "ToolStrip_Format"
 		Me.ToolStrip_Format.Size = New Size(943, 25)
@@ -243,20 +251,55 @@ Partial Class FormExtendedRTF
 		Me.ToolStripButton_TextRight.Text = "ToolStripButton_TextRight"
 		Me.ToolStripButton_TextRight.ToolTipText = "Markierung Rechtsbündig formatieren"
 		' 
+		' SaveFileDialog_Export
+		' 
+		Me.SaveFileDialog_Export.FileName = "RTF-Export"
+		Me.SaveFileDialog_Export.Filter = "Text-Dateien|*.txt|HTML-Dateien|*.html|Markdown-Dateien|*md"
+		Me.SaveFileDialog_Export.Title = "Dateiexport"
+		' 
+		' ToolStrip_Bearbeiten
+		' 
+		Me.ToolStrip_Bearbeiten.Items.AddRange(New ToolStripItem() {Me.ToolStripButton_Undo, Me.ToolStripButton_Redo, Me.ToolStripSeparator1, Me.ToolStripButton_Export})
+		Me.ToolStrip_Bearbeiten.Location = New Point(0, 25)
+		Me.ToolStrip_Bearbeiten.Name = "ToolStrip_Bearbeiten"
+		Me.ToolStrip_Bearbeiten.Size = New Size(943, 23)
+		Me.ToolStrip_Bearbeiten.TabIndex = 2
+		Me.ToolStrip_Bearbeiten.Text = "ToolStrip1"
+		' 
+		' ToolStripSeparator1
+		' 
+		Me.ToolStripSeparator1.Name = "ToolStripSeparator1"
+		Me.ToolStripSeparator1.Size = New Size(6, 23)
+		' 
+		' ToolStripButton_Undo
+		' 
+		Me.ToolStripButton_Undo.DisplayStyle = ToolStripItemDisplayStyle.Image
+		Me.ToolStripButton_Undo.Image = My.Resources.Resources.ExtendedRTF_Undo
+		Me.ToolStripButton_Undo.ImageTransparentColor = Color.Magenta
+		Me.ToolStripButton_Undo.Name = "ToolStripButton_Undo"
+		Me.ToolStripButton_Undo.Size = New Size(23, 20)
+		Me.ToolStripButton_Undo.Text = "ToolStripButton_Undo"
+		Me.ToolStripButton_Undo.ToolTipText = "Rückgängig"
+		' 
+		' ToolStripButton_Redo
+		' 
+		Me.ToolStripButton_Redo.DisplayStyle = ToolStripItemDisplayStyle.Image
+		Me.ToolStripButton_Redo.Image = My.Resources.Resources.ExtendedRTF_Redo
+		Me.ToolStripButton_Redo.ImageTransparentColor = Color.Magenta
+		Me.ToolStripButton_Redo.Name = "ToolStripButton_Redo"
+		Me.ToolStripButton_Redo.Size = New Size(23, 20)
+		Me.ToolStripButton_Redo.Text = "ToolStripButton_Redo"
+		Me.ToolStripButton_Redo.ToolTipText = "Wiederherstellen"
+		' 
 		' ToolStripButton_Export
 		' 
 		Me.ToolStripButton_Export.DisplayStyle = ToolStripItemDisplayStyle.Image
 		Me.ToolStripButton_Export.Image = My.Resources.Resources.ExtendedRTF_Export
 		Me.ToolStripButton_Export.ImageTransparentColor = Color.Magenta
 		Me.ToolStripButton_Export.Name = "ToolStripButton_Export"
-		Me.ToolStripButton_Export.Size = New Size(23, 22)
+		Me.ToolStripButton_Export.Size = New Size(23, 20)
 		Me.ToolStripButton_Export.Text = "ToolStripButton_Export"
-		' 
-		' SaveFileDialog_Export
-		' 
-		Me.SaveFileDialog_Export.FileName = "RTF-Export"
-		Me.SaveFileDialog_Export.Filter = "Text-Dateien|*.txt|HTML-Dateien|*.html|Markdown-Dateien|*md"
-		Me.SaveFileDialog_Export.Title = "Dateiexport"
+		Me.ToolStripButton_Export.ToolTipText = "Datei exportieren"
 		' 
 		' FormExtendedRTF
 		' 
@@ -275,6 +318,8 @@ Partial Class FormExtendedRTF
 		Me.TableLayoutPanel.PerformLayout()
 		Me.ToolStrip_Format.ResumeLayout(False)
 		Me.ToolStrip_Format.PerformLayout()
+		Me.ToolStrip_Bearbeiten.ResumeLayout(False)
+		Me.ToolStrip_Bearbeiten.PerformLayout()
 		Me.ResumeLayout(False)
 	End Sub
 	Private WithEvents ExtendedRTF As SchlumpfSoft.ControlsNET.ExtendedRTFControl.ExtendedRTF
@@ -296,6 +341,10 @@ Partial Class FormExtendedRTF
     Private WithEvents ToolStripButton_TextCenter As ToolStripButton
     Private WithEvents ToolStripButton_TextRight As ToolStripButton
     Private WithEvents ToolStripButton_FontFormat As ToolStripButton
-    Private WithEvents ToolStripButton_Export As ToolStripButton
     Private WithEvents SaveFileDialog_Export As SaveFileDialog
+	Friend WithEvents ToolStrip_Bearbeiten As ToolStrip
+	Private WithEvents ToolStripButton_Undo As ToolStripButton
+	Private WithEvents ToolStripButton_Redo As ToolStripButton
+	Private WithEvents ToolStripSeparator1 As ToolStripSeparator
+	Private WithEvents ToolStripButton_Export As ToolStripButton
 End Class

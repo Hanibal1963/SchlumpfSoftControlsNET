@@ -352,4 +352,12 @@
     <value>..\Resources\ExtendedRTF_Export.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Button Export</comment>
   </data>
+  <data name="ExtendedRTF_Undo" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\ExtendedRTF_Undo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <comment>Symbol für Button Rückgängig</comment>
+  </data>
+  <data name="ExtendedRTF_Redo" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\ExtendedRTF_Redo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <comment>Symbol für Button Wiederherstellen</comment>
+  </data>
 </root>

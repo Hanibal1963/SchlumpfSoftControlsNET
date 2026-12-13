@@ -144,25 +144,39 @@ Public Class FormExtendedRTF
         Me.SetAlignmentCheckedState()
     End Sub
 
-    Private Sub ToolStripButton_Export_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Export.Click
-        ' Exportfunktion: den Inhalt der ExtendedRTF in eine Datei exportieren (Text, HTML oder Markdown)
-        Me.SaveFileDialog_Export.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
-        Dim result As DialogResult = Me.SaveFileDialog_Export.ShowDialog()
-        Dim filterindex As Int32
-        If result = DialogResult.OK Then
-            filterindex = Me.SaveFileDialog_Export.FilterIndex
-            Select Case filterindex
-                Case 1 ' Text-Datei
-                    Me.ExtendedRTF.ExportToFile(RTFExportFormat.PlainText, Me.SaveFileDialog_Export.FileName)
-                Case 2 ' HTML-Datei
-                    Me.ExtendedRTF.ExportToFile(RTFExportFormat.Html, Me.SaveFileDialog_Export.FileName)
-                Case 3 ' Markdown-Datei
-                    Me.ExtendedRTF.ExportToFile(RTFExportFormat.Markdown, Me.SaveFileDialog_Export.FileName)
-            End Select
-        End If
-    End Sub
+	Private Sub ToolStripButton_Export_Click(sender As Object, e As EventArgs)
+		' Exportfunktion: den Inhalt der ExtendedRTF in eine Datei exportieren (Text, HTML oder Markdown)
+		Me.SaveFileDialog_Export.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+		Dim result = Me.SaveFileDialog_Export.ShowDialog
+		Dim filterindex As Int32
+		If result = DialogResult.OK Then
+			filterindex = Me.SaveFileDialog_Export.FilterIndex
+			Select Case filterindex
+				Case 1 ' Text-Datei
+					Me.ExtendedRTF.ExportToFile(RTFExportFormat.PlainText, Me.SaveFileDialog_Export.FileName)
+				Case 2 ' HTML-Datei
+					Me.ExtendedRTF.ExportToFile(RTFExportFormat.Html, Me.SaveFileDialog_Export.FileName)
+				Case 3 ' Markdown-Datei
+					Me.ExtendedRTF.ExportToFile(RTFExportFormat.Markdown, Me.SaveFileDialog_Export.FileName)
+			End Select
+		End If
+	End Sub
 
-    Private Sub ExtendedRTF_SelectionChanged(sender As Object, e As EventArgs) Handles ExtendedRTF.SelectionChanged
+	Private Sub ToolstripButton_Undo_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Undo.Click
+		' Rückgängig-Funktion
+		If Me.ExtendedRTF.CanUndo Then
+			Me.ExtendedRTF.Undo()
+		End If
+	End Sub
+
+	Private Sub ToolstripButton_Redo_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Redo.Click
+		' Wiederherstellen-Funktion
+		If Me.ExtendedRTF.CanRedo Then
+			Me.ExtendedRTF.Redo()
+		End If
+	End Sub
+
+	Private Sub ExtendedRTF_SelectionChanged(sender As Object, e As EventArgs) Handles ExtendedRTF.SelectionChanged
         ' Wenn sich die Textauswahl ändert, müssen die UI-Checkboxen den neuen Status der Auswahl widerspiegeln.
         Me.SetBoldCheckedState()
         Me.SetItalicCheckedState()

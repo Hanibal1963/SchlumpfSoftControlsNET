@@ -368,4 +368,16 @@
     <value>..\Resources\ExtendedRTF_Save.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Button Save</comment>
   </data>
+  <data name="ExtendedRTF_InsertImage" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\ExtendedRTF_InsertImage.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <comment>Symbol für Button Bild einfügen</comment>
+  </data>
+  <data name="ExtendedRTF_InsertLink" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\ExtendedRTF_InsertLink.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <comment>Symbol für den Button Link einfügen</comment>
+  </data>
+  <data name="ExtendedRTF_InsertTable" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\ExtendedRTF_InsertTable.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <comment>Symbol für den Button Tabelle einfügen</comment>
+  </data>
 </root>

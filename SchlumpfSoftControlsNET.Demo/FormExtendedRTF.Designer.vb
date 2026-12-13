@@ -22,7 +22,6 @@ Partial Class FormExtendedRTF
 	'Das Bearbeiten mit dem Code-Editor ist nicht möglich.
 	<System.Diagnostics.DebuggerStepThrough()>
 	Private Sub InitializeComponent()
-		Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(FormExtendedRTF))
 		Me.ExtendedRTF = New ExtendedRTF()
 		Me.TableLayoutPanel = New TableLayoutPanel()
 		Me.ToolStrip_Format = New ToolStrip()
@@ -52,10 +51,11 @@ Partial Class FormExtendedRTF
 		Me.ToolStripButton_Export = New ToolStripButton()
 		Me.ToolStripSeparator3 = New ToolStripSeparator()
 		Me.ToolStripButton_InsertImage = New ToolStripButton()
+		Me.ToolStripButton_InsertLink = New ToolStripButton()
+		Me.ToolStripButton_InsertTable = New ToolStripButton()
 		Me.SaveFileDialog_Export = New SaveFileDialog()
 		Me.SaveFileDialog = New SaveFileDialog()
 		Me.OpenFileDialog = New OpenFileDialog()
-		Me.ToolStripButton_InsertLink = New ToolStripButton()
 		Me.TableLayoutPanel.SuspendLayout()
 		Me.ToolStrip_Format.SuspendLayout()
 		Me.ToolStrip_Bearbeiten.SuspendLayout()
@@ -261,7 +261,7 @@ Partial Class FormExtendedRTF
 		' 
 		' ToolStrip_Bearbeiten
 		' 
-		Me.ToolStrip_Bearbeiten.Items.AddRange(New ToolStripItem() {Me.ToolStripButton_Load, Me.ToolStripButton_Save, Me.ToolStripSeparator1, Me.ToolStripButton_Undo, Me.ToolStripButton_Redo, Me.ToolStripSeparator2, Me.ToolStripButton_Export, Me.ToolStripSeparator3, Me.ToolStripButton_InsertImage, Me.ToolStripButton_InsertLink})
+		Me.ToolStrip_Bearbeiten.Items.AddRange(New ToolStripItem() {Me.ToolStripButton_Load, Me.ToolStripButton_Save, Me.ToolStripSeparator1, Me.ToolStripButton_Undo, Me.ToolStripButton_Redo, Me.ToolStripSeparator2, Me.ToolStripButton_Export, Me.ToolStripSeparator3, Me.ToolStripButton_InsertImage, Me.ToolStripButton_InsertLink, Me.ToolStripButton_InsertTable})
 		Me.ToolStrip_Bearbeiten.Location = New Point(0, 25)
 		Me.ToolStrip_Bearbeiten.Name = "ToolStrip_Bearbeiten"
 		Me.ToolStrip_Bearbeiten.Size = New Size(943, 23)
@@ -336,12 +336,32 @@ Partial Class FormExtendedRTF
 		' ToolStripButton_InsertImage
 		' 
 		Me.ToolStripButton_InsertImage.DisplayStyle = ToolStripItemDisplayStyle.Image
-		Me.ToolStripButton_InsertImage.Image = CType(resources.GetObject("ToolStripButton_InsertImage.Image"), Image)
+		Me.ToolStripButton_InsertImage.Image = My.Resources.Resources.ExtendedRTF_InsertImage
 		Me.ToolStripButton_InsertImage.ImageTransparentColor = Color.Magenta
 		Me.ToolStripButton_InsertImage.Name = "ToolStripButton_InsertImage"
 		Me.ToolStripButton_InsertImage.Size = New Size(23, 20)
 		Me.ToolStripButton_InsertImage.Text = "ToolStripButton_InsertImage"
 		Me.ToolStripButton_InsertImage.ToolTipText = "Bild einfügen"
+		' 
+		' ToolStripButton_InsertLink
+		' 
+		Me.ToolStripButton_InsertLink.DisplayStyle = ToolStripItemDisplayStyle.Image
+		Me.ToolStripButton_InsertLink.Image = My.Resources.Resources.ExtendedRTF_InsertLink
+		Me.ToolStripButton_InsertLink.ImageTransparentColor = Color.Magenta
+		Me.ToolStripButton_InsertLink.Name = "ToolStripButton_InsertLink"
+		Me.ToolStripButton_InsertLink.Size = New Size(23, 20)
+		Me.ToolStripButton_InsertLink.Text = "ToolStripButton_InsertLink"
+		Me.ToolStripButton_InsertLink.ToolTipText = "Link einfügen"
+		' 
+		' ToolStripButton_InsertTable
+		' 
+		Me.ToolStripButton_InsertTable.DisplayStyle = ToolStripItemDisplayStyle.Image
+		Me.ToolStripButton_InsertTable.Image = My.Resources.Resources.ExtendedRTF_InsertTable
+		Me.ToolStripButton_InsertTable.ImageTransparentColor = Color.Magenta
+		Me.ToolStripButton_InsertTable.Name = "ToolStripButton_InsertTable"
+		Me.ToolStripButton_InsertTable.Size = New Size(23, 20)
+		Me.ToolStripButton_InsertTable.Text = "ToolStripButton_InsertTable"
+		Me.ToolStripButton_InsertTable.ToolTipText = "Tabelle einfügen"
 		' 
 		' SaveFileDialog_Export
 		' 
@@ -360,16 +380,6 @@ Partial Class FormExtendedRTF
 		' 
 		Me.OpenFileDialog.RestoreDirectory = True
 		Me.OpenFileDialog.SelectReadOnly = False
-		' 
-		' ToolStripButton_InsertLink
-		' 
-		Me.ToolStripButton_InsertLink.DisplayStyle = ToolStripItemDisplayStyle.Image
-		Me.ToolStripButton_InsertLink.Image = CType(resources.GetObject("ToolStripButton_InsertLink.Image"), Image)
-		Me.ToolStripButton_InsertLink.ImageTransparentColor = Color.Magenta
-		Me.ToolStripButton_InsertLink.Name = "ToolStripButton_InsertLink"
-		Me.ToolStripButton_InsertLink.Size = New Size(23, 20)
-		Me.ToolStripButton_InsertLink.Text = "ToolStripButton_InsertLink"
-		Me.ToolStripButton_InsertLink.ToolTipText = "Link einfügen"
 		' 
 		' FormExtendedRTF
 		' 
@@ -425,4 +435,5 @@ Partial Class FormExtendedRTF
 	Friend WithEvents ToolStripSeparator3 As ToolStripSeparator
 	Private WithEvents ToolStripButton_InsertImage As ToolStripButton
 	Private WithEvents ToolStripButton_InsertLink As ToolStripButton
+	Friend WithEvents ToolStripButton_InsertTable As ToolStripButton
 End Class

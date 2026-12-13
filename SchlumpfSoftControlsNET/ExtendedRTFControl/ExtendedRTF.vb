@@ -15,26 +15,40 @@ Imports System.Text
 
 Namespace ExtendedRTFControl
 
-    ''' <summary>
-    ''' Erweiterte <see cref="RichTextBox"/> mit bequemen Formatierungs- und Abfrage-Hilfen für<br/> Auswahl und Caret
-    ''' (u.a. Schriftgröße, Stil-Flags, Vorder-/Hintergrundfarbe, Absatz-Einzüge, Ausrichtung)<br/> sowie Batch-Updates
-    ''' über Redraw-Suppression.
-    ''' </summary>
-    ''' <remarks>
-    ''' <list type="bullet"><item><description>Redraw-Suppression zur Verringerung von Flackern und zur
-    ''' Leistungssteigerung via <c>WM_SETREDRAW</c> (siehe <see cref="BeginUpdate"/> /<see
-    ''' cref="EndUpdate"/>).</description> </item> </list> <list type="bullet"><item><description>Mischzustände in der
-    ''' Auswahl werden (soweit implementiert) als <c>Nothing</c> gemeldet (z.B. bei Stil-Flags, Schriftgröße,
-    ''' Einzug).<br/> Farbwerte werden an die geerbten RichTextBox-Eigenschaften delegiert.</description> </item> </list> <list type="bullet">
-    ''' <item><description>Mischzustände werden ohne temporäre Änderungen der Auswahl ermittelt.</description> </item> </list>
-    '''
-    ''' <para><b>Hinweis:</b><br/> Transformationen über die gesamte Auswahl erfolgen per Zeichen und können bei sehr
-    ''' großen Texten zeitintensiv sein;<br/> nutzen Sie nach Möglichkeit Batch-Blöcke.</para>
-    ''' </remarks>
-    <Description("Erweiterte RichTextBox mit bequemen Formatierungs- und Abfrage-Hilfen für Auswahl und Caret (u.a. Schriftgröße, Stil-Flags, Vorder-/Hintergrundfarbe, Absatz-Einzüge, Ausrichtung) sowie Batch-Updates über Redraw-Suppression.")>
-    <ToolboxItem(True)>
-    <ToolboxBitmap(GetType(ExtendedRTF), "ExtendedRTFControl.ExtendedRTF.bmp")>
-    Public Class ExtendedRTF
+	''' <summary>
+	''' Erweiterte <see cref="RichTextBox"/> mit bequemen Formatierungs- und
+	''' Abfrage-Hilfen für Auswahl und Caret (u.a. Schriftgröße, Stil-Flags,
+	''' Vorder-/Hintergrundfarbe, Absatz-Einzüge, Ausrichtung) sowie Batch-Updates
+	''' über Redraw-Suppression.
+	''' </summary>
+	''' <remarks>
+	''' <list type="bullet">
+	'''  <item>
+	'''   <description>Redraw-Suppression zur Verringerung von Flackern und zur Leistungssteigerung via <c>WM_SETREDRAW</c> (siehe <see cref="BeginUpdate"/> /<see cref="EndUpdate"/>).</description>
+	'''  </item>
+	''' </list>
+	''' <list type="bullet">
+	'''  <item>
+	'''   <description>Mischzustände in der Auswahl werden (soweit implementiert) als <c>Nothing</c> gemeldet (z.B. bei Stil-Flags, Schriftgröße, Einzug).<br/>
+	'''  Farbwerte werden an die geerbten RichTextBox-Eigenschaften
+	''' delegiert.</description>
+	'''  </item>
+	''' </list>
+	''' <list type="bullet">
+	'''  <item>
+	'''   <description>Mischzustände werden ohne temporäre Änderungen der Auswahl
+	''' ermittelt.</description>
+	'''  </item>
+	''' </list>
+	''' <para><b>Hinweis:</b><br/>
+	'''  Transformationen über die gesamte Auswahl erfolgen per Zeichen und können
+	''' bei sehr großen Texten zeitintensiv sein;<br/>
+	'''  nutzen Sie nach Möglichkeit Batch-Blöcke.</para>
+	''' </remarks>
+	<Description("Erweiterte RichTextBox mit bequemen Formatierungs- und Abfrage-Hilfen für Auswahl und Caret (u.a. Schriftgröße, Stil-Flags, Vorder-/Hintergrundfarbe, Absatz-Einzüge, Ausrichtung) sowie Batch-Updates über Redraw-Suppression.")>
+	<ToolboxItem(True)>
+	<ToolboxBitmap(GetType(ExtendedRTF), "ExtendedRTFControl.ExtendedRTF.bmp")>
+	Public Class ExtendedRTF
 
 #Region "Variablen"
 
@@ -326,6 +340,34 @@ Namespace ExtendedRTFControl
 
 		End Sub
 
+		''' <summary>Wendet die gesetzten Attribute einer Stilvorlage auf die Auswahl oder den Caret an.</summary>
+		''' <param name="style">Die Stilvorlage; nicht gesetzte Attribute bleiben unverändert.</param>
+		''' <exception cref="ArgumentNullException">Die Stilvorlage ist Nothing.</exception>
+		''' <exception cref="ArgumentException">Eine Schriftfamilie oder Farbe ist ungültig beziehungsweise nicht verfügbar.</exception>
+		''' <exception cref="ArgumentOutOfRangeException">Die Schriftgröße, die Ausrichtung oder der Einzug ist ungültig.</exception>
+		''' <remarks>Die Formatierung nutzt einen Redraw-Batch und erzeugt keine Undo-Transaktion. Bei Ausnahmen während der Anwendung erfolgt kein Rollback.</remarks>
+		Public Sub ApplyStyle(style As RTFTextStyle)
+			ArgumentNullException.ThrowIfNull(style)
+			' Eine Momentaufnahme verhindert Änderungen durch reentrante Ereignishandler während der Anwendung.
+			Dim snapshot As New RTFTextStyle With {
+				.FontFamilyName = style.FontFamilyName, .FontSize = style.FontSize,
+				.Bold = style.Bold, .Italic = style.Italic, .Underline = style.Underline, .Strikeout = style.Strikeout,
+				.ForeColor = style.ForeColor, .BackColor = style.BackColor,
+				.Alignment = style.Alignment, .LeftIndent = style.LeftIndent
+			}
+			ValidateTextStyle(snapshot)
+			Using family = If(snapshot.FontFamilyName Is Nothing, Nothing, New FontFamily(snapshot.FontFamilyName))
+				Dim hasFont = family IsNot Nothing OrElse snapshot.FontSize.HasValue OrElse snapshot.Bold.HasValue OrElse snapshot.Italic.HasValue OrElse snapshot.Underline.HasValue OrElse snapshot.Strikeout.HasValue
+				Me.ExecuteBatch(Sub()
+									If hasFont Then Me.ApplyFontTransformationCore(Function(source) CreateStyledFont(source, family, snapshot))
+									If snapshot.ForeColor.HasValue Then Me.SelectionForeColor = snapshot.ForeColor.Value
+									If snapshot.BackColor.HasValue Then Me.SelectionBackColor = snapshot.BackColor.Value
+									If snapshot.Alignment.HasValue Then Me.SetSelectionAlignment(snapshot.Alignment.Value)
+									If snapshot.LeftIndent.HasValue Then Me.SelectionLeftIndent = snapshot.LeftIndent.Value
+								End Sub)
+			End Using
+		End Sub
+
 		''' <summary>Beginnt eine manuelle, verschachtelbare Gruppierung des nativen Undo-Verlaufs.</summary>
 		''' <returns>Ein auf dem Erzeugungsthread in umgekehrter Öffnungsreihenfolge freizugebender Bereich.</returns>
 		''' <exception cref="ObjectDisposedException">Das Steuerelement wird bereits freigegeben oder wurde freigegeben.</exception>
@@ -587,6 +629,37 @@ Namespace ExtendedRTFControl
 
 #Region "Interne Methoden"
 
+		''' <summary>Validiert alle Stilwerte vor der ersten Änderung des Dokuments.</summary>
+		''' <param name="style">Die zu prüfende Momentaufnahme.</param>
+		Private Shared Sub ValidateTextStyle(style As RTFTextStyle)
+			If style.FontFamilyName IsNot Nothing AndAlso String.IsNullOrWhiteSpace(style.FontFamilyName) Then Throw New ArgumentException("Die Schriftfamilie darf nicht leer sein.", NameOf(style))
+			If style.FontSize.HasValue AndAlso (Not Single.IsFinite(style.FontSize.Value) OrElse style.FontSize.Value < MIN_FONT_SIZE OrElse style.FontSize.Value > 1638.0F) Then Throw New ArgumentOutOfRangeException(NameOf(style), "Die Schriftgröße muss zwischen 8 und 1638 Punkten liegen.")
+			If style.LeftIndent.HasValue AndAlso style.LeftIndent.Value < 0 Then Throw New ArgumentOutOfRangeException(NameOf(style), "Der Einzug darf nicht negativ sein.")
+			If style.Alignment.HasValue AndAlso Not [Enum].IsDefined(style.Alignment.Value) Then Throw New ArgumentOutOfRangeException(NameOf(style), "Die Ausrichtung ist ungültig.")
+			If style.ForeColor.HasValue AndAlso (style.ForeColor.Value.IsEmpty OrElse style.ForeColor.Value.A <> 255) Then Throw New ArgumentException("Die Vordergrundfarbe muss deckend und nicht leer sein.", NameOf(style))
+			If style.BackColor.HasValue AndAlso (style.BackColor.Value.IsEmpty OrElse style.BackColor.Value.A <> 255) Then Throw New ArgumentException("Die Hintergrundfarbe muss deckend und nicht leer sein.", NameOf(style))
+		End Sub
+
+		''' <summary>Erzeugt bei geänderten Attributen eine Schrift und erhält alle nicht gesetzten Stil-Flags.</summary>
+		''' <param name="source">Die bisherige Schrift.</param>
+		''' <param name="family">Die validierte gewünschte Familie oder Nothing.</param>
+		''' <param name="style">Die zu verwendende Stil-Momentaufnahme.</param>
+		''' <returns>Die Ausgangsschrift oder eine neu erzeugte und vom Aufrufer freizugebende Schrift.</returns>
+		Private Shared Function CreateStyledFont(source As Font, family As FontFamily, style As RTFTextStyle) As Font
+			Dim target = source.Style
+			If style.Bold.HasValue Then target = If(style.Bold.Value, target Or FontStyle.Bold, target And Not FontStyle.Bold)
+			If style.Italic.HasValue Then target = If(style.Italic.Value, target Or FontStyle.Italic, target And Not FontStyle.Italic)
+			If style.Underline.HasValue Then target = If(style.Underline.Value, target Or FontStyle.Underline, target And Not FontStyle.Underline)
+			If style.Strikeout.HasValue Then target = If(style.Strikeout.Value, target Or FontStyle.Strikeout, target And Not FontStyle.Strikeout)
+			Dim sameFamily = family Is Nothing OrElse String.Equals(source.FontFamily.Name, family.Name, StringComparison.OrdinalIgnoreCase)
+			Dim sameSize = Not style.FontSize.HasValue OrElse source.SizeInPoints = style.FontSize.Value
+			If sameFamily AndAlso sameSize AndAlso target = source.Style Then Return source
+			Dim targetFamily = If(family, source.FontFamily)
+			Dim targetSize = If(style.FontSize.HasValue, style.FontSize.GetValueOrDefault(), source.Size)
+			Dim unit = If(style.FontSize.HasValue, GraphicsUnit.Point, source.Unit)
+			Return New Font(targetFamily, targetSize, target, unit, source.GdiCharSet, source.GdiVerticalFont)
+		End Function
+
 		''' <summary>
 		''' Liefert ein einheitliches Bool-Stil-Flag für die aktuelle Auswahl oder Nothing bei Mischzustand.
 		''' </summary>
@@ -667,17 +740,15 @@ Namespace ExtendedRTFControl
 		''' <param name="transform">Erzeugt den gewünschten Font aus dem aktuellen Font.</param>
 		Private Sub ApplyFontTransformationCore(transform As Func(Of Font, Font))
 			If Me.SelectionLength = 0 Then
-				Dim f = Me.SelectionFont ' Nur Caret: Einfach einmal transformieren
-				If f Is Nothing Then f = Me.Font
-				Dim nf = transform(f)
-				If nf Is Nothing Then Exit Sub
-				If nf Is f Then Exit Sub ' keine Änderung
-				Try
-					Me.SelectionFont = nf
-					Me.MarkFormattingChanged()
-				Finally
-					If nf IsNot f Then nf.Dispose()
-				End Try
+				Using selectedFont = Me.SelectionFont
+					Dim f = If(selectedFont, Me.Font)
+					Dim nf = transform(f)
+					If nf Is Nothing OrElse nf Is f Then Return
+					Using nf
+						Me.SelectionFont = nf
+						Me.MarkFormattingChanged()
+					End Using
+				End Using
 				Return
 			End If
 			Dim start = Me.SelectionStart ' Auswahl: pro Zeichen anwenden (RichTextBox hat kein native Multi-Teil-Transform API auf .NET-Level)
@@ -686,19 +757,20 @@ Namespace ExtendedRTFControl
 			Try
 				For i = 0 To len - 1
 					Me.[Select](start + i, 1)
-					Dim f = Me.SelectionFont
-					If f Is Nothing Then f = Me.Font
-					Dim key = FontCacheKey(f)
-					Dim apply As Font = Nothing
-					If Not cache.TryGetValue(key, apply) Then
-						Dim transformed = transform(f)
-						If transformed IsNot f Then apply = transformed
-						cache.Add(key, apply)
-					End If
-					If apply IsNot Nothing Then
-						Me.SelectionFont = apply
-						Me.MarkFormattingChanged()
-					End If
+					Using selectedFont = Me.SelectionFont
+						Dim f = If(selectedFont, Me.Font)
+						Dim key = FontCacheKey(f)
+						Dim apply As Font = Nothing
+						If Not cache.TryGetValue(key, apply) Then
+							Dim transformed = transform(f)
+							If transformed IsNot f Then apply = transformed
+							cache.Add(key, apply)
+						End If
+						If apply IsNot Nothing Then
+							Me.SelectionFont = apply
+							Me.MarkFormattingChanged()
+						End If
+					End Using
 				Next
 			Finally
 				Try
@@ -941,23 +1013,23 @@ Namespace ExtendedRTFControl
 					Me.CloseUndoTransaction()
 				Finally
 					Me._redrawHandle = IntPtr.Zero
-                    MyBase.OnHandleDestroyed(e)
-                End Try
-            Finally
-                Me._destroyingHandle = False
-            End Try
-        End Sub
+					MyBase.OnHandleDestroyed(e)
+				End Try
+			Finally
+				Me._destroyingHandle = False
+			End Try
+		End Sub
 
-        ''' <summary>Unterdrückt Redraw nur für sichtbare Controls, da WM_SETREDRAW deren Sichtbarkeit verändert.</summary>
-        Private Sub SuppressRedraw()
-            If Me.IsHandleCreated AndAlso Me.Visible Then
-                Me._redrawHandle = Me.Handle
-                Dim unused = SendMessage(Me._redrawHandle, WM_SETREDRAW, False, IntPtr.Zero)
-            End If
-        End Sub
+		''' <summary>Unterdrückt Redraw nur für sichtbare Controls, da WM_SETREDRAW deren Sichtbarkeit verändert.</summary>
+		Private Sub SuppressRedraw()
+			If Me.IsHandleCreated AndAlso Me.Visible Then
+				Me._redrawHandle = Me.Handle
+				Dim unused = SendMessage(Me._redrawHandle, WM_SETREDRAW, False, IntPtr.Zero)
+			End If
+		End Sub
 
 #End Region
 
-    End Class
+	End Class
 
 End Namespace

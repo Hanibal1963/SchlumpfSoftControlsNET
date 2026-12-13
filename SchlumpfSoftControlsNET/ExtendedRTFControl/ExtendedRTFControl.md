@@ -60,6 +60,17 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 
 ## 4. Funktionen
 
+- `ApplyStyle(style As RTFTextStyle)`: Wendet gesetzte Zeichen- und Absatzattribute auf die Auswahl beziehungsweise am Caret an. Nicht gesetzte Attribute bleiben je Zeichen beziehungsweise Absatz erhalten. Der Aufruf erhält die Auswahl, verwendet einen Redraw-Batch und meldet tatsächliche Änderungen einmal über `FormattingChanged`. Geerbtes `SelectionChanged` kann interne Auswahlbewegungen melden. Eine Undo-Transaktion wird nicht automatisch begonnen.
+
+  Die Eigenschaften werden vor der ersten Änderung validiert. `Nothing` als Stil löst `ArgumentNullException` aus; eine leere oder nicht installierte Schriftfamilie und leere oder transparente Farben lösen `ArgumentException` aus. Nicht endliche Schriftgrößen, Größen außerhalb von 8 bis 1638 pt, negative Einzüge und ungültige Ausrichtungen lösen `ArgumentOutOfRangeException` aus. Ausnahmen während der Anwendung oder aus Ereignishandlern führen keinen automatischen Rollback durch. Siehe [RTFTextStyle](RTFTextStyle.md) für alle Attribute und Vorlagen.
+
+  ```vb
+  Using editor.BeginUndoTransaction()
+      editor.ApplyStyle(RTFTextStyle.CreateHeading())
+      editor.ApplyStyle(New RTFTextStyle With {.ForeColor = Color.DarkBlue})
+  End Using
+  ```
+
 - `BeginUndoTransaction() As IDisposable`: Beginnt manuell eine native Undo-Gruppierung und gibt einen mit `Using` oder `Dispose` zu schließenden Bereich zurück. Aufruf und Freigabe müssen auf dem STA-Erzeugungsthread des Controls erfolgen. Verschachtelte Bereiche werden in umgekehrter Öffnungsreihenfolge geschlossen und gemeinsam als eine Undo-Einheit behandelt; ein wiederholtes `Dispose` ist wirkungslos. Außerhalb dieser Bereiche erfolgt keine zusätzliche automatische Gruppierung durch `ExtendedRTF`.
 
   Das Control erzeugt bei Bedarf sein Handle. `ObjectDisposedException` meldet ein bereits freigegebenes oder gerade freigegeben werdendes Control. `InvalidOperationException` meldet einen falschen Thread, eine laufende Handle-Zerstörung, nicht verfügbares oder deaktiviertes Undo sowie eine falsche Schließreihenfolge; nach einer falschen Reihenfolge können die Bereiche korrekt geschlossen werden. Native COM-Fehler werden weitergegeben.

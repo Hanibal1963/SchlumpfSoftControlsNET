@@ -60,11 +60,9 @@
 
 ### 6.2. Stilvorlagen
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt
 
-**Vorschlag:** Wiederverwendbare Textstile (`Heading`, `Code`, `Note`).
-
-**Umsetzung:** Style-Objekte definieren und auf Selektion anwenden.
+**Nutzen:** Wiederverwendbare und individuell anpassbare Zeichen- und Absatzstile einschließlich Heading, Code und Note lassen sich auf Auswahl oder Caret anwenden, ohne nicht gesetzte Attribute zu überschreiben.
 
 ### 6.3. Einfüge-APIs erweitern
 

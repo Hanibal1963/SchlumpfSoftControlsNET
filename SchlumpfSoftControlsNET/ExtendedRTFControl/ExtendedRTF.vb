@@ -370,12 +370,12 @@ Namespace ExtendedRTFControl
 			For Each character In text
 				Dim code = AscW(character)
 				If character = "\"c OrElse character = "{"c OrElse character = "}"c Then
-					builder.Append("\"c).Append(character)
+					Dim unused2 = builder.Append("\"c).Append(character)
 				ElseIf code < 32 OrElse code > 126 Then
 					If code > Int16.MaxValue Then code -= 65536
-					builder.Append("\u").Append(code.ToString(Globalization.CultureInfo.InvariantCulture)).Append("?"c)
+					Dim unused1 = builder.Append("\u").Append(code.ToString(Globalization.CultureInfo.InvariantCulture)).Append("?"c)
 				Else
-					builder.Append(character)
+					Dim unused = builder.Append(character)
 				End If
 			Next
 			Return builder.ToString()
@@ -465,14 +465,14 @@ Namespace ExtendedRTFControl
 			Dim firstRow = True
 			For Each row In rows
 				If row Is Nothing Then Throw New ArgumentException("Eine Zeile darf nicht Nothing sein.", NameOf(rows))
-				If Not firstRow Then builder.Append(vbCrLf)
+				If Not firstRow Then Dim unused2 = builder.Append(vbCrLf)
 				firstRow = False
 				Dim firstCell = True
 				For Each cell In row
 					If cell Is Nothing OrElse cell.Contains(ChrW(0)) Then Throw New ArgumentException("Eine Zelle darf nicht Nothing sein oder ein Nullzeichen enthalten.", NameOf(rows))
-					If Not firstCell Then builder.Append(ChrW(9))
+					If Not firstCell Then Dim unused1 = builder.Append(ChrW(9))
 					firstCell = False
-					builder.Append(cell.Replace(vbCrLf, " ", StringComparison.Ordinal).Replace(ChrW(13), " "c).Replace(ChrW(10), " "c).Replace(ChrW(9), " "c))
+					Dim unused = builder.Append(cell.Replace(vbCrLf, " ", StringComparison.Ordinal).Replace(ChrW(13), " "c).Replace(ChrW(10), " "c).Replace(ChrW(9), " "c))
 				Next
 			Next
 			If builder.Length = 0 Then Return
@@ -657,6 +657,18 @@ Namespace ExtendedRTFControl
 			Me.Text = text
 			Return False
 		End Function
+
+		''' <summary>Lädt eine RTF-Datei oder übernimmt bei Ablehnung durch Rich Edit den unveränderten Klartext.</summary>
+		''' <param name="path">Der Pfad der zu ladenden Datei.</param>
+		Public Overloads Sub LoadFile(path As String)
+			MyBase.LoadFile(path)
+		End Sub
+
+		''' <summary>Speichert das vollständige Dokument als RTF-Datei.</summary>
+		''' <param name="path">Der Pfad der zu speichernden Datei.</param>
+		Public Overloads Sub SaveFile(path As String)
+			MyBase.SaveFile(path)
+		End Sub
 
 		''' <summary>Entfernt Formatierungen (Schriftstil, Vorder-/Hintergrundfarbe, Bullet-Aufzählung) vollständig aus aktueller
 		''' Auswahl oder – ohne Auswahl – ab der Caret-Position.</summary>

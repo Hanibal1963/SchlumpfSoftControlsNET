@@ -67,7 +67,7 @@ Partial Class FormExtendedRTF
 		Me.ExtendedRTF.Location = New Point(4, 51)
 		Me.ExtendedRTF.Margin = New Padding(4, 3, 4, 3)
 		Me.ExtendedRTF.Name = "ExtendedRTF"
-		Me.ExtendedRTF.Size = New Size(935, 594)
+		Me.ExtendedRTF.Size = New Size(766, 477)
 		Me.ExtendedRTF.TabIndex = 0
 		Me.ExtendedRTF.Text = ""
 		' 
@@ -87,7 +87,7 @@ Partial Class FormExtendedRTF
 		Me.TableLayoutPanel.RowStyles.Add(New RowStyle())
 		Me.TableLayoutPanel.RowStyles.Add(New RowStyle(SizeType.Absolute, 23F))
 		Me.TableLayoutPanel.RowStyles.Add(New RowStyle(SizeType.Absolute, 20F))
-		Me.TableLayoutPanel.Size = New Size(943, 648)
+		Me.TableLayoutPanel.Size = New Size(774, 531)
 		Me.TableLayoutPanel.TabIndex = 1
 		' 
 		' ToolStrip_Format
@@ -95,7 +95,7 @@ Partial Class FormExtendedRTF
 		Me.ToolStrip_Format.Items.AddRange(New ToolStripItem() {Me.ToolStripButton_Bold, Me.ToolStripButton_Italic, Me.ToolStripButton_UnderLine, Me.ToolStripButton_Strikeout, Me.ToolStripButton_FontFormat, Me.ToolStripButton_FontSizeUp, Me.ToolStripButton_FontSizeDown, Me.ToolStripButton_ForeColor, Me.ToolStripButton_BackColor, Me.ToolStripButton_DelFormat, Me.ToolStripButton_ToggleBullets, Me.ToolStripButton_LeftIndentUp, Me.ToolStripButton_LeftIndentDown, Me.ToolStripButton_TextLeft, Me.ToolStripButton_TextCenter, Me.ToolStripButton_TextRight})
 		Me.ToolStrip_Format.Location = New Point(0, 0)
 		Me.ToolStrip_Format.Name = "ToolStrip_Format"
-		Me.ToolStrip_Format.Size = New Size(943, 25)
+		Me.ToolStrip_Format.Size = New Size(774, 25)
 		Me.ToolStrip_Format.TabIndex = 1
 		Me.ToolStrip_Format.Text = "ToolStrip_Format"
 		' 
@@ -264,7 +264,7 @@ Partial Class FormExtendedRTF
 		Me.ToolStrip_Bearbeiten.Items.AddRange(New ToolStripItem() {Me.ToolStripButton_Load, Me.ToolStripButton_Save, Me.ToolStripSeparator1, Me.ToolStripButton_Undo, Me.ToolStripButton_Redo, Me.ToolStripSeparator2, Me.ToolStripButton_Export, Me.ToolStripSeparator3, Me.ToolStripButton_InsertImage, Me.ToolStripButton_InsertLink, Me.ToolStripButton_InsertTable})
 		Me.ToolStrip_Bearbeiten.Location = New Point(0, 25)
 		Me.ToolStrip_Bearbeiten.Name = "ToolStrip_Bearbeiten"
-		Me.ToolStrip_Bearbeiten.Size = New Size(943, 23)
+		Me.ToolStrip_Bearbeiten.Size = New Size(774, 23)
 		Me.ToolStrip_Bearbeiten.TabIndex = 2
 		Me.ToolStrip_Bearbeiten.Text = "ToolStrip1"
 		' 
@@ -385,9 +385,8 @@ Partial Class FormExtendedRTF
 		' 
 		Me.AutoScaleDimensions = New SizeF(7F, 15F)
 		Me.AutoScaleMode = AutoScaleMode.Font
-		Me.ClientSize = New Size(943, 648)
+		Me.ClientSize = New Size(774, 531)
 		Me.Controls.Add(Me.TableLayoutPanel)
-		Me.FormBorderStyle = FormBorderStyle.FixedDialog
 		Me.Margin = New Padding(4, 3, 4, 3)
 		Me.MaximizeBox = False
 		Me.MinimizeBox = False

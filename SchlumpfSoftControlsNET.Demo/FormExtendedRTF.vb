@@ -328,6 +328,11 @@ Public Class FormExtendedRTF
 		' Für dieses Ereignis ist derzeit keine zusätzliche Reaktion implementiert.
 	End Sub
 
+
+
+
+
+
 #End Region
 
 #Region "Hilfsmethoden zur Markierung der Ausrichtungsschaltflächen"
@@ -398,6 +403,17 @@ Public Class FormExtendedRTF
 	Private Sub SetBoldCheckedState()
 		' Eine uneinheitliche Auswahl liefert keinen eindeutigen Wert und wird nicht markiert.
 		Me.ToolStripButton_Bold.Checked = Me.ExtendedRTF.SelectionBold.GetValueOrDefault(False)
+	End Sub
+
+	Private Sub ExtendedRTF_LinkTargetClicked(sender As Object, e As LinkClickedEventArgs) Handles ExtendedRTF.LinkTargetClicked
+		Select Case MessageBox.Show($"Es soll der Link ""{e.LinkText}"" geöffnet werden.", "Link öffnen", MessageBoxButtons.OKCancel, MessageBoxIcon.Information)
+
+			Case DialogResult.OK
+				Dim startinfo As New ProcessStartInfo(e.LinkText) With {.UseShellExecute = True}
+				Dim unused = Process.Start(startinfo)
+			Case DialogResult.Cancel
+				Exit Sub
+		End Select
 	End Sub
 
 #End Region

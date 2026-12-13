@@ -38,6 +38,8 @@
 
 - Bei Markdown-Dokumenten sollen die Regeln MD022 und MD032 eingehalten werden: Überschriften müssen von Leerzeilen umgeben sein und Listen ebenfalls.
 
+- Berücksichtige bei Markdown-Dateien auch MD010-Meldungen durch Vermeidung harter Tabulatoren.
+
 - Compilerwarnungen und Analyzerwarnungen sollen nicht unterdrückt werden, außer es ist ausdrücklich begründet und auf die betroffene Stelle beschränkt. Melde verbleibende oder nicht überprüfbare Warnungen. Auch Meldungen sollen möglichst vermieden werden, die auf fehlende plattformspezifische APIs zurückzuführen sind. Prüfe die betroffenen Zielplattformen mit dem passenden Build und behebe durch die Änderung verursachte Warnungen an ihrer Ursache, ohne bestehendes Verhalten unnötig zu ändern.
 
 ## Konventionen & Stil
@@ -76,7 +78,7 @@
 
   - Anwendungsbeispiele für neue Funktionen; weitere kurze Beispiele, wenn sie für die Nutzung hilfreich sind.
 
-  - Die Unterpunkte der abschnitte 7 und 8 sollen jeweils einen Punkt `**Status** &#x1F4A1; offen:` oder `**Status** &#x2705; Umgesetzt:` oder `**Status** &#x26A0; Teilweise umgesetzt:`, einen Punkt `**Umsetzung**` (mit einer Auflistung der Schritte) und einen Punkt `**Nutzen**` (mit der erwarteten Wirkung) haben.
+  - Die Unterpunkte der Abschnitte 7 und 8 sollen jeweils einen Punkt `**Status** &#x1F4A1; offen:` oder `**Status** &#x2705; Umgesetzt:` oder `**Status** &#x26A0; Teilweise umgesetzt:`, einen Punkt `**Umsetzung**` (mit einer Auflistung der Schritte) und einen Punkt `**Nutzen**` (mit der erwarteten Wirkung) haben.
 
   - Nach der Umsetzung eines Unterpunktes aus Punkt 7 oder 8 wird der Status auf &#x2705; Umgesetzt: geändert und die Umsetzungsschritte werden entfernt und der Punkt aus der Liste der Reihenfolge entfernt. Der Nutzen bleibt erhalten.
 

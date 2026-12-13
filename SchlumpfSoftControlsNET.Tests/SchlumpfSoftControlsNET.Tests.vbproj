@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SchlumpfSoftControlsNET\SchlumpfSoftControlsNET.vbproj" />
+    <ProjectReference Include="..\SchlumpfSoftControlsNET.Demo\SchlumpfSoftControlsNET.Demo.vbproj" />
   </ItemGroup>
 
 </Project>

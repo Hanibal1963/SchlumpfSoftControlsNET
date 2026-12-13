@@ -78,11 +78,9 @@
 
 ### 6.5. Ereignisse für Editorintegration
 
-**Status:** &#x1F4A1; offen
+**Status:** &#x2705; Umgesetzt
 
-**Vorschlag:** `FormattingChanged`, `SelectionStyleChanged`.
-
-**Umsetzung:** Bestehende `SelectionChanged`-Ableitung mit Debounce ergänzen.
+**Nutzen:** `FormattingChanged` meldet Änderungen durch eigene Formatierungsoperationen; `SelectionStyleChanged` bündelt Auswahl- und Formatierungsbenachrichtigungen auf dem UI-Thread für die Editorintegration.
 
 ## 7. FileListControl
 

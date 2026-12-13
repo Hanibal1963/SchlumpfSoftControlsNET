@@ -56,251 +56,284 @@ Namespace ExtendedRTFControl
 		''' <summary>Verhindert erneute Transaktionen während der nativen Handle-Zerstörung.</summary>
 		Private _destroyingHandle As Boolean
 
+		''' <summary>Entprellt Änderungen der Auswahl auf dem Erzeugungsthread.</summary>
+		Private _selectionStyleTimer As System.Windows.Forms.Timer
+
+		''' <summary>Merkt eine Auswahländerung während eines internen Formatierungsblocks vor.</summary>
+		Private _selectionStylePending As Boolean
+
+		''' <summary>Merkt eine tatsächliche Formatierungsänderung im aktuellen Batch vor.</summary>
+		Private _formattingChanged As Boolean
+
+#End Region
+
+#Region "Ereignisse"
+
+		''' <summary>Wird nach einer Änderung durch eine eigene Formatierungsoperation des Controls ausgelöst.</summary>
+		''' <remarks>Verschachtelte Formatierungsblöcke melden gemeinsam; geerbte APIs und Undo/Redo werden nicht vollständig überwacht.</remarks>
+		Public Event FormattingChanged As EventHandler
+
+		''' <summary>Meldet zeitversetzt, dass der wirksame Stil der Auswahl erneut abgefragt werden sollte.</summary>
+		''' <remarks>Auswahlwechsel und eigene Formatierungsänderungen werden auf dem UI-Thread zusammengefasst; ein anderer Stil wird nicht garantiert.</remarks>
+		Public Event SelectionStyleChanged As EventHandler
+
 #End Region
 
 #Region "Eigenschaften"
 
-        ''' <summary>
-        ''' Liest oder setzt die Schriftgröße der aktuellen Auswahl bzw. am Caret.
-        ''' </summary>
-        ''' <remarks>
-        ''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Ohne Auswahl wird die Größe am
-        ''' Caret gelesen; fehlt dort ein Font, wird der Control-Font verwendet. Das Setzen von <see langword="Nothing"/>
-        ''' bewirkt keine Änderung; andere Werte werden gegen <c>MIN_FONT_SIZE</c> geprüft.
-        ''' </remarks>
-        ''' <value>
-        ''' <see cref="Single?"/>: Konkreter Wert oder <see langword="Nothing"/> bei Mischzustand.
-        ''' </value>
-        ''' <exception cref="ArgumentOutOfRangeException">Die zugewiesene Größe liegt unter <c>MIN_FONT_SIZE</c>.</exception>
-        <Browsable(False)>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
-        Public Property SelectionFontSize As Single?
-            Get
-                If Me.SelectionLength = 0 Then
-                    Dim f = Me.SelectionFont
-                    If f Is Nothing Then f = Me.Font
-                    Return f.Size
-                End If
-                Dim format = Me.GetSelectionCharacterFormat()
-                If (format.Mask And CFM_SIZE) = 0 Then Return Nothing
-                Return CSng(format.Height) / 20.0F
-            End Get
-            Set(value As Single?)
-                If Not value.HasValue Then Exit Property
-                If value.Value < MIN_FONT_SIZE Then
-                    Throw New ArgumentOutOfRangeException(NameOf(value), $"Schriftgröße muss mindestens {MIN_FONT_SIZE} sein.")
-                End If
-                Me.SetSelectionFontSize(value.Value)
-            End Set
-        End Property
+		''' <summary>
+		''' Liest oder setzt die Schriftgröße der aktuellen Auswahl bzw. am Caret.
+		''' </summary>
+		''' <remarks>
+		''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Ohne Auswahl wird die Größe am
+		''' Caret gelesen; fehlt dort ein Font, wird der Control-Font verwendet. Das Setzen von <see langword="Nothing"/>
+		''' bewirkt keine Änderung; andere Werte werden gegen <c>MIN_FONT_SIZE</c> geprüft.
+		''' </remarks>
+		''' <value>
+		''' <see cref="Single?"/>: Konkreter Wert oder <see langword="Nothing"/> bei Mischzustand.
+		''' </value>
+		''' <exception cref="ArgumentOutOfRangeException">Die zugewiesene Größe liegt unter <c>MIN_FONT_SIZE</c>.</exception>
+		<Browsable(False)>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
+		Public Property SelectionFontSize As Single?
+			Get
+				If Me.SelectionLength = 0 Then
+					Dim f = Me.SelectionFont
+					If f Is Nothing Then f = Me.Font
+					Return f.Size
+				End If
+				Dim format = Me.GetSelectionCharacterFormat()
+				If (format.Mask And CFM_SIZE) = 0 Then Return Nothing
+				Return CSng(format.Height) / 20.0F
+			End Get
+			Set(value As Single?)
+				If Not value.HasValue Then Exit Property
+				If value.Value < MIN_FONT_SIZE Then
+					Throw New ArgumentOutOfRangeException(NameOf(value), $"Schriftgröße muss mindestens {MIN_FONT_SIZE} sein.")
+				End If
+				Me.SetSelectionFontSize(value.Value)
+			End Set
+		End Property
 
-        ''' <summary>
-        ''' Liest oder setzt den Fettdruck der aktuellen Auswahl bzw. am Caret.
-        ''' </summary>
-        ''' <remarks>
-        ''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Das Setzen von
-        ''' <see langword="Nothing"/> bewirkt keine Änderung; andere Werte setzen das Flag für die gesamte Auswahl
-        ''' beziehungsweise am Caret, ohne die übrigen Stil-Flags zu ändern.
-        ''' </remarks>
-        ''' <value>
-        ''' <see cref="Boolean?"/>: <see langword="True"/> oder <see langword="False"/>, bzw. <see langword="Nothing"/>
-        ''' bei Mischzustand.
-        ''' </value>
-        <Browsable(False)>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
-        Public Property SelectionBold As Boolean?
-            Get
-                If Me.SelectionLength = 0 Then
-                    Dim f = Me.SelectionFont
-                    If f Is Nothing Then f = Me.Font
-                    Return f.Bold
-                End If
-                Return Me.GetUniformFontFlag(FontStyle.Bold)
-            End Get
-            Set(value As Boolean?)
-                If Not value.HasValue Then Exit Property
-                Me.ApplyStyleFlag(FontStyle.Bold, value.Value)
-            End Set
-        End Property
+		''' <summary>
+		''' Liest oder setzt den Fettdruck der aktuellen Auswahl bzw. am Caret.
+		''' </summary>
+		''' <remarks>
+		''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Das Setzen von
+		''' <see langword="Nothing"/> bewirkt keine Änderung; andere Werte setzen das Flag für die gesamte Auswahl
+		''' beziehungsweise am Caret, ohne die übrigen Stil-Flags zu ändern.
+		''' </remarks>
+		''' <value>
+		''' <see cref="Boolean?"/>: <see langword="True"/> oder <see langword="False"/>, bzw. <see langword="Nothing"/>
+		''' bei Mischzustand.
+		''' </value>
+		<Browsable(False)>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
+		Public Property SelectionBold As Boolean?
+			Get
+				If Me.SelectionLength = 0 Then
+					Dim f = Me.SelectionFont
+					If f Is Nothing Then f = Me.Font
+					Return f.Bold
+				End If
+				Return Me.GetUniformFontFlag(FontStyle.Bold)
+			End Get
+			Set(value As Boolean?)
+				If Not value.HasValue Then Exit Property
+				Me.ApplyStyleFlag(FontStyle.Bold, value.Value)
+			End Set
+		End Property
 
-        ''' <summary>
-        ''' Liest oder setzt Kursiv (Italic) der aktuellen Auswahl bzw. am Caret.
-        ''' </summary>
-        ''' <remarks>
-        ''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Das Setzen von
-        ''' <see langword="Nothing"/> bewirkt keine Änderung; andere Werte setzen das Flag für die gesamte Auswahl
-        ''' beziehungsweise am Caret, ohne die übrigen Stil-Flags zu ändern.
-        ''' </remarks>
-        ''' <value>
-        ''' <see cref="Boolean?"/>: <see langword="True"/> oder <see langword="False"/>, bzw. <see langword="Nothing"/>
-        ''' bei Mischzustand.
-        ''' </value>
-        <Browsable(False)>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
-        Public Property SelectionItalic As Boolean?
-            Get
-                If Me.SelectionLength = 0 Then
-                    Dim f = Me.SelectionFont
-                    If f Is Nothing Then f = Me.Font
-                    Return f.Italic
-                End If
-                Return Me.GetUniformFontFlag(FontStyle.Italic)
-            End Get
-            Set(value As Boolean?)
-                If Not value.HasValue Then Exit Property
-                Me.ApplyStyleFlag(FontStyle.Italic, value.Value)
-            End Set
-        End Property
+		''' <summary>
+		''' Liest oder setzt Kursiv (Italic) der aktuellen Auswahl bzw. am Caret.
+		''' </summary>
+		''' <remarks>
+		''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Das Setzen von
+		''' <see langword="Nothing"/> bewirkt keine Änderung; andere Werte setzen das Flag für die gesamte Auswahl
+		''' beziehungsweise am Caret, ohne die übrigen Stil-Flags zu ändern.
+		''' </remarks>
+		''' <value>
+		''' <see cref="Boolean?"/>: <see langword="True"/> oder <see langword="False"/>, bzw. <see langword="Nothing"/>
+		''' bei Mischzustand.
+		''' </value>
+		<Browsable(False)>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
+		Public Property SelectionItalic As Boolean?
+			Get
+				If Me.SelectionLength = 0 Then
+					Dim f = Me.SelectionFont
+					If f Is Nothing Then f = Me.Font
+					Return f.Italic
+				End If
+				Return Me.GetUniformFontFlag(FontStyle.Italic)
+			End Get
+			Set(value As Boolean?)
+				If Not value.HasValue Then Exit Property
+				Me.ApplyStyleFlag(FontStyle.Italic, value.Value)
+			End Set
+		End Property
 
-        ''' <summary>
-        ''' Liest oder setzt Unterstreichung der aktuellen Auswahl bzw. am Caret.
-        ''' </summary>
-        ''' <remarks>
-        ''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Das Setzen von
-        ''' <see langword="Nothing"/> bewirkt keine Änderung; andere Werte setzen das Flag für die gesamte Auswahl
-        ''' beziehungsweise am Caret, ohne die übrigen Stil-Flags zu ändern.
-        ''' </remarks>
-        ''' <value>
-        ''' <see cref="Boolean?"/>: <see langword="True"/> oder <see langword="False"/>, bzw. <see langword="Nothing"/>
-        ''' bei Mischzustand.
-        ''' </value>
-        <Browsable(False)>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
-        Public Property SelectionUnderline As Boolean?
-            Get
-                If Me.SelectionLength = 0 Then
-                    Dim f = Me.SelectionFont
-                    If f Is Nothing Then f = Me.Font
-                    Return f.Underline
-                End If
-                Return Me.GetUniformFontFlag(FontStyle.Underline)
-            End Get
-            Set(value As Boolean?)
-                If Not value.HasValue Then Exit Property
-                Me.ApplyStyleFlag(FontStyle.Underline, value.Value)
-            End Set
-        End Property
+		''' <summary>
+		''' Liest oder setzt Unterstreichung der aktuellen Auswahl bzw. am Caret.
+		''' </summary>
+		''' <remarks>
+		''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Das Setzen von
+		''' <see langword="Nothing"/> bewirkt keine Änderung; andere Werte setzen das Flag für die gesamte Auswahl
+		''' beziehungsweise am Caret, ohne die übrigen Stil-Flags zu ändern.
+		''' </remarks>
+		''' <value>
+		''' <see cref="Boolean?"/>: <see langword="True"/> oder <see langword="False"/>, bzw. <see langword="Nothing"/>
+		''' bei Mischzustand.
+		''' </value>
+		<Browsable(False)>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
+		Public Property SelectionUnderline As Boolean?
+			Get
+				If Me.SelectionLength = 0 Then
+					Dim f = Me.SelectionFont
+					If f Is Nothing Then f = Me.Font
+					Return f.Underline
+				End If
+				Return Me.GetUniformFontFlag(FontStyle.Underline)
+			End Get
+			Set(value As Boolean?)
+				If Not value.HasValue Then Exit Property
+				Me.ApplyStyleFlag(FontStyle.Underline, value.Value)
+			End Set
+		End Property
 
-        ''' <summary>
-        ''' Liest oder setzt Durchstreichung der aktuellen Auswahl bzw. am Caret.
-        ''' </summary>
-        ''' <remarks>
-        ''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Das Setzen von
-        ''' <see langword="Nothing"/> bewirkt keine Änderung; andere Werte setzen das Flag für die gesamte Auswahl
-        ''' beziehungsweise am Caret, ohne die übrigen Stil-Flags zu ändern.
-        ''' </remarks>
-        ''' <value>
-        ''' <see cref="Boolean?"/>: <see langword="True"/> oder <see langword="False"/>, bzw. <see langword="Nothing"/>
-        ''' bei Mischzustand.
-        ''' </value>
-        <Browsable(False)>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
-        Public Property SelectionStrikeout As Boolean?
-            Get
-                If Me.SelectionLength = 0 Then
-                    Dim f = Me.SelectionFont
-                    If f Is Nothing Then f = Me.Font
-                    Return f.Strikeout
-                End If
-                Return Me.GetUniformFontFlag(FontStyle.Strikeout)
-            End Get
-            Set(value As Boolean?)
-                If Not value.HasValue Then Exit Property
-                Me.ApplyStyleFlag(FontStyle.Strikeout, value.Value)
-            End Set
-        End Property
+		''' <summary>
+		''' Liest oder setzt Durchstreichung der aktuellen Auswahl bzw. am Caret.
+		''' </summary>
+		''' <remarks>
+		''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Das Setzen von
+		''' <see langword="Nothing"/> bewirkt keine Änderung; andere Werte setzen das Flag für die gesamte Auswahl
+		''' beziehungsweise am Caret, ohne die übrigen Stil-Flags zu ändern.
+		''' </remarks>
+		''' <value>
+		''' <see cref="Boolean?"/>: <see langword="True"/> oder <see langword="False"/>, bzw. <see langword="Nothing"/>
+		''' bei Mischzustand.
+		''' </value>
+		<Browsable(False)>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
+		Public Property SelectionStrikeout As Boolean?
+			Get
+				If Me.SelectionLength = 0 Then
+					Dim f = Me.SelectionFont
+					If f Is Nothing Then f = Me.Font
+					Return f.Strikeout
+				End If
+				Return Me.GetUniformFontFlag(FontStyle.Strikeout)
+			End Get
+			Set(value As Boolean?)
+				If Not value.HasValue Then Exit Property
+				Me.ApplyStyleFlag(FontStyle.Strikeout, value.Value)
+			End Set
+		End Property
 
-        ''' <summary>
-        ''' Liest oder setzt die aktuelle Vordergrundfarbe (Textfarbe) der Auswahl bzw. am Caret.
-        ''' </summary>
-        ''' <remarks>
-        ''' Delegiert an <see cref="RichTextBox.SelectionColor"/>. Bei unterschiedlichen Farben in der Auswahl
-        ''' wird <see cref="Color.Empty"/> zurückgegeben, nicht <see langword="Nothing"/>.
-        ''' </remarks>
-        ''' <value>
-        ''' <see cref="Color"/> der Auswahl bzw. am Caret.
-        ''' </value>
-        <Browsable(False)>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
-        Public Property SelectionForeColor As Color
-            Get
-                Return Me.SelectionColor
-            End Get
-            Set(value As Color)
-                Me.ExecuteBatch(Sub() Me.SelectionColor = value)
-            End Set
-        End Property
+		''' <summary>
+		''' Liest oder setzt die aktuelle Vordergrundfarbe (Textfarbe) der Auswahl bzw. am Caret.
+		''' </summary>
+		''' <remarks>
+		''' Delegiert an <see cref="RichTextBox.SelectionColor"/>. Bei unterschiedlichen Farben in der Auswahl
+		''' wird <see cref="Color.Empty"/> zurückgegeben, nicht <see langword="Nothing"/>.
+		''' </remarks>
+		''' <value>
+		''' <see cref="Color"/> der Auswahl bzw. am Caret.
+		''' </value>
+		<Browsable(False)>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
+		Public Property SelectionForeColor As Color
+			Get
+				Return Me.SelectionColor
+			End Get
+			Set(value As Color)
+				Me.ExecuteBatch(Sub()
+									Dim previous = Me.SelectionColor
+									Me.SelectionColor = value
+									If previous.IsEmpty OrElse previous.ToArgb() <> value.ToArgb() Then Me.MarkFormattingChanged()
+								End Sub)
+			End Set
+		End Property
 
-        ''' <summary>
-        ''' Liest oder setzt die aktuelle Hintergrund-/Highlightfarbe der Auswahl bzw. am Caret.
-        ''' </summary>
-        ''' <remarks>
-        ''' Delegiert an <see cref="RichTextBox.SelectionBackColor"/>; es wird kein eigener Nullable-Mischzustand ermittelt.
-        ''' </remarks>
-        ''' <value>
-        ''' <see cref="Color"/> der Markierung/Hinterlegung.
-        ''' </value>
-        <Browsable(False)>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
-        Public Overloads Property SelectionBackColor As Color
-            Get
-                Return MyBase.SelectionBackColor
-            End Get
-            Set(value As Color)
-                Me.ExecuteBatch(Sub() MyBase.SelectionBackColor = value)
-            End Set
-        End Property
+		''' <summary>
+		''' Liest oder setzt die aktuelle Hintergrund-/Highlightfarbe der Auswahl bzw. am Caret.
+		''' </summary>
+		''' <remarks>
+		''' Delegiert an <see cref="RichTextBox.SelectionBackColor"/>; es wird kein eigener Nullable-Mischzustand ermittelt.
+		''' </remarks>
+		''' <value>
+		''' <see cref="Color"/> der Markierung/Hinterlegung.
+		''' </value>
+		<Browsable(False)>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
+		Public Overloads Property SelectionBackColor As Color
+			Get
+				Return MyBase.SelectionBackColor
+			End Get
+			Set(value As Color)
+				Me.ExecuteBatch(Sub()
+									Dim previous = MyBase.SelectionBackColor
+									MyBase.SelectionBackColor = value
+									If previous.IsEmpty OrElse previous.ToArgb() <> value.ToArgb() Then Me.MarkFormattingChanged()
+								End Sub)
+			End Set
+		End Property
 
-        ''' <summary>
-        ''' Liest oder setzt den linken Absatz-Einzug (in Pixel) der aktuellen Absatz-/Absatzauswahl bzw. am Caret.
-        ''' </summary>
-        ''' <remarks>
-        ''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Das Setzen von
-        ''' <see langword="Nothing"/> bewirkt keine Änderung. Der Einzug wirkt auf die ausgewählten Absätze
-        ''' beziehungsweise ohne Auswahl auf den aktuellen Absatz.
-        ''' </remarks>
-        ''' <value>
-        ''' <see cref="Int32"/>: konkreter Einzug oder <see langword="Nothing"/> bei Mischzustand.
-        ''' </value>
-        ''' <exception cref="ArgumentOutOfRangeException">Der zugewiesene Einzug ist negativ.</exception>
-        <Browsable(False)>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
-        Public Property SelectionLeftIndent As Int32?
-            Get
-                If Me.SelectionLength = 0 Then Return Me.SelectionIndent
-                Dim format As New ParagraphFormat With {.Size = Marshal.SizeOf(Of ParagraphFormat)()}
-                Dim unused = GetParagraphFormat(Me.Handle, EM_GETPARAFORMAT, IntPtr.Zero, format)
-                If (format.Mask And PFM_STARTINDENT) = 0 Then Return Nothing
-                Return Me.SelectionIndent
-            End Get
-            Set(value As Int32?)
-                If Not value.HasValue Then Exit Property
-                If value.Value < 0 Then Throw New ArgumentOutOfRangeException(NameOf(value), "Einzug darf nicht negativ sein.")
-                Me.ExecuteBatch(Sub() Me.SelectionIndent = value.Value)
-            End Set
-        End Property
+		''' <summary>
+		''' Liest oder setzt den linken Absatz-Einzug (in Pixel) der aktuellen Absatz-/Absatzauswahl bzw. am Caret.
+		''' </summary>
+		''' <remarks>
+		''' Bei uneinheitlicher Auswahl wird <see langword="Nothing"/> zurückgegeben. Das Setzen von
+		''' <see langword="Nothing"/> bewirkt keine Änderung. Der Einzug wirkt auf die ausgewählten Absätze
+		''' beziehungsweise ohne Auswahl auf den aktuellen Absatz.
+		''' </remarks>
+		''' <value>
+		''' <see cref="Int32"/>: konkreter Einzug oder <see langword="Nothing"/> bei Mischzustand.
+		''' </value>
+		''' <exception cref="ArgumentOutOfRangeException">Der zugewiesene Einzug ist negativ.</exception>
+		<Browsable(False)>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
+		Public Property SelectionLeftIndent As Int32?
+			Get
+				If Me.SelectionLength = 0 Then Return Me.SelectionIndent
+				Dim format As New ParagraphFormat With {.Size = Marshal.SizeOf(Of ParagraphFormat)()}
+				Dim unused = GetParagraphFormat(Me.Handle, EM_GETPARAFORMAT, IntPtr.Zero, format)
+				If (format.Mask And PFM_STARTINDENT) = 0 Then Return Nothing
+				Return Me.SelectionIndent
+			End Get
+			Set(value As Int32?)
+				If Not value.HasValue Then Exit Property
+				If value.Value < 0 Then Throw New ArgumentOutOfRangeException(NameOf(value), "Einzug darf nicht negativ sein.")
+				Me.ExecuteBatch(Sub()
+									Dim previous = Me.SelectionLeftIndent
+									Me.SelectionIndent = value.Value
+									If Not previous.HasValue OrElse previous.Value <> value.Value Then Me.MarkFormattingChanged()
+								End Sub)
+			End Set
+		End Property
 
 #End Region
 
 #Region "Öffentliche Methoden"
 
-        ''' <summary>Initialisiert das Steuerelement und seine Designerkomponenten.</summary>
-        Public Sub New()
+		''' <summary>Initialisiert das Steuerelement und seine Designerkomponenten.</summary>
+		Public Sub New()
 
-            ' Dieser Aufruf ist für den Designer erforderlich.
-            Me.InitializeComponent()
-            ' Fügen Sie Initialisierungen nach dem InitializeComponent()-Aufruf hinzu.
+			' Dieser Aufruf ist für den Designer erforderlich.
+			Me.InitializeComponent()
+			' Fügen Sie Initialisierungen nach dem InitializeComponent()-Aufruf hinzu.
 
-        End Sub
+		End Sub
 
-        ''' <summary>Beginnt eine manuelle, verschachtelbare Gruppierung des nativen Undo-Verlaufs.</summary>
-        ''' <returns>Ein auf dem Erzeugungsthread in umgekehrter Öffnungsreihenfolge freizugebender Bereich.</returns>
-        ''' <exception cref="ObjectDisposedException">Das Steuerelement wird bereits freigegeben oder wurde freigegeben.</exception>
-        ''' <exception cref="InvalidOperationException">Der Aufruf erfolgt nicht auf dem STA-Erzeugungsthread, das Handle wird zerstört oder natives Undo ist nicht verfügbar.</exception>
-        ''' <exception cref="COMException">Die native TOM-Schnittstelle meldet einen Fehler.</exception>
-        ''' <remarks>Nur der äußerste Bereich beginnt und beendet die native Gruppierung. Eine Ausnahme im Bereich löst keinen automatischen Rollback aus; bei Handle-Zerstörung werden offene Bereiche beendet.</remarks>
-        Public Function BeginUndoTransaction() As IDisposable
-            Me.EnsureUndoThread()
+		''' <summary>Beginnt eine manuelle, verschachtelbare Gruppierung des nativen Undo-Verlaufs.</summary>
+		''' <returns>Ein auf dem Erzeugungsthread in umgekehrter Öffnungsreihenfolge freizugebender Bereich.</returns>
+		''' <exception cref="ObjectDisposedException">Das Steuerelement wird bereits freigegeben oder wurde freigegeben.</exception>
+		''' <exception cref="InvalidOperationException">Der Aufruf erfolgt nicht auf dem STA-Erzeugungsthread, das Handle wird zerstört oder natives Undo ist nicht verfügbar.</exception>
+		''' <exception cref="COMException">Die native TOM-Schnittstelle meldet einen Fehler.</exception>
+		''' <remarks>Nur der äußerste Bereich beginnt und beendet die native Gruppierung. Eine Ausnahme im Bereich löst keinen automatischen Rollback aus; bei Handle-Zerstörung werden offene Bereiche beendet.</remarks>
+		Public Function BeginUndoTransaction() As IDisposable
+			Me.EnsureUndoThread()
 			ObjectDisposedException.ThrowIf(Me.IsDisposed OrElse Me.Disposing, Me)
 			If Me._destroyingHandle Then Throw New InvalidOperationException("Während der Handle-Zerstörung kann keine Undo-Transaktion begonnen werden.")
 
@@ -462,11 +495,14 @@ Namespace ExtendedRTFControl
 								If resetFont IsNot baseFont Then
 									Using resetFont
 										Me.SelectionFont = resetFont
+										Me.MarkFormattingChanged()
 									End Using
 								End If
-								Me.SelectionColor = Me.ForeColor
+								Me.SelectionForeColor = Me.ForeColor
 								Me.SelectionBackColor = Me.BackColor
+								Dim bulletChanged = Me.IsParagraphFormatMixed(&H20) OrElse Me.SelectionBullet
 								Me.SelectionBullet = False
+								If bulletChanged Then Me.MarkFormattingChanged()
 							End Sub)
 		End Sub
 
@@ -478,7 +514,11 @@ Namespace ExtendedRTFControl
 		''' </remarks>
 		''' <param name="alignment">Die gewünschte horizontale Ausrichtung.</param>
 		Public Sub SetSelectionAlignment(alignment As HorizontalAlignment)
-			Me.ExecuteBatch(Sub() Me.SelectionAlignment = alignment)
+			Me.ExecuteBatch(Sub()
+								Dim changed = Me.IsParagraphFormatMixed(&H8) OrElse Me.SelectionAlignment <> alignment
+								Me.SelectionAlignment = alignment
+								If changed Then Me.MarkFormattingChanged()
+							End Sub)
 		End Sub
 
 		''' <summary>
@@ -537,7 +577,10 @@ Namespace ExtendedRTFControl
 		''' Absätzen zu. Ohne Auswahl wirkt die Änderung am aktuellen Absatz; ein separater Mischzustand wird nicht ermittelt.
 		''' </remarks>
 		Public Sub ToggleBullet()
-			Me.ExecuteBatch(Sub() Me.SelectionBullet = Not Me.SelectionBullet)
+			Me.ExecuteBatch(Sub()
+								Me.SelectionBullet = Not Me.SelectionBullet
+								Me.MarkFormattingChanged()
+							End Sub)
 		End Sub
 
 #End Region
@@ -554,6 +597,15 @@ Namespace ExtendedRTFControl
 			Dim mask = CInt(flag)
 			If (format.Mask And mask) = 0 Then Return Nothing
 			Return (format.Effects And mask) <> 0
+		End Function
+
+		''' <summary>Prüft, ob ein Absatzattribut in der Auswahl uneinheitlich ist.</summary>
+		''' <param name="mask">Native Maske des abzufragenden Absatzattributs.</param>
+		''' <returns>Bei uneinheitlichem Attribut <see langword="True"/>, andernfalls <see langword="False"/>.</returns>
+		Private Function IsParagraphFormatMixed(mask As Int32) As Boolean
+			Dim format As New ParagraphFormat With {.Size = Marshal.SizeOf(Of ParagraphFormat)()}
+			Dim unused = GetParagraphFormat(Me.Handle, EM_GETPARAFORMAT, IntPtr.Zero, format)
+			Return (format.Mask And mask) = 0
 		End Function
 
 		''' <summary>Ermittelt die einheitlichen Zeichenattribute ohne Änderung der Auswahl.</summary>
@@ -622,6 +674,7 @@ Namespace ExtendedRTFControl
 				If nf Is f Then Exit Sub ' keine Änderung
 				Try
 					Me.SelectionFont = nf
+					Me.MarkFormattingChanged()
 				Finally
 					If nf IsNot f Then nf.Dispose()
 				End Try
@@ -642,7 +695,10 @@ Namespace ExtendedRTFControl
 						If transformed IsNot f Then apply = transformed
 						cache.Add(key, apply)
 					End If
-					If apply IsNot Nothing Then Me.SelectionFont = apply
+					If apply IsNot Nothing Then
+						Me.SelectionFont = apply
+						Me.MarkFormattingChanged()
+					End If
 				Next
 			Finally
 				Try
@@ -779,56 +835,112 @@ Namespace ExtendedRTFControl
 		''' <summary>Führt eine Formatierung aus und beendet den Batch auch bei Fehlern.</summary>
 		''' <param name="operation">Die im Batch auszuführende Formatierung.</param>
 		Private Sub ExecuteBatch(operation As Action)
-            Me.BeginUpdate()
-            Try
-                operation()
-            Finally
-                Me.EndUpdate()
-            End Try
-        End Sub
+			Me.BeginUpdate()
+			Try
+				operation()
+			Finally
+				Me.EndUpdate()
+			End Try
+		End Sub
 
-        ''' <summary>
-        ''' Startet einen verschachtelbaren Batch-Block, der das Neuzeichnen des Controls unterdrückt, um Flackern zu
-        ''' vermeiden und die Leistung zu verbessern. Bei verschachtelten Aufrufen wird das Neuzeichnen erst wieder
-        ''' aktiviert, wenn alle Blöcke beendet wurden.
-        ''' </summary>
-        Private Sub BeginUpdate()
-            If Interlocked.Increment(Me._updateNesting) = 1 Then
-                Me.SuppressRedraw()
-            End If
-        End Sub
+		''' <summary>Merkt eine Änderung bis zum Ende des äußersten Formatierungsblocks vor.</summary>
+		Private Sub MarkFormattingChanged()
+			Me._formattingChanged = True
+		End Sub
 
-        ''' <summary>
-        ''' Beendet einen verschachtelbaren Batch-Block, der das Neuzeichnen des Controls unterdrückt.
-        ''' </summary>
-        Private Sub EndUpdate()
-            If Interlocked.Decrement(Me._updateNesting) = 0 AndAlso Me._redrawHandle <> IntPtr.Zero Then
-                Dim handle = Me._redrawHandle
-                Me._redrawHandle = IntPtr.Zero
-                Dim unused = SendMessage(handle, WM_SETREDRAW, True, IntPtr.Zero)
-                Me.Invalidate() ' Neuzeichnen anfordern
-                Me.Update()     ' Sofortige Ausführung (reduziert wahrnehmbares Flackern)
-            End If
-        End Sub
+		''' <summary>Plant die Benachrichtigung für die endgültige Auswahl auf dem UI-Thread.</summary>
+		Private Sub ScheduleSelectionStyleChanged()
+			If Me.IsDisposed OrElse Me.Disposing OrElse Me._destroyingHandle OrElse Not Me.IsHandleCreated Then Return
+			Me._selectionStylePending = True
+			If Me._updateNesting > 0 Then Return
+			If Me._selectionStyleTimer Is Nothing Then
+				Me._selectionStyleTimer = New System.Windows.Forms.Timer With {.Interval = 75}
+				AddHandler Me._selectionStyleTimer.Tick, AddressOf Me.SelectionStyleTimerTick
+			End If
+			Me._selectionStyleTimer.Stop()
+			Me._selectionStyleTimer.Start()
+		End Sub
 
-        ''' <summary>Übernimmt einen laufenden Batch auf ein neu erzeugtes Fensterhandle.</summary>
-        ''' <param name="e">Die Ereignisdaten der Handle-Erzeugung.</param>
-        Protected Overrides Sub OnHandleCreated(e As EventArgs)
-            MyBase.OnHandleCreated(e)
-            If Me._updateNesting > 0 Then
-                Me.SuppressRedraw()
-            End If
-        End Sub
+		''' <summary>Löst die zusammengefasste Auswahlbenachrichtigung nach der Ruhezeit aus.</summary>
+		''' <param name="sender">Der WinForms-Timer.</param>
+		''' <param name="e">Die Ereignisdaten des Timers.</param>
+		Private Sub SelectionStyleTimerTick(sender As Object, e As EventArgs)
+			Dim timer = Me._selectionStyleTimer
+			If timer Is Nothing OrElse sender IsNot timer Then Return
+			timer.Stop()
+			If Me.IsDisposed OrElse Me.Disposing OrElse Me._destroyingHandle OrElse Not Me.IsHandleCreated Then Return
+			If Me._updateNesting > 0 Then Return
+			If Not Me._selectionStylePending Then Return
+			Me._selectionStylePending = False
+			RaiseEvent SelectionStyleChanged(Me, EventArgs.Empty)
+		End Sub
 
-        ''' <summary>Beendet offene Undo-Bereiche und vergisst das zerstörte Handle.</summary>
-        ''' <param name="e">Die Ereignisdaten der Handle-Zerstörung.</param>
-        Protected Overrides Sub OnHandleDestroyed(e As EventArgs)
-            Me._destroyingHandle = True
-            Try
-                Try
-                    Me.CloseUndoTransaction()
-                Finally
-                    Me._redrawHandle = IntPtr.Zero
+		''' <summary>Stoppt den Timer und verwirft Benachrichtigungen für das bisherige Handle.</summary>
+		Private Sub ReleaseSelectionStyleTimer()
+			Me._selectionStylePending = False
+			Dim timer = Me._selectionStyleTimer
+			Me._selectionStyleTimer = Nothing
+			If timer Is Nothing Then Return
+			timer.Stop()
+			RemoveHandler timer.Tick, AddressOf Me.SelectionStyleTimerTick
+			timer.Dispose()
+		End Sub
+
+		''' <summary>Behält das geerbte Auswahlereignis bei und plant die separate Stilbenachrichtigung.</summary>
+		''' <param name="e">Die Ereignisdaten der Auswahländerung.</param>
+		Protected Overrides Sub OnSelectionChanged(e As EventArgs)
+			MyBase.OnSelectionChanged(e)
+			Me.ScheduleSelectionStyleChanged()
+		End Sub
+
+		''' <summary>
+		''' Startet einen verschachtelbaren Batch-Block, der das Neuzeichnen des Controls unterdrückt, um Flackern zu
+		''' vermeiden und die Leistung zu verbessern. Bei verschachtelten Aufrufen wird das Neuzeichnen erst wieder
+		''' aktiviert, wenn alle Blöcke beendet wurden.
+		''' </summary>
+		Private Sub BeginUpdate()
+			If Interlocked.Increment(Me._updateNesting) = 1 Then
+				Me.SuppressRedraw()
+			End If
+		End Sub
+
+		''' <summary>
+		''' Beendet einen verschachtelbaren Batch-Block, der das Neuzeichnen des Controls unterdrückt.
+		''' </summary>
+		Private Sub EndUpdate()
+			If Interlocked.Decrement(Me._updateNesting) <> 0 Then Return
+			If Me._redrawHandle <> IntPtr.Zero Then
+				Dim handle = Me._redrawHandle
+				Me._redrawHandle = IntPtr.Zero
+				Dim unused = SendMessage(handle, WM_SETREDRAW, True, IntPtr.Zero)
+				Me.Invalidate()
+				Me.Update()
+			End If
+			Dim changed = Me._formattingChanged
+			Me._formattingChanged = False
+			If changed OrElse Me._selectionStylePending Then Me.ScheduleSelectionStyleChanged()
+			If changed Then RaiseEvent FormattingChanged(Me, EventArgs.Empty)
+		End Sub
+
+		''' <summary>Übernimmt einen laufenden Batch auf ein neu erzeugtes Fensterhandle.</summary>
+		''' <param name="e">Die Ereignisdaten der Handle-Erzeugung.</param>
+		Protected Overrides Sub OnHandleCreated(e As EventArgs)
+			MyBase.OnHandleCreated(e)
+			If Me._updateNesting > 0 Then
+				Me.SuppressRedraw()
+			End If
+		End Sub
+
+		''' <summary>Beendet offene Undo-Bereiche und vergisst das zerstörte Handle.</summary>
+		''' <param name="e">Die Ereignisdaten der Handle-Zerstörung.</param>
+		Protected Overrides Sub OnHandleDestroyed(e As EventArgs)
+			Me._destroyingHandle = True
+			Try
+				Me.ReleaseSelectionStyleTimer()
+				Try
+					Me.CloseUndoTransaction()
+				Finally
+					Me._redrawHandle = IntPtr.Zero
                     MyBase.OnHandleDestroyed(e)
                 End Try
             Finally

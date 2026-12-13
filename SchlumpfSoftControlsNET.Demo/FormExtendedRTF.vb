@@ -172,38 +172,43 @@ Public Class FormExtendedRTF
         Me.SetAlignmentCheckedState()
     End Sub
 
-    ''' <summary>Richtet die Auswahl rechtsbündig aus und aktualisiert die Ausrichtungsschaltflächen.</summary>
-    ''' <param name="sender">Die auslösende Schaltfläche.</param>
-    ''' <param name="e">Die Ereignisdaten.</param>
-    Private Sub ToolStripButton_TextRight_Click(sender As Object, e As EventArgs) Handles ToolStripButton_TextRight.Click
-        Me.ExtendedRTF.SelectionAlignment = HorizontalAlignment.Right
-        ' Die Ausrichtungsschaltflächen müssen zur neuen Absatzformatierung passen.
-        Me.SetAlignmentCheckedState()
-    End Sub
+	''' <summary>Richtet die Auswahl rechtsbündig aus und aktualisiert die Ausrichtungsschaltflächen.</summary>
+	''' <param name="sender">Die auslösende Schaltfläche.</param>
+	''' <param name="e">Die Ereignisdaten.</param>
+	Private Sub ToolStripButton_TextRight_Click(sender As Object, e As EventArgs) Handles ToolStripButton_TextRight.Click
+		Me.ExtendedRTF.SelectionAlignment = HorizontalAlignment.Right
+		' Die Ausrichtungsschaltflächen müssen zur neuen Absatzformatierung passen.
+		Me.SetAlignmentCheckedState()
+	End Sub
 
-    ''' <summary>Exportiert den Inhalt nach Bestätigung des Speicherdialogs im ausgewählten Format.</summary>
-    ''' <param name="sender">Die auslösende Schaltfläche.</param>
-    ''' <param name="e">Die Ereignisdaten.</param>
-    Private Sub ToolStripButton_Export_Click(sender As Object, e As EventArgs)
-        ' Der Dialog startet im Dokumentenordner; bei Abbruch erfolgt kein Export.
-        Me.SaveFileDialog_Export.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
-        Dim result = Me.SaveFileDialog_Export.ShowDialog
-        Dim filterindex As Int32
-        If result = DialogResult.OK Then
-            ' Der Filterindex ist einsbasiert und bestimmt das Exportformat.
-            filterindex = Me.SaveFileDialog_Export.FilterIndex
-            Select Case filterindex
-                Case 1 : Me.ExtendedRTF.ExportToFile(RTFExportFormat.PlainText, Me.SaveFileDialog_Export.FileName)
-                Case 2 : Me.ExtendedRTF.ExportToFile(RTFExportFormat.Html, Me.SaveFileDialog_Export.FileName)
-                Case 3 : Me.ExtendedRTF.ExportToFile(RTFExportFormat.Markdown, Me.SaveFileDialog_Export.FileName)
-            End Select
-        End If
-    End Sub
+	''' <summary>Öffnet einen Dateiöffnungsdialog und lädt die ausgewählte RTF-Datei in das Steuerelement.</summary>
+	''' <param name="sender">Die auslösende Schaltfläche.</param>
+	''' <param name="e">Die Ereignisdaten.</param>
+	Private Sub ToolstripButton_Load_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Load.Click
+		' Der Dialog startet im Dokumentenordner; bei Abbruch erfolgt kein Öffnen.
+		Me.OpenFileDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+		Dim result = Me.OpenFileDialog.ShowDialog
+		If result = DialogResult.OK Then
+			Me.ExtendedRTF.LoadFile(Me.OpenFileDialog.FileName)
+		End If
+	End Sub
 
-    ''' <summary>Macht die letzte Bearbeitung rückgängig, sofern dies möglich ist.</summary>
-    ''' <param name="sender">Die auslösende Schaltfläche.</param>
-    ''' <param name="e">Die Ereignisdaten.</param>
-    Private Sub ToolstripButton_Undo_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Undo.Click
+	''' <summary>Öffnet einen Dateispeicherdialog und speichert den RTF-Inhalt in der ausgewählten Datei.</summary>
+	''' <param name="sender">Die auslösende Schaltfläche.</param>
+	''' <param name="e">Die Ereignisdaten.</param>
+	Private Sub ToolstripButton_Save_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Save.Click
+		' Der Dialog startet im Dokumentenordner; bei Abbruch erfolgt kein Speichern.
+		Me.SaveFileDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+		Dim result = Me.SaveFileDialog.ShowDialog
+		If result = DialogResult.OK Then
+			Me.ExtendedRTF.SaveFile(Me.SaveFileDialog.FileName)
+		End If
+	End Sub
+
+	''' <summary>Macht die letzte Bearbeitung rückgängig, sofern dies möglich ist.</summary>
+	''' <param name="sender">Die auslösende Schaltfläche.</param>
+	''' <param name="e">Die Ereignisdaten.</param>
+	Private Sub ToolstripButton_Undo_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Undo.Click
         ' Ohne verfügbaren Rückgängig-Schritt bleibt der Inhalt unverändert.
         If Me.ExtendedRTF.CanUndo Then
             Me.ExtendedRTF.Undo()
@@ -220,10 +225,29 @@ Public Class FormExtendedRTF
         End If
     End Sub
 
-    ''' <summary>Synchronisiert die Formatierungsschaltflächen mit der geänderten Auswahl.</summary>
-    ''' <param name="sender">Das Steuerelement, dessen Auswahl geändert wurde.</param>
-    ''' <param name="e">Die Ereignisdaten.</param>
-    Private Sub ExtendedRTF_SelectionChanged(sender As Object, e As EventArgs) Handles ExtendedRTF.SelectionChanged
+	''' <summary>Exportiert den Inhalt nach Bestätigung des Speicherdialogs im ausgewählten Format.</summary>
+	''' <param name="sender">Die auslösende Schaltfläche.</param>
+	''' <param name="e">Die Ereignisdaten.</param>
+	Private Sub ToolStripButton_Export_Click(sender As Object, e As EventArgs)
+		' Der Dialog startet im Dokumentenordner; bei Abbruch erfolgt kein Export.
+		Me.SaveFileDialog_Export.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+		Dim result = Me.SaveFileDialog_Export.ShowDialog
+		Dim filterindex As Int32
+		If result = DialogResult.OK Then
+			' Der Filterindex ist einsbasiert und bestimmt das Exportformat.
+			filterindex = Me.SaveFileDialog_Export.FilterIndex
+			Select Case filterindex
+				Case 1 : Me.ExtendedRTF.ExportToFile(RTFExportFormat.PlainText, Me.SaveFileDialog_Export.FileName)
+				Case 2 : Me.ExtendedRTF.ExportToFile(RTFExportFormat.Html, Me.SaveFileDialog_Export.FileName)
+				Case 3 : Me.ExtendedRTF.ExportToFile(RTFExportFormat.Markdown, Me.SaveFileDialog_Export.FileName)
+			End Select
+		End If
+	End Sub
+
+	''' <summary>Synchronisiert die Formatierungsschaltflächen mit der geänderten Auswahl.</summary>
+	''' <param name="sender">Das Steuerelement, dessen Auswahl geändert wurde.</param>
+	''' <param name="e">Die Ereignisdaten.</param>
+	Private Sub ExtendedRTF_SelectionChanged(sender As Object, e As EventArgs) Handles ExtendedRTF.SelectionChanged
         ' Beim Wechsel der Auswahl müssen die Häkchen deren Formatierung widerspiegeln.
         Me.SetBoldCheckedState()
         Me.SetItalicCheckedState()

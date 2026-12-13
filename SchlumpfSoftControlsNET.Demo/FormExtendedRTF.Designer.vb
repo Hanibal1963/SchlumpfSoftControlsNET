@@ -22,7 +22,6 @@ Partial Class FormExtendedRTF
 	'Das Bearbeiten mit dem Code-Editor ist nicht möglich.
 	<System.Diagnostics.DebuggerStepThrough()>
 	Private Sub InitializeComponent()
-		Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(FormExtendedRTF))
 		Me.ExtendedRTF = New ExtendedRTF()
 		Me.TableLayoutPanel = New TableLayoutPanel()
 		Me.ToolStrip_Format = New ToolStrip()
@@ -42,12 +41,17 @@ Partial Class FormExtendedRTF
 		Me.ToolStripButton_TextLeft = New ToolStripButton()
 		Me.ToolStripButton_TextCenter = New ToolStripButton()
 		Me.ToolStripButton_TextRight = New ToolStripButton()
-		Me.SaveFileDialog_Export = New SaveFileDialog()
 		Me.ToolStrip_Bearbeiten = New ToolStrip()
+		Me.ToolStripButton_Load = New ToolStripButton()
+		Me.ToolStripButton_Save = New ToolStripButton()
 		Me.ToolStripSeparator1 = New ToolStripSeparator()
 		Me.ToolStripButton_Undo = New ToolStripButton()
 		Me.ToolStripButton_Redo = New ToolStripButton()
+		Me.ToolStripSeparator2 = New ToolStripSeparator()
 		Me.ToolStripButton_Export = New ToolStripButton()
+		Me.SaveFileDialog_Export = New SaveFileDialog()
+		Me.SaveFileDialog = New SaveFileDialog()
+		Me.OpenFileDialog = New OpenFileDialog()
 		Me.TableLayoutPanel.SuspendLayout()
 		Me.ToolStrip_Format.SuspendLayout()
 		Me.ToolStrip_Bearbeiten.SuspendLayout()
@@ -251,20 +255,34 @@ Partial Class FormExtendedRTF
 		Me.ToolStripButton_TextRight.Text = "ToolStripButton_TextRight"
 		Me.ToolStripButton_TextRight.ToolTipText = "Markierung Rechtsbündig formatieren"
 		' 
-		' SaveFileDialog_Export
-		' 
-		Me.SaveFileDialog_Export.FileName = "RTF-Export"
-		Me.SaveFileDialog_Export.Filter = "Text-Dateien|*.txt|HTML-Dateien|*.html|Markdown-Dateien|*md"
-		Me.SaveFileDialog_Export.Title = "Dateiexport"
-		' 
 		' ToolStrip_Bearbeiten
 		' 
-		Me.ToolStrip_Bearbeiten.Items.AddRange(New ToolStripItem() {Me.ToolStripButton_Undo, Me.ToolStripButton_Redo, Me.ToolStripSeparator1, Me.ToolStripButton_Export})
+		Me.ToolStrip_Bearbeiten.Items.AddRange(New ToolStripItem() {Me.ToolStripButton_Load, Me.ToolStripButton_Save, Me.ToolStripSeparator1, Me.ToolStripButton_Undo, Me.ToolStripButton_Redo, Me.ToolStripSeparator2, Me.ToolStripButton_Export})
 		Me.ToolStrip_Bearbeiten.Location = New Point(0, 25)
 		Me.ToolStrip_Bearbeiten.Name = "ToolStrip_Bearbeiten"
 		Me.ToolStrip_Bearbeiten.Size = New Size(943, 23)
 		Me.ToolStrip_Bearbeiten.TabIndex = 2
 		Me.ToolStrip_Bearbeiten.Text = "ToolStrip1"
+		' 
+		' ToolStripButton_Load
+		' 
+		Me.ToolStripButton_Load.DisplayStyle = ToolStripItemDisplayStyle.Image
+		Me.ToolStripButton_Load.Image = My.Resources.Resources.ExtendedRTF_Load
+		Me.ToolStripButton_Load.ImageTransparentColor = Color.Magenta
+		Me.ToolStripButton_Load.Name = "ToolStripButton_Load"
+		Me.ToolStripButton_Load.Size = New Size(23, 20)
+		Me.ToolStripButton_Load.Text = "ToolStripButton_Load"
+		Me.ToolStripButton_Load.ToolTipText = "Datei öffnen"
+		' 
+		' ToolStripButton_Save
+		' 
+		Me.ToolStripButton_Save.DisplayStyle = ToolStripItemDisplayStyle.Image
+		Me.ToolStripButton_Save.Image = My.Resources.Resources.ExtendedRTF_Save
+		Me.ToolStripButton_Save.ImageTransparentColor = Color.Magenta
+		Me.ToolStripButton_Save.Name = "ToolStripButton_Save"
+		Me.ToolStripButton_Save.Size = New Size(23, 20)
+		Me.ToolStripButton_Save.Text = "ToolStripButton_Save"
+		Me.ToolStripButton_Save.ToolTipText = "Datei speichern"
 		' 
 		' ToolStripSeparator1
 		' 
@@ -291,6 +309,11 @@ Partial Class FormExtendedRTF
 		Me.ToolStripButton_Redo.Text = "ToolStripButton_Redo"
 		Me.ToolStripButton_Redo.ToolTipText = "Wiederherstellen"
 		' 
+		' ToolStripSeparator2
+		' 
+		Me.ToolStripSeparator2.Name = "ToolStripSeparator2"
+		Me.ToolStripSeparator2.Size = New Size(6, 23)
+		' 
 		' ToolStripButton_Export
 		' 
 		Me.ToolStripButton_Export.DisplayStyle = ToolStripItemDisplayStyle.Image
@@ -300,6 +323,26 @@ Partial Class FormExtendedRTF
 		Me.ToolStripButton_Export.Size = New Size(23, 20)
 		Me.ToolStripButton_Export.Text = "ToolStripButton_Export"
 		Me.ToolStripButton_Export.ToolTipText = "Datei exportieren"
+		' 
+		' SaveFileDialog_Export
+		' 
+		Me.SaveFileDialog_Export.FileName = "RTF-Export"
+		Me.SaveFileDialog_Export.Filter = "Text-Dateien|*.txt|HTML-Dateien|*.html|Markdown-Dateien|*md"
+		Me.SaveFileDialog_Export.Title = "Datei exportieren"
+		' 
+		' SaveFileDialog
+		' 
+		Me.SaveFileDialog.CheckFileExists = True
+		Me.SaveFileDialog.DefaultExt = "rtf"
+		Me.SaveFileDialog.Filter = "RTF-dateien|*.rtf"
+		Me.SaveFileDialog.Title = "aktuelle Datei speichern"
+		' 
+		' OpenFileDialog
+		' 
+		Me.OpenFileDialog.Filter = "RTF-dateien|*.rtf"
+		Me.OpenFileDialog.RestoreDirectory = True
+		Me.OpenFileDialog.SelectReadOnly = False
+		Me.OpenFileDialog.Title = "RTF-Datei öffenen"
 		' 
 		' FormExtendedRTF
 		' 
@@ -345,6 +388,11 @@ Partial Class FormExtendedRTF
 	Friend WithEvents ToolStrip_Bearbeiten As ToolStrip
 	Private WithEvents ToolStripButton_Undo As ToolStripButton
 	Private WithEvents ToolStripButton_Redo As ToolStripButton
-	Private WithEvents ToolStripSeparator1 As ToolStripSeparator
+	Private WithEvents ToolStripSeparator2 As ToolStripSeparator
 	Private WithEvents ToolStripButton_Export As ToolStripButton
+	Private WithEvents SaveFileDialog As SaveFileDialog
+	Private WithEvents OpenFileDialog As OpenFileDialog
+	Private WithEvents ToolStripButton_Save As ToolStripButton
+	Private WithEvents ToolStripSeparator1 As ToolStripSeparator
+	Private WithEvents ToolStripButton_Load As ToolStripButton
 End Class

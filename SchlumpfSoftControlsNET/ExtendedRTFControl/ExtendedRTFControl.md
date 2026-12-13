@@ -18,7 +18,21 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 
 ## 2. Ereignisse
 
-- Keine zusätzlichen öffentlichen Ereignisse definiert (es gelten die geerbten Ereignisse der `RichTextBox`).
+- `FormattingChanged As EventHandler`: Wird synchron nach dem äußersten internen Formatierungsblock ausgelöst, wenn eine eigene Formatierungsoperation ein Attribut geändert hat. Zusammengesetzte Operationen wie `ClearFormatting` melden einmal. Unveränderte Werte und `Nothing` melden nicht; die Vereinheitlichung gemischter Attribute gilt als Änderung. Änderungen innerhalb einer manuellen Undo-Transaktion melden pro Formatierungsoperation und nicht erst bei deren Abschluss. Bereits ausgeführte Teiländerungen werden auch bei einem späteren Fehler gemeldet.
+
+- `SelectionStyleChanged As EventHandler`: Fordert zur erneuten Abfrage des Auswahlstils auf. Auswahlwechsel und eigene Formatierungsänderungen werden nach einer Ruhezeit von 75 ms über einen WinForms-Timer auf dem UI-Thread zusammengefasst. Eine laufende Nachrichtenpumpe ist erforderlich; das Ereignis besagt nicht, dass sich der Stil tatsächlich unterscheidet. Bei gemischter Auswahl sind die dokumentierten `Nothing`- bzw. `Color.Empty`-Ergebnisse zu beachten. Interne zeichenweise Auswahlpositionen werden nicht einzeln gemeldet; `SelectionChanged` bleibt unverändert. Eine während eines Handlers ausgelöste Auswahländerung wird erneut zeitversetzt gemeldet. Ausstehende Meldungen werden bei Handle-Zerstörung oder Dispose verworfen.
+
+  Beide Ereignisse überwachen direkte geerbte Formatierungs-APIs, Undo/Redo und Benutzereingaben nicht vollständig. `SelectionStyleChanged` kann bei diesen Vorgängen dennoch durch einen Auswahlwechsel ausgelöst werden. Ein Ereignishandler darf die Auswahl erneut abfragen oder ändern:
+
+  ```vb
+  AddHandler editor.FormattingChanged, Sub(sender, e) statusLabel.Text = "Formatierung geändert"
+  AddHandler editor.SelectionStyleChanged,
+      Sub(sender, e)
+          Dim bold = editor.SelectionBold
+          boldButton.CheckState = If(Not bold.HasValue, CheckState.Indeterminate,
+                                     If(bold.Value, CheckState.Checked, CheckState.Unchecked))
+      End Sub
+  ```
 
 ---
 

@@ -13,6 +13,7 @@
 /session-state
 /Links.md
 /Symole für Markdown.md
+/Windows Forms Steuerelemente für NET.md
 /VS 2008 Beispiele.zip
 
 # Benutzerspezifische Dateien (MonoDevelop/Xamarin Studio)
@@ -430,3 +431,4 @@ FodyWeavers.xsd
 
 # Offizieller Ausschluss für die VS Code C# Dev Kit-Erweiterung
 #*.lscache
+

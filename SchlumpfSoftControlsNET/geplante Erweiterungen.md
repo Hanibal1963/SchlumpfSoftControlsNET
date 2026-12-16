@@ -72,6 +72,10 @@
 
 ### 6.4. Exportoptionen
 
+**Status:** &#x2705; Umgesetzt
+
+**Nutzen:** Der bestehende Gesamtdokumentexport für Klartext, HTML und Markdown ist für eingefügte Bilder und Links durch Regressionstests abgesichert; Inhalt und Auswahl bleiben erhalten. Zusätzliche Exportformate oder Optionen wurden nicht eingeführt.
+
 ### 6.5. Ereignisse für Editorintegration
 
 **Status:** &#x2705; Umgesetzt

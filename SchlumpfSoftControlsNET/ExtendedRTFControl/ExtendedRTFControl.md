@@ -177,6 +177,8 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 
 - Die Exportmethoden verwenden das vollständige Dokument, nicht nur `SelectedRtf`, und benötigen einen STA-Thread. Klartext enthält keine Bilder oder Formatierung. HTML und Markdown betten PNG- und JPEG-Bilder als Data-URI ein; andere erkannte Bildformate lösen `NotSupportedException` aus. Nicht alle RTF-Konstrukte werden von RtfPipe unterstützt.
 
+- Mit `InsertImage` eingefügte Bilder werden als PNG-Data-URI exportiert. Bei mit `InsertLink` eingefügten Links enthalten HTML und Markdown den Anzeigetext und das Linkziel; im Klartext kann zusätzlich die versteckte Feldanweisung erscheinen.
+
 - HTML und Markdown sind nicht bereinigt und können gekapseltes HTML oder externe Verweise enthalten. Nicht vertrauenswürdige Dokumente dürfen nicht ungeprüft im Browser dargestellt werden. RtfPipe steht unter der [MIT-Lizenz](https://github.com/erdomke/RtfPipe/blob/master/LICENSE); für moderne .NET-Ziele wird `System.Text.Encoding.CodePages` registriert.
 
   ```vb

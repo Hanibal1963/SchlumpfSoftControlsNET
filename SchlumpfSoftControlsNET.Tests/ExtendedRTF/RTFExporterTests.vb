@@ -6,6 +6,8 @@
 
 Imports System
 Imports System.Diagnostics
+Imports System.Drawing
+Imports System.Drawing.Imaging
 Imports System.IO
 Imports System.Text
 Imports System.Threading
@@ -146,6 +148,104 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
                 Assert.Contains("data:image/png;base64,", result)
                 Assert.Contains("Bild:", result)
             Next
+        End Sub
+
+        ''' <summary>Ein über die Einfüge-API konvertiertes Bild bleibt beim Gesamtdokumentexport erhalten.</summary>
+        <TestMethod>
+        Public Sub Export_InsertedImagePreservesDocumentAndSelection()
+            Using editor As New ExtendedRTF(), bitmap As New Bitmap(2, 2), stream As New MemoryStream()
+                bitmap.SetPixel(0, 0, Color.Red)
+                bitmap.Save(stream, ImageFormat.Jpeg)
+                editor.Text = "Vorher Nachher"
+                editor.Select(7, 0)
+                editor.InsertImage(stream.ToArray())
+                editor.Select(0, 3)
+                Dim originalRtf = editor.Rtf
+                Dim originalText = editor.Text
+                Dim selectionStart = editor.SelectionStart
+                Dim selectionLength = editor.SelectionLength
+                For Each exportFormat In ExportFormats
+                    Dim result = editor.Export(exportFormat)
+                    Assert.Contains("Vorher", result)
+                    Assert.Contains("Nachher", result)
+                    If exportFormat <> RTFExportFormat.PlainText Then
+                        Const prefix As String = "data:image/png;base64,"
+                        Assert.Contains(prefix, result)
+                        Dim start = result.IndexOf(prefix, StringComparison.Ordinal) + prefix.Length
+                        Dim finish = result.IndexOf(""""c, start)
+                        Assert.IsGreaterThan(start, finish)
+                        Dim imageData = Convert.FromBase64String(result.Substring(start, finish - start))
+                        Using imageStream As New MemoryStream(imageData), image As Image = Image.FromStream(imageStream)
+                            Assert.AreEqual(2, image.Width)
+                            Assert.AreEqual(2, image.Height)
+                        End Using
+                    End If
+                    Assert.AreEqual(originalRtf, editor.Rtf)
+                    Assert.AreEqual(originalText, editor.Text)
+                    Assert.AreEqual(selectionStart, editor.SelectionStart)
+                    Assert.AreEqual(selectionLength, editor.SelectionLength)
+                Next
+            End Using
+        End Sub
+
+        ''' <summary>Ein eingefügter Link wird ohne Änderung des Dokuments oder der Auswahl exportiert.</summary>
+        <TestMethod>
+        Public Sub Export_InsertedLinkPreservesDocumentAndSelection()
+            Using editor As New ExtendedRTF()
+                editor.Text = "Vorher Nachher"
+                editor.Select(7, 0)
+                editor.InsertLink("Grüße", "https://example.org/path")
+                editor.Select(0, 3)
+                Dim originalRtf = editor.Rtf
+                Dim originalText = editor.Text
+                Dim selectionStart = editor.SelectionStart
+                Dim selectionLength = editor.SelectionLength
+                For Each exportFormat In ExportFormats
+                    Dim result = editor.Export(exportFormat)
+                    Dim visibleText = If(exportFormat = RTFExportFormat.PlainText, result, GetVisibleHtmlText(result))
+                    Assert.Contains("Vorher", visibleText)
+                    Assert.Contains("Grüße", visibleText)
+                    Assert.Contains("Nachher", visibleText)
+                    If exportFormat <> RTFExportFormat.PlainText Then
+                        Assert.Contains("href=", result)
+                        Assert.Contains("https://example.org/path", result)
+                    End If
+                    Assert.AreEqual(originalRtf, editor.Rtf)
+                    Assert.AreEqual(originalText, editor.Text)
+                    Assert.AreEqual(selectionStart, editor.SelectionStart)
+                    Assert.AreEqual(selectionLength, editor.SelectionLength)
+                Next
+            End Using
+        End Sub
+
+        ''' <summary>Der Datei-Export eines eingefügten Links verwendet in allen Formaten UTF-8 ohne BOM.</summary>
+        <TestMethod>
+        Public Sub ExportToFile_InsertedLinkWritesUtf8WithoutChangingDocument()
+            Dim path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString())
+            Try
+                Using editor As New ExtendedRTF()
+                    editor.InsertLink("Grüße", "https://example.org/path")
+                    editor.Select(0, 3)
+                    Dim originalRtf = editor.Rtf
+                    Dim originalText = editor.Text
+                    Dim selectionStart = editor.SelectionStart
+                    Dim selectionLength = editor.SelectionLength
+                    For Each exportFormat In ExportFormats
+                        Dim expected = editor.Export(exportFormat)
+                        editor.ExportToFile(exportFormat, path)
+                        Dim bytes = File.ReadAllBytes(path)
+                        Assert.IsNotEmpty(bytes)
+                        Assert.AreNotEqual(CByte(&HEF), bytes(0))
+                        Assert.AreEqual(expected, New UTF8Encoding(False, True).GetString(bytes))
+                        Assert.AreEqual(originalRtf, editor.Rtf)
+                        Assert.AreEqual(originalText, editor.Text)
+                        Assert.AreEqual(selectionStart, editor.SelectionStart)
+                        Assert.AreEqual(selectionLength, editor.SelectionLength)
+                    Next
+                End Using
+            Finally
+                If File.Exists(path) Then File.Delete(path)
+            End Try
         End Sub
 
         ''' <summary>Der Datei-Export schreibt unveränderten Inhalt in UTF-8 ohne BOM.</summary>

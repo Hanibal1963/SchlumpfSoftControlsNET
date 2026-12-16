@@ -2,7 +2,7 @@
 
 Eine Sammlung verschiedener Controls.
 
-Diese Sammlung funktioniert unter .NET Framework 4.6.2 bis 4.8 und unter .NET 8.0 bis .NET 11.0 (Windows Forms).
+Diese Sammlung funktioniert unter .NET 8.0 bis .NET 11.0 (Windows Forms).
 
 Es wurden gegenüber der vorherigen Versionen einige Änderungen vorgenommen und neue Controls hinzugefügt sowie die Struktur geändert.
 
@@ -51,7 +51,6 @@ Die Tests verwenden für die benutzerbezogenen Control-Einstellungen einen eigen
 - **[ImageComboBoxControl](SchlumpfSoftControlsNET/ImageComboBoxControl/ImageComboBoxControl.md)** - Ein Control zum Anzeigen einer Combobox mit Symbolen.
 
 - **[PasswordControl](SchlumpfSoftControlsNET/PasswordControl/PasswordControl.md)** - Ein Control zum Eingeben und Validieren von Passwörtern.
-
 
 ---
 

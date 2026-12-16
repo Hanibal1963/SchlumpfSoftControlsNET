@@ -48,6 +48,8 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
       End Sub
   ```
 
+  Das Demoformular aktualisiert seine Formatierungsschaltflächen bei `SelectionChanged`, `FormattingChanged` und `SelectionStyleChanged`. Nach der geerbten Schriftzuweisung sowie nach Undo und Redo aktualisiert es die Anzeige zusätzlich ausdrücklich, da diese Vorgänge nicht vollständig von den neuen Ereignissen erfasst werden.
+
 ---
 
 ## 3. Eigenschaften

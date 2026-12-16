@@ -124,6 +124,7 @@ Public Class FormExtendedRTF
 			fontDialog.Font = Me.ExtendedRTF.SelectionFont
 			If fontDialog.ShowDialog(Me) = DialogResult.OK Then
 				Me.ExtendedRTF.SelectionFont = fontDialog.Font
+				Me.UpdateFormattingButtons()
 			End If
 		End Using
 	End Sub
@@ -222,6 +223,7 @@ Public Class FormExtendedRTF
 		' Ohne verfügbaren Rückgängig-Schritt bleibt der Inhalt unverändert.
 		If Me.ExtendedRTF.CanUndo Then
 			Me.ExtendedRTF.Undo()
+			Me.UpdateFormattingButtons()
 		End If
 	End Sub
 
@@ -232,6 +234,7 @@ Public Class FormExtendedRTF
 		' Nur ein zuvor rückgängig gemachter Schritt kann wiederhergestellt werden.
 		If Me.ExtendedRTF.CanRedo Then
 			Me.ExtendedRTF.Redo()
+			Me.UpdateFormattingButtons()
 		End If
 	End Sub
 
@@ -305,7 +308,25 @@ Public Class FormExtendedRTF
 	''' <param name="sender">Das Steuerelement, dessen Auswahl geändert wurde.</param>
 	''' <param name="e">Die Ereignisdaten.</param>
 	Private Sub ExtendedRTF_SelectionChanged(sender As Object, e As EventArgs) Handles ExtendedRTF.SelectionChanged
-		' Beim Wechsel der Auswahl müssen die Häkchen deren Formatierung widerspiegeln.
+		Me.UpdateFormattingButtons()
+	End Sub
+
+	''' <summary>Aktualisiert die Formatleiste nach eigenen Formatierungsoperationen des Controls.</summary>
+	''' <param name="sender">Das Steuerelement, dessen Formatierung geändert wurde.</param>
+	''' <param name="e">Die Ereignisdaten.</param>
+	Private Sub ExtendedRTF_FormattingChanged(sender As Object, e As EventArgs) Handles ExtendedRTF.FormattingChanged
+		Me.UpdateFormattingButtons()
+	End Sub
+
+	''' <summary>Aktualisiert die Formatleiste nach zusammengefassten Änderungen des Auswahlstils.</summary>
+	''' <param name="sender">Das Steuerelement, dessen Auswahlstil geändert wurde.</param>
+	''' <param name="e">Die Ereignisdaten.</param>
+	Private Sub ExtendedRTF_SelectionStyleChanged(sender As Object, e As EventArgs) Handles ExtendedRTF.SelectionStyleChanged
+		Me.UpdateFormattingButtons()
+	End Sub
+
+	''' <summary>Übernimmt die aktuelle Auswahlformatierung in alle Formatierungsschaltflächen.</summary>
+	Private Sub UpdateFormattingButtons()
 		Me.SetBoldCheckedState()
 		Me.SetItalicCheckedState()
 		Me.SetUnderlineCheckedState()
@@ -313,25 +334,6 @@ Public Class FormExtendedRTF
 		Me.SetBulletCheckedState()
 		Me.SetAlignmentCheckedState()
 	End Sub
-
-	''' <summary>Behandelt Änderungen der Formatierung</summary>
-	''' <param name="sender">Das Steuerelement, dessen Formatierung geändert wurde.</param>
-	''' <param name="e">Die Ereignisdaten.</param>
-	Private Sub ExtendedRTF_FormattingChanged(sender As Object, e As EventArgs) Handles ExtendedRTF.FormattingChanged
-		' Für dieses Ereignis ist derzeit keine zusätzliche Reaktion implementiert.
-	End Sub
-
-	''' <summary>Behandelt Änderungen des Auswahlstils</summary>
-	''' <param name="sender">Das Steuerelement, dessen Auswahlstil geändert wurde.</param>
-	''' <param name="e">Die Ereignisdaten.</param>
-	Private Sub ExtendedRTF_SelectionStyleChanged(sender As Object, e As EventArgs) Handles ExtendedRTF.SelectionStyleChanged
-		' Für dieses Ereignis ist derzeit keine zusätzliche Reaktion implementiert.
-	End Sub
-
-
-
-
-
 
 #End Region
 

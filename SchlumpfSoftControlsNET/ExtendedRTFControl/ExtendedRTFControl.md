@@ -197,3 +197,33 @@ Die Redraw-Suppression wurde vereinheitlicht. Eine gemeinsame Font-Hilfsfunktion
 ---
 
 ## 8. bereits umgesetzte Erweiterungen
+
+### 8.1. Undo/Redo-Transaktionen
+
+**Status** &#x2705; Umgesetzt:
+
+**Nutzen:** Manuell geöffnete, verschachtelbare Bereiche gruppieren Formatierungen und Einfügungen im nativen Undo-/Redo-Verlauf, ohne einen eigenen Undo-Stapel einzuführen.
+
+### 8.2. Stilvorlagen
+
+**Status** &#x2705; Umgesetzt:
+
+**Nutzen:** Wiederverwendbare und individuell anpassbare Zeichen- und Absatzstile einschließlich Heading, Code und Note lassen sich auf Auswahl oder Caret anwenden, ohne nicht gesetzte Attribute zu überschreiben.
+
+### 8.3. Einfüge-APIs
+
+**Status** &#x2705; Umgesetzt:
+
+**Nutzen:** Bilder, Links mit frei wählbarem Anzeigetext und tabellarischer Text lassen sich validiert an Auswahl oder Caret einfügen; Linkziele werden ohne automatisches Öffnen gemeldet.
+
+### 8.4. Exportintegration
+
+**Status** &#x2705; Umgesetzt:
+
+**Nutzen:** Der bestehende Gesamtdokumentexport für Klartext, HTML und Markdown ist für eingefügte Bilder und Links durch Regressionstests abgesichert; Inhalt und Auswahl bleiben erhalten. Zusätzliche Exportformate oder Optionen wurden nicht eingeführt.
+
+### 8.5. Ereignisse für Editorintegration
+
+**Status** &#x2705; Umgesetzt:
+
+**Nutzen:** `FormattingChanged` meldet Änderungen durch eigene Formatierungsoperationen; `SelectionStyleChanged` bündelt Auswahl- und Formatierungsbenachrichtigungen auf dem UI-Thread für die Editorintegration.

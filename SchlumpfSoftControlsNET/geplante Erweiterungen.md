@@ -52,36 +52,6 @@
 
 ## 6. ExtendedRTFControl
 
-### 6.1. Undo/Redo-Transaktionen
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** Manuell geöffnete, verschachtelbare Bereiche gruppieren Formatierungen und Einfügungen im nativen Undo-/Redo-Verlauf, ohne einen eigenen Undo-Stapel einzuführen.
-
-### 6.2. Stilvorlagen
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** Wiederverwendbare und individuell anpassbare Zeichen- und Absatzstile einschließlich Heading, Code und Note lassen sich auf Auswahl oder Caret anwenden, ohne nicht gesetzte Attribute zu überschreiben.
-
-### 6.3. Einfüge-APIs erweitern
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** Bilder, Links mit frei wählbarem Anzeigetext und tabellarischer Text lassen sich validiert an Auswahl oder Caret einfügen; Linkziele werden ohne automatisches Öffnen gemeldet.
-
-### 6.4. Exportoptionen
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** Der bestehende Gesamtdokumentexport für Klartext, HTML und Markdown ist für eingefügte Bilder und Links durch Regressionstests abgesichert; Inhalt und Auswahl bleiben erhalten. Zusätzliche Exportformate oder Optionen wurden nicht eingeführt.
-
-### 6.5. Ereignisse für Editorintegration
-
-**Status:** &#x2705; Umgesetzt
-
-**Nutzen:** `FormattingChanged` meldet Änderungen durch eigene Formatierungsoperationen; `SelectionStyleChanged` bündelt Auswahl- und Formatierungsbenachrichtigungen auf dem UI-Thread für die Editorintegration.
-
 ## 7. FileListControl
 
 ### 7.1. Spaltenkonfiguration erweitern

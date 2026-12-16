@@ -1,0 +1,88 @@
+﻿# Umsetzungsplan: NotifyFormControl
+
+## Ziel und Ausgangslage
+
+Dieser Plan beschreibt die spätere Umsetzung der Punkte 10.1 bis 10.5 aus `SchlumpfSoftControlsNET/geplante Erweiterungen.md`. Er implementiert noch keine Erweiterung. Ziel sind ein Queue-Manager, interaktive Aktionen, konfigurierbare Positionierung, wiederverwendbare Themes und Fortschrittsbenachrichtigungen.
+
+`NotifyForm` ist eine öffentliche WinForms-Komponente mit `Title`, `Message`, `ShowTime`, `Design`, `Style` und `Show()`. Ein Aufruf überträgt die Einstellungen derzeit in `Shared`-Felder von `FormTemplate` und initialisiert ein neues Fenster. Ein Schutz verhindert die verschachtelte Initialisierung über dieselbe Komponenteninstanz, synchronisiert aber keine parallelen Aufrufe verschiedener Instanzen oder Threads. Spätere Aufrufe öffnen unabhängige Fenster; `Show()` liefert kein Fensterhandle zurück.
+
+`FormTemplate` wählt den Monitor anhand der Mausposition, misst und skaliert das Layout vor der Platzreservierung und stapelt Fenster innerhalb des Arbeitsbereichs unten rechts. Reservierungen sind prozessweit und monitorbezogen, Platzmangel wird durch `InvalidOperationException` gemeldet. Animation und Auto-Close verwenden formulargebundene WinForms-Timer; `ShowTime = 0` deaktiviert das automatische Schließen. Bereits geöffnete Fenster werden bei Änderungen der Monitoranordnung oder des Arbeitsbereichs nicht neu positioniert. Die skalierte Icon-Vorschau gehört dem Fenster; das Ressourcenbild bleibt erhalten.
+
+**Empfohlene Reihenfolge: 10.3 → 10.4 → 10.2 → 10.5 → 10.1.** Konfigurierbare Positionierung und sichere instanzbezogene Anzeigeparameter bilden zunächst die räumliche und technische Grundlage. Themes vereinheitlichen danach das Erscheinungsbild für neue Controls. Aktionen und Fortschritt ergänzen das einzelne Fenster einschließlich Lebenszyklus und Layout. Der Queue-Manager folgt zuletzt, damit er fertige Fenster, Platzreservierung, Aktionen und laufende Fortschrittsupdates koordinieren kann. Diese Reihenfolge beschreibt die Integration; jede Erweiterung soll einzeln und ohne verpflichtende Nutzung des Managers verwendbar sein.
+
+Typ- und API-Namen sind Vorschläge, keine bereits vorhandenen Schnittstellen. Öffentliche Verträge und offene Verhaltensentscheidungen vor der jeweiligen Implementierung festlegen. Jede Phase mit Tests und Dokumentation abschließen. Bei größeren Änderungen schrittweise vorgehen und im Guided-Modus vor jedem größeren Schritt Freigabe einholen; keine neuen NuGet-Abhängigkeiten ohne Rücksprache.
+
+## Vorbereitung: Bestand und gemeinsame Grundlagen
+
+1. `NotifyForm.vb`, `FormTemplate.vb`, zugehörige Designer- und Ressourcendateien, `NotifyFormDesign.vb`, `NotifyformStyle.vb`, `NotifyFormControl.md`, `SchlumpfSoftControlsNET.Tests/NotifyForm/NotifyFormTests.vb` und `SchlumpfSoftControlsNET.Demo/FormNotifyForm.vb` prüfen. Öffentliche API, Standardwerte, Designer-Serialisierung sowie Initialisierungs-, Anzeige-, Schließ- und Dispose-Pfade festhalten.
+2. Regressionstests für bestehende Designs und Symbole, gleichzeitige unabhängige Fenster, Platzmangel und Wiederverwendung, lange Texte, DPI, Animation, abgebrochenes Schließen, Timerfreigabe und `ShowTime = 0` erhalten beziehungsweise gezielt ergänzen. Tests verwenden teilweise Reflection auf interne Felder und Methoden; bei interner Umstellung ihre Absicht bewahren und nicht nur Namen anpassen.
+3. Ein vollständiges Anzeige-Snapshot pro Fenster entwerfen, das Einstellungen beim Anzeigen beziehungsweise Einreihen unveränderlich übernimmt. Die bisherigen `Shared`-Anzeigeparameter schrittweise durch instanzbezogene Übergabe ersetzen; nicht davon ausgehen, dass der vorhandene Reentrancy-Schutz threadübergreifend schützt. Fensterreservierungen bleiben dagegen kontrolliert gemeinsam verwaltet. Das bisherige synchrone Fehlerverhalten von `Show()` und vorhandene Standardwerte erhalten.
+4. Zuständigkeit für UI-Thread, Nachrichtenpumpe, Handle-Erzeugung, Dispatcher und Dispose festlegen. API-Aufrufe vom falschen Thread entweder klar ablehnen oder über eine ausdrücklich angegebene UI-Instanz marshallen; nicht voraussetzen, dass ein beliebiger `SynchronizationContext` oder bereits ein Handle existiert. Kein Control von einem fremden Thread unmittelbar ändern.
+5. Für neue Funktionen ein internes Lebenszyklusmodell mit eindeutigem Abschluss nach tatsächlichem Schließen und Freigabe der Reservierung vorsehen. Abgebrochene Schließvorgänge, Initialisierungsfehler, Reentranz und Handlerausnahmen dürfen keine verwaisten Timer, Reservierungen oder mehrfachen Abschlussmeldungen erzeugen. Das bestehende öffentliche Verhalten ohne neue Optionen unverändert lassen.
+6. API, XML-Kommentare und `NotifyFormControl.md` je Phase synchron aktualisieren; für neue öffentliche Funktionen Beispiele und gegebenenfalls Dokumentation neuer Hilfstypen ergänzen. Status in der Erweiterungsliste erst nach vollständiger Abnahme ändern. Markdown ohne harte Tabs und mit Leerzeilen um Überschriften und Listen verfassen.
+
+**Abnahme:** Bestehende Verträge sind abgesichert; die Übergabe pro Fenster, UI-Thread-Grenzen und Besitzverhältnisse sind dokumentiert, bevor darauf aufbauende Funktionen implementiert werden.
+
+## 1. Punkt 10.3 – Positionierungsoptionen
+
+1. Optionen für `TopLeft`, `TopRight`, `BottomLeft` und `BottomRight` sowie eine explizite Monitorauswahl entwerfen. Als Standard Mausmonitor und unten rechts mit bisherigem Abstand und Stapelverhalten erhalten. Festlegen, ob ein Monitor beim Aufruf oder bei tatsächlicher Anzeige ausgewählt wird und wie mit einem ungültigen oder entfernten Monitor umzugehen ist.
+2. Berechnung aus `WorkingArea`, Fenstergröße, Ankerecke und Abstand als getrennt testbare Logik entwerfen. Negative Bildschirmkoordinaten, unterschiedliche Arbeitsbereiche, DPI und zu große Fenster berücksichtigen. Abstandseinheiten ausdrücklich festlegen; das bisherige Verhalten im Standardmodus nicht stillschweigend skalieren oder ändern.
+3. Reservierung und Kollisionsprüfung für alle Ecken und gemeinsam genutzte Monitore erweitern. Rechtecke unterschiedlicher Ecken und auch direkt angezeigte Fenster müssen sich gegenseitig berücksichtigen; eine nur nach Ecke getrennte Liste reicht dafür nicht. Platzsuche und Reservierung atomar halten und bei Initialisierungsfehler, Schließen und Dispose zuverlässig freigeben.
+4. Ein- und Ausschubrichtung sowie Start- und Zielkoordinaten pro Anker definieren, ohne bestehende Animationszustände zu verletzen. Bei geänderten Arbeitsbereichen oder DPI das Verhalten ausdrücklich festlegen; eine Neupositionierung bestehender Fenster nicht stillschweigend versprechen.
+5. Geometrie isoliert für alle Ecken, negative Koordinaten, mehrere Größen, Überlappungen, volle Arbeitsbereiche und freigegebene Plätze testen. STA-Integrationstests für Initialisierung, Animation, Standardverhalten und Fehlerbereinigung ergänzen; Mehrmonitor- und gemischte DPI-Szenarien auf verfügbarer Hardware prüfen und nicht geprüfte Fälle melden.
+6. Optionen, Grenzfälle und Beispiel dokumentieren; Status nach Abnahme aktualisieren.
+
+**Abnahme:** Fenster bleiben innerhalb des gewählten Arbeitsbereichs, überschneiden sich nicht mit anderen reservierten Benachrichtigungen und verhalten sich ohne neue Optionen wie bisher.
+
+## 2. Punkt 10.4 – Vorlagen und Themes
+
+1. Ein wiederverwendbares Theme-Modell für Hintergrund, Titel, Text, Schrift und Icon-Zuordnung entwerfen. Die bisherigen `Bright`, `Colorful` und `Dark`-Designs und alle `Style`-Symbole exakt als Standardverhalten abbilden. Vorrang eines expliziten Themes gegenüber `Design` und das Zurücksetzen auf den Standard eindeutig definieren.
+2. Änderbarkeit und Snapshot-Zeitpunkt festlegen: Bereits geöffnete und wartende Fenster dürfen durch spätere Änderungen an einem gemeinsam genutzten Theme nicht unerwartet beeinflusst werden. Designer-Eignung, `Nothing`, unvollständige oder ungültige Werte und Zugänglichkeit bei geringem Kontrast regeln; keine unbegründete globale Farbe überschreiben.
+3. Besitz von Schriftarten und Bildern ausdrücklich unterscheiden: Ressourcenbilder und vom Aufrufer übergebene Objekte nicht ungefragt freigeben; vom Fenster selbst erzeugte skalierte Bitmaps und gegebenenfalls eigene Kopien zuverlässig entsorgen. Änderungen von Icon oder Schrift müssen Messung, Vorschau und DPI-Layout konsistent halten.
+4. Theme-Farben und Schrift auf bestehende und später ergänzte Steuerelemente anwenden, ohne deren Tastatur- oder High-Contrast-Nutzbarkeit zu verlieren. Verhalten bei langen Texten, Skalierung, fehlenden Icons und fehlgeschlagener Initialisierung prüfen.
+5. Tests für drei bisherige Designs, alle Symbole, individuelle Themes, Vorrang, Snapshot-Isolation, `Nothing`, Ressourcenbesitz und Dispose ergänzen. Fenster mehrerer Komponenten mit unterschiedlichen Einstellungen dürfen sich nicht gegenseitig beeinflussen.
+6. Theme-Erstellung, Lebensdauer und Interaktion mit `Design` und `Style` dokumentieren und ein Beispiel ergänzen; Status nach Abnahme aktualisieren.
+
+**Abnahme:** Bestehende Designs bleiben unverändert nutzbar; individuelle Themes sind pro Fenster isoliert und verursachen keine Ressourcenfreigabe fremder Objekte.
+
+## 3. Punkt 10.2 – Interaktive Aktionen
+
+1. Eine optionale Aktionssammlung mit stabiler Kennung, sichtbarer Beschriftung und Ereignis beziehungsweise Callback entwerfen. Anzahl, Reihenfolge, leere oder doppelte Kennungen, deaktivierte Aktionen, Besitz und Zeitpunkt der Snapshot-Erstellung definieren. Ohne Aktionen bleibt das bisherige Layout unverändert.
+2. Übernahme in das Formular und Interaktion mit dem Host festlegen: Ausführung auf dem Formularthread, Kennzeichnung der auslösenden Benachrichtigung, Reihenfolge von Ereignis, Callback und optionalem Schließen sowie Verhalten bei Ausnahmen. Reentrante Aktionen, wiederholte Klicks, abgebrochenes Schließen und bereits geschlossene Fenster dürfen keine doppelten Abschlüsse oder unbehandelten internen Zustände verursachen.
+3. Schaltflächen beziehungsweise Links vor Textmessung und Reservierung in die Layoutberechnung einbeziehen. Lange Beschriftungen, mehrere Aktionen, begrenzte Fensterhöhe, DPI und scrollbaren Nachrichtentext berücksichtigen. Tastaturfokus, Tab-Reihenfolge, sichtbare Fokusmarkierung, AccessibleName und Nutzung ohne ausschließliche Farbcodierung sicherstellen.
+4. Zusammenhang mit Auto-Close definieren, insbesondere Klick während Ein-/Ausblenden und während eines laufenden Callbacks. Keine stillschweigende Verlängerung oder Aussetzung der Anzeigedauer einführen; optionale Änderungen ausdrücklich konfigurieren.
+5. Tests für keine, eine und mehrere Aktionen, Reihenfolge, Tastatur, lange Texte, Deaktivierung, mehrfachen Klick, Callbackfehler, Reentranz, Auto-Close und Dispose ergänzen. STA-Tests mit echter Nachrichtenverarbeitung verwenden und unabhängig von rein zeitbasierten Warteannahmen auswerten.
+6. Aktionsmodell, Thread, Ausnahmen und Schließverhalten mit Beispiel dokumentieren; Status nach Abnahme aktualisieren.
+
+**Abnahme:** Aktionen sind bedienbar und einem konkreten Fenster zugeordnet; Fehler und konkurrierende Schließvorgänge hinterlassen keinen inkonsistenten Lebenszyklus.
+
+## 4. Punkt 10.5 – Fortschritts-Notification
+
+1. Eine optionale Fortschrittsanzeige mit eindeutigem Wertebereich, Anfangswert und Verhalten ungültiger Werte entwerfen; determinierten und gegebenenfalls unbestimmten Modus unterscheiden. Ohne Fortschritt bleiben Layout und Ressourcenbedarf unverändert. Eine Animation nur für die tatsächlich unterstützten Modi definieren.
+2. Ein pro Benachrichtigung zugeordnetes Aktualisierungsobjekt beziehungsweise Handle vorsehen, da `Show()` bisher kein Fenster zurückgibt. Bestehende `Show()`-Signatur erhalten und neue Rückgabe oder Überladung gesondert gestalten. Lebensdauer und Verhalten von Updates vor Anzeige, während Fade-out, nach Schließen und nach Dispose eindeutig festlegen.
+3. Updates aus Hintergrundarbeit über den vereinbarten UI-Dispatcher übernehmen. Reihenfolge beziehungsweise Zusammenfassung häufiger Updates, Abbruch, geschlossenen Dispatcher und konkurrierendes Schließen behandeln; keine blockierende Synchronisierung mit dem UI-Thread voraussetzen. Bei wartenden Manager-Einträgen den letzten gültigen Fortschritt ohne Zugriff auf ein noch nicht vorhandenes Formular vorhalten.
+4. Fortschrittsbalken bei Größe, Textmessung, Positionierung, DPI und Theme berücksichtigen. Tastatur- und Accessibility-Informationen sowie Kontrast prüfen. Animations- oder Aktualisierungstimer bei Ausblenden, fehlgeschlagener Initialisierung und Dispose beenden und freigeben.
+5. Tests für Wertebereich und Grenzen, determinierte und gegebenenfalls unbestimmte Darstellung, parallele Updates, Update nach Schließen, vor Anzeige und während Fade-out ergänzen. Hohe Updatefrequenz ohne UI-Thread-Verletzungen sowie Freigabe aller Ressourcen prüfen; `ShowTime = 0` und automatische Schließung abdecken.
+6. Wertebereich, Threading, Handle-Lebensdauer und Beispiel für Hintergrundarbeit dokumentieren; Status nach Abnahme aktualisieren.
+
+**Abnahme:** Der Fortschritt lässt sich gezielt und threadsicher aktualisieren, ohne geschlossene Fenster wiederzubeleben oder die bestehende `Show()`-API zu verändern.
+
+## 5. Punkt 10.1 – Queue-Manager für Benachrichtigungen
+
+1. Einen optionalen `NotificationManager` mit eigenen Einträgen und unveränderlichen Anzeige-Snapshots entwerfen; direktes `NotifyForm.Show()` bleibt unabhängig nutzbar. Eindeutige Identität und Zustände wie wartend, sichtbar und abgeschlossen sowie zulässige Übergänge und Abschlussgründe festlegen.
+2. Serielle Anzeige als Kapazität eins und parallele Anzeige mit konfigurierbarem Limit definieren. Prioritäten und FIFO-Reihenfolge bei gleicher Priorität festlegen; entscheiden, ob niedrige Prioritäten vor Verhungern geschützt werden und ob sichtbare Meldungen jemals verdrängt werden. Standardmäßig keine implizite Unterbrechung einer sichtbaren Meldung annehmen.
+3. Warteschlangenlimit und Verhalten bei Überlauf, Abbruch und Dispose spezifizieren. `ShowTime = 0` kann eine serielle Queue dauerhaft blockieren; diese gewollte Semantik und einen expliziten Schließ- oder Abbruchweg dokumentieren. Eine wartende Benachrichtigung darf keine Platzreservierung oder laufenden Formulartimer besitzen.
+4. Platzmangel und Auswahl des Zielmonitors eindeutig behandeln: Das bisherige direkte `Show()` muss weiterhin bei fehlendem Platz fehlschlagen. Für verwaltete Einträge eine dokumentierte Warte-, Ablehnungs- oder Fehlerstrategie festlegen; nach Freigabe eines Platzes ereignisgesteuert und ohne Endlosschleife fortsetzen. Gemeinsam mit direkt angezeigten Fenstern dieselbe Reservierungsgrundlage verwenden und Race Conditions zwischen Prüfung und Reservierung vermeiden.
+5. Den Manager an tatsächliche Anzeige- und Abschlussereignisse koppeln, nicht lediglich an den Start des Ausblendens. Abgebrochenes Schließen belegt weiterhin den Platz; Initialisierungsfehler, Handlerausnahmen, Reentranz und Dispose müssen jeden Eintrag höchstens einmal abschließen und den nächsten gegebenenfalls fortsetzen. Keine fremden Fenster oder Ressourcen freigeben.
+6. UI-Thread-Affinität und zulässige Aufrufe anderer Threads festlegen; bei asynchronem Einreihen Ergebnis, Fehlerzustellung, Reihenfolge und Herunterfahren des Dispatchers spezifizieren. Aktionen und Fortschrittsupdates müssen auch nach Warten dem richtigen Eintrag zugeordnet bleiben. Zeitsteuerung möglichst über kontrollierbare Testabstraktionen prüfen.
+7. Deterministische Tests für Priorität, FIFO, Limit, Überlauf, Abbruch, dauerhaft sichtbare Meldungen, Platzmangel, Freigabe, Schließabbruch, Fehler, Reentranz und Dispose ergänzen. STA-Integrationstests für mehrere Fenster, parallele Updates, direkte Anzeigen neben dem Manager und alle Abschlussgründe durchführen.
+8. Manager-API, Wartestrategie, Threading, Lebensdauer und Beispiel für serielle beziehungsweise parallele Nutzung dokumentieren; Status nach Abnahme aktualisieren.
+
+**Abnahme:** Reihenfolge und Kapazität sind nachvollziehbar, jede Meldung hat einen eindeutigen Abschluss und direkte Anzeigen behalten ihr bisheriges Verhalten.
+
+## Abschluss und Validierung
+
+1. Nach jeder Phase gezielte MSTest-Tests unter `SchlumpfSoftControlsNET.Tests/NotifyForm/` und bestehende Regressionstests ausführen. Integration von Theme, Position, Aktionen, Fortschritt und Queue einschließlich Abbruch, Platzmangel und Dispose prüfen.
+2. Für `net8.0-windows`, `net9.0-windows`, `net10.0-windows` und `net11.0-windows` passende Builds und Tests ausführen, sofern SDKs und Umgebung verfügbar sind. Compiler- und Analyzerwarnungen nicht pauschal unterdrücken; neue Warnungen an der Ursache beheben und nicht überprüfbare Ziele oder verbleibende Warnungen melden. Durch einen Build automatisch geänderte Versionsnummern nicht zurücksetzen.
+3. Windows-spezifische STA- und Nachrichtenpumpentests sowie verfügbare manuelle Prüfungen für Tastatur, Screenreader, High Contrast, lange Texte, mehrere Monitore und unterschiedliche DPI durchführen. Nicht verfügbare Konfigurationen und manuell nicht überprüfte Eigenschaften ausdrücklich dokumentieren.
+4. Signaturen, Guard-Clauses, XML-Kommentare, Anwendungsbeispiele, `NotifyFormControl.md` und den Status in `geplante Erweiterungen.md` gegen die tatsächliche Implementierung prüfen. Teilweise umgesetzte Optionen entsprechend kennzeichnen; zusätzliche Detailprüfungen außerhalb des vereinbarten Umfangs nur nach Rückfrage durchführen.

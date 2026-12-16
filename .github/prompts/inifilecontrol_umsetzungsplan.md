@@ -1,0 +1,84 @@
+﻿# Umsetzungsplan: IniFileControl
+
+## Ziel und Ausgangslage
+
+Dieser Plan beschreibt die spätere Umsetzung der Punkte 9.1 bis 9.5 aus `SchlumpfSoftControlsNET/geplante Erweiterungen.md`. Er implementiert noch keine Erweiterung. Ziel sind optionale Schema-Validierung, Include und Merge, Undo/Redo, ein struktureller Vergleich sowie eine Suche über INI-Inhalte.
+
+Die öffentliche Komponente `IniFile` verwendet den internen, von Windows Forms unabhängigen `IniFileCore` für Parser, Modell, Serialisierung und Dateizugriff. Das Modell enthält Datei- und Abschnittskommentare sowie Abschnitts-/Eintragswörterbücher; eigenständige Eintragskommentare und Quellpositionen werden nicht gespeichert. `ContentView` zeigt bisher lediglich ein Zeilenarray schreibgeschützt an. Die Controls sind nicht direkt mit dem Core verbunden.
+
+Der Parser vergleicht Namen unter Beachtung der Groß-/Kleinschreibung, führt doppelte Abschnitte zusammen und behält bei doppelten Einträgen den ersten Wert. Ignorierte Zeilen und Duplikate bleiben nach dem Laden im ursprünglichen Zeilenpuffer erhalten, gehen aber bei der nächsten Modelländerung durch Neu-Serialisierung verloren. `GetFileContent()` gibt diesen Puffer direkt zurück. `FileContentChanged`, `StructureChanged`, Dirty-Tracking und synchrones `AutoSave` besitzen bereits dokumentierte Reihenfolge- und Fehlerverträge; insbesondere können Handler- oder Speicherfehler nach einer erfolgten Modelländerung auftreten.
+
+**Empfohlene Reihenfolge: 9.2 → 9.1 → 9.3 → 9.4 → 9.5.** Include und Merge klären zuerst das effektive Dokument, Konflikte und die Herkunft. Die Validierung prüft anschließend auch dieses zusammengeführte Modell. Undo/Redo etabliert danach den kontrollierten Änderungsweg, auf den Vergleich und Suche bei Aktualisierungen reagieren können. Der Vergleich konkretisiert unveränderliche Ergebnis- und Identitätsmodelle; die Suche folgt zuletzt, damit ihr Index sämtliche zuvor eingeführten Änderungs- und Dokumentwechsel berücksichtigen kann. Diese Reihenfolge ist eine Integrationsstrategie, keine Voraussetzung für die Nutzung: Jede Funktion bleibt ohne Aktivierung der anderen nutzbar.
+
+Alle API- und Typnamen in diesem Plan sind Vorschläge, keine vorhandenen Schnittstellen. Entscheidungen über Dateiformat, öffentliche Verträge und optionale Darstellung vor dem jeweiligen Schritt verbindlich festlegen; bei nicht rückwärtskompatiblen Änderungen oder neuen NuGet-Abhängigkeiten Rücksprache halten. Bei größeren Änderungen schrittweise vorgehen und im Guided-Modus vor jedem größeren Schritt Freigabe einholen.
+
+## Vorbereitung: Bestand und gemeinsame Verträge
+
+1. `IniFileCore.vb`, `IniFile.vb`, `IniStructureChangedEventArgs.vb`, `ContentView.vb`, die übrigen INI-Controls, `IniFileControl.md`, `SchlumpfSoftControlsNET.Tests/IniFile/IniFileTests.vb` und `SchlumpfSoftControlsNET.Demo/FormIniFile.vb` anhand der tatsächlichen Aufrufpfade prüfen. Zusätzlich Zielplattformen und vorhandene Testinfrastruktur erfassen.
+2. Regressionstests für Parser, Kodierung, Originalpuffer, Duplikate, Kommentare, `GetFileContent()`, Speichern, Fehler, Dirty-Tracking, `AutoSave` und Ereignisreihenfolge ergänzen, soweit diese noch fehlen. Bestehende öffentliche API, Designer-Verhalten und Standardmodus erhalten; Erweiterungen standardmäßig deaktiviert beziehungsweise nur über explizite Aufrufe verwenden.
+3. Ein gemeinsames, darstellungsunabhängiges Dokument- beziehungsweise Snapshot-Konzept entwerfen: Abschnitte, Schlüssel, Werte und vorhandene Kommentare einschließlich Reihenfolge, Vergleichsregeln und optionaler Herkunft. Zwischen dem aktuellen Modell, dem unveränderten Rohpuffer und einem effektiven Merge-Ergebnis unterscheiden; keine nicht vorhandenen Informationen über Eintragskommentare oder Originalzeilen erfinden.
+4. Festlegen, welche Operationen einen Snapshot erzeugen, ändern oder ersetzen und wie Klonen, Besitz und Lebensdauer geregelt sind. Öffentliche Ergebnisse dürfen nicht unbemerkt das interne Modell verändern. Das bestehende Verhalten des direkt zugänglichen Zeilenarrays nicht stillschweigend ändern; Auswirkungen externer Arrayänderungen auf neue Funktionen dokumentieren und testen.
+5. Zentrale Änderungsgrenzen für Add, Rename, Delete, Wert- und Kommentaränderungen sowie Laden und Neuerstellen identifizieren. Änderungen durch Ereignishandler, fehlgeschlagenes Speichern und `AutoSave` gesondert betrachten: Bestehende Ereignisreihenfolge und bereits durchgeführte Änderungen dürfen nicht unbemerkt in eine fiktive Transaktion umgedeutet werden.
+6. Für jede Phase API, XML-Kommentare und `IniFileControl.md` synchron pflegen, Anwendungsbeispiele und Tests ergänzen und den jeweiligen Status in der Erweiterungsliste erst nach vollständiger Abnahme aktualisieren. Neue öffentliche Hilfstypen nach Projektrichtlinien dokumentieren. Markdown ohne harte Tabs und mit Leerzeilen um Überschriften und Listen verfassen.
+
+**Abnahme:** Bestehendes Verhalten ist durch Tests abgesichert; Modellgrenzen und offene Vertragsentscheidungen sind nachvollziehbar festgehalten.
+
+## 1. Punkt 9.2 – Include- und Merge-Unterstützung
+
+1. Ein explizit aktiviertes Include-Format und die Position der Direktive spezifizieren. Ein gewöhnlicher Schlüssel namens `include` darf im Standardmodus keine neue Bedeutung erhalten. Mehrere Includes, Schreibweise, Leerzeichen, relative und absolute Pfade sowie Fehler und mögliche Mehrdeutigkeiten mit bestehenden Einträgen festlegen. Vor Implementierung entscheiden, wie Direktiven mit dem bisherigen Parser und Rohpuffer zusammenwirken.
+2. Einen Resolver für Dateien und einen unabhängig davon nutzbaren Merge entwerfen. Relative Include-Pfade vom Verzeichnis der jeweils referenzierenden Datei auflösen; Pfade kanonisieren und Zyklen über die aktuelle Rekursionskette erkennen. Wiederholte nichtzyklische Includes, maximale Tiefe beziehungsweise Ressourcenbegrenzung und erlaubte Wurzelverzeichnisse ausdrücklich regeln. Keine Netzwerkzugriffe oder Pfade außerhalb erlaubter Grenzen implizit zulassen.
+3. Priorität und Konfliktstrategie definieren: Reihenfolge mehrerer Quellen, Vorrang lokaler Werte, doppelte Schlüssel innerhalb einer Quelle, identische Abschnittsnamen und vorhandene Parserwarnungen. Beispielsweise `FirstWins`, `LastWins` und `Error` als optionale Strategien prüfen; deterministische Ergebnisse und Konfliktdiagnosen mit Quellpfaden vorsehen.
+4. Kommentare, Reihenfolge und Herkunft bei Merge sowie fehlende, unlesbare und fehlerhafte Includes spezifizieren. Das effektive Ergebnis zunächst getrennt von den Quelldateien aufbauen; bei einem Fehler kein teilweise übernommenes Modell oder unbeabsichtigtes Schreiben verursachen. Verhalten von `LoadFile`, `SaveFile`, `SaveFileAs`, `AutoSave` und Änderungen am Merge-Ergebnis einschließlich Zielpfad und Quellenschutz vor Umsetzung festlegen. Flattening oder Änderungen an Include-Dateien nur ausdrücklich anbieten, nicht stillschweigend durchführen.
+5. Tests für verschachtelte und wiederholte Includes, Pfadauflösung, Zyklen, Tiefenbegrenzung, unerlaubte Pfade, fehlende Dateien, Konfliktstrategien, Groß-/Kleinschreibung, Kommentare und deterministische Reihenfolge ergänzen. Unverändertes Laden ohne Option sowie Fehler ohne Teiländerungen und Schreibzugriffe nachweisen.
+6. Verwendung, Sicherheitsgrenzen, Konflikte und Speichersemantik mit Beispielen dokumentieren; Erweiterungsliste und API-Dokumentation nach Abnahme aktualisieren.
+
+**Abnahme:** Merge ist reproduzierbar, liefert verständliche Diagnosen und verändert ohne explizite Anforderung weder bestehendes Ladeverhalten noch Quelldateien.
+
+## 2. Punkt 9.1 – Schema-/Validierungsregeln
+
+1. Ein optionales Schema mit Pflichtabschnitten, Pflichtschlüsseln und unterstützten Datentypen entwerfen. Namen, Vergleichsregeln, optionale Elemente, unbekannte Abschnitte/Schlüssel, leere Werte und ungültige Schemata definieren. Datentypen und kulturspezifische Konvertierung ausdrücklich festlegen; die Validierung darf gespeicherte Zeichenfolgen nicht verändern.
+2. Eine vom UI unabhängige Validierung für ein einzelnes oder effektiv zusammengeführtes Dokument vorsehen. Ein Ergebnisobjekt mit unveränderlichen Fehlern und Warnungen, stabilen Fehlerkennungen, Abschnitt, Schlüssel und soweit verfügbar Herkunft bereitstellen. Parserwarnungen und Schema-Diagnosen unterscheiden; nicht gespeicherte Zeilennummern nicht behaupten.
+3. Auslösezeitpunkt und Politik festlegen: explizite Prüfung als Standard; automatische Prüfung oder Blockieren von Speichervorgängen nur optional. Fehlende Pflichtabschnitte dürfen nicht für jeden enthaltenen Pflichtschlüssel unkontrolliert doppelte Meldungen erzeugen; Verhalten klar dokumentieren.
+4. Tests für gültige und ungültige Schemata, fehlende Pflichtwerte, leere Werte, unbekannte Elemente, Typgrenzen, Kultur, Groß-/Kleinschreibung und mehrere Diagnosen ergänzen. Das effektive Merge-Ergebnis sowie die unveränderte Struktur und den Zeilenpuffer nach Prüfung testen.
+5. Öffentliche Typen und Prüfmethoden mit Parametern, Ausnahmen und einem Beispiel dokumentieren; Status nach Abnahme aktualisieren.
+
+**Abnahme:** Die Validierung ist reproduzierbar, verändert das Dokument nicht und ist ohne Schema vollständig rückwärtskompatibel.
+
+## 3. Punkt 9.3 – Historie und Undo/Redo
+
+1. Ein optionales Kommandomodell für Add, Rename und Delete von Abschnitten und Einträgen sowie Setzen von Werten definieren. Datei- und Abschnittskommentare ebenfalls berücksichtigen; Löschbefehle müssen sämtliche zur Wiederherstellung benötigten Werte, Kommentare und die relevante Reihenfolge sichern.
+2. Einheitliche Änderungsgrenzen für öffentliche API und UI-Anfragen vorsehen, ohne Ereignisse der Controls mit bereits ausgeführten Änderungen zu verwechseln. Erfolgreiche Änderungen genau einmal erfassen; Konflikte, fehlende Ziele, identische Werte und bestehende Nebenwirkungen nach ausdrücklich definiertem Vertrag behandeln. Bei neuer Änderung nach Undo den Redo-Zweig verwerfen.
+3. `CanUndo`, `CanRedo`, Undo, Redo und gegebenenfalls eine begrenzte Historienkapazität als API-Vorschläge konkretisieren. Laden und Neuerstellen setzen die Historie nach erfolgreichem Dokumentwechsel zurück; Verhalten von Speichern, `SaveFileAs`, Merge und AutoSave gesondert festlegen. Keine Historie für fehlgeschlagene oder nur teilweise durchgeführte Änderungen vortäuschen.
+4. Persistenz- und Ereignisfehler detailliert behandeln: Das Modell kann bereits geändert sein, bevor Speichern oder ein Handler scheitert. Für diese Fälle einen konsistenten Historieneintrag beziehungsweise ein dokumentiertes Abbruchverhalten entwerfen, ohne bestehende Ausnahmen oder Ereignisverträge zu verstecken. Reentranz und verschachtelte Änderungen explizit testen. Dirty-Tracking zählt betroffene Namen und ist kein Zustandsvergleich; Undo darf gespeicherten Zustand daher nicht ohne gesicherte Grundlage behaupten.
+5. Tests für jede Operation und deren Umkehrung, Kommentare, Reihenfolge, Mehrfach-Undo/Redo, Historienlimit, Redo-Verwerfen, Konflikte, Laden, Speichern, AutoSave, Handlerausnahmen und verschachtelte Änderungen ergänzen. Auch direkte öffentliche Methodenaufrufe und UI-gebundene Abläufe prüfen.
+6. Historienumfang, Ereignisfolge, Fehlerfälle und Speichersemantik mit Beispielen dokumentieren; Status nach Abnahme aktualisieren.
+
+**Abnahme:** Unterstützte Änderungen sind zuverlässig umkehrbar; History, Modell, Ereignisse und Speicherstatus bleiben auch bei Fehlern nachvollziehbar.
+
+## 4. Punkt 9.4 – Vergleichsansicht
+
+1. Eine vom UI unabhängige Diff-API für zwei explizit übergebene Dokument-Snapshots vorsehen. Hinzugefügte, entfernte und geänderte Abschnitte, Einträge, Werte sowie Datei- und Abschnittskommentare erfassen. Umbenennungen nicht ohne eindeutige Identität behaupten, sondern als Entfernen und Hinzufügen ausweisen oder eine optionale Heuristik ausdrücklich kennzeichnen.
+2. Identität, Vergleich von Groß-/Kleinschreibung, Kommentarreihenfolge, Ergebnisreihenfolge und Umgang mit leeren beziehungsweise fehlenden Werten festlegen. Änderungen ausschließlich an Originalformatierung oder ignorierten Zeilen sind im strukturellen Modell nicht zuverlässig erkennbar; einen textuellen Vergleich gegebenenfalls separat und ausdrücklich anbieten. Herkunft bei Merge-Ergebnissen nur als verfügbare Metadaten ausweisen.
+3. Unveränderliche Diff-Ergebnisse mit alter und neuer Seite bereitstellen; Vergleiche dürfen Quellobjekte und Dateien nicht verändern. Tests für identische, leere und unterschiedlich strukturierte Dokumente, Kommentare, Duplikate nach Parserregeln, Umbenennungen und zusammengeführte Inhalte ergänzen.
+4. Eine Visualisierung als optionalen, separat aktivierten Schritt planen: Eignung von `ContentView` beziehungsweise zweier Instanzen prüfen, ohne dessen bestehenden `Lines`-Vertrag zu ändern. Barrierefreie Textkennzeichnung zusätzlich zu Farben, Tastaturbedienung, Synchronisation und Behandlung großer Ergebnisse festlegen. Eine UI-Erweiterung nur umsetzen, wenn ihr konkreter Umfang vorab festgelegt ist; die Diff-API bleibt unabhängig davon nutzbar.
+5. Diff-Semantik, Grenzen und Beispiel dokumentieren; bei UI-Erweiterung auch Interaktion und Tests ergänzen. Status nur entsprechend dem tatsächlich abgeschlossenen Umfang aktualisieren.
+
+**Abnahme:** Der strukturierte Vergleich ist deterministisch und ohne UI nutzbar; eine gegebenenfalls ergänzte Darstellung verändert das bisherige `ContentView`-Verhalten nicht.
+
+## 5. Punkt 9.5 – Erweiterte Suche
+
+1. Eine strukturierte Suchanfrage für Abschnittsnamen, Schlüssel, Werte sowie Datei- und Abschnittskommentare definieren. Volltext- und Feldfilter, Teilstring beziehungsweise exakte Übereinstimmung, Groß-/Kleinschreibung, leere Anfrage und Ergebnisreihenfolge festlegen. Reguläre Ausdrücke nur mit ausdrücklich vereinbartem Fehler- und Ressourcenverhalten ergänzen.
+2. Treffer als unveränderliche Ergebnisse mit Art, Abschnitt, gegebenenfalls Schlüssel, Ausschnitt und verfügbarer Herkunft modellieren. Die bestehende Struktur besitzt keine zugeordneten Eintragskommentare und keine verlässlichen Originalpositionen; diese daher weder durchsuchen noch als Trefferposition ausgeben, solange kein gesondert spezifiziertes Modell sie erhält.
+3. Den vorgeschlagenen Index beim Laden beziehungsweise beim Erzeugen eines geeigneten Snapshots aufbauen. Aktualisierung oder vollständige Invalidierung bei Add, Rename, Delete, Wert- und Kommentaränderungen, Undo/Redo, Merge und erfolgreichem Dokumentwechsel festlegen. Kein Verlass allein auf `StructureChanged`, da Wert- und Kommentaränderungen dieses Ereignis nicht auslösen und Fehler frühere Benachrichtigungen verhindern können.
+4. Den Zusammenhang mit dem direkt veränderbaren `GetFileContent()`-Array dokumentieren: Modellbasierte Suche durchsucht das Modell, nicht stillschweigend nachträglich mutierten Rohtext. Für große Daten Indexkosten und Nutzen messen; alternativ zunächst eine korrekte lineare Suche anbieten und die Indizierung nach Messung ergänzen. Keine veralteten Ergebnisse nach fehlgeschlagenen oder verschachtelten Änderungen ausliefern.
+5. Eine UI-unabhängige Filter-API bereitstellen; eine optionale Anbindung an Controls darf deren Auswahl und bestehende Daten nicht unbeabsichtigt verändern. Tests für alle Felder, Kommentare, Unicode, Groß-/Kleinschreibung, leere Ergebnisse, Duplikate nach Parserregeln sowie sämtliche Aktualisierungswege und Fehlerfälle ergänzen.
+6. Suchbereich, Vergleichsregeln, Index-Lebenszyklus und Beispiele dokumentieren; Status nach vollständiger Abnahme aktualisieren.
+
+**Abnahme:** Suchergebnisse entsprechen nach allen unterstützten Änderungen dem aktuellen Modell und die Funktionen bleiben ohne UI verwendbar.
+
+## Abschluss und Validierung
+
+1. Nach jeder Phase gezielte MSTest-Tests unter `SchlumpfSoftControlsNET.Tests/IniFile/` ausführen und bestehende Tests unverändert bestehen lassen. Integrationstests für Include → Validierung → Änderung/Undo → Diff/Suche sowie `AutoSave` und Fehlerpfade ergänzen.
+2. Für die betroffenen Zielplattformen `net8.0-windows`, `net9.0-windows`, `net10.0-windows` und `net11.0-windows` passende Builds und Tests ausführen, sofern SDKs und Umgebung verfügbar sind. Neue Compiler- und Analyzerwarnungen an der Ursache beheben; nicht überprüfbare Ziele und verbleibende Warnungen melden. Durch einen Build automatisch geänderte Versionsnummern nicht zurücksetzen.
+3. Öffentliche Signaturen, Guard-Clauses, XML-Kommentare, Anwendungsbeispiele, `IniFileControl.md` und den Status in `geplante Erweiterungen.md` gegen die tatsächliche Implementierung prüfen. Teilweise umgesetzte optionale UI-Funktionen ausdrücklich als solche kennzeichnen.
+4. Abschließend Rückwärtskompatibilität ohne aktivierte Optionen, Dateischutz, Fehlerdiagnosen und Dokumentationsstruktur kontrollieren. Keine zusätzlichen Detailprüfungen außerhalb des vereinbarten Umfangs ohne vorherige Rückfrage durchführen.

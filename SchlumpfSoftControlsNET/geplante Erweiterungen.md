@@ -348,11 +348,13 @@
 
 ## 14. TransparentLabelControl
 
+`TransparentLabel` basiert auf `Control` und verwendet bereits DirectWrite für das Textlayout sowie Direct2D für die Darstellung. Der [Umsetzungsplan](../.github/prompts/transparentlabelcontrol_umsetzungsplan.md) beschreibt die Abhängigkeiten und Abnahmekriterien der offenen Erweiterungen.
+
 ### 14.1. Rich-Text-Light
 
 **Status:** &#x2705; umgesetzt.
 
-**Nutzen:** Teilformatierung (fett, kursiv, farbig) im Label.
+**Nutzen:** Teilformatierung von Textsegmenten mit optionalem Schriftschnitt und optionaler Farbe. Die Segmentsammlung synchronisiert den Klartext mit `Text`.
 
 **Hinweis:** Weitere Formatierungen könnten bei Bedarf ergänzt werden.
 
@@ -362,15 +364,15 @@
 
 **Vorschlag:** Verbesserte Lesbarkeit über komplexem Hintergrund.
 
-**Umsetzung:** Schattierungs- und Outline-Properties.
+**Umsetzung:** Optionale Schatten- und Outline-Eigenschaften in die vorhandene DirectWrite-/Direct2D-Zeichenpipeline integrieren. Effektüberstände bei Messung, `AutoSize`, Zwischenfläche und Clipping berücksichtigen; eine geeignete Glyphen- oder Geometrieausgabe für die Outline prüfen. Standardmäßig bleiben die Effekte deaktiviert.
 
 ### 14.3. AutoFit-Modi
 
 **Status:** &#x1F4A1; offen.
 
-**Vorschlag:** `AutoSize`, `Wrap`, `Ellipsis`, `ScaleToBounds`.
+**Vorschlag:** Ergänzende AutoFit-Modi für `AutoSize`, `Wrap`, `Ellipsis` und `ScaleToBounds`.
 
-**Umsetzung:** Einheitliche Messlogik mit Modusumschaltung.
+**Umsetzung:** Auf dem vorhandenen DirectWrite-Layout für Klartext und Segmente aufbauen. `AutoSize`, Umbruch und `AutoEllipsis` einschließlich Tooltip sind bereits vorhanden; die zusätzliche Modusumschaltung und Skalierung sind offen. Prioritäten und Zusammenspiel mit den bestehenden Eigenschaften festlegen und Messung sowie Darstellung abstimmen.
 
 ### 14.4. Drehung/Transformation
 
@@ -378,7 +380,7 @@
 
 **Vorschlag:** Textrotation (z. B. 90°/270°).
 
-**Umsetzung:** Graphics-Transformation vor Textausgabe.
+**Umsetzung:** Textrotation in die bestehende DirectWrite-/Direct2D- und Zwischenflächenpipeline integrieren. Drehwinkel, Bildverhalten, Ausrichtung, Clipping und gedrehte Abmessungen für `AutoSize` festlegen; der Standard bleibt ungedreht.
 
 ### 14.5. Hintergrundprobe für adaptive Farbe
 
@@ -386,7 +388,7 @@
 
 **Vorschlag:** Automatische Schriftfarbe abhängig vom Hintergrund.
 
-**Umsetzung:** Luminanzmessung aus Parent-Renderbereich.
+**Umsetzung:** Zunächst eine zuverlässig erfassbare Hintergrundquelle und deren Grenzen festlegen; der Parent-Zeichenbereich entspricht nicht zwingend dem sichtbaren Hintergrund. Optional eine Kontrastfarbe aus der Probe ableiten und bei fehlender oder nicht erfassbarer Quelle auf `ForeColor` zurückfallen. Zusammenspiel mit Segmentfarben und Bild sowie Aktualisierung bei Parent-Wechsel berücksichtigen.
 
 ## 15. WizardControl
 

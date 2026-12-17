@@ -350,11 +350,11 @@
 
 ### 14.1. Rich-Text-Light
 
-**Status:** &#x1F4A1; offen.
+**Status:** &#x2705; umgesetzt.
 
-**Vorschlag:** Teilformatierung (fett, kursiv, farbig) im Label.
+**Nutzen:** Teilformatierung (fett, kursiv, farbig) im Label.
 
-**Umsetzung:** Segmentmodell für Textläufe und eigener Renderer.
+**Hinweis:** Weitere Formatierungen könnten bei Bedarf ergänzt werden.
 
 ### 14.2. Textschatten/Outline
 

@@ -17,52 +17,77 @@ Partial Class FormTransparentLabel
     'Wird vom Windows Form-Designer benötigt.
     Private components As System.ComponentModel.IContainer
 
-    'Hinweis: Die folgende Prozedur ist für den Windows Form-Designer erforderlich.
-    'Das Bearbeiten ist mit dem Windows Form-Designer möglich.  
-    'Das Bearbeiten mit dem Code-Editor ist nicht möglich.
-    <System.Diagnostics.DebuggerStepThrough()>
-    Private Sub InitializeComponent()
-        Me.PictureBox = New System.Windows.Forms.PictureBox()
-        Me.TransparentLabel = New SchlumpfSoft.ControlsNET.TransparentLabelControl.TransparentLabel()
-        CType(Me.PictureBox, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.SuspendLayout()
-        '
-        'PictureBox
-        '
-        Me.PictureBox.Image = Global.SchlumpfSoftControlsNET.Demo.My.Resources.Resources.PapaSchlumpf1
-        Me.PictureBox.Location = New System.Drawing.Point(44, 52)
-        Me.PictureBox.Name = "PictureBox"
-        Me.PictureBox.Size = New System.Drawing.Size(138, 140)
-        Me.PictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage
-        Me.PictureBox.TabIndex = 1
-        Me.PictureBox.TabStop = False
-        '
-        'TransparentLabel
-        '
-        Me.TransparentLabel.Font = New System.Drawing.Font("Microsoft Sans Serif", 15.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.TransparentLabel.Location = New System.Drawing.Point(28, 26)
-        Me.TransparentLabel.Name = "TransparentLabel"
-        Me.TransparentLabel.Size = New System.Drawing.Size(213, 181)
-        Me.TransparentLabel.TabIndex = 2
-        Me.TransparentLabel.Text = "Dieser Text überlagert das" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "daunterliegende Bild" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "Test" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "Test" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "Test"
-        '
-        'FormTransparentLabel
-        '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
-        Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(280, 249)
-        Me.Controls.Add(Me.TransparentLabel)
-        Me.Controls.Add(Me.PictureBox)
-        Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog
-        Me.MaximizeBox = False
-        Me.MinimizeBox = False
-        Me.Name = "FormTransparentLabel"
-        Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent
-        Me.Text = "TransparentLabel Demo"
-        CType(Me.PictureBox, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.ResumeLayout(False)
+	'Hinweis: Die folgende Prozedur ist für den Windows Form-Designer erforderlich.
+	'Das Bearbeiten ist mit dem Windows Form-Designer möglich.  
+	'Das Bearbeiten mit dem Code-Editor ist nicht möglich.
+	<System.Diagnostics.DebuggerStepThrough()>
+	Private Sub InitializeComponent()
+		Dim TransparentLabelSegment1 As TransparentLabelSegment = New TransparentLabelSegment()
+		Dim TransparentLabelSegment2 As TransparentLabelSegment = New TransparentLabelSegment()
+		Dim TransparentLabelSegment3 As TransparentLabelSegment = New TransparentLabelSegment()
+		Dim TransparentLabelSegment4 As TransparentLabelSegment = New TransparentLabelSegment()
+		Dim TransparentLabelSegment5 As TransparentLabelSegment = New TransparentLabelSegment()
+		Me.PictureBox = New PictureBox()
+		Me.TransparentLabel = New TransparentLabel()
+		CType(Me.PictureBox, ComponentModel.ISupportInitialize).BeginInit()
+		Me.SuspendLayout()
+		' 
+		' PictureBox
+		' 
+		Me.PictureBox.Image = My.Resources.Resources.PapaSchlumpf1
+		Me.PictureBox.Location = New Point(51, 60)
+		Me.PictureBox.Margin = New Padding(4, 3, 4, 3)
+		Me.PictureBox.Name = "PictureBox"
+		Me.PictureBox.Size = New Size(161, 162)
+		Me.PictureBox.SizeMode = PictureBoxSizeMode.StretchImage
+		Me.PictureBox.TabIndex = 1
+		Me.PictureBox.TabStop = False
+		' 
+		' TransparentLabel
+		' 
+		Me.TransparentLabel.AccessibleRole = AccessibleRole.StaticText
+		Me.TransparentLabel.Font = New Font("Microsoft Sans Serif", 15.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+		Me.TransparentLabel.Location = New Point(26, 84)
+		Me.TransparentLabel.Margin = New Padding(4, 3, 4, 3)
+		Me.TransparentLabel.Name = "TransparentLabel"
+		TransparentLabelSegment1.ForeColor = Color.Black
+		TransparentLabelSegment1.Style = FontStyle.Regular
+		TransparentLabelSegment1.Text = "Dieser Text "
+		TransparentLabelSegment2.ForeColor = Color.Empty
+		TransparentLabelSegment3.ForeColor = Color.FromArgb(CByte(192), CByte(0), CByte(0))
+		TransparentLabelSegment3.Style = FontStyle.Bold
+		TransparentLabelSegment3.Text = "überlagert "
+		TransparentLabelSegment4.ForeColor = Color.Empty
+		TransparentLabelSegment5.ForeColor = Color.FromArgb(CByte(0), CByte(64), CByte(0))
+		TransparentLabelSegment5.Style = FontStyle.Italic
+		TransparentLabelSegment5.Text = "das darunterliegende Bild"
+		Me.TransparentLabel.Segments.Add(TransparentLabelSegment1)
+		Me.TransparentLabel.Segments.Add(TransparentLabelSegment2)
+		Me.TransparentLabel.Segments.Add(TransparentLabelSegment3)
+		Me.TransparentLabel.Segments.Add(TransparentLabelSegment4)
+		Me.TransparentLabel.Segments.Add(TransparentLabelSegment5)
+		Me.TransparentLabel.Size = New Size(233, 106)
+		Me.TransparentLabel.TabIndex = 2
+		Me.TransparentLabel.TabStop = False
+		' 
+		' FormTransparentLabel
+		' 
+		Me.AutoScaleDimensions = New SizeF(7F, 15F)
+		Me.AutoScaleMode = AutoScaleMode.Font
+		Me.ClientSize = New Size(327, 287)
+		Me.Controls.Add(Me.TransparentLabel)
+		Me.Controls.Add(Me.PictureBox)
+		Me.FormBorderStyle = FormBorderStyle.FixedDialog
+		Me.Margin = New Padding(4, 3, 4, 3)
+		Me.MaximizeBox = False
+		Me.MinimizeBox = False
+		Me.Name = "FormTransparentLabel"
+		Me.StartPosition = FormStartPosition.CenterParent
+		Me.Text = "TransparentLabel Demo"
+		CType(Me.PictureBox, ComponentModel.ISupportInitialize).EndInit()
+		Me.ResumeLayout(False)
 
-    End Sub
-    Private WithEvents PictureBox As PictureBox
-    Friend WithEvents TransparentLabel As SchlumpfSoft.ControlsNET.TransparentLabelControl.TransparentLabel
+	End Sub
+	Private WithEvents PictureBox As PictureBox
+	Private WithEvents TransparentLabel As TransparentLabel
 End Class

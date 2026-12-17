@@ -56,9 +56,9 @@ Die Tests verwenden für die benutzerbezogenen Control-Einstellungen einen eigen
 
 ## geplante Änderungen und Erweiterungen
 
-- &#x1F525; Bisher vorhandene Controls auf Optimierungen und Erweiterungen prüfen und umsetzen.
+- &#x1F525; Bisher vorhandene Controls auf Erweiterungen prüfen und umsetzen.
 
-- &#x1F4A1; Neues Control zum anzeigen eines vertikalen Labels hinzufügen.
+- &#x1F4A1; Neues Control zum Anzeigen eines vertikalen Labels hinzufügen.
 
 - &#x1F4A1; Neues Control zum Auslesen und Bearbeiten der EXIF Tags von Bildern hinzufügen.
 

@@ -36,9 +36,9 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
                 Assert.AreEqual("Guten Tag Welt", control.Text)
                 first.ForeColor = Color.Red
                 Assert.AreEqual(3, notifications)
-                control.Segments.Remove(second)
-                Assert.AreEqual("Guten Tag", control.Text)
-                control.Segments.Clear()
+				Dim unused = control.Segments.Remove(second)
+				Assert.AreEqual("Guten Tag", control.Text)
+				control.Segments.Clear()
                 Assert.AreEqual(String.Empty, control.Text)
                 Assert.AreEqual(5, notifications)
             End Using
@@ -139,7 +139,7 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
 				AddHandler control.Paint, Sub(sender, e)
 											  notifications += 1
 											  Assert.AreEqual("Text", control.Text)
-											  Assert.AreEqual(1, control.Segments.Count)
+											  Assert.HasCount(1, control.Segments)
 										  End Sub
 				control.PaintTo(graphics)
 				Assert.AreEqual(1, notifications)

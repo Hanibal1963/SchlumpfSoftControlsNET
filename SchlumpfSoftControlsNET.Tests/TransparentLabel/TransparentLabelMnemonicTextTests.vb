@@ -22,7 +22,7 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
 		Public Sub Mapping_PreservesUtf16Boundaries()
 			Dim mapping As New TransparentLabelMnemonicText("A&B&&C😀", True)
 			Assert.AreEqual("AB&C😀", mapping.Text)
-			Assert.AreEqual(1, mapping.Mnemonics.Count)
+			Assert.HasCount(1, mapping.Mnemonics)
 			Assert.AreEqual(1, mapping.Mnemonics(0))
 			Assert.AreEqual(1, mapping.MapPosition(1))
 			Assert.AreEqual(1, mapping.MapPosition(2))
@@ -37,7 +37,7 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
 		Public Sub Mapping_LeavesTextUnchangedWhenDisabled()
 			Dim mapping As New TransparentLabelMnemonicText("A&&B&C", False)
 			Assert.AreEqual("A&&B&C", mapping.Text)
-			Assert.AreEqual(0, mapping.Mnemonics.Count)
+			Assert.IsEmpty(mapping.Mnemonics)
 			Assert.AreEqual(6, mapping.MapPosition(6))
 		End Sub
 

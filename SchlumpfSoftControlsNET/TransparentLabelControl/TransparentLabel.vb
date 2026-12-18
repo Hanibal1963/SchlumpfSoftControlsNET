@@ -23,31 +23,56 @@ Namespace TransparentLabelControl
 		''' <summary>Erweiterter Fensterstil, der die Zeichenreihenfolge gegenüber gleichgeordneten Fenstern beeinflusst.</summary>
 		Private Const WS_EX_TRANSPARENT As Int32 = &H20
 
-        ''' <summary>Unterdrückt die Textsynchronisierung beim Entfernen von Segmenten durch eine Textzuweisung.</summary>
-        Private _suppressSegmentChanges As Boolean
+#Region "Variablen"
 
-        ''' <summary>Speichert die Ausrichtung des Texts im verfügbaren Bereich.</summary>
-        Private _textAlign As ContentAlignment = ContentAlignment.TopLeft
+		''' <summary>Unterdrückt die Textsynchronisierung beim Entfernen von Segmenten durch eine Textzuweisung.</summary>
+		Private _suppressSegmentChanges As Boolean
 
-        ''' <summary>Gibt an, ob überlaufender Text gekürzt wird.</summary>
-        Private _autoEllipsis As Boolean
+		''' <summary>Speichert die Ausrichtung des Texts im verfügbaren Bereich.</summary>
+		Private _textAlign As ContentAlignment = ContentAlignment.TopLeft
 
-        ''' <summary>Gibt an, ob Tastaturkürzel im Text ausgewertet werden.</summary>
-        Private _useMnemonic As Boolean = True
+		''' <summary>Gibt an, ob überlaufender Text gekürzt wird.</summary>
+		Private _autoEllipsis As Boolean
 
-        ''' <summary>Speichert das vom Aufrufer verwaltete Bild für die Vordergrunddarstellung.</summary>
-        Private _image As Image
+		''' <summary>Speichert den Drehwinkel für den gemeinsamen Bild- und Textinhalt.</summary>
+		Private _rotation As TransparentLabelRotation
 
-        ''' <summary>Speichert die Ausrichtung des Vordergrundbilds.</summary>
-        Private _imageAlign As ContentAlignment = ContentAlignment.MiddleCenter
+		''' <summary>Speichert die Schattenfarbe.</summary>
+		Private _shadowColor As Color = Color.Transparent
 
-        ''' <summary>Verwaltet bei Bedarf den Hinweis auf gekürzten Text.</summary>
-        Private _ellipsisToolTip As ToolTip
+		''' <summary>Speichert den Schattenversatz in Pixeln.</summary>
+		Private _shadowOffset As Point
+
+		''' <summary>Speichert die Outlinefarbe.</summary>
+		Private _outlineColor As Color = Color.Transparent
+
+		''' <summary>Speichert die Outlinebreite in Pixeln.</summary>
+		Private _outlineWidth As Single
+
+		''' <summary>Speichert den Modus für die adaptive Vordergrundfarbe.</summary>
+		Private _adaptiveColorMode As AdaptiveColorMode
+
+		''' <summary>Speichert den optionalen Modus zur automatischen Anpassung des Textlayouts.</summary>
+		Private _autoFitMode As AutoFitMode
+
+		''' <summary>Gibt an, ob Tastaturkürzel im Text ausgewertet werden.</summary>
+		Private _useMnemonic As Boolean = True
+
+		''' <summary>Speichert das vom Aufrufer verwaltete Bild für die Vordergrunddarstellung.</summary>
+		Private _image As Image
+
+		''' <summary>Speichert die Ausrichtung des Vordergrundbilds.</summary>
+		Private _imageAlign As ContentAlignment = ContentAlignment.MiddleCenter
+
+		''' <summary>Verwaltet bei Bedarf den Hinweis auf gekürzten Text.</summary>
+		Private _ellipsisToolTip As ToolTip
+
+#End Region
 
 #Region "Öffentliche Methoden"
 
-        ''' <summary>Initialisiert eine neue Instanz der <see cref="TransparentLabel"/>-Klasse mit transparentem Hintergrund.</summary>
-        Public Sub New()
+		''' <summary>Initialisiert eine neue Instanz der <see cref="TransparentLabel"/>-Klasse mit transparentem Hintergrund.</summary>
+		Public Sub New()
 
             ' Die Stil-Einstellungen werden bei der Konstruktion für die transparente Darstellung gesetzt.
             Me.Segments = New TransparentLabelSegmentCollection(AddressOf Me.SegmentsChanged)
@@ -63,9 +88,11 @@ Namespace TransparentLabelControl
 
 #Region "Eigenschaften"
 
-        ''' <summary>Ruft das hinter dem Text dargestellte Bild ab oder legt es fest.</summary>
-        ''' <value>Das Bild oder Nothing; die Lebensdauer des Bilds verwaltet der Aufrufer.</value>
-        <DefaultValue(CType(Nothing, Object))>
+		''' <summary>Ruft das hinter dem Text dargestellte Bild ab oder legt es fest.</summary>
+		''' <value>Das Bild oder Nothing; die Lebensdauer des Bilds verwaltet der Aufrufer.</value>
+		<Browsable(True)>
+		<Description("Ruft das hinter dem Text dargestellte Bild ab oder legt es fest.")>
+		<DefaultValue(CType(Nothing, Object))>
         Public Property Image As Image
             Get
                 Return Me._image
@@ -77,10 +104,134 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-        ''' <summary>Ruft die Ausrichtung des Bilds im Inhaltsbereich ab oder legt sie fest.</summary>
-        ''' <value>Die horizontale und vertikale Bildausrichtung.</value>
-        ''' <exception cref="InvalidEnumArgumentException">Der Wert ist keine gültige Ausrichtung.</exception>
-        <DefaultValue(ContentAlignment.MiddleCenter)>
+		''' <summary>Ruft den Modus zur Ermittlung einer kontrastreichen Textfarbe ab oder legt ihn fest.</summary>
+		''' <value>Der adaptive Farbmodus; standardmäßig wird ForeColor unverändert verwendet.</value>
+		''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein definierter Farbmodus.</exception>
+		<Browsable(True)>
+		<Description("Ruft den Modus zur Ermittlung einer kontrastreichen Textfarbe ab oder legt ihn fest.")>
+		<DefaultValue(AdaptiveColorMode.None)>
+        Public Property AdaptiveColorMode As AdaptiveColorMode
+            Get
+                Return Me._adaptiveColorMode
+            End Get
+            Set(value As AdaptiveColorMode)
+                If Not [Enum].IsDefined(value) Then Throw New InvalidEnumArgumentException(NameOf(value), CInt(value), GetType(AdaptiveColorMode))
+                If Me._adaptiveColorMode = value Then Return
+                Me._adaptiveColorMode = value
+                Me.Invalidate()
+            End Set
+        End Property
+
+		''' <summary>Ruft die optionale Schattenfarbe ab oder legt sie fest.</summary>
+		''' <value>Eine transparente Farbe deaktiviert den Schatten.</value>
+		<Browsable(True)>
+		<Description("Ruft die optionale Schattenfarbe ab oder legt sie fest.")>
+		<DefaultValue(GetType(Color), "Transparent")>
+        Public Property ShadowColor As Color
+            Get
+                Return Me._shadowColor
+            End Get
+            Set(value As Color)
+                If Me._shadowColor = value Then Return
+                Me._shadowColor = value
+                Me.Invalidate()
+            End Set
+        End Property
+
+		''' <summary>Ruft den Schattenversatz ab oder legt ihn fest.</summary>
+		''' <value>Der Versatz relativ zur Textposition in Pixeln.</value>
+		<Browsable(True)>
+		<Description("Ruft den Schattenversatz ab oder legt ihn fest.")>
+		<DefaultValue(GetType(Point), "0, 0")>
+        Public Property ShadowOffset As Point
+            Get
+                Return Me._shadowOffset
+            End Get
+            Set(value As Point)
+                If Me._shadowOffset = value Then Return
+                Me._shadowOffset = value
+                Me.Invalidate()
+            End Set
+        End Property
+
+		''' <summary>Ruft die optionale Outlinefarbe ab oder legt sie fest.</summary>
+		''' <value>Eine transparente Farbe deaktiviert die Outline.</value>
+		<Browsable(True)>
+		<Description("Ruft die optionale Outlinefarbe ab oder legt sie fest.")>
+		<DefaultValue(GetType(Color), "Transparent")>
+        Public Property OutlineColor As Color
+            Get
+                Return Me._outlineColor
+            End Get
+            Set(value As Color)
+                If Me._outlineColor = value Then Return
+                Me._outlineColor = value
+                Me.Invalidate()
+            End Set
+        End Property
+
+		''' <summary>Ruft die Outlinebreite ab oder legt sie fest.</summary>
+		''' <value>Eine Breite von 0 bis 8 Pixeln; 0 deaktiviert die Outline.</value>
+		''' <exception cref="ArgumentOutOfRangeException">Die Breite liegt außerhalb des gültigen Bereichs.</exception>
+		<Browsable(True)>
+		<Description("Ruft die Outlinebreite ab oder legt sie fest.")>
+		<DefaultValue(0.0F)>
+        Public Property OutlineWidth As Single
+            Get
+                Return Me._outlineWidth
+            End Get
+            Set(value As Single)
+                If Single.IsNaN(value) OrElse Single.IsInfinity(value) OrElse value < 0.0F OrElse value > 8.0F Then Throw New ArgumentOutOfRangeException(NameOf(value))
+                If Me._outlineWidth = value Then Return
+                Me._outlineWidth = value
+                Me.Invalidate()
+            End Set
+        End Property
+
+		''' <summary>Ruft den Drehwinkel von Bild und Text ab oder legt ihn fest.</summary>
+		''' <value>Ein unterstützter Winkel von 0, 90, 180 oder 270 Grad.</value>
+		''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein unterstützter Drehwinkel.</exception>
+		<Browsable(True)>
+		<Description("Ruft den Drehwinkel von Bild und Text ab oder legt ihn fest.")>
+		<DefaultValue(TransparentLabelRotation.None)>
+		Public Property Rotation As TransparentLabelRotation
+			Get
+				Return Me._rotation
+			End Get
+			Set(value As TransparentLabelRotation)
+				If Not [Enum].IsDefined(value) Then Throw New InvalidEnumArgumentException(NameOf(value), CInt(value), GetType(TransparentLabelRotation))
+				If Me._rotation = value Then Return
+				Me._rotation = value
+				Me.UpdateContentLayout()
+			End Set
+		End Property
+
+		''' <summary>
+		''' Ruft den opt-in-Modus zur Anpassung des Texts an den verfügbaren Inhaltsbereich ab oder legt ihn fest.
+		''' </summary>
+		''' <value>Der Anpassungsmodus; standardmäßig <see cref="AutoFitMode.None"/>.</value>
+		''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein definierter Anpassungsmodus.</exception>
+		<Browsable(True)>
+		<Description("Ruft den opt-in-Modus zur Anpassung des Texts an den verfügbaren Inhaltsbereich ab oder legt ihn fest.")>
+		<DefaultValue(AutoFitMode.None)>
+        Public Property AutoFitMode As AutoFitMode
+            Get
+                Return Me._autoFitMode
+            End Get
+            Set(value As AutoFitMode)
+                If Not [Enum].IsDefined(value) Then Throw New InvalidEnumArgumentException(NameOf(value), CInt(value), GetType(AutoFitMode))
+                If Me._autoFitMode = value Then Return
+                Me._autoFitMode = value
+                Me.UpdateContentLayout()
+            End Set
+        End Property
+
+		''' <summary>Ruft die Ausrichtung des Bilds im Inhaltsbereich ab oder legt sie fest.</summary>
+		''' <value>Die horizontale und vertikale Bildausrichtung.</value>
+		''' <exception cref="InvalidEnumArgumentException">Der Wert ist keine gültige Ausrichtung.</exception>
+		<Browsable(True)>
+		<Description("Ruft die Ausrichtung des Bilds im Inhaltsbereich ab oder legt sie fest.")>
+		<DefaultValue(ContentAlignment.MiddleCenter)>
         Public Property ImageAlign As ContentAlignment
             Get
                 Return Me._imageAlign
@@ -93,9 +244,11 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-        ''' <summary>Ruft die Ausrichtung des Texts ab oder legt sie fest.</summary>
-        ''' <value>Die horizontale und vertikale Ausrichtung im Inhaltsbereich.</value>
-        <DefaultValue(ContentAlignment.TopLeft)>
+		''' <summary>Ruft die Ausrichtung des Texts ab oder legt sie fest.</summary>
+		''' <value>Die horizontale und vertikale Ausrichtung im Inhaltsbereich.</value>
+		<Browsable(True)>
+		<Description("Ruft die Ausrichtung des Texts ab oder legt sie fest.")>
+		<DefaultValue(ContentAlignment.TopLeft)>
         Public Property TextAlign As ContentAlignment
             Get
                 Return Me._textAlign
@@ -108,9 +261,11 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-        ''' <summary>Ruft ab oder legt fest, ob überlaufender Text mit einem Auslassungszeichen gekürzt wird.</summary>
-        ''' <value>True für eine Kürzung bei begrenzter Größe.</value>
-        <DefaultValue(False)>
+		''' <summary>Ruft ab oder legt fest, ob überlaufender Text mit einem Auslassungszeichen gekürzt wird.</summary>
+		''' <value>True für eine Kürzung bei begrenzter Größe.</value>	
+		<Browsable(True)>
+		<Description("Ruft ab oder legt fest, ob überlaufender Text mit einem Auslassungszeichen gekürzt wird.")>
+		<DefaultValue(False)>
         Public Property AutoEllipsis As Boolean
             Get
                 Return Me._autoEllipsis
@@ -123,50 +278,56 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-        ''' <summary>Ruft ab oder legt fest, ob Und-Zeichen Tastaturkürzel markieren.</summary>
-        ''' <value>True, wenn Mnemonic-Markierungen ausgewertet werden.</value>
-        <DefaultValue(True)>
-        Public Property UseMnemonic As Boolean
-            Get
-                Return Me._useMnemonic
-            End Get
-            Set(value As Boolean)
-                If Me._useMnemonic = value Then Return
-                Me._useMnemonic = value
-                Me.UpdateContentLayout()
-            End Set
-        End Property
+		''' <summary>Ruft ab oder legt fest, ob Und-Zeichen Tastaturkürzel markieren.</summary>
+		''' <value>True, wenn Mnemonic-Markierungen ausgewertet werden.</value>	   
+		<Browsable(True)>
+		<Description("Ruft ab oder legt fest, ob Und-Zeichen Tastaturkürzel markieren.")>
+		<DefaultValue(True)>
+		Public Property UseMnemonic As Boolean
+			Get
+				Return Me._useMnemonic
+			End Get
+			Set(value As Boolean)
+				If Me._useMnemonic = value Then Return
+				Me._useMnemonic = value
+				Me.UpdateContentLayout()
+			End Set
+		End Property
 
-        ''' <summary>Ruft die geordneten Textsegmente ab; Änderungen aktualisieren den Klartext des Controls.</summary>
-        ''' <value>Die für den Designer und zur Laufzeit bearbeitbare Segmentsammlung.</value>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Content)>
+		''' <summary>Ruft die geordneten Textsegmente ab; Änderungen aktualisieren den Klartext des Controls.</summary>
+		''' <value>Die für den Designer und zur Laufzeit bearbeitbare Segmentsammlung.</value>
+		<Browsable(True)>
+		<Description("Ruft die geordneten Textsegmente ab; Änderungen aktualisieren den Klartext des Controls.")>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Content)>
         Public ReadOnly Property Segments As TransparentLabelSegmentCollection
 
-        ''' <summary>Ruft den Klartext ab oder ersetzt ihn und entfernt dabei vorhandene Segmente.</summary>
-        ''' <value>Der Text des Controls; bei Segmenten die Verkettung ihrer Texte.</value>
-        Public Overrides Property Text As String
-            Get
-                Return MyBase.Text
-            End Get
-            Set(value As String)
-                Dim hadSegments As Boolean = Me.Segments IsNot Nothing AndAlso Me.Segments.Count > 0
-                If hadSegments Then
-                    Me._suppressSegmentChanges = True
-                    Try
-                        Me.Segments.Clear()
-                    Finally
-                        Me._suppressSegmentChanges = False
-                    End Try
-                End If
-                MyBase.Text = value
-                If hadSegments Then Me.UpdateContentLayout()
-            End Set
-        End Property
+		''' <summary>Ruft den Klartext ab oder ersetzt ihn und entfernt dabei vorhandene Segmente.</summary>
+		''' <value>Der Text des Controls; bei Segmenten die Verkettung ihrer Texte.</value>
+		<Browsable(True)>
+		<Description("Ruft den Klartext ab oder ersetzt ihn und entfernt dabei vorhandene Segmente.")>
+		Public Overrides Property Text As String
+			Get
+				Return MyBase.Text
+			End Get
+			Set(value As String)
+				Dim hadSegments As Boolean = Me.Segments IsNot Nothing AndAlso Me.Segments.Count > 0
+				If hadSegments Then
+					Me._suppressSegmentChanges = True
+					Try
+						Me.Segments.Clear()
+					Finally
+						Me._suppressSegmentChanges = False
+					End Try
+				End If
+				MyBase.Text = value
+				If hadSegments Then Me.UpdateContentLayout()
+			End Set
+		End Property
 
-        ''' <summary>Ruft die Hintergrundfarbe ab oder setzt sie auf transparent. Im Designer ist die Eigenschaft ausgeblendet.</summary>
-        ''' <value>Die transparente Hintergrundfarbe; <see cref="Color.Empty"/> wird ebenfalls als Eingabe akzeptiert.</value>
-        ''' <exception cref="ArgumentException">Der zugewiesene Wert ist weder <see cref="Color.Transparent"/> noch <see cref="Color.Empty"/>.</exception>
-        <Browsable(False)>
+		''' <summary>Ruft die Hintergrundfarbe ab oder setzt sie auf transparent. Im Designer ist die Eigenschaft ausgeblendet.</summary>
+		''' <value>Die transparente Hintergrundfarbe; <see cref="Color.Empty"/> wird ebenfalls als Eingabe akzeptiert.</value>
+		''' <exception cref="ArgumentException">Der zugewiesene Wert ist weder <see cref="Color.Transparent"/> noch <see cref="Color.Empty"/>.</exception>
+		<Browsable(False)>
         <EditorBrowsable(EditorBrowsableState.Never)>
         <DefaultValue(GetType(Color), "Transparent")>
         <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
@@ -229,7 +390,9 @@ Namespace TransparentLabelControl
                 Dim metrics As TransparentLabelDirectWriteTextMetrics = layout.GetMetrics()
                 Dim imageWidth As Int32 = If(Me._image Is Nothing, 0, Me._image.Width)
                 Dim imageHeight As Int32 = If(Me._image Is Nothing, 0, Me._image.Height)
-                Return New Size(Math.Max(imageWidth, CInt(Math.Ceiling(metrics.WidthIncludingTrailingWhitespace * scale))) + Me.Padding.Horizontal, Math.Max(imageHeight, CInt(Math.Ceiling(metrics.Height * scale))) + Me.Padding.Vertical)
+                Dim result As New Size(Math.Max(imageWidth, CInt(Math.Ceiling(metrics.WidthIncludingTrailingWhitespace * scale))) + Me.Padding.Horizontal, Math.Max(imageHeight, CInt(Math.Ceiling(metrics.Height * scale))) + Me.Padding.Vertical)
+                If Me.Rotation = TransparentLabelRotation.QuarterTurn OrElse Me.Rotation = TransparentLabelRotation.ThreeQuarterTurn Then result = New Size(result.Height, result.Width)
+                Return result
             End Using
         End Function
 
@@ -238,15 +401,39 @@ Namespace TransparentLabelControl
         Protected Overrides Sub OnPaint(e As PaintEventArgs)
             Dim bounds As New Rectangle(Me.Padding.Left, Me.Padding.Top, Math.Max(0, Me.ClientSize.Width - Me.Padding.Horizontal), Math.Max(0, Me.ClientSize.Height - Me.Padding.Vertical))
             If bounds.Width > 0 AndAlso bounds.Height > 0 Then
-                If Me._image IsNot Nothing Then Me.DrawImage(e.Graphics, bounds)
-                Dim scaleX As Single = e.Graphics.DpiX / 96.0F
-                Dim scaleY As Single = e.Graphics.DpiY / 96.0F
-                Using layout As TransparentLabelDirectWriteTextLayout = Me.CreateTextLayout(bounds.Width / scaleX, bounds.Height / scaleY, Me.AutoEllipsis AndAlso Not Me.AutoSize)
-                    TransparentLabelDirect2DTextRenderer.Draw(e.Graphics, bounds, layout, If(Me.Enabled, Me.ForeColor, SystemColors.GrayText))
-                End Using
+                Dim state As Drawing2D.GraphicsState = e.Graphics.Save()
+                Try
+                    If Me.Rotation <> TransparentLabelRotation.None Then
+                        Dim centerX As Single = Me.ClientSize.Width / 2.0F
+                        Dim centerY As Single = Me.ClientSize.Height / 2.0F
+                        e.Graphics.TranslateTransform(centerX, centerY, Drawing2D.MatrixOrder.Append)
+                        e.Graphics.RotateTransform(CSng(Me.Rotation), Drawing2D.MatrixOrder.Append)
+                        e.Graphics.TranslateTransform(-centerX, -centerY, Drawing2D.MatrixOrder.Append)
+                    End If
+                    If Me._image IsNot Nothing Then Me.DrawImage(e.Graphics, bounds)
+                    Dim scaleX As Single = e.Graphics.DpiX / 96.0F
+                    Dim scaleY As Single = e.Graphics.DpiY / 96.0F
+                    Dim ellipsis As Boolean = (Me.AutoEllipsis OrElse Me.AutoFitMode = AutoFitMode.Ellipsis) AndAlso Not Me.AutoSize
+                    Using layout As TransparentLabelDirectWriteTextLayout = Me.CreateTextLayout(bounds.Width / scaleX, bounds.Height / scaleY, ellipsis)
+                        TransparentLabelDirect2DTextRenderer.Draw(e.Graphics, bounds, layout, Me.GetEffectiveTextColor(), Me._shadowColor, Me._shadowOffset, Me._outlineColor, Me._outlineWidth)
+                    End Using
+                Finally
+                    e.Graphics.Restore(state)
+                End Try
             End If
             MyBase.OnPaint(e)
         End Sub
+
+        ''' <summary>Ermittelt die für den Hauptpass verwendete Vordergrundfarbe ohne einen rekursiven Paint-Aufruf.</summary>
+        ''' <returns>Die explizite, deaktivierte oder adaptive Vordergrundfarbe.</returns>
+        Private Function GetEffectiveTextColor() As Color
+            If Not Me.Enabled Then Return SystemColors.GrayText
+            If Me.AdaptiveColorMode = AdaptiveColorMode.None OrElse Me.Parent Is Nothing Then Return Me.ForeColor
+            Dim background As Color = Me.Parent.BackColor
+            If background = Color.Transparent OrElse background = Color.Empty Then Return Me.ForeColor
+            Dim luminance As Double = (0.299 * background.R + 0.587 * background.G + 0.114 * background.B) / 255.0
+            Return If(luminance >= 0.5, Color.Black, Color.White)
+        End Function
 
         ''' <summary>Zeichnet das Vordergrundbild unskaliert und auf den Inhaltsbereich begrenzt.</summary>
         ''' <param name="graphics">Die Zeichenoberfläche des Controls.</param>
@@ -273,48 +460,73 @@ Namespace TransparentLabelControl
             End Try
         End Sub
 
-        ''' <summary>Erstellt das gemeinsame Layout für Messung und Darstellung des aktuellen Texts.</summary>
-        ''' <param name="width">Breite in geräteunabhängigen Pixeln.</param>
-        ''' <param name="height">Höhe in geräteunabhängigen Pixeln.</param>
-        ''' <param name="ellipsis">Aktiviert die Kürzung bei Platzmangel.</param>
-        ''' <returns>Das nach Gebrauch freizugebende Textlayout.</returns>
-        Private Function CreateTextLayout(width As Single, height As Single, ellipsis As Boolean) As TransparentLabelDirectWriteTextLayout
-            Dim mapped As New TransparentLabelMnemonicText(Me.Text, Me.UseMnemonic)
-            Dim rtl As Boolean = Me.RightToLeft = RightToLeft.Yes
-            Dim layout As TransparentLabelDirectWriteTextLayout = TransparentLabelDirectWriteTextLayout.Create(mapped.Text, Me.Font.FontFamily.Name, Me.Font.SizeInPoints * 96.0F / 72.0F, width, height, rtl, Not ellipsis, ellipsis)
-            Try
-                Dim horizontal As Int32 = If(Me.TextAlign = ContentAlignment.TopCenter OrElse Me.TextAlign = ContentAlignment.MiddleCenter OrElse Me.TextAlign = ContentAlignment.BottomCenter, 2, If(Me.TextAlign = ContentAlignment.TopRight OrElse Me.TextAlign = ContentAlignment.MiddleRight OrElse Me.TextAlign = ContentAlignment.BottomRight, 1, 0))
-                If rtl AndAlso horizontal <> 2 Then horizontal = 1 - horizontal
-                Dim vertical As Int32 = If(Me.TextAlign = ContentAlignment.MiddleLeft OrElse Me.TextAlign = ContentAlignment.MiddleCenter OrElse Me.TextAlign = ContentAlignment.MiddleRight, 2, If(Me.TextAlign = ContentAlignment.BottomLeft OrElse Me.TextAlign = ContentAlignment.BottomCenter OrElse Me.TextAlign = ContentAlignment.BottomRight, 1, 0))
-                layout.SetAlignment(horizontal, vertical)
-                If Me.Segments Is Nothing OrElse Me.Segments.Count = 0 Then
-                    layout.SetStyle(0, mapped.Text.Length, Me.Font.Style)
-                Else
-                    Dim position As Int32 = 0
-                    For Each segment As TransparentLabelSegment In Me.Segments
-                        Dim start As Int32 = mapped.MapPosition(position)
-                        position += segment.Text.Length
-                        Dim length As Int32 = mapped.MapPosition(position) - start
-                        layout.SetStyle(start, length, If(segment.Style, Me.Font.Style))
-                        If Me.Enabled Then layout.SetColor(start, length, segment.ForeColor)
-                    Next
-                End If
-                If Me.ShowKeyboardCues Then
-                    For Each position As Int32 In mapped.Mnemonics
-                        Dim length As Int32 = If(Char.IsHighSurrogate(mapped.Text(position)) AndAlso position + 1 < mapped.Text.Length AndAlso Char.IsLowSurrogate(mapped.Text(position + 1)), 2, 1)
-                        layout.SetMnemonicUnderline(position, length)
-                    Next
-                End If
-                Return layout
-            Catch
-                layout.Dispose()
-                Throw
-            End Try
+		''' <summary>Erstellt das gemeinsame Layout für Messung und Darstellung des aktuellen Texts.</summary>
+		''' <param name="width">Breite in geräteunabhängigen Pixeln.</param>
+		''' <param name="height">Höhe in geräteunabhängigen Pixeln.</param>
+		''' <param name="ellipsis">Aktiviert die Kürzung bei Platzmangel.</param>
+		''' <returns>Das nach Gebrauch freizugebende Textlayout.</returns>
+		Private Function CreateTextLayout(width As Single, height As Single, ellipsis As Boolean, Optional skipScale As Boolean = False, Optional fontSizeOverride As Single = 0.0F) As TransparentLabelDirectWriteTextLayout
+			Dim mapped As New TransparentLabelMnemonicText(Me.Text, Me.UseMnemonic)
+			Dim rtl As Boolean = Me.RightToLeft = RightToLeft.Yes
+			Dim fontSize As Single = If(fontSizeOverride > 0.0F, fontSizeOverride, Me.Font.SizeInPoints * 96.0F / 72.0F)
+			If Me.AutoFitMode = AutoFitMode.ScaleToBounds AndAlso Not skipScale Then fontSize = Me.FindScaleToBoundsFontSize(width, height, ellipsis)
+			Dim wrap As Boolean = Me.AutoFitMode = AutoFitMode.Wrap OrElse Me.AutoFitMode = AutoFitMode.ScaleToBounds
+			Dim layout As TransparentLabelDirectWriteTextLayout = TransparentLabelDirectWriteTextLayout.Create(mapped.Text, Me.Font.FontFamily.Name, fontSize, width, height, rtl, wrap, ellipsis)
+			Try
+				Dim horizontal As Int32 = If(Me.TextAlign = ContentAlignment.TopCenter OrElse Me.TextAlign = ContentAlignment.MiddleCenter OrElse Me.TextAlign = ContentAlignment.BottomCenter, 2, If(Me.TextAlign = ContentAlignment.TopRight OrElse Me.TextAlign = ContentAlignment.MiddleRight OrElse Me.TextAlign = ContentAlignment.BottomRight, 1, 0))
+				If rtl AndAlso horizontal <> 2 Then horizontal = 1 - horizontal
+				Dim vertical As Int32 = If(Me.TextAlign = ContentAlignment.MiddleLeft OrElse Me.TextAlign = ContentAlignment.MiddleCenter OrElse Me.TextAlign = ContentAlignment.MiddleRight, 2, If(Me.TextAlign = ContentAlignment.BottomLeft OrElse Me.TextAlign = ContentAlignment.BottomCenter OrElse Me.TextAlign = ContentAlignment.BottomRight, 1, 0))
+				layout.SetAlignment(horizontal, vertical)
+				If Me.Segments Is Nothing OrElse Me.Segments.Count = 0 Then
+					layout.SetStyle(0, mapped.Text.Length, Me.Font.Style)
+				Else
+					Dim position As Int32 = 0
+					For Each segment As TransparentLabelSegment In Me.Segments
+						Dim start As Int32 = mapped.MapPosition(position)
+						position += segment.Text.Length
+						Dim length As Int32 = mapped.MapPosition(position) - start
+						layout.SetStyle(start, length, If(segment.Style, Me.Font.Style))
+						If Me.Enabled Then layout.SetColor(start, length, segment.ForeColor)
+					Next
+				End If
+				If Me.ShowKeyboardCues Then
+					For Each position As Int32 In mapped.Mnemonics
+						Dim length As Int32 = If(Char.IsHighSurrogate(mapped.Text(position)) AndAlso position + 1 < mapped.Text.Length AndAlso Char.IsLowSurrogate(mapped.Text(position + 1)), 2, 1)
+						layout.SetMnemonicUnderline(position, length)
+					Next
+				End If
+				Return layout
+			Catch
+				layout.Dispose()
+				Throw
+			End Try
+		End Function
+
+		''' <summary>Ermittelt per binärer Suche die größte DirectWrite-Schriftgröße, die in den Bereich passt.</summary>
+		''' <param name="width">Breite des Inhaltsbereichs in geräteunabhängigen Pixeln.</param>
+		''' <param name="height">Höhe des Inhaltsbereichs in geräteunabhängigen Pixeln.</param>
+		''' <param name="ellipsis">Gibt an, ob bei der Messung gekürzt werden darf.</param>
+		''' <returns>Die passende Schriftgröße in geräteunabhängigen Pixeln.</returns>
+		Private Function FindScaleToBoundsFontSize(width As Single, height As Single, ellipsis As Boolean) As Single
+			Dim lower As Single = 6.0F
+			Dim upper As Single = Math.Max(lower, Me.Font.SizeInPoints * 96.0F / 72.0F)
+			For index As Int32 = 0 To 7
+				Dim candidate As Single = (lower + upper) / 2.0F
+				Using candidateLayout As TransparentLabelDirectWriteTextLayout = Me.CreateTextLayout(width, height, ellipsis, True, candidate)
+					Dim metrics As TransparentLabelDirectWriteTextMetrics = candidateLayout.GetMetrics()
+					If metrics.Height <= height AndAlso metrics.WidthIncludingTrailingWhitespace <= width Then
+                        lower = candidate
+                    Else
+                        upper = candidate
+                    End If
+                End Using
+            Next
+            Return lower
         End Function
 
         ''' <summary>Aktualisiert die automatische Größe und fordert eine erneute Darstellung an.</summary>
         Private Sub UpdateContentLayout()
-            If Me.AutoSize Then Me.Size = Me.GetPreferredSize(Size.Empty)
+            If Me.AutoSize OrElse Me.AutoFitMode = AutoFitMode.AutoSize Then Me.Size = Me.GetPreferredSize(Size.Empty)
             Me.RefreshEllipsisToolTip()
             Me.Invalidate()
         End Sub
@@ -322,7 +534,7 @@ Namespace TransparentLabelControl
         ''' <summary>Ermittelt den Tooltiptext für einen bei AutoEllipsis überlaufenden Text.</summary>
         ''' <returns>Der sichtbare vollständige Text oder eine leere Zeichenfolge, wenn kein Tooltip benötigt wird.</returns>
         Friend Function GetEllipsisToolTipText() As String
-            If Not Me.AutoEllipsis OrElse Me.AutoSize OrElse Me.Text.Length = 0 Then Return String.Empty
+            If (Not Me.AutoEllipsis AndAlso Me.AutoFitMode <> AutoFitMode.Ellipsis) OrElse Me.AutoSize OrElse Me.AutoFitMode = AutoFitMode.AutoSize OrElse Me.Text.Length = 0 Then Return String.Empty
             Dim width As Int32 = Math.Max(0, Me.ClientSize.Width - Me.Padding.Horizontal)
             Dim height As Int32 = Math.Max(0, Me.ClientSize.Height - Me.Padding.Vertical)
             Dim scale As Single = Me.DeviceDpi / 96.0F

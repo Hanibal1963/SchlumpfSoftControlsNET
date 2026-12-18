@@ -66,7 +66,7 @@ Partial Class FormTransparentLabel
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment3)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment4)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment5)
-		Me.TransparentLabel.Size = New Size(233, 106)
+		Me.TransparentLabel.Size = New Size(226, 126)
 		Me.TransparentLabel.TabIndex = 2
 		Me.TransparentLabel.TabStop = False
 		' 

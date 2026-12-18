@@ -14,6 +14,7 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
 
 	''' <summary>Prüft die Abbildung von Tastaturkürzeln auf sichtbare Textpositionen.</summary>
 	<TestClass>
+	<OSCondition(OperatingSystems.Windows)>
 	Public Class TransparentLabelMnemonicTextTests
 
 		''' <summary>Prüft Markierungen und maskierte Und-Zeichen über Textgrenzen hinweg.</summary>

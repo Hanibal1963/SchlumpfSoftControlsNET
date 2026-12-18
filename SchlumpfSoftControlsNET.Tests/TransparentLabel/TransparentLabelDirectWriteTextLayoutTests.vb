@@ -67,15 +67,15 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
         ''' <summary>Prüft die Bereichsgrenzen und leere Farbbereiche für UTF-16-Text.</summary>
         <TestMethod>
         Public Sub SetColor_ValidatesUtf16Ranges()
-            Using layout As TransparentLabelDirectWriteTextLayout = TransparentLabelDirectWriteTextLayout.Create("A😀B", "Segoe UI", 16, 100, 100, False, True)
-                Dim firstException As ArgumentOutOfRangeException = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() layout.SetColor(-1, 1, Color.Red))
-                Dim secondException As ArgumentOutOfRangeException = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() layout.SetColor(3, 2, Color.Red))
-                Assert.AreEqual("start", firstException.ParamName)
-                Assert.AreEqual("length", secondException.ParamName)
-                layout.SetColor(4, 0, Color.Blue)
-                Assert.AreEqual(0, layout.ColorRanges.Count)
+			Using layout As TransparentLabelDirectWriteTextLayout = TransparentLabelDirectWriteTextLayout.Create("A😀B", "Segoe UI", 16, 100, 100, False, True)
+				Dim firstException As ArgumentOutOfRangeException = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() layout.SetColor(-1, 1, Color.Red))
+				Dim secondException As ArgumentOutOfRangeException = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() layout.SetColor(3, 2, Color.Red))
+				Assert.AreEqual("start", firstException.ParamName)
+				Assert.AreEqual("length", secondException.ParamName)
+				layout.SetColor(4, 0, Color.Blue)
+                Assert.IsEmpty(layout.ColorRanges)
                 layout.SetColor(1, 2, Color.Red)
-                Assert.AreEqual(1, layout.ColorRanges.Count)
+                Assert.HasCount(1, layout.ColorRanges)
             End Using
         End Sub
 

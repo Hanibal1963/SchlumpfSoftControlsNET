@@ -50,7 +50,7 @@ Namespace TransparentLabelControl
 		Private _outlineWidth As Single
 
 		''' <summary>Speichert den Modus für die adaptive Vordergrundfarbe.</summary>
-		Private _adaptiveColorMode As AdaptiveColorMode
+		Private _adaptiveColorMode As TransparentLabelAdaptiveColorMode
 
 		''' <summary>Speichert den optionalen Modus zur automatischen Anpassung des Textlayouts.</summary>
 		Private _autoFitMode As AutoFitMode
@@ -109,13 +109,13 @@ Namespace TransparentLabelControl
 		''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein definierter Farbmodus.</exception>
 		<Browsable(True)>
 		<Description("Ruft den Modus zur Ermittlung einer kontrastreichen Textfarbe ab oder legt ihn fest.")>
-		<DefaultValue(AdaptiveColorMode.None)>
-        Public Property AdaptiveColorMode As AdaptiveColorMode
+		<DefaultValue(TransparentLabelAdaptiveColorMode.None)>
+        Public Property AdaptiveColorMode As TransparentLabelAdaptiveColorMode
             Get
                 Return Me._adaptiveColorMode
             End Get
-            Set(value As AdaptiveColorMode)
-                If Not [Enum].IsDefined(value) Then Throw New InvalidEnumArgumentException(NameOf(value), CInt(value), GetType(AdaptiveColorMode))
+            Set(value As TransparentLabelAdaptiveColorMode)
+                If Not [Enum].IsDefined(value) Then Throw New InvalidEnumArgumentException(NameOf(value), CInt(value), GetType(TransparentLabelAdaptiveColorMode))
                 If Me._adaptiveColorMode = value Then Return
                 Me._adaptiveColorMode = value
                 Me.Invalidate()
@@ -428,11 +428,11 @@ Namespace TransparentLabelControl
         ''' <returns>Die explizite, deaktivierte oder adaptive Vordergrundfarbe.</returns>
         Private Function GetEffectiveTextColor() As Color
             If Not Me.Enabled Then Return SystemColors.GrayText
-            If Me.AdaptiveColorMode = AdaptiveColorMode.None OrElse Me.Parent Is Nothing Then Return Me.ForeColor
+            If Me.AdaptiveColorMode = TransparentLabelAdaptiveColorMode.None OrElse Me.Parent Is Nothing Then Return Me.ForeColor
             Dim background As Color = Me.Parent.BackColor
             If background = Color.Transparent OrElse background = Color.Empty Then Return Me.ForeColor
-            Dim luminance As Double = (0.299 * background.R + 0.587 * background.G + 0.114 * background.B) / 255.0
-            Return If(luminance >= 0.5, Color.Black, Color.White)
+			Dim luminance As Double = ((0.299 * background.R) + (0.587 * background.G) + (0.114 * background.B)) / 255.0
+			Return If(luminance >= 0.5, Color.Black, Color.White)
         End Function
 
         ''' <summary>Zeichnet das Vordergrundbild unskaliert und auf den Inhaltsbereich begrenzt.</summary>

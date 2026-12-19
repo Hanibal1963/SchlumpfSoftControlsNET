@@ -50,13 +50,13 @@ Namespace TransparentLabelControl
             End Get
         End Property
 
-        ''' <summary>Ersetzt den Collection-Editor der Segments-Eigenschaft nach der Standardfilterung.</summary>
+        ''' <summary>Verknüpft den textorientierten Editor mit der FormatedText-Eigenschaft.</summary>
         ''' <param name="properties">Eigenschaftsdeskriptoren des Controls.</param>
         Protected Overrides Sub PostFilterProperties(properties As IDictionary)
             MyBase.PostFilterProperties(properties)
-            Dim descriptor As PropertyDescriptor = TryCast(properties(NameOf(TransparentLabel.Segments)), PropertyDescriptor)
+            Dim descriptor As PropertyDescriptor = TryCast(properties(NameOf(TransparentLabel.FormatedText)), PropertyDescriptor)
             If descriptor Is Nothing Then Return
-            properties(NameOf(TransparentLabel.Segments)) = TypeDescriptor.CreateProperty(
+            properties(NameOf(TransparentLabel.FormatedText)) = TypeDescriptor.CreateProperty(
                 descriptor.ComponentType,
                 descriptor,
                 New EditorAttribute(GetType(TransparentLabelSegmentEditor), GetType(UITypeEditor)))

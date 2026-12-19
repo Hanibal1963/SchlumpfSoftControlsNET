@@ -165,7 +165,7 @@ Namespace TransparentLabelControl
 		''' </summary>
 		''' <param name="sender">Auslösendes Steuerelement.</param>
 		''' <param name="e">Ereignisdaten.</param>
-		Private Sub ToolStripButton_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Bold.Click, ToolStripButton_Italic.Click, ToolStripButton_Underline.Click
+		Private Sub ToolStripButton_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Bold.Click, ToolStripButton_Italic.Click, ToolStripButton_Underline.Click, ToolStripButton_Color.Click
 			Select Case True
 				Case sender Is Me.ToolStripButton_Bold : Me.ApplyStyle(FontStyle.Bold)
 				Case sender Is Me.ToolStripButton_Italic : Me.ApplyStyle(FontStyle.Italic)

@@ -296,17 +296,33 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-        ''' <summary>Ruft die geordneten Textsegmente ab; Änderungen aktualisieren den Klartext des Controls.</summary>
-        ''' <value>Die für den Designer und zur Laufzeit bearbeitbare Segmentsammlung.</value>
-        <Browsable(True)>
-        <Description("Ruft die geordneten Textsegmente ab; Änderungen aktualisieren den Klartext des Controls.")>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Content)>
-        <Editor(GetType(TransparentLabelSegmentEditor), GetType(UITypeEditor))>
-        Public ReadOnly Property Segments As TransparentLabelSegmentCollection
+		''' <summary>Ruft den formatierten Text ab oder öffnet im Designer den textorientierten Editor.</summary>
+		''' <value>Der Klartext des Controls; Formatierungen werden intern als Segmente verwaltet.</value>
+		<Browsable(True)>
+		<Description("Ruft den formatierten Text ab oder öffnet im Designer den textorientierten Editor.")>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)>
+		<Editor(GetType(TransparentLabelSegmentEditor), GetType(UITypeEditor))>
+		Public Property FormatedText As String
+			Get
+				Return MyBase.Text
+			End Get
+			Set(value As String)
+				If String.Equals(MyBase.Text, value, StringComparison.Ordinal) Then Return
+				Me.Text = value
+			End Set
+		End Property
 
-        ''' <summary>Ruft den Klartext ab oder ersetzt ihn und entfernt dabei vorhandene Segmente.</summary>
-        ''' <value>Der Text des Controls; bei Segmenten die Verkettung ihrer Texte.</value>
-        <Browsable(True)>
+		''' <summary>Stellt die intern verwalteten Textsegmente für Rendering und Designer-Serialisierung bereit.</summary>
+		''' <value>Die formatierte Segmentsammlung; sie wird im Eigenschaftenfenster nicht angezeigt.</value>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		<Description("Interne Textsegmente des Controls.")>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Content)>
+		Public ReadOnly Property Segments As TransparentLabelSegmentCollection
+
+		''' <summary>Ruft den Klartext ab oder ersetzt ihn und entfernt dabei vorhandene Segmente.</summary>
+		''' <value>Der Text des Controls; bei Segmenten die Verkettung ihrer Texte.</value>
+		<Browsable(True)>
 		<Description("Ruft den Klartext ab oder ersetzt ihn und entfernt dabei vorhandene Segmente.")>
 		Public Overrides Property Text As String
 			Get

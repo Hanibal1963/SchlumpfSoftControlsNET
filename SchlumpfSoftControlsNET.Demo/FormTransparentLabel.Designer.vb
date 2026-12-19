@@ -27,6 +27,8 @@ Partial Class FormTransparentLabel
 		Dim TransparentLabelSegment3 As TransparentLabelSegment = New TransparentLabelSegment()
 		Dim TransparentLabelSegment4 As TransparentLabelSegment = New TransparentLabelSegment()
 		Dim TransparentLabelSegment5 As TransparentLabelSegment = New TransparentLabelSegment()
+		Dim TransparentLabelSegment6 As TransparentLabelSegment = New TransparentLabelSegment()
+		Dim TransparentLabelSegment7 As TransparentLabelSegment = New TransparentLabelSegment()
 		Me.PictureBox = New PictureBox()
 		Me.TransparentLabel = New TransparentLabel()
 		CType(Me.PictureBox, ComponentModel.ISupportInitialize).BeginInit()
@@ -47,7 +49,7 @@ Partial Class FormTransparentLabel
 		' 
 		Me.TransparentLabel.AccessibleRole = AccessibleRole.StaticText
 		Me.TransparentLabel.Font = New Font("Microsoft Sans Serif", 15.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-		Me.TransparentLabel.Location = New Point(26, 84)
+		Me.TransparentLabel.Location = New Point(36, 86)
 		Me.TransparentLabel.Margin = New Padding(4, 3, 4, 3)
 		Me.TransparentLabel.Name = "TransparentLabel"
 		TransparentLabelSegment1.ForeColor = Color.Black
@@ -60,13 +62,19 @@ Partial Class FormTransparentLabel
 		TransparentLabelSegment4.ForeColor = Color.Empty
 		TransparentLabelSegment5.ForeColor = Color.FromArgb(CByte(0), CByte(64), CByte(0))
 		TransparentLabelSegment5.Style = FontStyle.Italic
-		TransparentLabelSegment5.Text = "das darunterliegende Bild"
+		TransparentLabelSegment5.Text = "das darunterliegende "
+		TransparentLabelSegment6.ForeColor = Color.Empty
+		TransparentLabelSegment7.ForeColor = Color.Blue
+		TransparentLabelSegment7.Style = FontStyle.Underline
+		TransparentLabelSegment7.Text = "Bild"
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment1)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment2)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment3)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment4)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment5)
-		Me.TransparentLabel.Size = New Size(226, 126)
+		Me.TransparentLabel.Segments.Add(TransparentLabelSegment6)
+		Me.TransparentLabel.Segments.Add(TransparentLabelSegment7)
+		Me.TransparentLabel.Size = New Size(229, 126)
 		Me.TransparentLabel.TabIndex = 2
 		Me.TransparentLabel.TabStop = False
 		' 

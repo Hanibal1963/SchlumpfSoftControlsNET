@@ -44,7 +44,7 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 
 - `UseMnemonic`: Verarbeitet `&` als Tastaturkürzelmarkierung und `&&` als sichtbares Und-Zeichen; Standard ist `True`.
 
-- `FormatedText`: Sichtbarer formatierter Textwert. Im Designer öffnet der Eigenschaftseditor einen textorientierten Editor mit formatierter Texteingabe und Live-Vorschau. Unterstützt werden derzeit Text, Fett, Kursiv, Unterstrichen und Vordergrundfarbe.
+- `FormatedText`: Sichtbarer formatierter Textwert. Im Designer öffnet `TransparentLabelFormattedTextEditor` einen textorientierten Editor mit formatierter Texteingabe und Live-Vorschau. Unterstützt werden derzeit Text, Fett, Kursiv, Unterstrichen und Vordergrundfarbe.
 
 - `Segments` (ReadOnly, ausgeblendet): Intern verwaltete und für die Designer-Serialisierung benötigte Sammlung von Textsegmenten. Sie ist nicht als öffentliche Bearbeitungsoberfläche vorgesehen.
 

@@ -140,7 +140,7 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
             Assert.IsTrue(propertyDescriptor.IsBrowsable)
             Dim editor As EditorAttribute = DirectCast(propertyDescriptor.Attributes(GetType(EditorAttribute)), EditorAttribute)
             Assert.IsNotNull(editor)
-            Assert.AreEqual(GetType(TransparentLabelSegmentEditor).AssemblyQualifiedName, editor.EditorTypeName)
+            Assert.AreEqual(GetType(TransparentLabelFormattedTextEditor).AssemblyQualifiedName, editor.EditorTypeName)
         End Sub
 
         ''' <summary>Prüft, dass Paint-Abonnenten den unveränderten Klartext und die Segmente sehen.</summary>

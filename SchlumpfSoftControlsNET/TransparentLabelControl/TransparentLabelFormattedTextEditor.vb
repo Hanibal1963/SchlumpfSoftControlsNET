@@ -1,27 +1,21 @@
 ﻿' --------------------------------------------------------------------------------------------------------
-' Datei: TransparentLabelSegmentEditor.vb
+' Datei: TransparentLabelFormattedTextEditor.vb
 ' Author: Andreas Sauer
 ' Datum: 19.12.2026
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System
 Imports System.ComponentModel
-Imports System.ComponentModel.Design
 Imports System.Drawing
 Imports System.Drawing.Design
 Imports System.Windows.Forms
 
 Namespace TransparentLabelControl
 
-    ''' <summary>Öffnet den textorientierten Designer-Editor für die Segmentsammlung.</summary>
-    Public NotInheritable Class TransparentLabelSegmentEditor
+    ''' <summary>Öffnet den textorientierten Designer-Editor für die FormatedText-Eigenschaft.</summary>
+    Public NotInheritable Class TransparentLabelFormattedTextEditor
 
-        Inherits CollectionEditor
-
-        ''' <summary>Erstellt den CollectionEditor für TransparentLabel-Segmente.</summary>
-        Public Sub New()
-            MyBase.New(GetType(TransparentLabelSegmentCollection))
-        End Sub
+        Inherits UITypeEditor
 
         ''' <summary>Gibt an, dass der Editor einen modalen Dialog verwendet.</summary>
         ''' <param name="context">Kontext der zu bearbeitenden Eigenschaft.</param>
@@ -30,11 +24,11 @@ Namespace TransparentLabelControl
             Return UITypeEditorEditStyle.Modal
         End Function
 
-        ''' <summary>Bearbeitet die Segmentsammlung als formatierten Text und übernimmt sie bei Bestätigung.</summary>
+        ''' <summary>Bearbeitet FormatedText mit dem textorientierten Dialog und übernimmt bestätigte Änderungen.</summary>
         ''' <param name="context">Kontext der zu bearbeitenden Eigenschaft.</param>
         ''' <param name="provider">Dienstanbieter des Designers.</param>
-        ''' <param name="value">Aktuelle Segmentsammlung.</param>
-        ''' <returns>Die bearbeitete Sammlung oder den ursprünglichen Wert.</returns>
+        ''' <param name="value">Aktueller Textwert.</param>
+        ''' <returns>Der aktuelle Textwert nach der Bearbeitung.</returns>
         Public Overrides Function EditValue(context As ITypeDescriptorContext, provider As IServiceProvider, value As Object) As Object
             Dim label As TransparentLabel = TryCast(context?.Instance, TransparentLabel)
             If label Is Nothing Then Return value
@@ -49,16 +43,16 @@ Namespace TransparentLabelControl
         Friend Shared Function EditSegments(label As TransparentLabel) As Boolean
             ArgumentNullException.ThrowIfNull(label)
             Dim owner As IWin32Window = label.FindForm()
-			Using dialog As New TransparentLabelSegmentEditorDialog(label.Font, label.ForeColor, label.Segments)
-				dialog.TopMost = True
-				If dialog.ShowDialog(owner) <> DialogResult.OK Then Return False
-				label.Segments.Clear()
-				For Each segment As TransparentLabelSegment In dialog.CreateSegments()
-					label.Segments.Add(segment)
-				Next
-				Return True
-			End Using
-		End Function
+            Using dialog As New TransparentLabelSegmentEditorDialog(label.Font, label.ForeColor, label.Segments)
+                dialog.TopMost = True
+                If dialog.ShowDialog(owner) <> DialogResult.OK Then Return False
+                label.Segments.Clear()
+                For Each segment As TransparentLabelSegment In dialog.CreateSegments()
+                    label.Segments.Add(segment)
+                Next
+                Return True
+            End Using
+        End Function
 
     End Class
 

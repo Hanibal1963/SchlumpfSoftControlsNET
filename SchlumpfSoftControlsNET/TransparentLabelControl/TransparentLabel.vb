@@ -301,7 +301,7 @@ Namespace TransparentLabelControl
 		<Browsable(True)>
 		<Description("Ruft den formatierten Text ab oder öffnet im Designer den textorientierten Editor.")>
 		<DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)>
-		<Editor(GetType(TransparentLabelSegmentEditor), GetType(UITypeEditor))>
+        <Editor(GetType(TransparentLabelFormattedTextEditor), GetType(UITypeEditor))>
 		Public Property FormatedText As String
 			Get
 				Return MyBase.Text

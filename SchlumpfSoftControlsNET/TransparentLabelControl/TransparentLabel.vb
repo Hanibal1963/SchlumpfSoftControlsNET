@@ -7,6 +7,7 @@
 Imports System
 Imports System.ComponentModel
 Imports System.Drawing
+Imports System.Drawing.Design
 Imports System.Text
 Imports System.Windows.Forms
 
@@ -16,63 +17,64 @@ Namespace TransparentLabelControl
     <Description("Ein Steuerelement zum Anzeigen eines Textes mit durchscheinendem Hintergrund.")>
     <ToolboxItem(True)>
     <ToolboxBitmap(GetType(TransparentLabel), "TransparentLabelControl.TransparentLabel.bmp")>
+    <Designer(GetType(TransparentLabelDesigner))>
     Public Class TransparentLabel
 
-		Inherits Control
+        Inherits Control
 
-		''' <summary>Erweiterter Fensterstil, der die Zeichenreihenfolge gegenüber gleichgeordneten Fenstern beeinflusst.</summary>
-		Private Const WS_EX_TRANSPARENT As Int32 = &H20
+        ''' <summary>Erweiterter Fensterstil, der die Zeichenreihenfolge gegenüber gleichgeordneten Fenstern beeinflusst.</summary>
+        Private Const WS_EX_TRANSPARENT As Int32 = &H20
 
 #Region "Variablen"
 
-		''' <summary>Unterdrückt die Textsynchronisierung beim Entfernen von Segmenten durch eine Textzuweisung.</summary>
-		Private _suppressSegmentChanges As Boolean
+        ''' <summary>Unterdrückt die Textsynchronisierung beim Entfernen von Segmenten durch eine Textzuweisung.</summary>
+        Private _suppressSegmentChanges As Boolean
 
-		''' <summary>Speichert die Ausrichtung des Texts im verfügbaren Bereich.</summary>
-		Private _textAlign As ContentAlignment = ContentAlignment.TopLeft
+        ''' <summary>Speichert die Ausrichtung des Texts im verfügbaren Bereich.</summary>
+        Private _textAlign As ContentAlignment = ContentAlignment.TopLeft
 
-		''' <summary>Gibt an, ob überlaufender Text gekürzt wird.</summary>
-		Private _autoEllipsis As Boolean
+        ''' <summary>Gibt an, ob überlaufender Text gekürzt wird.</summary>
+        Private _autoEllipsis As Boolean
 
-		''' <summary>Speichert den Drehwinkel für den gemeinsamen Bild- und Textinhalt.</summary>
-		Private _rotation As TransparentLabelRotation
+        ''' <summary>Speichert den Drehwinkel für den gemeinsamen Bild- und Textinhalt.</summary>
+        Private _rotation As TransparentLabelRotation
 
-		''' <summary>Speichert die Schattenfarbe.</summary>
-		Private _shadowColor As Color = Color.Transparent
+        ''' <summary>Speichert die Schattenfarbe.</summary>
+        Private _shadowColor As Color = Color.Transparent
 
-		''' <summary>Speichert den Schattenversatz in Pixeln.</summary>
-		Private _shadowOffset As Point
+        ''' <summary>Speichert den Schattenversatz in Pixeln.</summary>
+        Private _shadowOffset As Point
 
-		''' <summary>Speichert die Outlinefarbe.</summary>
-		Private _outlineColor As Color = Color.Transparent
+        ''' <summary>Speichert die Outlinefarbe.</summary>
+        Private _outlineColor As Color = Color.Transparent
 
-		''' <summary>Speichert die Outlinebreite in Pixeln.</summary>
-		Private _outlineWidth As Single
+        ''' <summary>Speichert die Outlinebreite in Pixeln.</summary>
+        Private _outlineWidth As Single
 
-		''' <summary>Speichert den Modus für die adaptive Vordergrundfarbe.</summary>
-		Private _adaptiveColorMode As TransparentLabelAdaptiveColorMode
+        ''' <summary>Speichert den Modus für die adaptive Vordergrundfarbe.</summary>
+        Private _adaptiveColorMode As TransparentLabelAdaptiveColorMode
 
-		''' <summary>Speichert den optionalen Modus zur automatischen Anpassung des Textlayouts.</summary>
-		Private _autoFitMode As AutoFitMode
+        ''' <summary>Speichert den optionalen Modus zur automatischen Anpassung des Textlayouts.</summary>
+        Private _autoFitMode As AutoFitMode
 
-		''' <summary>Gibt an, ob Tastaturkürzel im Text ausgewertet werden.</summary>
-		Private _useMnemonic As Boolean = True
+        ''' <summary>Gibt an, ob Tastaturkürzel im Text ausgewertet werden.</summary>
+        Private _useMnemonic As Boolean = True
 
-		''' <summary>Speichert das vom Aufrufer verwaltete Bild für die Vordergrunddarstellung.</summary>
-		Private _image As Image
+        ''' <summary>Speichert das vom Aufrufer verwaltete Bild für die Vordergrunddarstellung.</summary>
+        Private _image As Image
 
-		''' <summary>Speichert die Ausrichtung des Vordergrundbilds.</summary>
-		Private _imageAlign As ContentAlignment = ContentAlignment.MiddleCenter
+        ''' <summary>Speichert die Ausrichtung des Vordergrundbilds.</summary>
+        Private _imageAlign As ContentAlignment = ContentAlignment.MiddleCenter
 
-		''' <summary>Verwaltet bei Bedarf den Hinweis auf gekürzten Text.</summary>
-		Private _ellipsisToolTip As ToolTip
+        ''' <summary>Verwaltet bei Bedarf den Hinweis auf gekürzten Text.</summary>
+        Private _ellipsisToolTip As ToolTip
 
 #End Region
 
 #Region "Öffentliche Methoden"
 
-		''' <summary>Initialisiert eine neue Instanz der <see cref="TransparentLabel"/>-Klasse mit transparentem Hintergrund.</summary>
-		Public Sub New()
+        ''' <summary>Initialisiert eine neue Instanz der <see cref="TransparentLabel"/>-Klasse mit transparentem Hintergrund.</summary>
+        Public Sub New()
 
             ' Die Stil-Einstellungen werden bei der Konstruktion für die transparente Darstellung gesetzt.
             Me.Segments = New TransparentLabelSegmentCollection(AddressOf Me.SegmentsChanged)
@@ -88,11 +90,11 @@ Namespace TransparentLabelControl
 
 #Region "Eigenschaften"
 
-		''' <summary>Ruft das hinter dem Text dargestellte Bild ab oder legt es fest.</summary>
-		''' <value>Das Bild oder Nothing; die Lebensdauer des Bilds verwaltet der Aufrufer.</value>
-		<Browsable(True)>
-		<Description("Ruft das hinter dem Text dargestellte Bild ab oder legt es fest.")>
-		<DefaultValue(CType(Nothing, Object))>
+        ''' <summary>Ruft das hinter dem Text dargestellte Bild ab oder legt es fest.</summary>
+        ''' <value>Das Bild oder Nothing; die Lebensdauer des Bilds verwaltet der Aufrufer.</value>
+        <Browsable(True)>
+        <Description("Ruft das hinter dem Text dargestellte Bild ab oder legt es fest.")>
+        <DefaultValue(CType(Nothing, Object))>
         Public Property Image As Image
             Get
                 Return Me._image
@@ -104,12 +106,12 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-		''' <summary>Ruft den Modus zur Ermittlung einer kontrastreichen Textfarbe ab oder legt ihn fest.</summary>
-		''' <value>Der adaptive Farbmodus; standardmäßig wird ForeColor unverändert verwendet.</value>
-		''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein definierter Farbmodus.</exception>
-		<Browsable(True)>
-		<Description("Ruft den Modus zur Ermittlung einer kontrastreichen Textfarbe ab oder legt ihn fest.")>
-		<DefaultValue(TransparentLabelAdaptiveColorMode.None)>
+        ''' <summary>Ruft den Modus zur Ermittlung einer kontrastreichen Textfarbe ab oder legt ihn fest.</summary>
+        ''' <value>Der adaptive Farbmodus; standardmäßig wird ForeColor unverändert verwendet.</value>
+        ''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein definierter Farbmodus.</exception>
+        <Browsable(True)>
+        <Description("Ruft den Modus zur Ermittlung einer kontrastreichen Textfarbe ab oder legt ihn fest.")>
+        <DefaultValue(TransparentLabelAdaptiveColorMode.None)>
         Public Property AdaptiveColorMode As TransparentLabelAdaptiveColorMode
             Get
                 Return Me._adaptiveColorMode
@@ -122,11 +124,11 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-		''' <summary>Ruft die optionale Schattenfarbe ab oder legt sie fest.</summary>
-		''' <value>Eine transparente Farbe deaktiviert den Schatten.</value>
-		<Browsable(True)>
-		<Description("Ruft die optionale Schattenfarbe ab oder legt sie fest.")>
-		<DefaultValue(GetType(Color), "Transparent")>
+        ''' <summary>Ruft die optionale Schattenfarbe ab oder legt sie fest.</summary>
+        ''' <value>Eine transparente Farbe deaktiviert den Schatten.</value>
+        <Browsable(True)>
+        <Description("Ruft die optionale Schattenfarbe ab oder legt sie fest.")>
+        <DefaultValue(GetType(Color), "Transparent")>
         Public Property ShadowColor As Color
             Get
                 Return Me._shadowColor
@@ -138,11 +140,11 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-		''' <summary>Ruft den Schattenversatz ab oder legt ihn fest.</summary>
-		''' <value>Der Versatz relativ zur Textposition in Pixeln.</value>
-		<Browsable(True)>
-		<Description("Ruft den Schattenversatz ab oder legt ihn fest.")>
-		<DefaultValue(GetType(Point), "0, 0")>
+        ''' <summary>Ruft den Schattenversatz ab oder legt ihn fest.</summary>
+        ''' <value>Der Versatz relativ zur Textposition in Pixeln.</value>
+        <Browsable(True)>
+        <Description("Ruft den Schattenversatz ab oder legt ihn fest.")>
+        <DefaultValue(GetType(Point), "0, 0")>
         Public Property ShadowOffset As Point
             Get
                 Return Me._shadowOffset
@@ -154,11 +156,11 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-		''' <summary>Ruft die optionale Outlinefarbe ab oder legt sie fest.</summary>
-		''' <value>Eine transparente Farbe deaktiviert die Outline.</value>
-		<Browsable(True)>
-		<Description("Ruft die optionale Outlinefarbe ab oder legt sie fest.")>
-		<DefaultValue(GetType(Color), "Transparent")>
+        ''' <summary>Ruft die optionale Outlinefarbe ab oder legt sie fest.</summary>
+        ''' <value>Eine transparente Farbe deaktiviert die Outline.</value>
+        <Browsable(True)>
+        <Description("Ruft die optionale Outlinefarbe ab oder legt sie fest.")>
+        <DefaultValue(GetType(Color), "Transparent")>
         Public Property OutlineColor As Color
             Get
                 Return Me._outlineColor
@@ -170,12 +172,12 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-		''' <summary>Ruft die Outlinebreite ab oder legt sie fest.</summary>
-		''' <value>Eine Breite von 0 bis 8 Pixeln; 0 deaktiviert die Outline.</value>
-		''' <exception cref="ArgumentOutOfRangeException">Die Breite liegt außerhalb des gültigen Bereichs.</exception>
-		<Browsable(True)>
-		<Description("Ruft die Outlinebreite ab oder legt sie fest.")>
-		<DefaultValue(0.0F)>
+        ''' <summary>Ruft die Outlinebreite ab oder legt sie fest.</summary>
+        ''' <value>Eine Breite von 0 bis 8 Pixeln; 0 deaktiviert die Outline.</value>
+        ''' <exception cref="ArgumentOutOfRangeException">Die Breite liegt außerhalb des gültigen Bereichs.</exception>
+        <Browsable(True)>
+        <Description("Ruft die Outlinebreite ab oder legt sie fest.")>
+        <DefaultValue(0.0F)>
         Public Property OutlineWidth As Single
             Get
                 Return Me._outlineWidth
@@ -188,32 +190,32 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-		''' <summary>Ruft den Drehwinkel von Bild und Text ab oder legt ihn fest.</summary>
-		''' <value>Ein unterstützter Winkel von 0, 90, 180 oder 270 Grad.</value>
-		''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein unterstützter Drehwinkel.</exception>
-		<Browsable(True)>
-		<Description("Ruft den Drehwinkel von Bild und Text ab oder legt ihn fest.")>
-		<DefaultValue(TransparentLabelRotation.None)>
-		Public Property Rotation As TransparentLabelRotation
-			Get
-				Return Me._rotation
-			End Get
-			Set(value As TransparentLabelRotation)
-				If Not [Enum].IsDefined(value) Then Throw New InvalidEnumArgumentException(NameOf(value), CInt(value), GetType(TransparentLabelRotation))
-				If Me._rotation = value Then Return
-				Me._rotation = value
-				Me.UpdateContentLayout()
-			End Set
-		End Property
+        ''' <summary>Ruft den Drehwinkel von Bild und Text ab oder legt ihn fest.</summary>
+        ''' <value>Ein unterstützter Winkel von 0, 90, 180 oder 270 Grad.</value>
+        ''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein unterstützter Drehwinkel.</exception>
+        <Browsable(True)>
+        <Description("Ruft den Drehwinkel von Bild und Text ab oder legt ihn fest.")>
+        <DefaultValue(TransparentLabelRotation.None)>
+        Public Property Rotation As TransparentLabelRotation
+            Get
+                Return Me._rotation
+            End Get
+            Set(value As TransparentLabelRotation)
+                If Not [Enum].IsDefined(value) Then Throw New InvalidEnumArgumentException(NameOf(value), CInt(value), GetType(TransparentLabelRotation))
+                If Me._rotation = value Then Return
+                Me._rotation = value
+                Me.UpdateContentLayout()
+            End Set
+        End Property
 
-		''' <summary>
-		''' Ruft den opt-in-Modus zur Anpassung des Texts an den verfügbaren Inhaltsbereich ab oder legt ihn fest.
-		''' </summary>
-		''' <value>Der Anpassungsmodus; standardmäßig <see cref="AutoFitMode.None"/>.</value>
-		''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein definierter Anpassungsmodus.</exception>
-		<Browsable(True)>
-		<Description("Ruft den opt-in-Modus zur Anpassung des Texts an den verfügbaren Inhaltsbereich ab oder legt ihn fest.")>
-		<DefaultValue(AutoFitMode.None)>
+        ''' <summary>
+        ''' Ruft den opt-in-Modus zur Anpassung des Texts an den verfügbaren Inhaltsbereich ab oder legt ihn fest.
+        ''' </summary>
+        ''' <value>Der Anpassungsmodus; standardmäßig <see cref="AutoFitMode.None"/>.</value>
+        ''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein definierter Anpassungsmodus.</exception>
+        <Browsable(True)>
+        <Description("Ruft den opt-in-Modus zur Anpassung des Texts an den verfügbaren Inhaltsbereich ab oder legt ihn fest.")>
+        <DefaultValue(AutoFitMode.None)>
         Public Property AutoFitMode As AutoFitMode
             Get
                 Return Me._autoFitMode
@@ -226,12 +228,12 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-		''' <summary>Ruft die Ausrichtung des Bilds im Inhaltsbereich ab oder legt sie fest.</summary>
-		''' <value>Die horizontale und vertikale Bildausrichtung.</value>
-		''' <exception cref="InvalidEnumArgumentException">Der Wert ist keine gültige Ausrichtung.</exception>
-		<Browsable(True)>
-		<Description("Ruft die Ausrichtung des Bilds im Inhaltsbereich ab oder legt sie fest.")>
-		<DefaultValue(ContentAlignment.MiddleCenter)>
+        ''' <summary>Ruft die Ausrichtung des Bilds im Inhaltsbereich ab oder legt sie fest.</summary>
+        ''' <value>Die horizontale und vertikale Bildausrichtung.</value>
+        ''' <exception cref="InvalidEnumArgumentException">Der Wert ist keine gültige Ausrichtung.</exception>
+        <Browsable(True)>
+        <Description("Ruft die Ausrichtung des Bilds im Inhaltsbereich ab oder legt sie fest.")>
+        <DefaultValue(ContentAlignment.MiddleCenter)>
         Public Property ImageAlign As ContentAlignment
             Get
                 Return Me._imageAlign
@@ -244,11 +246,11 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-		''' <summary>Ruft die Ausrichtung des Texts ab oder legt sie fest.</summary>
-		''' <value>Die horizontale und vertikale Ausrichtung im Inhaltsbereich.</value>
-		<Browsable(True)>
-		<Description("Ruft die Ausrichtung des Texts ab oder legt sie fest.")>
-		<DefaultValue(ContentAlignment.TopLeft)>
+        ''' <summary>Ruft die Ausrichtung des Texts ab oder legt sie fest.</summary>
+        ''' <value>Die horizontale und vertikale Ausrichtung im Inhaltsbereich.</value>
+        <Browsable(True)>
+        <Description("Ruft die Ausrichtung des Texts ab oder legt sie fest.")>
+        <DefaultValue(ContentAlignment.TopLeft)>
         Public Property TextAlign As ContentAlignment
             Get
                 Return Me._textAlign
@@ -261,11 +263,11 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-		''' <summary>Ruft ab oder legt fest, ob überlaufender Text mit einem Auslassungszeichen gekürzt wird.</summary>
-		''' <value>True für eine Kürzung bei begrenzter Größe.</value>	
-		<Browsable(True)>
-		<Description("Ruft ab oder legt fest, ob überlaufender Text mit einem Auslassungszeichen gekürzt wird.")>
-		<DefaultValue(False)>
+        ''' <summary>Ruft ab oder legt fest, ob überlaufender Text mit einem Auslassungszeichen gekürzt wird.</summary>
+        ''' <value>True für eine Kürzung bei begrenzter Größe.</value>	
+        <Browsable(True)>
+        <Description("Ruft ab oder legt fest, ob überlaufender Text mit einem Auslassungszeichen gekürzt wird.")>
+        <DefaultValue(False)>
         Public Property AutoEllipsis As Boolean
             Get
                 Return Me._autoEllipsis
@@ -278,32 +280,33 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-		''' <summary>Ruft ab oder legt fest, ob Und-Zeichen Tastaturkürzel markieren.</summary>
-		''' <value>True, wenn Mnemonic-Markierungen ausgewertet werden.</value>	   
-		<Browsable(True)>
-		<Description("Ruft ab oder legt fest, ob Und-Zeichen Tastaturkürzel markieren.")>
-		<DefaultValue(True)>
-		Public Property UseMnemonic As Boolean
-			Get
-				Return Me._useMnemonic
-			End Get
-			Set(value As Boolean)
-				If Me._useMnemonic = value Then Return
-				Me._useMnemonic = value
-				Me.UpdateContentLayout()
-			End Set
-		End Property
+        ''' <summary>Ruft ab oder legt fest, ob Und-Zeichen Tastaturkürzel markieren.</summary>
+        ''' <value>True, wenn Mnemonic-Markierungen ausgewertet werden.</value>	   
+        <Browsable(True)>
+        <Description("Ruft ab oder legt fest, ob Und-Zeichen Tastaturkürzel markieren.")>
+        <DefaultValue(True)>
+        Public Property UseMnemonic As Boolean
+            Get
+                Return Me._useMnemonic
+            End Get
+            Set(value As Boolean)
+                If Me._useMnemonic = value Then Return
+                Me._useMnemonic = value
+                Me.UpdateContentLayout()
+            End Set
+        End Property
 
-		''' <summary>Ruft die geordneten Textsegmente ab; Änderungen aktualisieren den Klartext des Controls.</summary>
-		''' <value>Die für den Designer und zur Laufzeit bearbeitbare Segmentsammlung.</value>
-		<Browsable(True)>
-		<Description("Ruft die geordneten Textsegmente ab; Änderungen aktualisieren den Klartext des Controls.")>
-		<DesignerSerializationVisibility(DesignerSerializationVisibility.Content)>
+        ''' <summary>Ruft die geordneten Textsegmente ab; Änderungen aktualisieren den Klartext des Controls.</summary>
+        ''' <value>Die für den Designer und zur Laufzeit bearbeitbare Segmentsammlung.</value>
+        <Browsable(True)>
+        <Description("Ruft die geordneten Textsegmente ab; Änderungen aktualisieren den Klartext des Controls.")>
+        <DesignerSerializationVisibility(DesignerSerializationVisibility.Content)>
+        <Editor(GetType(TransparentLabelSegmentEditor), GetType(UITypeEditor))>
         Public ReadOnly Property Segments As TransparentLabelSegmentCollection
 
-		''' <summary>Ruft den Klartext ab oder ersetzt ihn und entfernt dabei vorhandene Segmente.</summary>
-		''' <value>Der Text des Controls; bei Segmenten die Verkettung ihrer Texte.</value>
-		<Browsable(True)>
+        ''' <summary>Ruft den Klartext ab oder ersetzt ihn und entfernt dabei vorhandene Segmente.</summary>
+        ''' <value>Der Text des Controls; bei Segmenten die Verkettung ihrer Texte.</value>
+        <Browsable(True)>
 		<Description("Ruft den Klartext ab oder ersetzt ihn und entfernt dabei vorhandene Segmente.")>
 		Public Overrides Property Text As String
 			Get

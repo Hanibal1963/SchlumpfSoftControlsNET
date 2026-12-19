@@ -48,8 +48,9 @@ Partial Class FormTransparentLabel
 		' TransparentLabel
 		' 
 		Me.TransparentLabel.AccessibleRole = AccessibleRole.StaticText
+		Me.TransparentLabel.AutoFitMode = AutoFitMode.Wrap
 		Me.TransparentLabel.Font = New Font("Microsoft Sans Serif", 15.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-		Me.TransparentLabel.Location = New Point(36, 86)
+		Me.TransparentLabel.Location = New Point(13, 103)
 		Me.TransparentLabel.Margin = New Padding(4, 3, 4, 3)
 		Me.TransparentLabel.Name = "TransparentLabel"
 		TransparentLabelSegment1.ForeColor = Color.Black
@@ -74,9 +75,10 @@ Partial Class FormTransparentLabel
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment5)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment6)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment7)
-		Me.TransparentLabel.Size = New Size(229, 126)
+		Me.TransparentLabel.Size = New Size(227, 139)
 		Me.TransparentLabel.TabIndex = 2
 		Me.TransparentLabel.TabStop = False
+		Me.TransparentLabel.TextAlign = ContentAlignment.MiddleCenter
 		' 
 		' FormTransparentLabel
 		' 

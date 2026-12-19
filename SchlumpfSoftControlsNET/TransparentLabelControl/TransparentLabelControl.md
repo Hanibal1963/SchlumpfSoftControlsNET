@@ -44,11 +44,13 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 
 - `UseMnemonic`: Verarbeitet `&` als Tastaturkürzelmarkierung und `&&` als sichtbares Und-Zeichen; Standard ist `True`.
 
-- `Segments` (ReadOnly): Geordnete, im Designer als Inhalt serialisierbare Sammlung von Textsegmenten. Der Eigenschaftseditor öffnet einen textorientierten Editor mit formatierter Texteingabe und einer Live-Vorschau. Unterstützt werden derzeit Text, Fett, Kursiv, Unterstrichen und Vordergrundfarbe. Änderungen an Sammlung oder Segmenten synchronisieren `Text` mit den verketteten Segmenttexten.
+- `FormatedText`: Sichtbarer formatierter Textwert. Im Designer öffnet der Eigenschaftseditor einen textorientierten Editor mit formatierter Texteingabe und Live-Vorschau. Unterstützt werden derzeit Text, Fett, Kursiv, Unterstrichen und Vordergrundfarbe.
+
+- `Segments` (ReadOnly, ausgeblendet): Intern verwaltete und für die Designer-Serialisierung benötigte Sammlung von Textsegmenten. Sie ist nicht als öffentliche Bearbeitungsoberfläche vorgesehen.
 
 - Design-Time-Bearbeitung: Der textorientierte Editor ist zusätzlich über das Smart-Tag und über den Designer-Kontextmenübefehl `Text und Formatierung bearbeiten ...` erreichbar. Diese Zugänge umgehen die direkte Bearbeitung der Collection-Eigenschaft und verwenden dieselbe Live-Vorschau.
 
-- `Text` (Override): Enthält bei vorhandenen Segmenten deren verketteten Klartext. Jede explizite Zuweisung, auch desselben Texts, entfernt die Segmente. Änderungen am synchronisierten Text lösen das geerbte `TextChanged`-Ereignis aus.
+- `Text` (Override): Enthält bei vorhandenen Segmenten deren verketteten Klartext. Jede geänderte Zuweisung entfernt die Segmente. Änderungen am synchronisierten Text lösen das geerbte `TextChanged`-Ereignis aus.
 
 - `Font`, `ForeColor`, `Enabled`, `Padding` und `RightToLeft` (geerbt): Beeinflussen Schrift, Standardtextfarbe, deaktivierte Darstellung, Inhaltsbereich und Leserichtung des DirectWrite-Layouts.
 
@@ -68,7 +70,7 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 
 - `TransparentLabelSegment`: Ein Textlauf mit `Text`, optionalem `Style` (`FontStyle?`) und optionaler `ForeColor`. `Nothing` als Text wird zu einer leeren Zeichenfolge; `Nothing` für `Style` und `Color.Empty` für `ForeColor` bedeuten, dass die Werte des Controls verwendet werden sollen. `New()` erstellt ein leeres Segment ohne eigene Formatierung.
 - `TransparentLabelSegmentCollection`: Geordnete Sammlung von Segmenten. `Nothing` als Element wird mit `ArgumentNullException` abgelehnt; Änderungen an enthaltenen Segmenten werden an das zugehörige Control weitergemeldet.
-- `TransparentLabelSegmentEditor`: Modal geöffneter Designer-Editor für die formatierte Bearbeitung der `Segments`-Sammlung. Der Dialog übernimmt Änderungen erst nach `OK`; `Abbrechen` verwirft sie.
+- `TransparentLabelSegmentEditor`: Modal geöffneter Designer-Editor für die formatierte Bearbeitung von `FormatedText`. Der Dialog übernimmt Änderungen erst nach `OK`; `Abbrechen` verwirft sie.
 
 - `AutoFitMode`: Enum mit `None`, `AutoSize`, `Wrap`, `Ellipsis` und `ScaleToBounds`. Der Standardwert `None` verändert das bisherige Verhalten nicht.
 
@@ -76,25 +78,20 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 
 - `AdaptiveColorMode`: Enum mit `None` und `BackgroundContrast`. Der Kontrastmodus verwendet den einfachen Parent-Hintergrund als Farbquelle.
 
-Beispiel für ein Segment:
+Beispiel für den sichtbaren formatierten Text:
 
 ```vb
-Dim segment As New TransparentLabelSegment With {
-    .Text = "Wichtig",
-    .Style = FontStyle.Bold,
-    .ForeColor = Color.DarkRed
-}
 Dim label As New TransparentLabel()
-label.Segments.Add(segment)
-' label.Text enthält nun "Wichtig".
+label.FormatedText = "Wichtig"
+' Die Formatierung erfolgt im Designer über den Editor von FormatedText.
 ```
 
-Mehrere Segmente können unterschiedliche Formatierungen kombinieren:
+Die Formatierungen mehrerer Textbereiche werden ebenfalls über den Editor von `FormatedText` verwaltet:
 
 ```vb
-Dim label As New TransparentLabel()
-label.Segments.Add(New TransparentLabelSegment With {.Text = "Status: ", .Style = FontStyle.Bold})
-label.Segments.Add(New TransparentLabelSegment With {.Text = "bereit", .ForeColor = Color.DarkGreen})
+Dim label As New TransparentLabel With {
+    .FormatedText = "Status: bereit"
+}
 ```
 
 Beispiel für ein unskaliertes Bild mit Ausrichtung und Innenabstand:

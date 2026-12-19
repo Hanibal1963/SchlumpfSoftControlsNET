@@ -37,11 +37,10 @@ Namespace TransparentLabelControl
         ''' <returns>Die bearbeitete Sammlung oder den ursprünglichen Wert.</returns>
         Public Overrides Function EditValue(context As ITypeDescriptorContext, provider As IServiceProvider, value As Object) As Object
             Dim label As TransparentLabel = TryCast(context?.Instance, TransparentLabel)
-            Dim segments As TransparentLabelSegmentCollection = TryCast(value, TransparentLabelSegmentCollection)
-            If label Is Nothing OrElse segments Is Nothing Then Return value
+            If label Is Nothing Then Return value
 
             EditSegments(label)
-            Return value
+            Return label.FormatedText
         End Function
 
         ''' <summary>Öffnet den Texteditor für ein TransparentLabel und übernimmt bestätigte Änderungen.</summary>
@@ -50,15 +49,16 @@ Namespace TransparentLabelControl
         Friend Shared Function EditSegments(label As TransparentLabel) As Boolean
             ArgumentNullException.ThrowIfNull(label)
             Dim owner As IWin32Window = label.FindForm()
-            Using dialog As New TransparentLabelSegmentEditorDialog(label.Font, label.ForeColor, label.Segments)
-                If dialog.ShowDialog(owner) <> DialogResult.OK Then Return False
-                label.Segments.Clear()
-                For Each segment As TransparentLabelSegment In dialog.CreateSegments()
-                    label.Segments.Add(segment)
-                Next
-                Return True
-            End Using
-        End Function
+			Using dialog As New TransparentLabelSegmentEditorDialog(label.Font, label.ForeColor, label.Segments)
+				dialog.TopMost = True
+				If dialog.ShowDialog(owner) <> DialogResult.OK Then Return False
+				label.Segments.Clear()
+				For Each segment As TransparentLabelSegment In dialog.CreateSegments()
+					label.Segments.Add(segment)
+				Next
+				Return True
+			End Using
+		End Function
 
     End Class
 

@@ -128,10 +128,23 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
             Dim visibility As DesignerSerializationVisibilityAttribute = DirectCast(propertyDescriptor.Attributes(GetType(DesignerSerializationVisibilityAttribute)), DesignerSerializationVisibilityAttribute)
             Assert.AreEqual(DesignerSerializationVisibility.Content, visibility.Visibility)
             Assert.IsTrue(propertyDescriptor.IsReadOnly)
+            Assert.IsFalse(propertyDescriptor.IsBrowsable)
         End Sub
 
-		''' <summary>Prüft, dass Paint-Abonnenten den unveränderten Klartext und die Segmente sehen.</summary>
-		<TestMethod>
+        ''' <summary>Prüft, dass FormatedText sichtbar und mit dem Texteditor verknüpft ist.</summary>
+        <TestMethod>
+        Public Sub FormatedText_ExposesTextEditor()
+            Dim properties = TypeDescriptor.GetProperties(GetType(TransparentLabel))
+            Dim propertyDescriptor As PropertyDescriptor = properties(NameOf(TransparentLabel.FormatedText))
+            Assert.IsNotNull(propertyDescriptor)
+            Assert.IsTrue(propertyDescriptor.IsBrowsable)
+            Dim editor As EditorAttribute = DirectCast(propertyDescriptor.Attributes(GetType(EditorAttribute)), EditorAttribute)
+            Assert.IsNotNull(editor)
+            Assert.AreEqual(GetType(TransparentLabelSegmentEditor).AssemblyQualifiedName, editor.EditorTypeName)
+        End Sub
+
+        ''' <summary>Prüft, dass Paint-Abonnenten den unveränderten Klartext und die Segmente sehen.</summary>
+        <TestMethod>
 		Public Sub Paint_RaisesEventWithAccessibleTextAndSegments()
 			Using control As New PaintableTransparentLabel With {.Size = New Size(120, 40)}, bitmap As New Bitmap(120, 40), graphics As Graphics = Graphics.FromImage(bitmap)
 				control.Segments.Add(New TransparentLabelSegment With {.Text = "Text"})

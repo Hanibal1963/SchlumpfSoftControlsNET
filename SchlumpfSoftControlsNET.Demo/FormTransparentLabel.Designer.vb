@@ -77,6 +77,7 @@ Partial Class FormTransparentLabel
 		Me.TransparentLabel.Size = New Size(229, 126)
 		Me.TransparentLabel.TabIndex = 2
 		Me.TransparentLabel.TabStop = False
+		Me.TransparentLabel.TextAlign = ContentAlignment.MiddleCenter
 		' 
 		' FormTransparentLabel
 		' 

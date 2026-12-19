@@ -50,7 +50,8 @@ Partial Class FormTransparentLabel
 		Me.TransparentLabel.AccessibleRole = AccessibleRole.StaticText
 		Me.TransparentLabel.AutoFitMode = AutoFitMode.Wrap
 		Me.TransparentLabel.Font = New Font("Microsoft Sans Serif", 15.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-		Me.TransparentLabel.Location = New Point(13, 103)
+		Me.TransparentLabel.FormatedText = "Dieser Text überlagert das darunterliegende Bild"
+		Me.TransparentLabel.Location = New Point(13, 107)
 		Me.TransparentLabel.Margin = New Padding(4, 3, 4, 3)
 		Me.TransparentLabel.Name = "TransparentLabel"
 		TransparentLabelSegment1.ForeColor = Color.Black
@@ -78,7 +79,6 @@ Partial Class FormTransparentLabel
 		Me.TransparentLabel.Size = New Size(227, 139)
 		Me.TransparentLabel.TabIndex = 2
 		Me.TransparentLabel.TabStop = False
-		Me.TransparentLabel.TextAlign = ContentAlignment.MiddleCenter
 		' 
 		' FormTransparentLabel
 		' 

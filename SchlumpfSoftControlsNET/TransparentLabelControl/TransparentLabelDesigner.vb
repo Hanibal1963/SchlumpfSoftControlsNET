@@ -59,14 +59,14 @@ Namespace TransparentLabelControl
             properties(NameOf(TransparentLabel.FormatedText)) = TypeDescriptor.CreateProperty(
                 descriptor.ComponentType,
                 descriptor,
-                New EditorAttribute(GetType(TransparentLabelSegmentEditor), GetType(UITypeEditor)))
+                New EditorAttribute(GetType(TransparentLabelFormattedTextEditor), GetType(UITypeEditor)))
         End Sub
 
         ''' <summary>Öffnet den gemeinsamen Editor aus dem Designer-Kontextmenü.</summary>
         ''' <param name="sender">Das Designerobjekt.</param>
         ''' <param name="e">Ereignisdaten.</param>
         Private Sub EditText(sender As Object, e As EventArgs)
-            TransparentLabelSegmentEditor.EditSegments(DirectCast(Me.Component, TransparentLabel))
+            TransparentLabelFormattedTextEditor.EditSegments(DirectCast(Me.Component, TransparentLabel))
         End Sub
 
     End Class
@@ -87,7 +87,7 @@ Namespace TransparentLabelControl
 
         ''' <summary>Öffnet den textorientierten Editor aus dem Smart-Tag.</summary>
         Public Sub EditFormattedText()
-            TransparentLabelSegmentEditor.EditSegments(Me._control)
+            TransparentLabelFormattedTextEditor.EditSegments(Me._control)
         End Sub
 
         ''' <summary>Erstellt die im Smart-Tag angezeigten Aktionen.</summary>

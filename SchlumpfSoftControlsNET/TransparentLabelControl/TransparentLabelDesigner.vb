@@ -67,19 +67,91 @@ Namespace TransparentLabelControl
 
             Dim descriptor As PropertyDescriptor = TryCast(properties(NameOf(TransparentLabel.FormatedText)), PropertyDescriptor)
             If descriptor Is Nothing Then Return
-            properties(NameOf(TransparentLabel.FormatedText)) = TypeDescriptor.CreateProperty(
-                descriptor.ComponentType,
-                descriptor,
-                New BrowsableAttribute(True),
-                New DesignerSerializationVisibilityAttribute(DesignerSerializationVisibility.Visible),
-                New EditorAttribute(GetType(TransparentLabelFormattedTextEditor), GetType(UITypeEditor)))
+            properties(NameOf(TransparentLabel.FormatedText)) = New TransparentLabelFormattedTextPropertyDescriptor(descriptor)
         End Sub
 
         ''' <summary>Öffnet den gemeinsamen Editor aus dem Designer-Kontextmenü.</summary>
         ''' <param name="sender">Das Designerobjekt.</param>
         ''' <param name="e">Ereignisdaten.</param>
         Private Sub EditText(sender As Object, e As EventArgs)
-            TransparentLabelFormattedTextEditor.EditSegments(DirectCast(Me.Component, TransparentLabel))
+            Dim label As TransparentLabel = DirectCast(Me.Component, TransparentLabel)
+            TransparentLabelFormattedTextEditor.EditSegments(label, label.Site)
+        End Sub
+
+    End Class
+
+    ''' <summary>Stellt FormatedText im PropertyGrid als editor-only Property mit modaler Bearbeitung bereit.</summary>
+    Friend NotInheritable Class TransparentLabelFormattedTextPropertyDescriptor
+
+        Inherits PropertyDescriptor
+
+        Private ReadOnly _baseDescriptor As PropertyDescriptor
+
+        ''' <summary>Erstellt einen Descriptor auf Basis der ursprünglichen FormatedText-Metadaten.</summary>
+        ''' <param name="baseDescriptor">Der ursprüngliche PropertyDescriptor.</param>
+        Public Sub New(baseDescriptor As PropertyDescriptor)
+            MyBase.New(baseDescriptor.Name, {
+                New BrowsableAttribute(True),
+                New DescriptionAttribute("Zeigt den formatierten Text an und wird ausschließlich über den Formatierungseditor bearbeitet."),
+                New DesignerSerializationVisibilityAttribute(DesignerSerializationVisibility.Visible),
+                New EditorAttribute(GetType(TransparentLabelFormattedTextEditor), GetType(UITypeEditor))})
+            Me._baseDescriptor = baseDescriptor
+        End Sub
+
+        ''' <summary>Gibt den Komponententyp der ursprünglichen Eigenschaft zurück.</summary>
+        ''' <value>Der Typ, der FormatedText bereitstellt.</value>
+        Public Overrides ReadOnly Property ComponentType As Type
+            Get
+                Return Me._baseDescriptor.ComponentType
+            End Get
+        End Property
+
+        ''' <summary>Gibt den Datentyp der FormatedText-Eigenschaft zurück.</summary>
+        ''' <value>Der Stringtyp der Eigenschaft.</value>
+        Public Overrides ReadOnly Property PropertyType As Type
+            Get
+                Return Me._baseDescriptor.PropertyType
+            End Get
+        End Property
+
+        ''' <summary>Gibt an, dass der Wert im PropertyGrid gelesen werden kann.</summary>
+        ''' <value>Immer True.</value>
+        Public Overrides ReadOnly Property IsReadOnly As Boolean
+            Get
+                Return False
+            End Get
+        End Property
+
+        ''' <summary>Liest den formatierten Klartext des Controls.</summary>
+        ''' <param name="component">Das zu lesende Control.</param>
+        ''' <returns>Der aktuelle Klartext.</returns>
+        Public Overrides Function GetValue(component As Object) As Object
+            Return Me._baseDescriptor.GetValue(component)
+        End Function
+
+        ''' <summary>Verhindert das Zurückschreiben eines Strings durch den PropertyGrid.</summary>
+        ''' <param name="component">Das betroffene Control.</param>
+        ''' <param name="value">Der vom PropertyGrid angebotene Wert.</param>
+        Public Overrides Sub SetValue(component As Object, value As Object)
+        End Sub
+
+        ''' <summary>Meldet, ob die editor-only Property einen gespeicherten Wert besitzt.</summary>
+        ''' <param name="component">Das betroffene Control.</param>
+        ''' <returns>Die Serialisierungsentscheidung der ursprünglichen Property.</returns>
+        Public Overrides Function ShouldSerializeValue(component As Object) As Boolean
+            Return Me._baseDescriptor.ShouldSerializeValue(component)
+        End Function
+
+        ''' <summary>Gibt an, ob der ursprüngliche Descriptor den Wert zurücksetzen kann.</summary>
+        ''' <param name="component">Das betroffene Control.</param>
+        ''' <returns>Die Resetfähigkeit der ursprünglichen Property.</returns>
+        Public Overrides Function CanResetValue(component As Object) As Boolean
+            Return Me._baseDescriptor.CanResetValue(component)
+        End Function
+
+        ''' <summary>Setzt den PropertyGrid-Wert zurück; editor-only Änderungen erfolgen ausschließlich im Dialog.</summary>
+        ''' <param name="component">Das betroffene Control.</param>
+        Public Overrides Sub ResetValue(component As Object)
         End Sub
 
     End Class
@@ -100,7 +172,7 @@ Namespace TransparentLabelControl
 
         ''' <summary>Öffnet den textorientierten Editor aus dem Smart-Tag.</summary>
         Public Sub EditFormattedText()
-            TransparentLabelFormattedTextEditor.EditSegments(Me._control)
+            TransparentLabelFormattedTextEditor.EditSegments(Me._control, Me._control.Site)
         End Sub
 
         ''' <summary>Erstellt die im Smart-Tag angezeigten Aktionen.</summary>

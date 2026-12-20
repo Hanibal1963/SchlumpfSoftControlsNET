@@ -6,7 +6,7 @@
 
 Namespace TransparentLabelControl
 
-	''' <summary>Unterstützte Drehwinkel für Bild und Text eines TransparentLabel.</summary>
+	''' <summary>Unterstützte Drehwinkel für den Text eines TransparentLabel.</summary>
 	Public Enum TransparentLabelRotation
 
 		''' <summary>Keine Drehung.</summary>

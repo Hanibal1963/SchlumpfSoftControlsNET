@@ -143,9 +143,7 @@
     <Compile Update="FormShape.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="FormTransparentLabel.vb">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Update="FormTransparentLabel.vb" />
     <Compile Update="FormWizard.vb">
       <SubType>Form</SubType>
     </Compile>

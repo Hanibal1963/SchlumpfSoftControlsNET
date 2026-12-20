@@ -47,7 +47,7 @@ Namespace TransparentLabelControl
 			' TableLayoutPanel_Root
 			' 
 			Me.TableLayoutPanel_Root.ColumnCount = 1
-			Me.TableLayoutPanel_Root.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 20.0F))
+			Me.TableLayoutPanel_Root.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 20F))
 			Me.TableLayoutPanel_Root.Controls.Add(Me.ToolStrip_Toolbar, 0, 0)
 			Me.TableLayoutPanel_Root.Controls.Add(Me.RichTextBox_Editor, 0, 1)
 			Me.TableLayoutPanel_Root.Controls.Add(Me.Panel_PreviewPanel, 0, 2)
@@ -58,8 +58,8 @@ Namespace TransparentLabelControl
 			Me.TableLayoutPanel_Root.Padding = New Padding(8)
 			Me.TableLayoutPanel_Root.RowCount = 4
 			Me.TableLayoutPanel_Root.RowStyles.Add(New RowStyle())
-			Me.TableLayoutPanel_Root.RowStyles.Add(New RowStyle(SizeType.Percent, 55.0F))
-			Me.TableLayoutPanel_Root.RowStyles.Add(New RowStyle(SizeType.Percent, 35.0F))
+			Me.TableLayoutPanel_Root.RowStyles.Add(New RowStyle(SizeType.Percent, 55F))
+			Me.TableLayoutPanel_Root.RowStyles.Add(New RowStyle(SizeType.Percent, 35F))
 			Me.TableLayoutPanel_Root.RowStyles.Add(New RowStyle())
 			Me.TableLayoutPanel_Root.Size = New Size(513, 440)
 			Me.TableLayoutPanel_Root.TabIndex = 0
@@ -76,7 +76,7 @@ Namespace TransparentLabelControl
 			' ToolStripButton_Bold
 			' 
 			Me.ToolStripButton_Bold.CheckOnClick = True
-			Me.ToolStripButton_Bold.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+			Me.ToolStripButton_Bold.Font = New Font("Segoe UI", 9F, FontStyle.Bold)
 			Me.ToolStripButton_Bold.Name = "ToolStripButton_Bold"
 			Me.ToolStripButton_Bold.Size = New Size(23, 22)
 			Me.ToolStripButton_Bold.Text = "F"
@@ -85,7 +85,7 @@ Namespace TransparentLabelControl
 			' ToolStripButton_Italic
 			' 
 			Me.ToolStripButton_Italic.CheckOnClick = True
-			Me.ToolStripButton_Italic.Font = New Font("Segoe UI", 9.0F, FontStyle.Italic)
+			Me.ToolStripButton_Italic.Font = New Font("Segoe UI", 9F, FontStyle.Italic)
 			Me.ToolStripButton_Italic.Name = "ToolStripButton_Italic"
 			Me.ToolStripButton_Italic.Size = New Size(23, 22)
 			Me.ToolStripButton_Italic.Text = "K"
@@ -94,7 +94,7 @@ Namespace TransparentLabelControl
 			' ToolStripButton_Underline
 			' 
 			Me.ToolStripButton_Underline.CheckOnClick = True
-			Me.ToolStripButton_Underline.Font = New Font("Segoe UI", 9.0F, FontStyle.Underline)
+			Me.ToolStripButton_Underline.Font = New Font("Segoe UI", 9F, FontStyle.Underline)
 			Me.ToolStripButton_Underline.Name = "ToolStripButton_Underline"
 			Me.ToolStripButton_Underline.Size = New Size(23, 22)
 			Me.ToolStripButton_Underline.Text = "U"
@@ -140,7 +140,6 @@ Namespace TransparentLabelControl
 			Me.TransparentLabel_Preview.Size = New Size(475, 118)
 			Me.TransparentLabel_Preview.TabIndex = 0
 			Me.TransparentLabel_Preview.TabStop = False
-			Me.TransparentLabel_Preview.TextAlign = ContentAlignment.MiddleCenter
 			' 
 			' FlowLayoutPanel_Buttons
 			' 
@@ -157,7 +156,6 @@ Namespace TransparentLabelControl
 			' Button_OK
 			' 
 			Me.Button_OK.AutoSize = True
-			Me.Button_OK.DialogResult = DialogResult.OK
 			Me.Button_OK.Location = New Point(413, 3)
 			Me.Button_OK.Name = "Button_OK"
 			Me.Button_OK.Size = New Size(75, 25)
@@ -167,7 +165,6 @@ Namespace TransparentLabelControl
 			' Button_Cancel
 			' 
 			Me.Button_Cancel.AutoSize = True
-			Me.Button_Cancel.DialogResult = DialogResult.Cancel
 			Me.Button_Cancel.Location = New Point(332, 3)
 			Me.Button_Cancel.Name = "Button_Cancel"
 			Me.Button_Cancel.Size = New Size(75, 25)
@@ -176,7 +173,6 @@ Namespace TransparentLabelControl
 			' 
 			' TransparentLabelSegmentEditorDialog
 			' 
-			Me.AcceptButton = Me.Button_OK
 			Me.CancelButton = Me.Button_Cancel
 			Me.ClientSize = New Size(513, 440)
 			Me.Controls.Add(Me.TableLayoutPanel_Root)

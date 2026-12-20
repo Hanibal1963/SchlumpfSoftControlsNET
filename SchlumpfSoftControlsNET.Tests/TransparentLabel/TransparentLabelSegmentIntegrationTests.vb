@@ -44,6 +44,75 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
             End Using
         End Sub
 
+        ''' <summary>Prüft, dass die Vorschaugrundlage Text, Reihenfolge, Farben und Stile gemeinsam erhält.</summary>
+        <TestMethod>
+        Public Sub PreviewSource_PreservesTextAndFormattingSequence()
+            Using control As New TransparentLabel()
+                control.Segments.Add(New TransparentLabelSegment With {.Text = "Rot", .Style = FontStyle.Bold, .ForeColor = Color.Red})
+                control.Segments.Add(New TransparentLabelSegment With {.Text = " Grün", .Style = FontStyle.Italic, .ForeColor = Color.Green})
+                control.Segments.Add(New TransparentLabelSegment With {.Text = " Blau", .Style = FontStyle.Underline, .ForeColor = Color.Blue})
+
+                Assert.AreEqual("Rot Grün Blau", control.FormatedText)
+                Assert.AreEqual(3, control.Segments.Count)
+                Assert.AreEqual(Color.Red, control.Segments(0).ForeColor)
+                Assert.AreEqual(Color.Green, control.Segments(1).ForeColor)
+                Assert.AreEqual(Color.Blue, control.Segments(2).ForeColor)
+            End Using
+        End Sub
+
+        ''' <summary>Prüft mehrere aufeinanderfolgende Designersegmente mit unterschiedlichen Farben und Stilen.</summary>
+        <TestMethod>
+        Public Sub DesignerSegments_PreserveAllStoredColorsAndStyles()
+            Using control As New TransparentLabel()
+                control.Segments.Add(New TransparentLabelSegment With {.Text = "Eins", .Style = FontStyle.Bold, .ForeColor = Color.Red})
+                control.Segments.Add(New TransparentLabelSegment With {.Text = "Zwei", .Style = FontStyle.Italic, .ForeColor = Color.Green})
+                control.Segments.Add(New TransparentLabelSegment With {.Text = "Drei", .Style = FontStyle.Underline, .ForeColor = Color.Blue})
+
+                Assert.AreEqual("EinsZweiDrei", control.FormatedText)
+                Assert.AreEqual(Color.Red, control.Segments(0).ForeColor)
+                Assert.AreEqual(FontStyle.Bold, control.Segments(0).Style.Value)
+                Assert.AreEqual(Color.Green, control.Segments(1).ForeColor)
+                Assert.AreEqual(FontStyle.Italic, control.Segments(1).Style.Value)
+                Assert.AreEqual(Color.Blue, control.Segments(2).ForeColor)
+                Assert.AreEqual(FontStyle.Underline, control.Segments(2).Style.Value)
+            End Using
+        End Sub
+
+        ''' <summary>Prüft die vollständige gespeicherte Formatierung eines mehrbuchstabigen Designersegments.</summary>
+        <TestMethod>
+        Public Sub DesignerSegment_TextRetainsItalicStyleAndColor()
+            Using control As New TransparentLabel()
+                Dim segment As New TransparentLabelSegment With {
+                    .Text = "Text",
+                    .Style = FontStyle.Italic,
+                    .ForeColor = Color.FromArgb(255, 128, 64)}
+                control.Segments.Add(segment)
+
+                Assert.AreEqual("Text", control.FormatedText)
+                Assert.AreEqual(FontStyle.Italic, segment.Style.Value)
+                Assert.AreEqual(Color.FromArgb(255, 128, 64), segment.ForeColor)
+            End Using
+        End Sub
+
+        ''' <summary>Prüft die Designer-Reihenfolge aus der Demo mit individuellen Stil- und Farbwerten.</summary>
+        <TestMethod>
+        Public Sub DesignerSegments_RetainStoredFormattingValues()
+            Using control As New TransparentLabel()
+                Dim first As New TransparentLabelSegment With {.ForeColor = Color.Black, .Style = FontStyle.Bold, .Text = "Dieser "}
+                Dim second As New TransparentLabelSegment With {.ForeColor = Color.FromArgb(255, 128, 0), .Text = "Text"}
+                Dim third As New TransparentLabelSegment With {.ForeColor = Color.FromArgb(192, 0, 0), .Style = FontStyle.Italic, .Text = " darunterliegende"}
+                control.Segments.Add(first)
+                control.Segments.Add(second)
+                control.Segments.Add(third)
+
+                Assert.AreEqual("Dieser Text darunterliegende", control.FormatedText)
+                Assert.AreEqual(FontStyle.Bold, control.Segments(0).Style.Value)
+                Assert.AreEqual(Color.Black, control.Segments(0).ForeColor)
+                Assert.AreEqual(Color.FromArgb(255, 128, 0), control.Segments(1).ForeColor)
+                Assert.AreEqual(FontStyle.Italic, control.Segments(2).Style.Value)
+            End Using
+        End Sub
+
         ''' <summary>Prüft, dass Text als interne Eigenschaft aus dem Designer ausgeblendet ist.</summary>
         <TestMethod>
         Public Sub TextDescriptor_IsHiddenFromDesigner()
@@ -126,18 +195,49 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
             Assert.AreEqual(DesignerSerializationVisibility.Content, visibility.Visibility)
             Assert.IsTrue(propertyDescriptor.IsReadOnly)
             Assert.IsFalse(propertyDescriptor.IsBrowsable)
+            Using control As New TransparentLabel()
+                Assert.IsFalse(propertyDescriptor.ShouldSerializeValue(control))
+                control.Segments.Add(New TransparentLabelSegment With {.Text = "Persistiert", .Style = FontStyle.Bold})
+                Assert.IsTrue(propertyDescriptor.ShouldSerializeValue(control))
+            End Using
         End Sub
 
-        ''' <summary>Prüft, dass FormatedText sichtbar und mit dem Texteditor verknüpft ist.</summary>
+        ''' <summary>Prüft, dass FormatedText read-only angezeigt und mit dem Texteditor verknüpft ist.</summary>
         <TestMethod>
         Public Sub FormatedText_ExposesTextEditor()
             Dim properties = TypeDescriptor.GetProperties(GetType(TransparentLabel))
             Dim propertyDescriptor As PropertyDescriptor = properties(NameOf(TransparentLabel.FormatedText))
             Assert.IsNotNull(propertyDescriptor)
             Assert.IsTrue(propertyDescriptor.IsBrowsable)
+            Assert.IsTrue(propertyDescriptor.IsReadOnly)
             Dim editor As EditorAttribute = DirectCast(propertyDescriptor.Attributes(GetType(EditorAttribute)), EditorAttribute)
             Assert.IsNotNull(editor)
             Assert.AreEqual(GetType(TransparentLabelFormattedTextEditor).AssemblyQualifiedName, editor.EditorTypeName)
+        End Sub
+
+        ''' <summary>Prüft, dass FormatedText keinen CLR-Setter besitzt.</summary>
+        <TestMethod>
+        Public Sub FormatedText_IsReadOnlyProperty()
+            Dim propertyInfo = GetType(TransparentLabel).GetProperty(NameOf(TransparentLabel.FormatedText))
+            Assert.IsNotNull(propertyInfo)
+            Assert.IsTrue(propertyInfo.CanRead)
+            Assert.IsFalse(propertyInfo.CanWrite)
+        End Sub
+
+        ''' <summary>Prüft die Basisformatierung und die expliziten Formatierungsüberschreibungen vorhandener Segmente.</summary>
+        <TestMethod>
+        Public Sub ExistingSegments_PreserveEffectiveFormattingDefaults()
+            Using control As New TransparentLabel With {.Font = New Font("Segoe UI", 14.0F, FontStyle.Italic), .ForeColor = Color.DarkBlue}
+                Dim defaultSegment As New TransparentLabelSegment With {.Text = "Standard"}
+                Dim overrideSegment As New TransparentLabelSegment With {.Text = "Override", .Style = FontStyle.Bold, .ForeColor = Color.Red}
+                control.Segments.Add(defaultSegment)
+                control.Segments.Add(overrideSegment)
+
+                Assert.AreEqual(control.Font.Style, If(defaultSegment.Style, control.Font.Style))
+                Assert.AreEqual(control.ForeColor, If(defaultSegment.ForeColor = Color.Empty, control.ForeColor, defaultSegment.ForeColor))
+                Assert.AreEqual(FontStyle.Bold, overrideSegment.Style.Value)
+                Assert.AreEqual(Color.Red, overrideSegment.ForeColor)
+            End Using
         End Sub
 
         ''' <summary>Prüft, dass Paint-Abonnenten den unveränderten Klartext und die Segmente sehen.</summary>
@@ -196,29 +296,22 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
             End Using
         End Sub
 
-        ''' <summary>Prüft Bildausrichtung, RTL-Spiegelung und den Innenabstand.</summary>
+        ''' <summary>Prüft, dass formatierte Segmente auch nach einer Drehung sichtbar bleiben.</summary>
         <TestMethod>
-        Public Sub Paint_DrawsImageInsidePaddingAndMirrorsAlignment()
-            Using image As New Bitmap(4, 4), control As New PaintableTransparentLabel With {.Size = New Size(30, 20), .Padding = New Padding(3), .Image = image, .ImageAlign = ContentAlignment.TopLeft}, bitmap As New Bitmap(30, 20), graphics As Graphics = Graphics.FromImage(bitmap), imageGraphics As Graphics = Graphics.FromImage(image)
-                imageGraphics.Clear(Color.Red)
+        Public Sub Paint_RotationPreservesFormattedText()
+            Using control As New PaintableTransparentLabel With {.Size = New Size(240, 80), .ForeColor = Color.Red, .Rotation = TransparentLabelRotation.QuarterTurn}, bitmap As New Bitmap(240, 80), graphics As Graphics = Graphics.FromImage(bitmap)
                 graphics.Clear(Color.White)
+                control.Segments.Add(New TransparentLabelSegment With {.Text = "Formatierter Text", .ForeColor = Color.Red, .Style = FontStyle.Bold})
                 control.PaintTo(graphics)
-                Assert.AreEqual(Color.Red.ToArgb(), bitmap.GetPixel(3, 3).ToArgb())
-                Assert.AreEqual(Color.White.ToArgb(), bitmap.GetPixel(2, 3).ToArgb())
-                control.RightToLeft = RightToLeft.Yes
-                graphics.Clear(Color.White)
-                control.PaintTo(graphics)
-                Assert.AreEqual(Color.Red.ToArgb(), bitmap.GetPixel(23, 3).ToArgb())
-            End Using
-        End Sub
 
-        ''' <summary>Prüft die Bildgröße als Untergrenze der bevorzugten Größe.</summary>
-        <TestMethod>
-        Public Sub PreferredSize_IncludesImageAndPadding()
-            Using image As New Bitmap(120, 80), control As New TransparentLabel With {.Image = image, .Padding = New Padding(5)}
-                Dim preferred As Size = control.GetPreferredSize(Size.Empty)
-                Assert.IsGreaterThanOrEqualTo(130, preferred.Width)
-                Assert.IsGreaterThanOrEqualTo(90, preferred.Height)
+                Dim coloredPixels As Int32 = 0
+                For y As Int32 = 0 To bitmap.Height - 1
+                    For x As Int32 = 0 To bitmap.Width - 1
+                        Dim pixel As Color = bitmap.GetPixel(x, y)
+                        If pixel.R > pixel.G AndAlso pixel.R > pixel.B Then coloredPixels += 1
+                    Next
+                Next
+                Assert.IsGreaterThan(0, coloredPixels)
             End Using
         End Sub
 

@@ -50,7 +50,7 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 
 - Design-Time-Bearbeitung: Der textorientierte Editor ist zusätzlich über das Smart-Tag und über den Designer-Kontextmenübefehl `Text und Formatierung bearbeiten ...` erreichbar. Diese Zugänge umgehen die direkte Bearbeitung der Collection-Eigenschaft und verwenden dieselbe Live-Vorschau.
 
-- `Text` (Override): Enthält bei vorhandenen Segmenten deren verketteten Klartext. Jede geänderte Zuweisung entfernt die Segmente. Änderungen am synchronisierten Text lösen das geerbte `TextChanged`-Ereignis aus.
+- `Text` (Override, ausgeblendet): Interner Klartextspiegel für die Windows-Forms-Basisklasse, Accessibility und Ereignisse. Für Textänderungen ist ausschließlich `FormatedText` vorgesehen; eine Zuweisung an `Text` ersetzt keine vorhandene Formatierung.
 
 - `Font`, `ForeColor`, `Enabled`, `Padding` und `RightToLeft` (geerbt): Beeinflussen Schrift, Standardtextfarbe, deaktivierte Darstellung, Inhaltsbereich und Leserichtung des DirectWrite-Layouts.
 
@@ -70,7 +70,7 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 
 - `TransparentLabelSegment`: Ein Textlauf mit `Text`, optionalem `Style` (`FontStyle?`) und optionaler `ForeColor`. `Nothing` als Text wird zu einer leeren Zeichenfolge; `Nothing` für `Style` und `Color.Empty` für `ForeColor` bedeuten, dass die Werte des Controls verwendet werden sollen. `New()` erstellt ein leeres Segment ohne eigene Formatierung.
 - `TransparentLabelSegmentCollection`: Geordnete Sammlung von Segmenten. `Nothing` als Element wird mit `ArgumentNullException` abgelehnt; Änderungen an enthaltenen Segmenten werden an das zugehörige Control weitergemeldet.
-- `TransparentLabelSegmentEditor`: Modal geöffneter Designer-Editor für die formatierte Bearbeitung von `FormatedText`. Der Dialog übernimmt Änderungen erst nach `OK`; `Abbrechen` verwirft sie.
+- `TransparentLabelFormattedTextEditor`: Modal geöffneter Designer-Editor für die formatierte Bearbeitung von `FormatedText`. Der Dialog übernimmt Änderungen erst nach `OK`; `Abbrechen` verwirft sie.
 
 - `AutoFitMode`: Enum mit `None`, `AutoSize`, `Wrap`, `Ellipsis` und `ScaleToBounds`. Der Standardwert `None` verändert das bisherige Verhalten nicht.
 
@@ -101,7 +101,7 @@ Dim label As New TransparentLabel With {
     .Image = Image.FromFile("status.png"),
     .ImageAlign = ContentAlignment.MiddleLeft,
     .Padding = New Padding(4),
-    .Text = "Bereit"
+    .FormatedText = "Bereit"
 }
 ```
 
@@ -112,7 +112,7 @@ Dim label As New TransparentLabel With {
     .AutoFitMode = AutoFitMode.Ellipsis,
     .AutoEllipsis = True,
     .Size = New Size(120, 24),
-    .Text = "Eine längere Beschriftung"
+    .FormatedText = "Eine längere Beschriftung"
 }
 ```
 
@@ -181,7 +181,7 @@ Dim label As New TransparentLabel With {
 
 - **Umsetzung**
   - `TransparentLabelSegment` unterstützt optionalen Schriftschnitt und optionale Vordergrundfarbe.
-  - Die Segmentsammlung synchronisiert die verketteten Segmenttexte mit `Text`.
+  - Die Segmentsammlung synchronisiert die verketteten Segmenttexte mit dem internen Klartextspiegel; Änderungen erfolgen über `FormatedText`.
   - Segmentgrenzen, Mnemonics, deaktivierte Darstellung und Designer-Serialisierung werden im gemeinsamen Layout berücksichtigt.
 
 - **Nutzen**

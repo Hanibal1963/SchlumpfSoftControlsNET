@@ -44,19 +44,15 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
             End Using
         End Sub
 
-        ''' <summary>Prüft die Serialisierungsentscheidung für Klartext bei vorhandenen Segmenten.</summary>
+        ''' <summary>Prüft, dass Text als interne Eigenschaft aus dem Designer ausgeblendet ist.</summary>
         <TestMethod>
-        Public Sub TextDescriptor_OnlySerializesIndependentText()
+        Public Sub TextDescriptor_IsHiddenFromDesigner()
             Using control As New TransparentLabel()
                 Dim descriptor As PropertyDescriptor = TypeDescriptor.GetProperties(control)(NameOf(TransparentLabel.Text))
                 Assert.IsNotNull(descriptor)
-                Assert.IsFalse(descriptor.ShouldSerializeValue(control))
-                control.Text = "Einfach"
-                Assert.IsTrue(descriptor.ShouldSerializeValue(control))
-                control.Segments.Add(New TransparentLabelSegment With {.Text = "Formatiert", .Style = FontStyle.Bold})
-                Assert.IsFalse(descriptor.ShouldSerializeValue(control))
-                control.Text = "Einfach"
-                Assert.IsTrue(descriptor.ShouldSerializeValue(control))
+                Assert.IsFalse(descriptor.IsBrowsable)
+                Dim visibility As DesignerSerializationVisibilityAttribute = DirectCast(descriptor.Attributes(GetType(DesignerSerializationVisibilityAttribute)), DesignerSerializationVisibilityAttribute)
+                Assert.AreEqual(DesignerSerializationVisibility.Hidden, visibility.Visibility)
             End Using
         End Sub
 
@@ -74,15 +70,17 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
             Assert.IsFalse(segment.Style.HasValue)
         End Sub
 
-        ''' <summary>Prüft, dass auch eine identische Textzuweisung vorhandene Segmente entfernt.</summary>
+        ''' <summary>Prüft, dass eine Textzuweisung vorhandene Segmente und deren Formatierung erhält.</summary>
         <TestMethod>
-        Public Sub TextAssignment_ClearsSegmentsThroughBaseReference()
+        Public Sub TextAssignment_PreservesSegmentsThroughBaseReference()
             Using control As New TransparentLabel()
-                control.Segments.Add(New TransparentLabelSegment With {.Text = "Text"})
+                control.Segments.Add(New TransparentLabelSegment With {.Text = "Text", .Style = FontStyle.Bold, .ForeColor = Color.Red})
                 Dim baseControl As Control = control
-                baseControl.Text = "Text"
-                Assert.IsEmpty(control.Segments)
+                baseControl.Text = "Anderer Text"
+                Assert.HasCount(1, control.Segments)
                 Assert.AreEqual("Text", control.Text)
+                Assert.AreEqual(FontStyle.Bold, control.Segments(0).Style.Value)
+                Assert.AreEqual(Color.Red, control.Segments(0).ForeColor)
             End Using
         End Sub
 
@@ -107,16 +105,15 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
             End Using
         End Sub
 
-        ''' <summary>Prüft eine externe Textzuweisung während der synchronen TextChanged-Benachrichtigung.</summary>
+        ''' <summary>Prüft, dass externe Textzuweisungen formatierte Segmente nicht ersetzen.</summary>
         <TestMethod>
-        Public Sub TextChanged_ExternalAssignmentClearsSegments()
+        Public Sub TextChanged_ExternalAssignmentPreservesSegments()
             Using control As New TransparentLabel()
-                AddHandler control.TextChanged, Sub(sender, e)
-                                                    If control.Text = "Segment" Then control.Text = "Ersatz"
-                                                End Sub
-                control.Segments.Add(New TransparentLabelSegment With {.Text = "Segment"})
-                Assert.IsEmpty(control.Segments)
-                Assert.AreEqual("Ersatz", control.Text)
+                control.Segments.Add(New TransparentLabelSegment With {.Text = "Segment", .Style = FontStyle.Italic})
+                control.Text = "Ersatz"
+                Assert.HasCount(1, control.Segments)
+                Assert.AreEqual("Segment", control.FormatedText)
+                Assert.AreEqual(FontStyle.Italic, control.Segments(0).Style.Value)
             End Using
         End Sub
 
@@ -145,19 +142,19 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
 
         ''' <summary>Prüft, dass Paint-Abonnenten den unveränderten Klartext und die Segmente sehen.</summary>
         <TestMethod>
-		Public Sub Paint_RaisesEventWithAccessibleTextAndSegments()
-			Using control As New PaintableTransparentLabel With {.Size = New Size(120, 40)}, bitmap As New Bitmap(120, 40), graphics As Graphics = Graphics.FromImage(bitmap)
-				control.Segments.Add(New TransparentLabelSegment With {.Text = "Text"})
-				Dim notifications As Int32 = 0
-				AddHandler control.Paint, Sub(sender, e)
-											  notifications += 1
-											  Assert.AreEqual("Text", control.Text)
-											  Assert.HasCount(1, control.Segments)
-										  End Sub
-				control.PaintTo(graphics)
-				Assert.AreEqual(1, notifications)
-			End Using
-		End Sub
+        Public Sub Paint_RaisesEventWithAccessibleTextAndSegments()
+            Using control As New PaintableTransparentLabel With {.Size = New Size(120, 40)}, bitmap As New Bitmap(120, 40), graphics As Graphics = Graphics.FromImage(bitmap)
+                control.Segments.Add(New TransparentLabelSegment With {.Text = "Text"})
+                Dim notifications As Int32 = 0
+                AddHandler control.Paint, Sub(sender, e)
+                                              notifications += 1
+                                              Assert.AreEqual("Text", control.Text)
+                                              Assert.HasCount(1, control.Segments)
+                                          End Sub
+                control.PaintTo(graphics)
+                Assert.AreEqual(1, notifications)
+            End Using
+        End Sub
 
         ''' <summary>Prüft die farbige Darstellung mehrerer Segmente und den Aufruf des Paint-Ereignisses danach.</summary>
         <TestMethod>
@@ -238,16 +235,14 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
             End Using
         End Sub
 
-        ''' <summary>Prüft die erneute Darstellung bei identischer Textzuweisung nach formatierten Segmenten.</summary>
+        ''' <summary>Prüft, dass eine identische Textzuweisung die Formatierung unverändert lässt.</summary>
         <TestMethod>
-        Public Sub TextAssignment_IdenticalTextInvalidatesAfterClearingSegments()
+        Public Sub TextAssignment_IdenticalTextPreservesFormatting()
             Using control As New TransparentLabel()
-                Dim handle As IntPtr = control.Handle
                 control.Segments.Add(New TransparentLabelSegment With {.Text = "Text", .ForeColor = Color.Red})
-                Dim invalidations As Int32 = 0
-                AddHandler control.Invalidated, Sub(sender, e) invalidations += 1
                 control.Text = "Text"
-                Assert.IsGreaterThan(0, invalidations)
+                Assert.HasCount(1, control.Segments)
+                Assert.AreEqual(Color.Red, control.Segments(0).ForeColor)
             End Using
         End Sub
 

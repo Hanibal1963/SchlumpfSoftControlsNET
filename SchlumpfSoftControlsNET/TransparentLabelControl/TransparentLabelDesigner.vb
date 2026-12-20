@@ -54,11 +54,24 @@ Namespace TransparentLabelControl
         ''' <param name="properties">Eigenschaftsdeskriptoren des Controls.</param>
         Protected Overrides Sub PostFilterProperties(properties As IDictionary)
             MyBase.PostFilterProperties(properties)
+
+            Dim textDescriptor As PropertyDescriptor = TryCast(properties(NameOf(TransparentLabel.Text)), PropertyDescriptor)
+            If textDescriptor IsNot Nothing Then
+                properties(NameOf(TransparentLabel.Text)) = TypeDescriptor.CreateProperty(
+                    textDescriptor.ComponentType,
+                    textDescriptor,
+                    New BrowsableAttribute(False),
+                    New EditorBrowsableAttribute(EditorBrowsableState.Never),
+                    New DesignerSerializationVisibilityAttribute(DesignerSerializationVisibility.Hidden))
+            End If
+
             Dim descriptor As PropertyDescriptor = TryCast(properties(NameOf(TransparentLabel.FormatedText)), PropertyDescriptor)
             If descriptor Is Nothing Then Return
             properties(NameOf(TransparentLabel.FormatedText)) = TypeDescriptor.CreateProperty(
                 descriptor.ComponentType,
                 descriptor,
+                New BrowsableAttribute(True),
+                New DesignerSerializationVisibilityAttribute(DesignerSerializationVisibility.Visible),
                 New EditorAttribute(GetType(TransparentLabelFormattedTextEditor), GetType(UITypeEditor)))
         End Sub
 

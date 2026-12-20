@@ -39,7 +39,7 @@ Partial Class FormTransparentLabel
 		' PictureBox
 		' 
 		Me.PictureBox.Image = My.Resources.Resources.PapaSchlumpf1
-		Me.PictureBox.Location = New Point(51, 60)
+		Me.PictureBox.Location = New Point(61, 44)
 		Me.PictureBox.Margin = New Padding(4, 3, 4, 3)
 		Me.PictureBox.Name = "PictureBox"
 		Me.PictureBox.Size = New Size(161, 162)
@@ -52,7 +52,7 @@ Partial Class FormTransparentLabel
 		Me.TransparentLabel.AccessibleRole = AccessibleRole.StaticText
 		Me.TransparentLabel.AutoFitMode = AutoFitMode.Wrap
 		Me.TransparentLabel.Font = New Font("Microsoft Sans Serif", 15.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-		Me.TransparentLabel.Location = New Point(41, 98)
+		Me.TransparentLabel.Location = New Point(48, 83)
 		Me.TransparentLabel.Margin = New Padding(4, 3, 4, 3)
 		Me.TransparentLabel.Name = "TransparentLabel"
 		TransparentLabelSegment1.ForeColor = Color.Black
@@ -95,6 +95,7 @@ Partial Class FormTransparentLabel
 		' 
 		Me.AutoScaleDimensions = New SizeF(7F, 15F)
 		Me.AutoScaleMode = AutoScaleMode.Font
+		Me.BackColor = SystemColors.Control
 		Me.ClientSize = New Size(327, 287)
 		Me.Controls.Add(Me.TransparentLabel)
 		Me.Controls.Add(Me.PictureBox)

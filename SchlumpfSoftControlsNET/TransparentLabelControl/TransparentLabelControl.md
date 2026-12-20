@@ -30,7 +30,7 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 
 - `AutoFitMode`: Optionaler Modus `None`, `AutoSize`, `Wrap`, `Ellipsis` oder `ScaleToBounds`; `None` erhält das bisherige Zusammenspiel von `AutoSize` und `AutoEllipsis`.
 
-- `Rotation`: Gemeinsamer Drehwinkel von Bild und Text (`None`, `QuarterTurn`, `HalfTurn` oder `ThreeQuarterTurn`); Standard ist `None`.
+- `Rotation`: Drehwinkel des Texts (`None`, `QuarterTurn`, `HalfTurn` oder `ThreeQuarterTurn`); Standard ist `None`.
 
 - `ShadowColor` und `ShadowOffset`: Optionaler Schattenpass; eine transparente Farbe deaktiviert ihn.
 
@@ -38,13 +38,9 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 
 - `AdaptiveColorMode`: `None` verwendet `ForeColor`; `BackgroundContrast` wählt anhand der nicht rekursiv ermittelten Parent-Hintergrundfarbe Schwarz oder Weiß und fällt bei fehlender Probe zurück.
 
-- `Image`: Optionales Bild, das unskaliert hinter dem Text innerhalb von `Padding` gezeichnet wird. Das Bild bleibt Eigentum des Aufrufers und muss von diesem freigegeben werden.
-
-- `ImageAlign`: Ausrichtung des Bilds im Inhaltsbereich; Standard ist `ContentAlignment.MiddleCenter`. Bei `RightToLeft.Yes` wird die horizontale Ausrichtung gespiegelt. Ungültige Werte lösen `InvalidEnumArgumentException` aus.
-
 - `UseMnemonic`: Verarbeitet `&` als Tastaturkürzelmarkierung und `&&` als sichtbares Und-Zeichen; Standard ist `True`.
 
-- `FormatedText`: Sichtbarer formatierter Textwert. Im Designer öffnet `TransparentLabelFormattedTextEditor` einen textorientierten Editor mit formatierter Texteingabe und Live-Vorschau. Unterstützt werden derzeit Text, Fett, Kursiv, Unterstrichen und Vordergrundfarbe.
+- `FormatedText` (ReadOnly): Sichtbarer formatierter Textwert. Die Property kann nur gelesen werden; Änderungen erfolgen ausschließlich über `TransparentLabelFormattedTextEditor`, der im Designer den textorientierten Editor mit Live-Vorschau öffnet. Unterstützt werden derzeit Text, Fett, Kursiv, Unterstrichen und Vordergrundfarbe.
 
 - `Segments` (ReadOnly, ausgeblendet): Intern verwaltete und für die Designer-Serialisierung benötigte Sammlung von Textsegmenten. Sie ist nicht als öffentliche Bearbeitungsoberfläche vorgesehen.
 
@@ -62,7 +58,7 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 
 ## 4. Funktionen
 
-- `GetPreferredSize(proposedSize As Size) As Size`: Misst Text und Segmente mit DirectWrite und berücksichtigt die Bildgröße sowie `Padding`. Eine Dimension von `0` bedeutet keine Begrenzung.
+- `GetPreferredSize(proposedSize As Size) As Size`: Misst Text und Segmente mit DirectWrite und berücksichtigt `Padding`. Eine Dimension von `0` bedeutet keine Begrenzung.
 
 ---
 
@@ -82,27 +78,15 @@ Beispiel für den sichtbaren formatierten Text:
 
 ```vb
 Dim label As New TransparentLabel()
-label.FormatedText = "Wichtig"
-' Die Formatierung erfolgt im Designer über den Editor von FormatedText.
+Dim text As String = label.FormatedText
+' Änderungen erfolgen im Designer ausschließlich über den Editor von FormatedText.
 ```
 
 Die Formatierungen mehrerer Textbereiche werden ebenfalls über den Editor von `FormatedText` verwaltet:
 
 ```vb
-Dim label As New TransparentLabel With {
-    .FormatedText = "Status: bereit"
-}
-```
-
-Beispiel für ein unskaliertes Bild mit Ausrichtung und Innenabstand:
-
-```vb
-Dim label As New TransparentLabel With {
-    .Image = Image.FromFile("status.png"),
-    .ImageAlign = ContentAlignment.MiddleLeft,
-    .Padding = New Padding(4),
-    .FormatedText = "Bereit"
-}
+Dim label As New TransparentLabel()
+' Den Text und seine Formatierung im Designer über FormatedText bearbeiten.
 ```
 
 Beispiel für AutoSize und Ellipsis mit Tooltip:
@@ -111,9 +95,9 @@ Beispiel für AutoSize und Ellipsis mit Tooltip:
 Dim label As New TransparentLabel With {
     .AutoFitMode = AutoFitMode.Ellipsis,
     .AutoEllipsis = True,
-    .Size = New Size(120, 24),
-    .FormatedText = "Eine längere Beschriftung"
+    .Size = New Size(120, 24)
 }
+' Den Text im Designer über FormatedText bearbeiten.
 ```
 
 Bei gekürztem Text zeigt das Control beim Überfahren den vollständigen Klartext als Tooltip an. Bei `AutoSize` beziehungsweise `AutoFitMode.AutoSize` wird nicht gekürzt.
@@ -154,7 +138,7 @@ Dim label As New TransparentLabel With {
 
 - **Umsetzung**
   - Text und Segmente werden gemeinsam mit DirectWrite gemessen.
-  - `GetPreferredSize` berücksichtigt `Padding`, Bildgröße und DPI.
+  - `GetPreferredSize` berücksichtigt `Padding` und DPI.
   - Vorhandene AutoSize-, Umbruch- und Ellipsis-Regeln verwenden dieselbe Layoutgrundlage wie die Darstellung.
 
 - **Nutzen**
@@ -181,7 +165,7 @@ Dim label As New TransparentLabel With {
 
 - **Umsetzung**
   - `TransparentLabelSegment` unterstützt optionalen Schriftschnitt und optionale Vordergrundfarbe.
-  - Die Segmentsammlung synchronisiert die verketteten Segmenttexte mit dem internen Klartextspiegel; Änderungen erfolgen über `FormatedText`.
+  - Die Segmentsammlung synchronisiert die verketteten Segmenttexte mit dem internen Klartextspiegel; Änderungen erfolgen über den Formatierungseditor von `FormatedText`.
   - Segmentgrenzen, Mnemonics, deaktivierte Darstellung und Designer-Serialisierung werden im gemeinsamen Layout berücksichtigt.
 
 - **Nutzen**
@@ -205,12 +189,12 @@ Dim label As New TransparentLabel With {
 
 - **Umsetzung**
   - `TransparentLabelRotation` unterstützt `None`, `QuarterTurn`, `HalfTurn` und `ThreeQuarterTurn`.
-  - Bild und Text werden gemeinsam um die Controlmitte gedreht.
+  - Der Text wird um die Controlmitte gedreht.
   - Die bevorzugte Größe berücksichtigt bei 90 und 270 Grad vertauschte Dimensionen.
   - Der Graphics-Zustand wird nach dem Zeichnen wiederhergestellt.
 
 - **Nutzen**
-  - Beschriftungen können für vertikale oder gedrehte Oberflächen verwendet werden, ohne Bild und Text getrennt verwalten zu müssen.
+  - Beschriftungen können für vertikale oder gedrehte Oberflächen verwendet werden.
 
 ### 8.4. Textschatten und Outline
 

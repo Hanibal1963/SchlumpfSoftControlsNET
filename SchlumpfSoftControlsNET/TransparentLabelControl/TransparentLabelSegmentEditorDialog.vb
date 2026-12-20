@@ -19,6 +19,7 @@ Namespace TransparentLabelControl
 		Private ReadOnly _baseFont As Font
 		Private ReadOnly _baseColor As Color
 		Private _updatingPreview As Boolean
+		Private _loadingEditor As Boolean
 
 		''' <summary>Erstellt den Editor und lädt die vorhandenen Segmente in das Textdokument.</summary>
 		''' <param name="baseFont">Standardschrift des Controls.</param>
@@ -28,6 +29,10 @@ Namespace TransparentLabelControl
 			Me.InitializeComponent()
 			Me._baseFont = baseFont
 			Me._baseColor = baseColor
+			Me.RichTextBox_Editor.Font = Me._baseFont
+			Me.RichTextBox_Editor.ForeColor = Me._baseColor
+			Me.TransparentLabel_Preview.Font = Me._baseFont
+			Me.TransparentLabel_Preview.ForeColor = Me._baseColor
 			Me.LoadSegments(segments)
 			Me.UpdatePreview()
 		End Sub
@@ -58,26 +63,58 @@ Namespace TransparentLabelControl
 		''' <summary>Lädt die bestehenden Segmente mit ihrer Darstellung in das Rich-Text-Dokument.</summary>
 		''' <param name="segments">Zu ladende Segmente.</param>
 		Private Sub LoadSegments(segments As TransparentLabelSegmentCollection)
-			For Each segment As TransparentLabelSegment In segments
-				Dim start As Int32 = Me.RichTextBox_Editor.TextLength
-				Me.RichTextBox_Editor.AppendText(segment.Text)
-				If segment.Text.Length = 0 Then Continue For
-				Me.RichTextBox_Editor.Select(start, segment.Text.Length)
-				Dim style As FontStyle = If(segment.Style, Me._baseFont.Style)
-				Using font As New Font(Me._baseFont.FontFamily, Me._baseFont.Size, style)
-					Me.RichTextBox_Editor.SelectionFont = font
-				End Using
-				Me.RichTextBox_Editor.SelectionColor = If(segment.ForeColor = Color.Empty, Me._baseColor, segment.ForeColor)
-			Next
-			Me.RichTextBox_Editor.Select(0, 0)
-		End Sub
+			Me._loadingEditor = True
+			Try
+            Dim starts As New List(Of Int32)()
+            Dim position As Int32 = 0
+            For Each segment As TransparentLabelSegment In segments
+                starts.Add(position)
+                position += segment.Text.Length
+            Next
 
-		''' <summary>Erstellt ein Segment und entfernt Formatwerte, die dem Control-Standard entsprechen.</summary>
-		''' <param name="text">Segmenttext.</param>
-		''' <param name="style">Schriftschnitt des Texts.</param>
-		''' <param name="color">Vordergrundfarbe des Texts.</param>
-		''' <returns>Das normalisierte Segment.</returns>
-		Private Function CreateSegment(text As String, style As FontStyle, color As Color) As TransparentLabelSegment
+            Me.RichTextBox_Editor.Clear()
+            Me.RichTextBox_Editor.Select(0, 0)
+            Me.RichTextBox_Editor.SelectionFont = Me._baseFont
+            Me.RichTextBox_Editor.SelectionColor = Me._baseColor
+            Dim allText As New System.Text.StringBuilder()
+            For Each segment As TransparentLabelSegment In segments
+                allText.Append(segment.Text)
+            Next
+            Me.RichTextBox_Editor.Text = allText.ToString()
+
+            Dim index As Int32 = 0
+            For Each segment As TransparentLabelSegment In segments
+                If segment.Text.Length > 0 Then Me.ApplyLoadedSegmentFormatting(starts(index), segment)
+                index += 1
+            Next
+            Me.RichTextBox_Editor.Select(0, 0)
+			Finally
+				Me._loadingEditor = False
+			End Try
+        End Sub
+
+        ''' <summary>Wendet Stil und Farbe eines Segments auf dessen vollständigen RichTextBox-Bereich an.</summary>
+        ''' <param name="start">Startposition des Segmentbereichs.</param>
+        ''' <param name="segment">Das zu formatierende Segment.</param>
+        Private Sub ApplyLoadedSegmentFormatting(start As Int32, segment As TransparentLabelSegment)
+            Dim length As Int32 = segment.Text.Length
+            Dim style As FontStyle = If(segment.Style, Me._baseFont.Style)
+            Dim color As Color = If(segment.ForeColor = Color.Empty, Me._baseColor, segment.ForeColor)
+            Me.RichTextBox_Editor.Select(start, length)
+            Using font As New Font(Me._baseFont.FontFamily, Me._baseFont.Size, style, Me._baseFont.Unit)
+                Me.RichTextBox_Editor.SelectionFont = font
+            End Using
+            Me.RichTextBox_Editor.Select(start, length)
+            Me.RichTextBox_Editor.SelectionColor = color
+            Me.RichTextBox_Editor.Select(start, length)
+        End Sub
+
+        ''' <summary>Erstellt ein Segment und entfernt Formatwerte, die dem Control-Standard entsprechen.</summary>
+        ''' <param name="text">Segmenttext.</param>
+        ''' <param name="style">Schriftschnitt des Texts.</param>
+        ''' <param name="color">Vordergrundfarbe des Texts.</param>
+        ''' <returns>Das normalisierte Segment.</returns>
+        Private Function CreateSegment(text As String, style As FontStyle, color As Color) As TransparentLabelSegment
 			Return New TransparentLabelSegment With {
 				.Text = text,
 				.Style = If(style = Me._baseFont.Style, CType(Nothing, FontStyle?), style),
@@ -131,15 +168,19 @@ Namespace TransparentLabelControl
 		Private Sub UpdatePreview()
 			If Me._updatingPreview OrElse Me.TransparentLabel_Preview Is Nothing OrElse Me.RichTextBox_Editor Is Nothing Then Return
 			Me._updatingPreview = True
-			Try
-				Me.TransparentLabel_Preview.Segments.Clear()
-				For Each segment As TransparentLabelSegment In Me.CreateSegments()
-					Me.TransparentLabel_Preview.Segments.Add(segment)
-				Next
-				Me.TransparentLabel_Preview.Invalidate()
-			Finally
-				Me._updatingPreview = False
-			End Try
+            Dim selectionStart As Int32 = Me.RichTextBox_Editor.SelectionStart
+            Dim selectionLength As Int32 = Me.RichTextBox_Editor.SelectionLength
+            Try
+                Me.TransparentLabel_Preview.Segments.Clear()
+                For Each segment As TransparentLabelSegment In Me.CreateSegments()
+                    Me.TransparentLabel_Preview.Segments.Add(segment)
+                Next
+                Me.TransparentLabel_Preview.Invalidate()
+            Finally
+                Dim textLength As Int32 = Me.RichTextBox_Editor.TextLength
+                Me.RichTextBox_Editor.Select(Math.Min(selectionStart, textLength), Math.Min(selectionLength, textLength - Math.Min(selectionStart, textLength)))
+                Me._updatingPreview = False
+            End Try
 		End Sub
 
 		''' <summary>Synchronisiert die Vorschau nach einer Text- oder Formatänderung.</summary>
@@ -165,12 +206,14 @@ Namespace TransparentLabelControl
 		''' </summary>
 		''' <param name="sender">Auslösendes Steuerelement.</param>
 		''' <param name="e">Ereignisdaten.</param>
-		Private Sub ToolStripButton_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Bold.Click, ToolStripButton_Italic.Click, ToolStripButton_Underline.Click, ToolStripButton_Color.Click
+		Private Sub ToolStripButton_Click(sender As Object, e As EventArgs) Handles ToolStripButton_Bold.Click, ToolStripButton_Italic.Click, ToolStripButton_Underline.Click, ToolStripButton_Color.Click, Button_OK.Click, Button_Cancel.Click
 			Select Case True
 				Case sender Is Me.ToolStripButton_Bold : Me.ApplyStyle(FontStyle.Bold)
 				Case sender Is Me.ToolStripButton_Italic : Me.ApplyStyle(FontStyle.Italic)
 				Case sender Is Me.ToolStripButton_Underline : Me.ApplyStyle(FontStyle.Underline)
 				Case sender Is Me.ToolStripButton_Color : Me.SelectColor(sender, e)
+				Case sender Is Me.Button_OK : Me.DialogResult = DialogResult.OK
+				Case sender Is Me.Button_Cancel : Me.DialogResult = DialogResult.Cancel
 			End Select
 		End Sub
 

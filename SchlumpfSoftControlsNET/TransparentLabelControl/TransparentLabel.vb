@@ -27,16 +27,13 @@ Namespace TransparentLabelControl
 
 #Region "Variablen"
 
-        ''' <summary>Unterdrückt die Textsynchronisierung beim Entfernen von Segmenten durch eine Textzuweisung.</summary>
-        Private _suppressSegmentChanges As Boolean
-
         ''' <summary>Speichert die Ausrichtung des Texts im verfügbaren Bereich.</summary>
         Private _textAlign As ContentAlignment = ContentAlignment.TopLeft
 
         ''' <summary>Gibt an, ob überlaufender Text gekürzt wird.</summary>
         Private _autoEllipsis As Boolean
 
-        ''' <summary>Speichert den Drehwinkel für den gemeinsamen Bild- und Textinhalt.</summary>
+		''' <summary>Speichert den Drehwinkel für den Textinhalt.</summary>
         Private _rotation As TransparentLabelRotation
 
         ''' <summary>Speichert die Schattenfarbe.</summary>
@@ -59,12 +56,6 @@ Namespace TransparentLabelControl
 
         ''' <summary>Gibt an, ob Tastaturkürzel im Text ausgewertet werden.</summary>
         Private _useMnemonic As Boolean = True
-
-        ''' <summary>Speichert das vom Aufrufer verwaltete Bild für die Vordergrunddarstellung.</summary>
-        Private _image As Image
-
-        ''' <summary>Speichert die Ausrichtung des Vordergrundbilds.</summary>
-        Private _imageAlign As ContentAlignment = ContentAlignment.MiddleCenter
 
         ''' <summary>Verwaltet bei Bedarf den Hinweis auf gekürzten Text.</summary>
         Private _ellipsisToolTip As ToolTip
@@ -89,22 +80,6 @@ Namespace TransparentLabelControl
 #End Region
 
 #Region "Eigenschaften"
-
-        ''' <summary>Ruft das hinter dem Text dargestellte Bild ab oder legt es fest.</summary>
-        ''' <value>Das Bild oder Nothing; die Lebensdauer des Bilds verwaltet der Aufrufer.</value>
-        <Browsable(True)>
-        <Description("Ruft das hinter dem Text dargestellte Bild ab oder legt es fest.")>
-        <DefaultValue(CType(Nothing, Object))>
-        Public Property Image As Image
-            Get
-                Return Me._image
-            End Get
-            Set(value As Image)
-                If Object.ReferenceEquals(Me._image, value) Then Return
-                Me._image = value
-                Me.UpdateContentLayout()
-            End Set
-        End Property
 
         ''' <summary>Ruft den Modus zur Ermittlung einer kontrastreichen Textfarbe ab oder legt ihn fest.</summary>
         ''' <value>Der adaptive Farbmodus; standardmäßig wird ForeColor unverändert verwendet.</value>
@@ -190,11 +165,11 @@ Namespace TransparentLabelControl
             End Set
         End Property
 
-        ''' <summary>Ruft den Drehwinkel von Bild und Text ab oder legt ihn fest.</summary>
+		''' <summary>Ruft den Drehwinkel des Texts ab oder legt ihn fest.</summary>
         ''' <value>Ein unterstützter Winkel von 0, 90, 180 oder 270 Grad.</value>
         ''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein unterstützter Drehwinkel.</exception>
         <Browsable(True)>
-        <Description("Ruft den Drehwinkel von Bild und Text ab oder legt ihn fest.")>
+		<Description("Ruft den Drehwinkel des Texts ab oder legt ihn fest.")>
         <DefaultValue(TransparentLabelRotation.None)>
         Public Property Rotation As TransparentLabelRotation
             Get
@@ -225,24 +200,6 @@ Namespace TransparentLabelControl
                 If Me._autoFitMode = value Then Return
                 Me._autoFitMode = value
                 Me.UpdateContentLayout()
-            End Set
-        End Property
-
-        ''' <summary>Ruft die Ausrichtung des Bilds im Inhaltsbereich ab oder legt sie fest.</summary>
-        ''' <value>Die horizontale und vertikale Bildausrichtung.</value>
-        ''' <exception cref="InvalidEnumArgumentException">Der Wert ist keine gültige Ausrichtung.</exception>
-        <Browsable(True)>
-        <Description("Ruft die Ausrichtung des Bilds im Inhaltsbereich ab oder legt sie fest.")>
-        <DefaultValue(ContentAlignment.MiddleCenter)>
-        Public Property ImageAlign As ContentAlignment
-            Get
-                Return Me._imageAlign
-            End Get
-            Set(value As ContentAlignment)
-                If Not [Enum].IsDefined(value) Then Throw New InvalidEnumArgumentException(NameOf(value), CInt(value), GetType(ContentAlignment))
-                If Me._imageAlign = value Then Return
-                Me._imageAlign = value
-                Me.Invalidate()
             End Set
         End Property
 
@@ -302,14 +259,10 @@ Namespace TransparentLabelControl
 		<Description("Ruft den formatierten Text ab oder öffnet im Designer den textorientierten Editor.")>
 		<DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)>
         <Editor(GetType(TransparentLabelFormattedTextEditor), GetType(UITypeEditor))>
-		Public Property FormatedText As String
+		Public ReadOnly Property FormatedText As String
 			Get
 				Return MyBase.Text
 			End Get
-			Set(value As String)
-				If String.Equals(MyBase.Text, value, StringComparison.Ordinal) Then Return
-				Me.ClearSegmentsAndSetText(value)
-			End Set
 		End Property
 
 		''' <summary>Stellt die intern verwalteten Textsegmente für Rendering und Designer-Serialisierung bereit.</summary>
@@ -400,9 +353,7 @@ Namespace TransparentLabelControl
 			Dim width As Single = If(proposedSize.Width > 0, CSng(Math.Max(1, proposedSize.Width - Me.Padding.Horizontal)) / scale, 100000.0F)
 			Using layout As TransparentLabelDirectWriteTextLayout = Me.CreateTextLayout(width, 100000.0F, False)
 				Dim metrics As TransparentLabelDirectWriteTextMetrics = layout.GetMetrics()
-				Dim imageWidth As Int32 = If(Me._image Is Nothing, 0, Me._image.Width)
-				Dim imageHeight As Int32 = If(Me._image Is Nothing, 0, Me._image.Height)
-				Dim result As New Size(Math.Max(imageWidth, CInt(Math.Ceiling(metrics.WidthIncludingTrailingWhitespace * scale))) + Me.Padding.Horizontal, Math.Max(imageHeight, CInt(Math.Ceiling(metrics.Height * scale))) + Me.Padding.Vertical)
+				Dim result As New Size(CInt(Math.Ceiling(metrics.WidthIncludingTrailingWhitespace * scale)) + Me.Padding.Horizontal, CInt(Math.Ceiling(metrics.Height * scale)) + Me.Padding.Vertical)
 				If Me.Rotation = TransparentLabelRotation.QuarterTurn OrElse Me.Rotation = TransparentLabelRotation.ThreeQuarterTurn Then result = New Size(result.Height, result.Width)
 				Return result
 			End Using
@@ -413,25 +364,27 @@ Namespace TransparentLabelControl
 		Protected Overrides Sub OnPaint(e As PaintEventArgs)
 			Dim bounds As New Rectangle(Me.Padding.Left, Me.Padding.Top, Math.Max(0, Me.ClientSize.Width - Me.Padding.Horizontal), Math.Max(0, Me.ClientSize.Height - Me.Padding.Vertical))
 			If bounds.Width > 0 AndAlso bounds.Height > 0 Then
-				Dim state As Drawing2D.GraphicsState = e.Graphics.Save()
-				Try
-					If Me.Rotation <> TransparentLabelRotation.None Then
-						Dim centerX As Single = Me.ClientSize.Width / 2.0F
-						Dim centerY As Single = Me.ClientSize.Height / 2.0F
-						e.Graphics.TranslateTransform(centerX, centerY, Drawing2D.MatrixOrder.Append)
-						e.Graphics.RotateTransform(CSng(Me.Rotation), Drawing2D.MatrixOrder.Append)
-						e.Graphics.TranslateTransform(-centerX, -centerY, Drawing2D.MatrixOrder.Append)
-					End If
-					If Me._image IsNot Nothing Then Me.DrawImage(e.Graphics, bounds)
 					Dim scaleX As Single = e.Graphics.DpiX / 96.0F
 					Dim scaleY As Single = e.Graphics.DpiY / 96.0F
 					Dim ellipsis As Boolean = (Me.AutoEllipsis OrElse Me.AutoFitMode = AutoFitMode.Ellipsis) AndAlso Not Me.AutoSize
-					Using layout As TransparentLabelDirectWriteTextLayout = Me.CreateTextLayout(bounds.Width / scaleX, bounds.Height / scaleY, ellipsis)
+				Using layout As TransparentLabelDirectWriteTextLayout = Me.CreateTextLayout(bounds.Width / scaleX, bounds.Height / scaleY, ellipsis)
+					If Me.Rotation = TransparentLabelRotation.None Then
 						TransparentLabelDirect2DTextRenderer.Draw(e.Graphics, bounds, layout, Me.GetEffectiveTextColor(), Me._shadowColor, Me._shadowOffset, Me._outlineColor, Me._outlineWidth)
-					End Using
-				Finally
-					e.Graphics.Restore(state)
-				End Try
+					Else
+						Using bitmap As New Bitmap(Me.ClientSize.Width, Me.ClientSize.Height)
+							bitmap.SetResolution(e.Graphics.DpiX, e.Graphics.DpiY)
+							Using buffer As Graphics = Graphics.FromImage(bitmap)
+								buffer.Clear(Color.Transparent)
+								TransparentLabelDirect2DTextRenderer.Draw(buffer, bounds, layout, Me.GetEffectiveTextColor(), Me._shadowColor, Me._shadowOffset, Me._outlineColor, Me._outlineWidth)
+							End Using
+							Dim rotateType As RotateFlipType = If(Me.Rotation = TransparentLabelRotation.QuarterTurn, RotateFlipType.Rotate90FlipNone, If(Me.Rotation = TransparentLabelRotation.HalfTurn, RotateFlipType.Rotate180FlipNone, RotateFlipType.Rotate270FlipNone))
+							bitmap.RotateFlip(rotateType)
+							Dim x As Int32 = (Me.ClientSize.Width - bitmap.Width) \ 2
+							Dim y As Int32 = (Me.ClientSize.Height - bitmap.Height) \ 2
+							e.Graphics.DrawImageUnscaled(bitmap, x, y)
+						End Using
+					End If
+				End Using
 			End If
 			MyBase.OnPaint(e)
 		End Sub
@@ -446,31 +399,6 @@ Namespace TransparentLabelControl
 			Dim luminance As Double = ((0.299 * background.R) + (0.587 * background.G) + (0.114 * background.B)) / 255.0
 			Return If(luminance >= 0.5, Color.Black, Color.White)
 		End Function
-
-		''' <summary>Zeichnet das Vordergrundbild unskaliert und auf den Inhaltsbereich begrenzt.</summary>
-		''' <param name="graphics">Die Zeichenoberfläche des Controls.</param>
-		''' <param name="bounds">Der um das Padding reduzierte Inhaltsbereich.</param>
-		Private Sub DrawImage(graphics As Graphics, bounds As Rectangle)
-			Dim alignment As ContentAlignment = Me.ImageAlign
-			Dim rightAligned As Boolean = alignment = ContentAlignment.TopRight OrElse alignment = ContentAlignment.MiddleRight OrElse alignment = ContentAlignment.BottomRight
-			Dim leftAligned As Boolean = alignment = ContentAlignment.TopLeft OrElse alignment = ContentAlignment.MiddleLeft OrElse alignment = ContentAlignment.BottomLeft
-			If Me.RightToLeft = RightToLeft.Yes Then
-				Dim previousLeft As Boolean = leftAligned
-				leftAligned = rightAligned
-				rightAligned = previousLeft
-			End If
-			Dim bottomAligned As Boolean = alignment = ContentAlignment.BottomLeft OrElse alignment = ContentAlignment.BottomCenter OrElse alignment = ContentAlignment.BottomRight
-			Dim topAligned As Boolean = alignment = ContentAlignment.TopLeft OrElse alignment = ContentAlignment.TopCenter OrElse alignment = ContentAlignment.TopRight
-			Dim x As Int32 = If(leftAligned, bounds.Left, If(rightAligned, bounds.Right - Me._image.Width, bounds.Left + ((bounds.Width - Me._image.Width) \ 2)))
-			Dim y As Int32 = If(topAligned, bounds.Top, If(bottomAligned, bounds.Bottom - Me._image.Height, bounds.Top + ((bounds.Height - Me._image.Height) \ 2)))
-			Dim state As Drawing2D.GraphicsState = graphics.Save()
-			Try
-				graphics.SetClip(bounds, Drawing2D.CombineMode.Intersect)
-				graphics.DrawImageUnscaled(Me._image, x, y)
-			Finally
-				graphics.Restore(state)
-			End Try
-		End Sub
 
 		''' <summary>Erstellt das gemeinsame Layout für Messung und Darstellung des aktuellen Texts.</summary>
 		''' <param name="width">Breite in geräteunabhängigen Pixeln.</param>
@@ -638,25 +566,8 @@ Namespace TransparentLabelControl
 			Return (Me.Segments Is Nothing OrElse Me.Segments.Count = 0) AndAlso Me.Text.Length > 0
 		End Function
 
-		''' <summary>Entfernt vorhandene Formatierungssegmente und setzt anschließend den unformatierten Klartext.</summary>
-		''' <param name="value">Der neue unformatierte Text.</param>
-		Private Sub ClearSegmentsAndSetText(value As String)
-			Dim hadSegments As Boolean = Me.Segments IsNot Nothing AndAlso Me.Segments.Count > 0
-			If hadSegments Then
-				Me._suppressSegmentChanges = True
-				Try
-					Me.Segments.Clear()
-				Finally
-					Me._suppressSegmentChanges = False
-				End Try
-			End If
-			MyBase.Text = value
-			If hadSegments Then Me.UpdateContentLayout()
-		End Sub
-
 		''' <summary>Synchronisiert den Klartext nach Änderungen an Segmenten oder deren Reihenfolge.</summary>
 		Private Sub SegmentsChanged()
-			If Me._suppressSegmentChanges Then Return
 			Dim textBuilder As New StringBuilder()
 			For Each segment As TransparentLabelSegment In Me._segments
 				Dim builder As StringBuilder = textBuilder.Append(segment.Text)

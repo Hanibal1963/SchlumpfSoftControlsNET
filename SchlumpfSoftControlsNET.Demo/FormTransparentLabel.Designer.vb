@@ -29,6 +29,8 @@ Partial Class FormTransparentLabel
 		Dim TransparentLabelSegment5 As TransparentLabelSegment = New TransparentLabelSegment()
 		Dim TransparentLabelSegment6 As TransparentLabelSegment = New TransparentLabelSegment()
 		Dim TransparentLabelSegment7 As TransparentLabelSegment = New TransparentLabelSegment()
+		Dim TransparentLabelSegment8 As TransparentLabelSegment = New TransparentLabelSegment()
+		Dim TransparentLabelSegment9 As TransparentLabelSegment = New TransparentLabelSegment()
 		Me.PictureBox = New PictureBox()
 		Me.TransparentLabel = New TransparentLabel()
 		CType(Me.PictureBox, ComponentModel.ISupportInitialize).BeginInit()
@@ -50,25 +52,32 @@ Partial Class FormTransparentLabel
 		Me.TransparentLabel.AccessibleRole = AccessibleRole.StaticText
 		Me.TransparentLabel.AutoFitMode = AutoFitMode.Wrap
 		Me.TransparentLabel.Font = New Font("Microsoft Sans Serif", 15.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-		Me.TransparentLabel.FormatedText = "Dieser Text überlagert das darunterliegende Bild"
-		Me.TransparentLabel.Location = New Point(13, 107)
+		Me.TransparentLabel.Location = New Point(41, 98)
 		Me.TransparentLabel.Margin = New Padding(4, 3, 4, 3)
 		Me.TransparentLabel.Name = "TransparentLabel"
 		TransparentLabelSegment1.ForeColor = Color.Black
-		TransparentLabelSegment1.Style = FontStyle.Regular
-		TransparentLabelSegment1.Text = "Dieser Text "
-		TransparentLabelSegment2.ForeColor = Color.Empty
-		TransparentLabelSegment3.ForeColor = Color.FromArgb(CByte(192), CByte(0), CByte(0))
-		TransparentLabelSegment3.Style = FontStyle.Bold
-		TransparentLabelSegment3.Text = "überlagert "
-		TransparentLabelSegment4.ForeColor = Color.Empty
-		TransparentLabelSegment5.ForeColor = Color.FromArgb(CByte(0), CByte(64), CByte(0))
-		TransparentLabelSegment5.Style = FontStyle.Italic
-		TransparentLabelSegment5.Text = "das darunterliegende "
-		TransparentLabelSegment6.ForeColor = Color.Empty
-		TransparentLabelSegment7.ForeColor = Color.Blue
-		TransparentLabelSegment7.Style = FontStyle.Underline
-		TransparentLabelSegment7.Text = "Bild"
+		TransparentLabelSegment1.Style = FontStyle.Bold
+		TransparentLabelSegment1.Text = "Dieser"
+		TransparentLabelSegment2.ForeColor = Color.Black
+		TransparentLabelSegment2.Text = " "
+		TransparentLabelSegment3.ForeColor = Color.FromArgb(CByte(255), CByte(128), CByte(64))
+		TransparentLabelSegment3.Style = FontStyle.Italic
+		TransparentLabelSegment3.Text = "Text" & vbLf
+		TransparentLabelSegment4.ForeColor = Color.Blue
+		TransparentLabelSegment4.Text = "überlagert"
+		TransparentLabelSegment5.ForeColor = Color.Black
+		TransparentLabelSegment5.Text = " "
+		TransparentLabelSegment6.ForeColor = Color.Green
+		TransparentLabelSegment6.Style = FontStyle.Bold
+		TransparentLabelSegment6.Text = "das" & vbLf
+		TransparentLabelSegment7.ForeColor = Color.Red
+		TransparentLabelSegment7.Style = FontStyle.Italic
+		TransparentLabelSegment7.Text = "darunterliegende"
+		TransparentLabelSegment8.ForeColor = Color.Black
+		TransparentLabelSegment8.Text = " "
+		TransparentLabelSegment9.ForeColor = Color.Gray
+		TransparentLabelSegment9.Style = FontStyle.Underline
+		TransparentLabelSegment9.Text = "Bild"
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment1)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment2)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment3)
@@ -76,7 +85,9 @@ Partial Class FormTransparentLabel
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment5)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment6)
 		Me.TransparentLabel.Segments.Add(TransparentLabelSegment7)
-		Me.TransparentLabel.Size = New Size(227, 139)
+		Me.TransparentLabel.Segments.Add(TransparentLabelSegment8)
+		Me.TransparentLabel.Segments.Add(TransparentLabelSegment9)
+		Me.TransparentLabel.Size = New Size(228, 139)
 		Me.TransparentLabel.TabIndex = 2
 		Me.TransparentLabel.TabStop = False
 		' 

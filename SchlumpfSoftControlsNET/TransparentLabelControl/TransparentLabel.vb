@@ -48,9 +48,6 @@ Namespace TransparentLabelControl
         ''' <summary>Speichert die Outlinebreite in Pixeln.</summary>
         Private _outlineWidth As Single
 
-        ''' <summary>Speichert den Modus für die adaptive Vordergrundfarbe.</summary>
-        Private _adaptiveColorMode As TransparentLabelAdaptiveColorMode
-
         ''' <summary>Speichert den optionalen Modus zur automatischen Anpassung des Textlayouts.</summary>
         Private _autoFitMode As AutoFitMode
 
@@ -80,24 +77,6 @@ Namespace TransparentLabelControl
 #End Region
 
 #Region "Eigenschaften"
-
-        ''' <summary>Ruft den Modus zur Ermittlung einer kontrastreichen Textfarbe ab oder legt ihn fest.</summary>
-        ''' <value>Der adaptive Farbmodus; standardmäßig wird ForeColor unverändert verwendet.</value>
-        ''' <exception cref="InvalidEnumArgumentException">Der Wert ist kein definierter Farbmodus.</exception>
-        <Browsable(True)>
-        <Description("Ruft den Modus zur Ermittlung einer kontrastreichen Textfarbe ab oder legt ihn fest.")>
-        <DefaultValue(TransparentLabelAdaptiveColorMode.None)>
-        Public Property AdaptiveColorMode As TransparentLabelAdaptiveColorMode
-            Get
-                Return Me._adaptiveColorMode
-            End Get
-            Set(value As TransparentLabelAdaptiveColorMode)
-                If Not [Enum].IsDefined(value) Then Throw New InvalidEnumArgumentException(NameOf(value), CInt(value), GetType(TransparentLabelAdaptiveColorMode))
-                If Me._adaptiveColorMode = value Then Return
-                Me._adaptiveColorMode = value
-                Me.Invalidate()
-            End Set
-        End Property
 
         ''' <summary>Ruft die optionale Schattenfarbe ab oder legt sie fest.</summary>
         ''' <value>Eine transparente Farbe deaktiviert den Schatten.</value>
@@ -390,14 +369,9 @@ Namespace TransparentLabelControl
 		End Sub
 
 		''' <summary>Ermittelt die für den Hauptpass verwendete Vordergrundfarbe ohne einen rekursiven Paint-Aufruf.</summary>
-		''' <returns>Die explizite, deaktivierte oder adaptive Vordergrundfarbe.</returns>
+		''' <returns>Die explizite oder deaktivierte Vordergrundfarbe.</returns>
 		Private Function GetEffectiveTextColor() As Color
-			If Not Me.Enabled Then Return SystemColors.GrayText
-			If Me.AdaptiveColorMode = TransparentLabelAdaptiveColorMode.None OrElse Me.Parent Is Nothing Then Return Me.ForeColor
-			Dim background As Color = Me.Parent.BackColor
-			If background = Color.Transparent OrElse background = Color.Empty Then Return Me.ForeColor
-			Dim luminance As Double = ((0.299 * background.R) + (0.587 * background.G) + (0.114 * background.B)) / 255.0
-			Return If(luminance >= 0.5, Color.Black, Color.White)
+			Return If(Me.Enabled, Me.ForeColor, SystemColors.GrayText)
 		End Function
 
 		''' <summary>Erstellt das gemeinsame Layout für Messung und Darstellung des aktuellen Texts.</summary>

@@ -36,8 +36,6 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 
 - `OutlineColor` und `OutlineWidth`: Optionaler Outlinepass; `OutlineWidth = 0` deaktiviert ihn und Werte über 8 Pixel werden abgelehnt.
 
-- `AdaptiveColorMode`: `None` verwendet `ForeColor`; `BackgroundContrast` wählt anhand der nicht rekursiv ermittelten Parent-Hintergrundfarbe Schwarz oder Weiß und fällt bei fehlender Probe zurück.
-
 - `UseMnemonic`: Verarbeitet `&` als Tastaturkürzelmarkierung und `&&` als sichtbares Und-Zeichen; Standard ist `True`.
 
 - `FormatedText` (ReadOnly): Sichtbarer formatierter Textwert. Die Property kann nur gelesen werden; Änderungen erfolgen ausschließlich über `TransparentLabelFormattedTextEditor`, der im Designer den textorientierten Editor mit Live-Vorschau öffnet. Unterstützt werden derzeit Text, Fett, Kursiv, Unterstrichen und Vordergrundfarbe.
@@ -65,14 +63,14 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 ## 5. Hilfstypen/Strukturen
 
 - `TransparentLabelSegment`: Ein Textlauf mit `Text`, optionalem `Style` (`FontStyle?`) und optionaler `ForeColor`. `Nothing` als Text wird zu einer leeren Zeichenfolge; `Nothing` für `Style` und `Color.Empty` für `ForeColor` bedeuten, dass die Werte des Controls verwendet werden sollen. `New()` erstellt ein leeres Segment ohne eigene Formatierung.
+
 - `TransparentLabelSegmentCollection`: Geordnete Sammlung von Segmenten. `Nothing` als Element wird mit `ArgumentNullException` abgelehnt; Änderungen an enthaltenen Segmenten werden an das zugehörige Control weitergemeldet.
+
 - `TransparentLabelFormattedTextEditor`: Modal geöffneter Designer-Editor für die formatierte Bearbeitung von `FormatedText`. Der Dialog übernimmt Änderungen erst nach `OK`; `Abbrechen` verwirft sie.
 
 - `AutoFitMode`: Enum mit `None`, `AutoSize`, `Wrap`, `Ellipsis` und `ScaleToBounds`. Der Standardwert `None` verändert das bisherige Verhalten nicht.
 
 - `TransparentLabelRotation`: Enum mit `None`, `QuarterTurn`, `HalfTurn` und `ThreeQuarterTurn` für 0, 90, 180 und 270 Grad.
-
-- `AdaptiveColorMode`: Enum mit `None` und `BackgroundContrast`. Der Kontrastmodus verwendet den einfachen Parent-Hintergrund als Farbquelle.
 
 Beispiel für den sichtbaren formatierten Text:
 
@@ -109,8 +107,7 @@ Dim label As New TransparentLabel With {
     .AutoFitMode = AutoFitMode.Wrap,
     .Rotation = TransparentLabelRotation.QuarterTurn,
     .ShadowColor = Color.FromArgb(128, Color.Black),
-    .ShadowOffset = New Point(2, 2),
-    .AdaptiveColorMode = AdaptiveColorMode.BackgroundContrast
+    .ShadowOffset = New Point(2, 2)
 }
 ```
 
@@ -126,7 +123,7 @@ Dim label As New TransparentLabel With {
 
 - Mehrere Änderungen können durch `SuspendLayout()` und ein im `Finally`-Block aufgerufenes `ResumeLayout(True)` am Parent hinsichtlich des Parent-Layouts gebündelt werden. Eigenschaftsereignisse und Größenänderungen des Labels bleiben dabei unmittelbar wirksam.
 
-- `ScaleToBounds` verwendet eine DirectWrite-basierte binäre Suche zwischen 6 und der ursprünglichen Schriftgröße. Die adaptive Farbprobe verwendet `Parent.BackColor`, nicht die bereits gerenderte Oberfläche; komplexe oder dynamische Parent-Hintergründe fallen deshalb auf `ForeColor` zurück.
+- `ScaleToBounds` verwendet eine DirectWrite-basierte binäre Suche zwischen 6 und der ursprünglichen Schriftgröße.
 
 ---
 
@@ -138,7 +135,9 @@ Dim label As New TransparentLabel With {
 
 - **Umsetzung**
   - Text und Segmente werden gemeinsam mit DirectWrite gemessen.
+
   - `GetPreferredSize` berücksichtigt `Padding` und DPI.
+
   - Vorhandene AutoSize-, Umbruch- und Ellipsis-Regeln verwenden dieselbe Layoutgrundlage wie die Darstellung.
 
 - **Nutzen**
@@ -150,6 +149,7 @@ Dim label As New TransparentLabel With {
 
 - **Umsetzung**
   - Parent-Layoutänderungen können mit `SuspendLayout()` und `ResumeLayout(True)` gebündelt werden.
+
   - Das Control verwaltet keine zusätzlichen Parent-Ereignisabonnements.
 
 - **Nutzen**
@@ -165,7 +165,9 @@ Dim label As New TransparentLabel With {
 
 - **Umsetzung**
   - `TransparentLabelSegment` unterstützt optionalen Schriftschnitt und optionale Vordergrundfarbe.
+
   - Die Segmentsammlung synchronisiert die verketteten Segmenttexte mit dem internen Klartextspiegel; Änderungen erfolgen über den Formatierungseditor von `FormatedText`.
+
   - Segmentgrenzen, Mnemonics, deaktivierte Darstellung und Designer-Serialisierung werden im gemeinsamen Layout berücksichtigt.
 
 - **Nutzen**
@@ -177,7 +179,9 @@ Dim label As New TransparentLabel With {
 
 - **Umsetzung**
   - `AutoFitMode` stellt `None`, `AutoSize`, `Wrap`, `Ellipsis` und `ScaleToBounds` bereit.
+
   - `None` erhält das bisherige Zusammenspiel von `AutoSize` und `AutoEllipsis`.
+
   - `ScaleToBounds` ermittelt die größte passende Schriftgröße per DirectWrite-basierter binärer Suche zwischen 6 und der ursprünglichen Schriftgröße.
 
 - **Nutzen**
@@ -189,8 +193,11 @@ Dim label As New TransparentLabel With {
 
 - **Umsetzung**
   - `TransparentLabelRotation` unterstützt `None`, `QuarterTurn`, `HalfTurn` und `ThreeQuarterTurn`.
+
   - Der Text wird um die Controlmitte gedreht.
+
   - Die bevorzugte Größe berücksichtigt bei 90 und 270 Grad vertauschte Dimensionen.
+
   - Der Graphics-Zustand wird nach dem Zeichnen wiederhergestellt.
 
 - **Nutzen**
@@ -202,24 +209,15 @@ Dim label As New TransparentLabel With {
 
 - **Umsetzung**
   - `ShadowColor` und `ShadowOffset` aktivieren einen optionalen Schattenpass.
+
   - `OutlineColor` und `OutlineWidth` aktivieren einen optionalen Outlinepass.
+
   - Transparente Farben beziehungsweise `OutlineWidth = 0` deaktivieren die Effekte.
+
   - `OutlineWidth` ist auf 8 Pixel begrenzt.
 
 - **Nutzen**
   - Die Lesbarkeit kann auf kontrastreichen oder unruhigen Hintergründen verbessert werden.
-
-### 8.5. Adaptive Vordergrundfarbe
-
-- **Status** &#x2705; Umgesetzt:
-
-- **Umsetzung**
-  - `AdaptiveColorMode.BackgroundContrast` prüft nicht rekursiv `Parent.BackColor`.
-  - Für helle Hintergründe wird Schwarz, für dunkle Hintergründe Weiß verwendet.
-  - Bei fehlendem oder transparentem Parent sowie im deaktivierten Zustand greift der definierte Fallback auf `ForeColor` beziehungsweise `GrayText`.
-
-- **Nutzen**
-  - Die Textfarbe kann sich automatisch an einfache helle oder dunkle Parent-Hintergründe anpassen, ohne rekursive Paint-Aufrufe zu erzeugen.
 
 Anwendungsbeispiel für die umgesetzten Erweiterungen:
 
@@ -230,7 +228,6 @@ Dim label As New TransparentLabel With {
     .ShadowColor = Color.FromArgb(128, Color.Black),
     .ShadowOffset = New Point(2, 2),
     .OutlineColor = Color.White,
-    .OutlineWidth = 1.0F,
-    .AdaptiveColorMode = AdaptiveColorMode.BackgroundContrast
+    .OutlineWidth = 1.0F
 }
 ```

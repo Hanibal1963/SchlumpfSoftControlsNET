@@ -1,16 +1,8 @@
 ﻿# Geplante Erweiterungen
 
-## 1. AniGifControl
+## 1. ExplorerTreeViewControl
 
-## 2. ColorProgressBarControl
-
-## 3. DriveWatcherControl
-
-## 4. DriveWatcherRawDeviceEventArgs
-
-## 5. ExplorerTreeViewControl
-
-### 5.1. Kontextmenü-Integration
+### 1.1. Kontextmenü-Integration
 
 **Status:** &#x1F4A1; offen
 
@@ -18,7 +10,7 @@
 
 **Umsetzung:** Ereignis `BuildContextMenu(node, menu)` bereitstellen.
 
-### 5.2. Multi-Selection-Modus
+### 1.2. Multi-Selection-Modus
 
 **Status:** &#x1F4A1; offen
 
@@ -26,7 +18,7 @@
 
 **Umsetzung:** Interne Selektionsverwaltung plus API `SelectedPaths`.
 
-### 5.3. Such- und Filterfunktion
+### 1.3. Such- und Filterfunktion
 
 **Status:** &#x1F4A1; offen
 
@@ -34,7 +26,7 @@
 
 **Umsetzung:** In-Memory-Filter mit Highlighting und optionalem „nur Treffer“-Modus.
 
-### 5.4. Drag&Drop-Unterstützung
+### 1.4. Drag&Drop-Unterstützung
 
 **Status:** &#x1F4A1; offen
 
@@ -42,7 +34,7 @@
 
 **Umsetzung:** `AllowDrop` aktivieren, Zielpfad über Ereignisse validieren.
 
-### 5.5. Bookmark/Favoriten
+### 1.5. Bookmark/Favoriten
 
 **Status:** &#x1F4A1; offen
 
@@ -50,11 +42,9 @@
 
 **Umsetzung:** Persistente Favoritenliste mit eigener Root-Gruppe.
 
-## 6. ExtendedRTFControl
+## 2. FileListControl
 
-## 7. FileListControl
-
-### 7.1. Spaltenkonfiguration erweitern
+### 2.1. Spaltenkonfiguration erweitern
 
 **Status:** &#x1F4A1; offen.
 
@@ -62,7 +52,7 @@
 
 **Umsetzung:** Column-Descriptor-Modell mit Persistenz.
 
-### 7.2. Dateivorschau
+### 2.2. Dateivorschau
 
 **Status:** &#x1F4A1; offen
 
@@ -70,7 +60,7 @@
 
 **Umsetzung:** Ereignisbasiertes Preview-Provider-Interface.
 
-### 7.3. Filter und Suche
+### 2.3. Filter und Suche
 
 **Status:** &#x1F4A1; offen.
 
@@ -78,7 +68,7 @@
 
 **Umsetzung:** In-Memory-Query oder serverseitige Provider-Schnittstelle.
 
-### 7.4. Dateioperationen
+### 2.4. Dateioperationen
 
 **Status:** &#x1F4A1; offen.
 
@@ -86,7 +76,7 @@
 
 **Umsetzung:** Kommandos mit Confirm-Callbacks und Fehlerkanal.
 
-### 7.5. Watcher-basierte Aktualisierung
+### 2.5. Watcher-basierte Aktualisierung
 
 **Status:** &#x1F4A1; offen.
 
@@ -94,9 +84,9 @@
 
 **Umsetzung:** `FileSystemWatcher` mit Debounce und Teilupdates.
 
-## 8. ImageComboBoxControl
+## 3. ImageComboBoxControl
 
-### 8.1. Datenbindung verbessern
+### 3.1. Datenbindung verbessern
 
 **Status:** &#x1F4A1; offen.
 
@@ -104,7 +94,7 @@
 
 **Umsetzung:** Interne Mapping-Schicht zwischen Datenobjekt und `ImageComboBoxItem`.
 
-### 8.2. Async-Bildladen
+### 3.2. Async-Bildladen
 
 **Status:** &#x1F4A1; offen.
 
@@ -112,7 +102,7 @@
 
 **Umsetzung:** Platzhalterbild, CancellationToken und Cache.
 
-### 8.3. Gruppierte Einträge
+### 3.3. Gruppierte Einträge
 
 **Status:** &#x1F4A1; offen.
 
@@ -120,7 +110,7 @@
 
 **Umsetzung:** Virtuelle Gruppeneinträge mit eigener Zeichenlogik.
 
-### 8.4. AutoComplete mit Symbolen
+### 3.4. AutoComplete mit Symbolen
 
 **Status:** &#x1F4A1; offen.
 
@@ -128,7 +118,7 @@
 
 **Umsetzung:** Benutzerdefiniertes Popup mit gefilterten Items.
 
-### 8.5. Theme-Unterstützung
+### 3.5. Theme-Unterstützung
 
 **Status:** &#x1F4A1; offen.
 
@@ -136,9 +126,9 @@
 
 **Umsetzung:** Theme-Objekt für Farben, Padding und Highlight.
 
-## 9. IniFileControl
+## 4. IniFileControl
 
-### 9.1. Schema-/Validierungsregeln
+### 4.1. Schema-/Validierungsregeln
 
 **Status:** &#x1F4A1; offen.
 
@@ -146,7 +136,7 @@
 
 **Umsetzung:** Validierungs-Engine mit Ergebnisobjekt (Fehler/Warnungen).
 
-### 9.2. Include- und Merge-Unterstützung
+### 4.2. Include- und Merge-Unterstützung
 
 **Status:** &#x1F4A1; offen.
 
@@ -154,7 +144,7 @@
 
 **Umsetzung:** Resolver mit Prioritätsregeln und Konfliktstrategie.
 
-### 9.3. Historie und Undo/Redo
+### 4.3. Historie und Undo/Redo
 
 **Status:** &#x1F4A1; offen.
 
@@ -162,7 +152,7 @@
 
 **Umsetzung:** Kommandomodell über Add/Rename/Delete/SetValue.
 
-### 9.4. Vergleichsansicht
+### 4.4. Vergleichsansicht
 
 **Status:** &#x1F4A1; offen.
 
@@ -170,7 +160,7 @@
 
 **Umsetzung:** Diff-API plus optionale Visualisierung in `ContentView`.
 
-### 9.5. Erweiterte Suche
+### 4.5. Erweiterte Suche
 
 **Status:** &#x1F4A1; offen.
 
@@ -178,9 +168,9 @@
 
 **Umsetzung:** Indizierung beim Laden, Filter-API für UI-Controls.
 
-## 10. NotifyFormControl
+## 5. NotifyFormControl
 
-### 10.1. Queue-Manager für Benachrichtigungen
+### 5.1. Queue-Manager für Benachrichtigungen
 
 **Status:** &#x1F4A1; offen.
 
@@ -188,7 +178,7 @@
 
 **Umsetzung:** `NotificationManager` mit Priorität und Ablaufsteuerung.
 
-### 10.2. Interaktive Aktionen
+### 5.2. Interaktive Aktionen
 
 **Status:** &#x1F4A1; offen.
 
@@ -196,7 +186,7 @@
 
 **Umsetzung:** Action-Collection mit Callback-Ereignissen.
 
-### 10.3. Positionierungsoptionen
+### 5.3. Positionierungsoptionen
 
 **Status:** &#x1F4A1; offen.
 
@@ -204,7 +194,7 @@
 
 **Umsetzung:** Enum + Berechnung relativ zur WorkingArea.
 
-### 10.4. Vorlagen und Themes
+### 5.4. Vorlagen und Themes
 
 **Status:** &#x1F4A1; offen.
 
@@ -212,7 +202,7 @@
 
 **Umsetzung:** Theme-Objekte für Farben, Schrift, Icon-Sets.
 
-### 10.5. Fortschritts-Notification
+### 5.5. Fortschritts-Notification
 
 **Status:** &#x1F4A1; offen.
 
@@ -220,9 +210,9 @@
 
 **Umsetzung:** Property `ProgressValue` + animiertes Repaint.
 
-## 11. PasswordControl
+## 6. PasswordControl
 
-### 11.1. Passwortregeln konfigurierbar
+### 6.1. Passwortregeln konfigurierbar
 
 **Status:** &#x1F4A1; offen.
 
@@ -230,7 +220,7 @@
 
 **Umsetzung:** `PasswordPolicy`-Klasse und Validierungsereignis.
 
-### 11.2. Stärkeanzeige
+### 6.2. Stärkeanzeige
 
 **Status:** &#x1F4A1; offen.
 
@@ -238,7 +228,7 @@
 
 **Umsetzung:** Entropie- oder regelbasierte Berechnung mit Farbfeedback.
 
-### 11.3. Bestätigungsmodus
+### 6.3. Bestätigungsmodus
 
 **Status:** &#x1F4A1; offen.
 
@@ -246,7 +236,7 @@
 
 **Umsetzung:** Modus-Property und Event `PasswordsMismatch`.
 
-### 11.4. Provider-Modell für Kryptographie
+### 6.4. Provider-Modell für Kryptographie
 
 **Status:** &#x1F4A1; offen.
 
@@ -254,7 +244,7 @@
 
 **Umsetzung:** Interface (z. B. `IPasswordCryptoProvider`) und Standardimplementierung.
 
-### 11.5. Sichere Zwischenablage
+### 6.5. Sichere Zwischenablage
 
 **Status:** &#x1F4A1; offen.
 
@@ -262,9 +252,9 @@
 
 **Umsetzung:** Clipboard-Timer mit automatischem Zurücksetzen.
 
-## 12. SevenSegmentControl
+## 7. SevenSegmentControl
 
-### 12.1. Alphanumerische Musterbibliothek
+### 7.1. Alphanumerische Musterbibliothek
 
 **Status:** &#x1F4A1; offen.
 
@@ -272,7 +262,7 @@
 
 **Umsetzung:** Erweiterte Mapping-Tabelle mit Fallback.
 
-### 12.2. Blinking- und Alarmmodus
+### 7.2. Blinking- und Alarmmodus
 
 **Status:** &#x1F4A1; offen.
 
@@ -280,7 +270,7 @@
 
 **Umsetzung:** Timer-gesteuerter Sichtbarkeits- oder Aktivierungswechsel.
 
-### 12.3. Übergangsanimationen
+### 7.3. Übergangsanimationen
 
 **Status:** &#x1F4A1; offen.
 
@@ -288,7 +278,7 @@
 
 **Umsetzung:** Interpolierte Segmenthelligkeit über mehrere Frames.
 
-### 12.4. Formatierungsfunktionen
+### 7.4. Formatierungsfunktionen
 
 **Status:** &#x1F4A1; offen.
 
@@ -296,7 +286,7 @@
 
 **Umsetzung:** `DisplayFormat`-Property mit Parser.
 
-### 12.5. Datenquellenbindung
+### 7.5. Datenquellenbindung
 
 **Status:** &#x1F4A1; offen.
 
@@ -304,9 +294,9 @@
 
 **Umsetzung:** `Value`-Converter für Zahlen/Strings.
 
-## 13. ShapeControl
+## 8. ShapeControl
 
-### 13.1. Zusätzliche Formen
+### 8.1. Zusätzliche Formen
 
 **Status:** &#x1F4A1; offen.
 
@@ -314,7 +304,7 @@
 
 **Umsetzung:** `ShapeModes` erweitern und Geometrie-Builder ergänzen.
 
-### 13.2. Linienarten
+### 8.2. Linienarten
 
 **Status:** &#x1F4A1; offen.
 
@@ -322,7 +312,7 @@
 
 **Umsetzung:** Neue Properties für `DashStyle`/`DashPattern`.
 
-### 13.3. Gradientenfüllung
+### 8.3. Gradientenfüllung
 
 **Status:** &#x1F4A1; offen.
 
@@ -330,7 +320,7 @@
 
 **Umsetzung:** Fill-Strategie mit Brush-Factory.
 
-### 13.4. Interaktionsereignisse
+### 8.4. Interaktionsereignisse
 
 **Status:** &#x1F4A1; offen.
 
@@ -338,7 +328,7 @@
 
 **Umsetzung:** Punkt-in-Form-Prüfung und Eventauslösung.
 
-### 13.5. Transformationsoptionen
+### 8.5. Transformationsoptionen
 
 **Status:** &#x1F4A1; offen.
 
@@ -346,13 +336,9 @@
 
 **Umsetzung:** Matrix-Transformation vor dem Zeichnen.
 
-## 14. TransparentLabelControl
+## 9. WizardControl
 
-Die umgesetzten Erweiterungen sind in der [Dokumentation des TransparentLabelControl](TransparentLabelControl/TransparentLabelControl.md) beschrieben.
-
-## 15. WizardControl
-
-### 15.1. Bedingte Seitenflüsse
+### 9.1. Bedingte Seitenflüsse
 
 **Status:** &#x1F4A1; offen.
 
@@ -360,7 +346,7 @@ Die umgesetzten Erweiterungen sind in der [Dokumentation des TransparentLabelCon
 
 **Umsetzung:** Navigationsregeln als deklaratives Rule-Set.
 
-### 15.2. Asynchrone Schrittverarbeitung
+### 9.2. Asynchrone Schrittverarbeitung
 
 **Status:** &#x1F4A1; offen.
 
@@ -368,7 +354,7 @@ Die umgesetzten Erweiterungen sind in der [Dokumentation des TransparentLabelCon
 
 **Umsetzung:** Async-Events (`BeforeSwitchPagesAsync`) mit Cancel/Progress.
 
-### 15.3. Validierungsframework pro Seite
+### 9.3. Validierungsframework pro Seite
 
 **Status:** &#x1F4A1; offen.
 
@@ -376,7 +362,7 @@ Die umgesetzten Erweiterungen sind in der [Dokumentation des TransparentLabelCon
 
 **Umsetzung:** `IWizardPageValidation` mit Ergebnisobjekt.
 
-### 15.4. Persistenter Wizard-State
+### 9.4. Persistenter Wizard-State
 
 **Status:** &#x1F4A1; offen.
 
@@ -384,7 +370,7 @@ Die umgesetzten Erweiterungen sind in der [Dokumentation des TransparentLabelCon
 
 **Umsetzung:** Serialisierung von Seitenindex + Eingabedaten.
 
-### 15.5. Lokalisierungsunterstützung ausbauen
+### 9.5. Lokalisierungsunterstützung ausbauen
 
 **Status:** &#x1F4A1; offen.
 

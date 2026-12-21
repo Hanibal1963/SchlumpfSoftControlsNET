@@ -38,6 +38,14 @@ Namespace NotifyFormControl
         <DefaultValue(GetType(NotifyFormDesign), "Bright")>
         Public Property Design As NotifyFormDesign
 
+        ''' <summary>Legt ein vollständiges Theme für Farben, Schrift und Symbole fest.</summary>
+        ''' <value>Ein benutzerdefiniertes Theme oder <see langword="Nothing"/> für das über <see cref="Design"/> gewählte Preset.</value>
+        <Browsable(True)>
+        <Category("Appearance")>
+        <Description("Legt ein vollständiges Theme für Farben, Schrift und Symbole fest.")>
+        <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
+        Public Property Theme As NotifyFormTheme
+
         ''' <summary>Legt die Ecke der Arbeitsfläche fest, an der das Benachrichtigungsfenster angezeigt wird.</summary>
         ''' <value>Ein Wert aus <see cref="NotifyFormPosition"/>; standardmäßig <see cref="NotifyFormPosition.BottomRight"/>.</value>
         <Browsable(True)>
@@ -122,6 +130,7 @@ Namespace NotifyFormControl
             Me.Position = NotifyFormPosition.BottomRight
             Me.Monitor = NotifyFormMonitor.Mouse
             Me.MonitorName = Nothing
+            Me.Theme = Nothing
         End Sub
 
         ''' <summary>
@@ -135,99 +144,94 @@ Namespace NotifyFormControl
             Me._showInProgress = True
             Try
                 ' Überträgt die aktuellen Einstellungen in die statischen Anzeigeparameter der Formularvorlage.
-                FormTemplate.Image = Me.SetFormImage()
-                FormTemplate.Title = Me.Title
-                FormTemplate.Message = Me.Message
-                FormTemplate.ShowTime = Me.ShowTime
-                FormTemplate.Position = Me.Position
-                FormTemplate.Monitor = Me.Monitor
-                FormTemplate.MonitorName = Me.MonitorName
-                Me.SetFormDesign()
-                ShowForm()
-            Finally
-                Me._showInProgress = False
-            End Try
+                Dim theme As NotifyFormTheme = Me.ResolveTheme()
+				FormTemplate.Image = Me.SetFormImageForTheme(theme)
+				FormTemplate.Title = Me.Title
+				FormTemplate.Message = Me.Message
+				FormTemplate.ShowTime = Me.ShowTime
+				FormTemplate.Position = Me.Position
+				FormTemplate.Monitor = Me.Monitor
+				FormTemplate.MonitorName = Me.MonitorName
+				SetFormTheme(theme)
+				ShowForm()
+			Finally
+				Me._showInProgress = False
+			End Try
 
-        End Sub
+		End Sub
 
 #End Region
 
 #Region "Interne Methoden"
 
-        ''' <summary>
-        ''' Erstellt eine Instanz des internen Popup-Formulars und zeigt sie an.
-        ''' </summary>
-        Private Shared Sub ShowForm()
-            Dim frm As New FormTemplate
-            Try
-                frm.Initialize()
-            Catch
-                frm.Dispose()
-                Throw
-            End Try
-        End Sub
+		''' <summary>
+		''' Erstellt eine Instanz des internen Popup-Formulars und zeigt sie an.
+		''' </summary>
+		Private Shared Sub ShowForm()
+			Dim frm As New FormTemplate
+			Try
+				frm.Initialize()
+			Catch
+				frm.Dispose()
+				Throw
+			End Try
+		End Sub
 
-        ''' <summary>
-        ''' Wählt anhand der konfigurierten <see cref="Design"/> -Eigenschaft das Farbschema aus.
-        ''' </summary>
-        Private Sub SetFormDesign()
-            Select Case Me.Design
-                Case NotifyFormDesign.Bright : SetFormDesignBright()
-                Case NotifyFormDesign.Colorful : SetFormDesignColorful()
-                Case NotifyFormDesign.Dark : SetFormDesignDark()
-            End Select
-        End Sub
+		''' <summary>
+		''' Ermittelt das explizite Theme oder das zur <see cref="Design"/> -Eigenschaft passende Preset.
+		''' </summary>
+		''' <returns>Das für die nächste Anzeige zu verwendende Theme.</returns>
+		Private Function ResolveTheme() As NotifyFormTheme
+			If Me.Theme IsNot Nothing Then Return Me.Theme
+			Select Case Me.Design
+				Case NotifyFormDesign.Colorful : Return NotifyFormThemes.Colorful
+				Case NotifyFormDesign.Dark : Return NotifyFormThemes.Dark
+				Case Else : Return NotifyFormThemes.Bright
+			End Select
+		End Function
 
-        ''' <summary>
-        ''' Setzt das helle Design für das Benachrichtigungsformular.
-        ''' </summary>
-        Private Shared Sub SetFormDesignBright()
-            FormTemplate.BackgroundColor = Color.White
-            FormTemplate.TextFieldColor = Color.White
-            FormTemplate.TitleBarColor = Color.Gray
-            FormTemplate.FontColor = Color.Black
-        End Sub
+		''' <summary>Überträgt das aktuell aufgelöste Theme; bleibt für bestehende interne Tests und Aufrufer erhalten.</summary>
+		Private Sub SetFormDesign()
+			SetFormTheme(Me.ResolveTheme())
+		End Sub
 
-        ''' <summary>
-        ''' Setzt das farbige Design für das Benachrichtigungsformular.
-        ''' </summary>
-        Private Shared Sub SetFormDesignColorful()
-            FormTemplate.BackgroundColor = Color.LightBlue
-            FormTemplate.TextFieldColor = Color.LightBlue
-            FormTemplate.TitleBarColor = Color.LightSeaGreen
-            FormTemplate.FontColor = Color.White
-        End Sub
+		''' <summary>
+		''' Überträgt die Werte des Themes in die Anzeigeparameter des Popup-Formulars.
+		''' </summary>
+		''' <param name="theme">Das anzuwendende Theme.</param>
+		Private Shared Sub SetFormTheme(theme As NotifyFormTheme)
+			FormTemplate.BackgroundColor = theme.BackgroundColor
+			FormTemplate.TextFieldColor = theme.TextFieldColor
+			FormTemplate.TitleBarColor = theme.TitleBarColor
+			FormTemplate.FontColor = theme.FontColor
+			FormTemplate.PopupFont = theme.Font
+		End Sub
 
-        ''' <summary>
-        ''' Setzt das dunkle Design für das Benachrichtigungsformular.
-        ''' </summary>
-        Private Shared Sub SetFormDesignDark()
-            FormTemplate.BackgroundColor = Color.FromArgb(83, 79, 75)
-            FormTemplate.TextFieldColor = Color.FromArgb(83, 79, 75)
-            FormTemplate.TitleBarColor = Color.FromArgb(60, 57, 54)
-            FormTemplate.FontColor = Color.White
-        End Sub
+		''' <summary>
+		''' Ermittelt das anzuzeigende Symbol entsprechend dem eingestellten Stil.
+		''' </summary>
+		''' <param name="theme">Das Theme, aus dessen Icon-Set das Bild ausgewählt wird.</param>
+		''' <returns>Ein Bild aus dem Icon-Set, das dem aktuell gewählten <see cref="Style"/> entspricht.</returns>
+		Private Function SetFormImageForTheme(theme As NotifyFormTheme) As Image
+			Dim result As Image = Nothing
+			Select Case Me.Style
+			' Ordnet den ausgewählten Stil dem passenden Ressourcensymbol zu.
+				Case NotifyFormStyle.CriticalError : result = theme.Icons.CriticalError
+				Case NotifyFormStyle.Exclamation : result = theme.Icons.Exclamation
+				Case NotifyFormStyle.Information : result = theme.Icons.Information
+				Case NotifyFormStyle.Question : result = theme.Icons.Question
+			End Select
+			Return result
+		End Function
 
-        ''' <summary>
-        ''' Ermittelt das anzuzeigende Symbol entsprechend dem eingestellten Stil.
-        ''' </summary>
-        ''' <returns>
-        ''' Ein Bild aus den Ressourcen, das dem aktuell gewählten <see cref="Style"/> entspricht.
-        ''' </returns>
-        Private Function SetFormImage() As Image
-            Dim result As Bitmap = Nothing
-            Select Case Me.Style
-            ' Ordnet den ausgewählten Stil dem passenden Ressourcensymbol zu.
-                Case NotifyFormStyle.CriticalError : result = My.Resources.NotifyFormControl_CriticalError
-                Case NotifyFormStyle.Exclamation : result = My.Resources.NotifyFormControl_Warning
-                Case NotifyFormStyle.Information : result = My.Resources.NotifyFormControl_Information
-                Case NotifyFormStyle.Question : result = My.Resources.NotifyFormControl_Question
-            End Select
-            Return result
-        End Function
+		''' <summary>Ermittelt das Icon anhand des aktuell aufgelösten Themes.</summary>
+		''' <returns>Das zum aktuellen Stil gehörende Icon.</returns>
+		Private Function SetFormImage() As Image
+			Return Me.SetFormImageForTheme(Me.ResolveTheme())
+		End Function
 
 #End Region
 
-    End Class
+	End Class
 
 End Namespace

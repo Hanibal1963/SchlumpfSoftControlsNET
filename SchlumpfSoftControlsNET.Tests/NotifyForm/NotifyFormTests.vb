@@ -608,7 +608,39 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
             End Using
         End Sub
 
-        Private Shared Function GetTemplateField(Of T)(fieldName As String) As T
+		<TestMethod>
+		Public Sub NotifyFormThemes_ProvideExistingDesignValues()
+			Assert.AreEqual(Color.White, NotifyFormThemes.Bright.BackgroundColor)
+			Assert.AreEqual(Color.Gray, NotifyFormThemes.Bright.TitleBarColor)
+			Assert.AreEqual(Color.LightBlue, NotifyFormThemes.Colorful.BackgroundColor)
+			Assert.AreEqual(Color.LightSeaGreen, NotifyFormThemes.Colorful.TitleBarColor)
+			Assert.AreEqual(Color.FromArgb(83, 79, 75), NotifyFormThemes.Dark.BackgroundColor)
+			Assert.AreEqual(Color.FromArgb(60, 57, 54), NotifyFormThemes.Dark.TitleBarColor)
+			Assert.IsNotNull(NotifyFormThemes.Bright.Font)
+			Assert.IsNotNull(NotifyFormThemes.Bright.Icons.Information)
+		End Sub
+
+		<TestMethod>
+		Public Sub ExplicitTheme_TakesPrecedenceOverDesign()
+			Using customFont As New Font(Control.DefaultFont.FontFamily, 12.0F, FontStyle.Bold)
+				Using information As New Bitmap(1, 1), question As New Bitmap(1, 1), criticalError As New Bitmap(1, 1), exclamation As New Bitmap(1, 1)
+					Dim icons As New NotifyFormIconSet(information, question, criticalError, exclamation)
+					Dim customTheme As New NotifyFormTheme(Color.Pink, Color.Pink, Color.Purple, Color.Yellow, customFont, icons)
+					Using notify As New NotifyForm()
+						notify.Design = NotifyFormDesign.Dark
+						notify.Theme = customTheme
+						Dim unused = InvokePrivateMethod(notify, "SetFormDesign")
+
+						Assert.AreEqual(Color.Pink, GetTemplateField(Of Color)("BackgroundColor"))
+						Assert.AreEqual(Color.Purple, GetTemplateField(Of Color)("TitleBarColor"))
+						Assert.AreEqual(Color.Yellow, GetTemplateField(Of Color)("FontColor"))
+						Assert.AreSame(customFont, GetTemplateField(Of Font)("PopupFont"))
+					End Using
+				End Using
+			End Using
+		End Sub
+
+		Private Shared Function GetTemplateField(Of T)(fieldName As String) As T
             Dim targetType As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
             Assert.IsNotNull(targetType, "Typ 'FormTemplate' wurde nicht gefunden.")
             Dim field As FieldInfo = targetType.GetField(fieldName, BindingFlags.Public Or BindingFlags.NonPublic Or BindingFlags.Static)

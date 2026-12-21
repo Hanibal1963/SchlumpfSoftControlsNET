@@ -27,6 +27,9 @@ Namespace NotifyFormControl
 		''' <summary>Schriftfarbe für den Titel und die Nachricht.</summary>
 		Public Shared FontColor As Color
 
+		''' <summary>Schrift des aktuell angezeigten Themes für Titel und Nachricht.</summary>
+		Public Shared PopupFont As Font
+
 		''' <summary>Symbolbild, das im Benachrichtigungsfenster angezeigt wird.</summary>
 		Public Shared Image As Image
 
@@ -72,10 +75,10 @@ Namespace NotifyFormControl
 		''' <summary>Unveränderte Ressourcenreferenz für die Lebensdauer dieses Fensters.</summary>
 		Private _iconSource As Image
 
-        ''' <summary>Im Fensterbesitz befindliche Vorschau für die aktuelle Bildgröße.</summary>
-        Private _scaledIcon As Bitmap
+		''' <summary>Im Fensterbesitz befindliche Vorschau für die aktuelle Bildgröße.</summary>
+		Private _scaledIcon As Bitmap
 
-        Private ReadOnly RichTextBoxMessage As New RichTextBox ' RichTextBox zur Anzeige der Nachricht.
+		Private ReadOnly RichTextBoxMessage As New RichTextBox ' RichTextBox zur Anzeige der Nachricht.
 
 		' Timer laufen auf dem Formularthread und gehören zur Lebensdauer des Formulars.
 		''' <summary>Steuert die Einblendanimation des Benachrichtigungsfensters auf dem Formularthread.</summary>
@@ -87,8 +90,8 @@ Namespace NotifyFormControl
 		''' <summary>Steuert die Einblendanimation des Benachrichtigungsfensters auf dem Formularthread.</summary>
 		Private ReadOnly _fadeInTimer As New System.Windows.Forms.Timer()
 
-        ''' <summary>Steuert die automatische Schließverzögerung auf dem Formularthread.</summary>
-        Private ReadOnly _autoCloseTimer As New System.Windows.Forms.Timer()
+		''' <summary>Steuert die automatische Schließverzögerung auf dem Formularthread.</summary>
+		Private ReadOnly _autoCloseTimer As New System.Windows.Forms.Timer()
 
 		''' <summary>Horizontale Zielposition, die während der Einblendanimation angefahren wird.</summary>
 		Private _slideTargetX As Int32
@@ -96,20 +99,20 @@ Namespace NotifyFormControl
 		''' <summary>Richtung der horizontalen Bewegung während der Einblendanimation.</summary>
 		Private _slideDirection As Int32
 
-        ''' <summary>Schützt monitorbezogene Platzreservierungen auch bei mehreren UI-Threads.</summary>
-        Private Shared ReadOnly _positionLock As New Object()
+		''' <summary>Schützt monitorbezogene Platzreservierungen auch bei mehreren UI-Threads.</summary>
+		Private Shared ReadOnly _positionLock As New Object()
 
-        ''' <summary>Belegte Zielrechtecke je Monitor, unabhängig von der momentanen Animation.</summary>
-        Private Shared ReadOnly _positions As New Dictionary(Of String, List(Of Rectangle))(StringComparer.OrdinalIgnoreCase)
+		''' <summary>Belegte Zielrechtecke je Monitor, unabhängig von der momentanen Animation.</summary>
+		Private Shared ReadOnly _positions As New Dictionary(Of String, List(Of Rectangle))(StringComparer.OrdinalIgnoreCase)
 
-        ''' <summary>Monitor der eigenen Reservierung; Nothing bezeichnet keine Reservierung.</summary>
-        Private _monitorName As String
+		''' <summary>Monitor der eigenen Reservierung; Nothing bezeichnet keine Reservierung.</summary>
+		Private _monitorName As String
 
-        ''' <summary>Für dieses Fenster reservierter Zielbereich.</summary>
-        Private _reservedBounds As Rectangle
+		''' <summary>Für dieses Fenster reservierter Zielbereich.</summary>
+		Private _reservedBounds As Rectangle
 
-        ''' <summary>Skalierungsfaktor der Ausgangsmaße für die DPI des Fensters.</summary>
-        Private _layoutScale As Single = 1.0F
+		''' <summary>Skalierungsfaktor der Ausgangsmaße für die DPI des Fensters.</summary>
+		Private _layoutScale As Single = 1.0F
 
 		''' <summary>Aktuelle Phase der Animation auf dem Formularthread.</summary>
 		Private _animationState As AnimationState = AnimationState.Created
@@ -138,18 +141,19 @@ Namespace NotifyFormControl
 		''' Initialisiert die Form-Eigenschaften und zeigt das Popup-Fenster an.
 		''' </summary>
 		Public Sub Initialize()
-            Dim initialFont As Font = Me.Font
-            With Me
-                .MaximizeBox = False
-                .MinimizeBox = False
-                .BackColor = BackgroundColor
-                .ForeColor = FontColor
-                .Size = New Size(504, 138)
-                .FormBorderStyle = FormBorderStyle.None
-                .StartPosition = FormStartPosition.Manual
-                .AutoScaleMode = AutoScaleMode.None
-            End With
-            Dim screen As Screen = ResolveMonitor()
+			If PopupFont IsNot Nothing Then Me.Font = New Font(PopupFont, PopupFont.Style)
+			Dim initialFont As Font = Me.Font
+			With Me
+				.MaximizeBox = False
+				.MinimizeBox = False
+				.BackColor = BackgroundColor
+				.ForeColor = FontColor
+				.Size = New Size(504, 138)
+				.FormBorderStyle = FormBorderStyle.None
+				.StartPosition = FormStartPosition.Manual
+				.AutoScaleMode = AutoScaleMode.None
+			End With
+			Dim screen As Screen = ResolveMonitor()
             Me.Location = New Point(screen.WorkingArea.Right - Me.Width, screen.WorkingArea.Top)
             Me.InitializeControls()
             Me.ScaleForWindowDpi()

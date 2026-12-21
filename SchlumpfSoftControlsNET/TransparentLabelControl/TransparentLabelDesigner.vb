@@ -27,12 +27,12 @@ Namespace TransparentLabelControl
 
         ''' <summary>Initialisiert die Designerbefehle für die formatierte Textbearbeitung.</summary>
         Public Sub New()
-            Me._verbs.Add(New System.ComponentModel.Design.DesignerVerb("Text und Formatierung bearbeiten ...", AddressOf Me.EditText))
-        End Sub
+			Dim unused As Int32 = Me._verbs.Add(New System.ComponentModel.Design.DesignerVerb("Text und Formatierung bearbeiten ...", AddressOf Me.EditText))
+		End Sub
 
-        ''' <summary>Stellt den Befehl im Kontextmenü des Designers bereit.</summary>
-        ''' <value>Der Designerbefehl zum Öffnen des Texteditors.</value>
-        Public Overrides ReadOnly Property Verbs As System.ComponentModel.Design.DesignerVerbCollection
+		''' <summary>Stellt den Befehl im Kontextmenü des Designers bereit.</summary>
+		''' <value>Der Designerbefehl zum Öffnen des Texteditors.</value>
+		Public Overrides ReadOnly Property Verbs As System.ComponentModel.Design.DesignerVerbCollection
             Get
                 Return Me._verbs
             End Get
@@ -44,10 +44,10 @@ Namespace TransparentLabelControl
             Get
                 If Me._actions Is Nothing Then
                     Me._actions = MyBase.ActionLists
-                    Me._actions.Add(New TransparentLabelActionList(DirectCast(Me.Component, TransparentLabel)))
-                End If
-                Return Me._actions
-            End Get
+					Me._actions.Add(New TransparentLabelActionList(DirectCast(Me.Component, TransparentLabel)))
+				End If
+				Return Me._actions
+			End Get
         End Property
 
         ''' <summary>Verknüpft den textorientierten Editor mit der FormatedText-Eigenschaft.</summary>
@@ -75,10 +75,10 @@ Namespace TransparentLabelControl
         ''' <param name="e">Ereignisdaten.</param>
         Private Sub EditText(sender As Object, e As EventArgs)
             Dim label As TransparentLabel = DirectCast(Me.Component, TransparentLabel)
-            TransparentLabelFormattedTextEditor.EditSegments(label, label.Site)
-        End Sub
+			Dim unused = TransparentLabelFormattedTextEditor.EditSegments(label, label.Site)
+		End Sub
 
-    End Class
+	End Class
 
     ''' <summary>Stellt FormatedText im PropertyGrid als editor-only Property mit modaler Bearbeitung bereit.</summary>
     Friend NotInheritable Class TransparentLabelFormattedTextPropertyDescriptor
@@ -172,12 +172,12 @@ Namespace TransparentLabelControl
 
         ''' <summary>Öffnet den textorientierten Editor aus dem Smart-Tag.</summary>
         Public Sub EditFormattedText()
-            TransparentLabelFormattedTextEditor.EditSegments(Me._control, Me._control.Site)
-        End Sub
+			Dim unused = TransparentLabelFormattedTextEditor.EditSegments(Me._control, Me._control.Site)
+		End Sub
 
-        ''' <summary>Erstellt die im Smart-Tag angezeigten Aktionen.</summary>
-        ''' <returns>Die sortierte Liste der Smart-Tag-Einträge.</returns>
-        Public Overrides Function GetSortedActionItems() As DesignerActionItemCollection
+		''' <summary>Erstellt die im Smart-Tag angezeigten Aktionen.</summary>
+		''' <returns>Die sortierte Liste der Smart-Tag-Einträge.</returns>
+		Public Overrides Function GetSortedActionItems() As DesignerActionItemCollection
             Return New DesignerActionItemCollection From {
                 New DesignerActionHeaderItem("Inhalt"),
                 New DesignerActionMethodItem(Me, NameOf(EditFormattedText), "Text und Formatierung bearbeiten ...", "Inhalt")}

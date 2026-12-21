@@ -53,7 +53,7 @@ Namespace SchlumpfSoftControlsNET.Tests.TransparentLabelControl
                 control.Segments.Add(New TransparentLabelSegment With {.Text = " Blau", .Style = FontStyle.Underline, .ForeColor = Color.Blue})
 
                 Assert.AreEqual("Rot Grün Blau", control.FormatedText)
-                Assert.AreEqual(3, control.Segments.Count)
+                Assert.HasCount(3, control.Segments)
                 Assert.AreEqual(Color.Red, control.Segments(0).ForeColor)
                 Assert.AreEqual(Color.Green, control.Segments(1).ForeColor)
                 Assert.AreEqual(Color.Blue, control.Segments(2).ForeColor)

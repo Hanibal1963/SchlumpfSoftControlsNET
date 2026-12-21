@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
+    <TargetFrameworks>net10.0-windows</TargetFrameworks>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyTitle>SchlumpfSoft ControlsNET</AssemblyTitle>
     <AssemblyName>SchlumpfSoftControlsNET</AssemblyName>
@@ -11,7 +11,7 @@
     <OptionStrict>On</OptionStrict>
     <PackageId>SchlumpfSoft.ControlsNET</PackageId>
     <Authors>Andreas Sauer</Authors>
-    <Version>1.2026.1244</Version>
+    <Version>1.2026.1246</Version>
     <Company>SchlumpfSoft</Company>
     <Product>SchlumpfSoftControlsNET</Product>
     <Description>Eine Sammlung verschiedener Controls.</Description>
@@ -31,8 +31,8 @@
     <RepositoryUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</PackageProjectUrl>
-    <AssemblyVersion>1.2026.1221.7</AssemblyVersion>
-    <FileVersion>1.2026.1221.7</FileVersion>
+    <AssemblyVersion>1.2026.1221.9</AssemblyVersion>
+    <FileVersion>1.2026.1221.9</FileVersion>
   </PropertyGroup>
 	
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -241,11 +241,11 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'">
-    <PackageReference Include="System.Text.Encoding.CodePages" Version="10.0.16" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="11.0.1" />
     <PackageReference Include="Microsoft.WinForms.Designer.SDK" Version="1.6.0" PrivateAssets="all" />
   </ItemGroup>
 

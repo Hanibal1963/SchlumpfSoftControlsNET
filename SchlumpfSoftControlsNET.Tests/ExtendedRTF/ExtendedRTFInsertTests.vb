@@ -95,7 +95,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
 				Using editor.BeginUndoTransaction()
 					editor.InsertImage(bytes.ToArray())
 					editor.InsertLink("Link", "https://example.org/path")
-					editor.InsertTableLikeText(New IEnumerable(Of String)() {New String() {"A", "B"}})
+					Dim stringlist As String() = New String() {"A", "B"}
+					editor.InsertTableLikeText(New IEnumerable(Of String)() {stringlist})
 				End Using
 				Dim after = editor.Rtf
 				editor.Undo()

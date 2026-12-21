@@ -186,15 +186,7 @@
 
 **Umsetzung:** Action-Collection mit Callback-Ereignissen.
 
-### 5.3. Vorlagen und Themes
-
-**Status:** &#x1F4A1; offen.
-
-**Vorschlag:** Wiederverwendbare Design-Presets.
-
-**Umsetzung:** Theme-Objekte für Farben, Schrift, Icon-Sets.
-
-### 5.4. Fortschritts-Notification
+### 5.3. Fortschritts-Notification
 
 **Status:** &#x1F4A1; offen.
 

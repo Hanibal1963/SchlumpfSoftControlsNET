@@ -19,13 +19,12 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 ## 3. Eigenschaften
 
 - `Design`: Legt das Aussehen des Benachrichtigungsfensters fest (`Bright`, `Colorful`, `Dark`).
-
+- `Position`: Legt die Ecke der Arbeitsfläche fest (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`). Standard ist `BottomRight`.
+- `Monitor`: Legt den Zielmonitor fest (`Mouse`, `Primary` oder `Named`). Standard ist `Mouse`.
+- `MonitorName`: Enthält bei `Monitor = Named` den Gerätenamen des Zielmonitors, beispielsweise `\\.\DISPLAY1`. Ein nicht vorhandener Gerätename löst bei `Show()` eine `InvalidOperationException` aus.
 - `Message`: Legt den Benachrichtigungstext fest. `Nothing` wird bei der Anzeige wie ein leerer Text behandelt; lange Texte werden umgebrochen.
-
 - `ShowTime`: Legt die Anzeigedauer des Benachrichtigungsfensters in Millisekunden fest (`0` = kein automatisches Schließen).
-
 - `Style`: Legt das anzuzeigende Symbol im Benachrichtigungsfenster fest (`Information`, `Question`, `CriticalError`, `Exclamation`).
-
 - `Title`: Legt den Text der Titelzeile des Benachrichtigungsfensters fest.
 
 ---
@@ -39,23 +38,19 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 ## 5. Hilfstypen/Strukturen
 
 - `NotifyFormStyle`: Definiert die unterstützten Symboltypen der Benachrichtigung.
-
 - `NotifyFormDesign`: Definiert die verfügbaren Designvarianten.
+- `NotifyFormPosition`: Definiert die vier unterstützten Ecken und die jeweilige Stapelrichtung.
+- `NotifyFormMonitor`: Definiert die Auswahl des Mausmonitors, des primären Monitors oder eines benannten Monitors.
 
 ---
 
 ## 6. Hinweise
 
 - `ShowTime = 0` deaktiviert das automatische Schließen des Benachrichtigungsfensters.
-
-- Der Zielmonitor wird beim Aufruf anhand der Mausposition gewählt. Fenster werden innerhalb seines Arbeitsbereichs unten rechts mit 10 Pixel Abstand nach oben gestapelt; freigewordene Plätze werden wiederverwendet. Ist kein Platz vorhanden oder das Fenster größer als der Arbeitsbereich, schlägt `Show()` fehl. Die Reservierung berücksichtigt nur Fenster dieses Controls innerhalb desselben Prozesses. Bereits geöffnete Fenster werden bei Änderungen der Monitoranordnung oder des Arbeitsbereichs nicht neu positioniert.
-
+- Standardmäßig wird beim Aufruf der Monitor unter dem Mauszeiger verwendet. Mit `Monitor = Primary` wird der primäre Monitor gewählt; mit `Monitor = Named` wird `MonitorName` als `Screen.DeviceName` aufgelöst. Fenster werden innerhalb der gewählten Ecke des Arbeitsbereichs mit 10 Pixel Abstand in Richtung Bildschirmmitte gestapelt; freigewordene Plätze werden wiederverwendet. Ist kein Platz vorhanden oder das Fenster größer als der Arbeitsbereich, schlägt `Show()` fehl. Die Reservierung berücksichtigt nur Fenster dieses Controls innerhalb desselben Prozesses und wird getrennt nach Monitor und Ecke geführt. Bereits geöffnete Fenster werden bei Änderungen der Monitoranordnung oder des Arbeitsbereichs nicht neu positioniert.
 - Ein- und Ausblenden sind pro Fenster durch einen Zustandsautomaten getrennt. Beim Ausblenden werden laufendes Einblenden und Einschieben beendet. Wird das Schließen abgebrochen, bleibt das Fenster sichtbar. Der Reentrancy-Schutz betrifft dieselbe Komponenteninstanz während der Initialisierung; er ist keine Synchronisierung für gleichzeitige Aufrufe aus mehreren Threads.
-
 - Jedes Fenster hält eine hochwertig skalierte Icon-Vorschau in der aktuellen Größe der Bildfläche vor. Bei Größenänderung wird sie ersetzt und beim Schließen freigegeben; das Ressourcenbild bleibt erhalten.
-
 - Das Ausgangslayout wird vor Textmessung und Reservierung anhand der Fenster-DPI skaliert. Der DPI-Awareness-Modus wird von der aufrufenden Anwendung bestimmt. Auf Windows-Versionen ohne `GetDpiForWindow` wird die System-DPI des Gerätekontexts verwendet; eine monitorbezogene Skalierung bei unterschiedlichen DPI ist mit diesem Rückfallpfad nicht nachgewiesen.
-
 - Die Höhe wird vor der Platzreservierung anhand des Rich-Edit-Zeilenumbruchs und der Schrift im Gerätekontext berechnet. Sie ist auf den Arbeitsbereich begrenzt; längerer Text kann vertikal gescrollt werden. Die Prüfung mit unterschiedlichen Monitor-DPI hat noch keine vollständige DPI-Unterstützung nachgewiesen; die Positionierung bereits geöffneter Fenster wird bei DPI- oder Monitoränderungen nicht neu berechnet.
 
 ---
@@ -67,3 +62,15 @@ Ein Zustandsautomat verhindert konkurrierende Animationen und weist verschachtel
 ---
 
 ## 8. bereits umgesetzte Erweiterungen
+
+Die Positionierung unterstützt die vier Ecken der Arbeitsfläche sowie die Auswahl des Mausmonitors, des primären Monitors und eines benannten Monitors. Die Standardeinstellung bleibt die bisherige Anzeige unten rechts auf dem Mausmonitor.
+
+### Beispiel: Benachrichtigung oben links auf dem primären Monitor
+
+```vb
+Using notify As New NotifyForm()
+    notify.Position = NotifyFormPosition.TopLeft
+    notify.Monitor = NotifyFormMonitor.Primary
+    notify.Show()
+End Using
+```

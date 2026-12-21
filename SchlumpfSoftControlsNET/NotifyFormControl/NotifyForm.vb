@@ -38,6 +38,30 @@ Namespace NotifyFormControl
         <DefaultValue(GetType(NotifyFormDesign), "Bright")>
         Public Property Design As NotifyFormDesign
 
+        ''' <summary>Legt die Ecke der Arbeitsfläche fest, an der das Benachrichtigungsfenster angezeigt wird.</summary>
+        ''' <value>Ein Wert aus <see cref="NotifyFormPosition"/>; standardmäßig <see cref="NotifyFormPosition.BottomRight"/>.</value>
+        <Browsable(True)>
+        <Category("Behavior")>
+        <Description("Legt die Ecke der Arbeitsfläche für das Benachrichtigungsfenster fest.")>
+        <DefaultValue(GetType(NotifyFormPosition), "BottomRight")>
+        Public Property Position As NotifyFormPosition
+
+        ''' <summary>Legt fest, welcher Monitor für das Benachrichtigungsfenster verwendet wird.</summary>
+        ''' <value>Ein Wert aus <see cref="NotifyFormMonitor"/>; standardmäßig der Monitor unter dem Mauszeiger.</value>
+        <Browsable(True)>
+        <Category("Behavior")>
+        <Description("Legt den Zielmonitor für das Benachrichtigungsfenster fest.")>
+        <DefaultValue(GetType(NotifyFormMonitor), "Mouse")>
+        Public Property Monitor As NotifyFormMonitor
+
+        ''' <summary>Gibt den Gerätenamen des Zielmonitors an, wenn <see cref="Monitor"/> auf <see cref="NotifyFormMonitor.Named"/> steht.</summary>
+        ''' <value>Ein Gerätename aus <see cref="Screen.AllScreens"/> oder <see langword="Nothing"/>.</value>
+        <Browsable(True)>
+        <Category("Behavior")>
+        <Description("Gibt den Gerätenamen des benannten Zielmonitors an.")>
+        <DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)>
+        Public Property MonitorName As String
+
 
         ''' <summary>
         ''' Legt den Benachrichtigungstext fest der angezeigt werden soll.
@@ -95,6 +119,9 @@ Namespace NotifyFormControl
             Me.Design = NotifyFormDesign.Bright
             Me.Style = NotifyFormStyle.Information
             Me.ShowTime = 5000
+            Me.Position = NotifyFormPosition.BottomRight
+            Me.Monitor = NotifyFormMonitor.Mouse
+            Me.MonitorName = Nothing
         End Sub
 
         ''' <summary>
@@ -112,6 +139,9 @@ Namespace NotifyFormControl
                 FormTemplate.Title = Me.Title
                 FormTemplate.Message = Me.Message
                 FormTemplate.ShowTime = Me.ShowTime
+                FormTemplate.Position = Me.Position
+                FormTemplate.Monitor = Me.Monitor
+                FormTemplate.MonitorName = Me.MonitorName
                 Me.SetFormDesign()
                 ShowForm()
             Finally

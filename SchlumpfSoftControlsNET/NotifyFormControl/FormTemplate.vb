@@ -14,46 +14,87 @@ Imports System.Runtime.InteropServices
 
 Namespace NotifyFormControl
 
-    ''' <summary>
-    ''' Formularvorlage für die Anzeige eines Benachrichtigungsfensters (Popup) mit Titel, Symbol und Nachricht.
-    ''' </summary>
-    Friend NotInheritable Class FormTemplate
+	''' <summary>Formularvorlage für die Anzeige eines Benachrichtigungsfensters (Popup) mit Titel, Symbol und Nachricht.</summary>
+	Friend NotInheritable Class FormTemplate
 
         Inherits Form
 
 #Region "Variablen"
 
-        Public Shared BackgroundColor As Color  ' Hintergrundfarbe des Formulars.
-        Public Shared FontColor As Color ' Schriftfarbe für Titel und Nachricht.
-        Public Shared Image As Image ' Anzuzeigendes Symbolbild.
-        Public Shared Message As String ' Textnachricht die im Fenster dargestellt wird.
-        Public Shared ShowTime As Int32 ' Zeit in Millisekunden bis zum automatischen Schließen (0 = kein Autoclose).
-        Public Shared TextFieldColor As Color ' Hintergrundfarbe des Nachrichtentextfeldes.
-        Public Shared Title As String ' Titeltext für die Titelleiste.
-        Public Shared TitleBarColor As Color ' Hintergrundfarbe der Titelleiste.
-        Private ReadOnly LabelClose As New Label  ' Label-Steuerelement zum Schließen des Fensters.
-        Private ReadOnly LabelTitle As New Label ' Label-Steuerelement zur Anzeige des Titels.
-        Private ReadOnly PanelSpacer As New Panel ' Trenn-Panel zwischen Symbol und Text.
-        Private ReadOnly PanelTitle As New Panel ' Panel für die Titelleiste, enthält Titel und Schließen-Label.
-        Private ReadOnly PictureBoxImage As New PictureBox ' Bildanzeige für das Symbol.
+		''' <summary>Hintergrundfarbe des Benachrichtigungsformulars.</summary>
+		Public Shared BackgroundColor As Color
 
-        ''' <summary>Unveränderte Ressourcenreferenz für die Lebensdauer dieses Fensters.</summary>
-        Private _iconSource As Image
+		''' <summary>Schriftfarbe für den Titel und die Nachricht.</summary>
+		Public Shared FontColor As Color
+
+		''' <summary>Symbolbild, das im Benachrichtigungsfenster angezeigt wird.</summary>
+		Public Shared Image As Image
+
+		''' <summary>Textnachricht, die im Benachrichtigungsfenster dargestellt wird.</summary>
+		Public Shared Message As String
+
+		''' <summary>Wartezeit in Millisekunden bis zum automatischen Schließen; der Wert 0 deaktiviert das automatische Schließen.</summary>
+		Public Shared ShowTime As Int32
+
+		''' <summary>Hintergrundfarbe des Nachrichtentextfeldes.</summary>
+		Public Shared TextFieldColor As Color
+
+		''' <summary>Titeltext für die Titelleiste des Benachrichtigungsfensters.</summary>
+		Public Shared Title As String
+
+		''' <summary>Hintergrundfarbe der Titelleiste.</summary>
+		Public Shared TitleBarColor As Color
+
+		''' <summary>Ecke der Arbeitsfläche, an der das Fenster angezeigt wird.</summary>
+		Public Shared Position As NotifyFormPosition
+
+		''' <summary>Legt den Zielmonitor für die Anzeige des Fensters fest.</summary>
+		Public Shared Monitor As NotifyFormMonitor
+
+		''' <summary>Gerätename des Zielmonitors für die Auswahl eines benannten Monitors.</summary>
+		Public Shared MonitorName As String
+
+		''' <summary>Schaltflächenähnliches Label zum Schließen des Benachrichtigungsfensters.</summary>
+		Private ReadOnly LabelClose As New Label
+
+		''' <summary>Label-Steuerelement zur Anzeige des Fenstertitels.</summary>
+		Private ReadOnly LabelTitle As New Label
+
+		''' <summary>Trenn-Panel zwischen dem Symbolbereich und dem Nachrichtentext.</summary>
+		Private ReadOnly PanelSpacer As New Panel
+
+		''' <summary>Panel der Titelleiste mit Titel und Schließen-Label.</summary>
+		Private ReadOnly PanelTitle As New Panel
+
+		''' <summary>PictureBox zur Anzeige des für die Benachrichtigung festgelegten Symbols.</summary>
+		Private ReadOnly PictureBoxImage As New PictureBox
+
+		''' <summary>Unveränderte Ressourcenreferenz für die Lebensdauer dieses Fensters.</summary>
+		Private _iconSource As Image
 
         ''' <summary>Im Fensterbesitz befindliche Vorschau für die aktuelle Bildgröße.</summary>
         Private _scaledIcon As Bitmap
 
         Private ReadOnly RichTextBoxMessage As New RichTextBox ' RichTextBox zur Anzeige der Nachricht.
 
-        ' Timer laufen auf dem Formularthread und gehören zur Lebensdauer des Formulars.
-        Private ReadOnly _slideTimer As New System.Windows.Forms.Timer()
-        Private ReadOnly _fadeOutTimer As New System.Windows.Forms.Timer()
-        Private ReadOnly _fadeInTimer As New System.Windows.Forms.Timer()
+		' Timer laufen auf dem Formularthread und gehören zur Lebensdauer des Formulars.
+		''' <summary>Steuert die Einblendanimation des Benachrichtigungsfensters auf dem Formularthread.</summary>
+		Private ReadOnly _slideTimer As New System.Windows.Forms.Timer()
+
+		''' <summary>Steuert die Ausblendanimation des Benachrichtigungsfensters auf dem Formularthread.</summary>
+		Private ReadOnly _fadeOutTimer As New System.Windows.Forms.Timer()
+
+		''' <summary>Steuert die Einblendanimation des Benachrichtigungsfensters auf dem Formularthread.</summary>
+		Private ReadOnly _fadeInTimer As New System.Windows.Forms.Timer()
 
         ''' <summary>Steuert die automatische Schließverzögerung auf dem Formularthread.</summary>
         Private ReadOnly _autoCloseTimer As New System.Windows.Forms.Timer()
 
-        Private _slideTargetX As Int32
+		''' <summary>Horizontale Zielposition, die während der Einblendanimation angefahren wird.</summary>
+		Private _slideTargetX As Int32
+
+		''' <summary>Richtung der horizontalen Bewegung während der Einblendanimation.</summary>
+		Private _slideDirection As Int32
 
         ''' <summary>Schützt monitorbezogene Platzreservierungen auch bei mehreren UI-Threads.</summary>
         Private Shared ReadOnly _positionLock As New Object()
@@ -70,32 +111,33 @@ Namespace NotifyFormControl
         ''' <summary>Skalierungsfaktor der Ausgangsmaße für die DPI des Fensters.</summary>
         Private _layoutScale As Single = 1.0F
 
-        ''' <summary>Fasen des Fensters; Ein- und Ausblenden dürfen nicht gleichzeitig laufen.</summary>
-        Private Enum AnimationState
-            Created
-            Entering
-            Visible
-            Exiting
-            Closed
-        End Enum
-        ''' <summary>Aktuelle Phase der Animation auf dem Formularthread.</summary>
-        Private _animationState As AnimationState = AnimationState.Created
-
-        ''' <summary>Ermittelt die DPI entsprechend dem Bewusstseinskontext eines Fensters unter Windows 10 oder neuer.</summary>
-        ''' <param name="window">Handle des zu messenden Fensters.</param>
-        ''' <returns>Fenster-DPI oder 0 bei ungültigem Handle.</returns>
-        <DllImport("user32.dll")>
-        Private Shared Function GetDpiForWindow(window As IntPtr) As UInt32
-        End Function
+		''' <summary>Aktuelle Phase der Animation auf dem Formularthread.</summary>
+		Private _animationState As AnimationState = AnimationState.Created
 
 #End Region
 
+		''' <summary>Fasen des Fensters; Ein- und Ausblenden dürfen nicht gleichzeitig laufen.</summary>
+		Private Enum AnimationState
+			Created
+			Entering
+			Visible
+			Exiting
+			Closed
+		End Enum
+
+		''' <summary>Ermittelt die DPI entsprechend dem Bewusstseinskontext eines Fensters unter Windows 10 oder neuer.</summary>
+		''' <param name="window">Handle des zu messenden Fensters.</param>
+		''' <returns>Fenster-DPI oder 0 bei ungültigem Handle.</returns>
+		<DllImport("user32.dll")>
+		Private Shared Function GetDpiForWindow(window As IntPtr) As UInt32
+		End Function
+
 #Region "Öffentliche Methoden"
 
-        ''' <summary>
-        ''' Initialisiert die Form-Eigenschaften und zeigt das Popup-Fenster an.
-        ''' </summary>
-        Public Sub Initialize()
+		''' <summary>
+		''' Initialisiert die Form-Eigenschaften und zeigt das Popup-Fenster an.
+		''' </summary>
+		Public Sub Initialize()
             Dim initialFont As Font = Me.Font
             With Me
                 .MaximizeBox = False
@@ -107,17 +149,23 @@ Namespace NotifyFormControl
                 .StartPosition = FormStartPosition.Manual
                 .AutoScaleMode = AutoScaleMode.None
             End With
-            Dim screen As Screen = Screen.FromPoint(Cursor.Position)
+            Dim screen As Screen = ResolveMonitor()
             Me.Location = New Point(screen.WorkingArea.Right - Me.Width, screen.WorkingArea.Top)
             Me.InitializeControls()
             Me.ScaleForWindowDpi()
             ' Der Punktwert der Anwendungsschrift darf beim Erzeugen auf einem anderen Monitor nicht schrumpfen.
             Me.Font = initialFont
             Me.AdjustMessageHeight(screen.WorkingArea.Height)
-            Me.ReservePosition(screen.DeviceName, screen.WorkingArea)
+            Me.ReservePosition(screen.DeviceName, screen.WorkingArea, Position)
             Me._slideTargetX = Me._reservedBounds.Left
-            Me.Location = New Point(screen.WorkingArea.Right - (Me.Width \ 2) - 1, Me._reservedBounds.Top)
-            Me.Show()
+            If Position = NotifyFormPosition.TopLeft OrElse Position = NotifyFormPosition.BottomLeft Then
+                Me._slideDirection = 1
+				Me.Location = New Point(screen.WorkingArea.Left + (Me.Width \ 2) + 1, Me._reservedBounds.Top)
+			Else
+				Me._slideDirection = -1
+				Me.Location = New Point(screen.WorkingArea.Right - (Me.Width \ 2) - 1, Me._reservedBounds.Top)
+			End If
+			Me.Show()
         End Sub
 
         ''' <summary>
@@ -330,24 +378,53 @@ Namespace NotifyFormControl
             Me._slideTimer.Start()
         End Sub
 
-        ''' <summary>Reserviert den untersten freien Platz im Arbeitsbereich des Zielmonitors.</summary>
+        ''' <summary>Reserviert den nächsten freien Platz an der konfigurierten Ecke des Zielmonitors.</summary>
         ''' <param name="monitorName">Gerätename des Zielmonitors.</param>
         ''' <param name="workingArea">Arbeitsbereich in Bildschirmkoordinaten.</param>
-        Private Sub ReservePosition(monitorName As String, workingArea As Rectangle)
+        ''' <param name="position">Ecke, an der das Fenster ausgerichtet und gestapelt wird.</param>
+        Private Sub ReservePosition(monitorName As String, workingArea As Rectangle, position As NotifyFormPosition)
             SyncLock _positionLock
+                Dim reservationKey As String = GetReservationKey(monitorName, position)
                 Dim occupied As List(Of Rectangle) = Nothing
-                Dim existing As Boolean = _positions.TryGetValue(monitorName, occupied)
+                Dim existing As Boolean = _positions.TryGetValue(reservationKey, occupied)
                 If Not existing Then
                     occupied = New List(Of Rectangle)()
                 End If
-                Dim bounds As Rectangle = FindAvailableBounds(workingArea, Me.Size, occupied)
+                Dim bounds As Rectangle = FindAvailableBounds(workingArea, Me.Size, occupied, position)
                 If bounds.IsEmpty Then Throw New InvalidOperationException("Auf dem Zielmonitor ist kein freier Platz für die Benachrichtigung vorhanden.")
-                If Not existing Then _positions.Add(monitorName, occupied)
+                If Not existing Then _positions.Add(reservationKey, occupied)
                 occupied.Add(bounds)
-                Me._monitorName = monitorName
+                Me._monitorName = reservationKey
                 Me._reservedBounds = bounds
             End SyncLock
         End Sub
+
+        ''' <summary>Erzeugt einen Schlüssel, der Reservierungen nach Monitor und Ecke trennt.</summary>
+        ''' <param name="monitorName">Gerätename des Zielmonitors.</param>
+        ''' <param name="position">Ecke der Reservierung.</param>
+        ''' <returns>Eindeutiger Schlüssel für die Reservierungsgruppe.</returns>
+        Private Shared Function GetReservationKey(monitorName As String, position As NotifyFormPosition) As String
+            Return $"{monitorName}|{CInt(position)}"
+        End Function
+
+        ''' <summary>Ermittelt den Monitor anhand der konfigurierten Auswahl.</summary>
+        ''' <returns>Den Zielmonitor.</returns>
+        ''' <exception cref="InvalidOperationException">Wenn ein benannter Monitor nicht gefunden wird.</exception>
+        Private Shared Function ResolveMonitor() As Screen
+            Select Case Monitor
+                Case NotifyFormMonitor.Mouse
+                    Return Screen.FromPoint(Cursor.Position)
+                Case NotifyFormMonitor.Primary
+                    Return Screen.PrimaryScreen
+                Case NotifyFormMonitor.Named
+                    For Each candidate As Screen In Screen.AllScreens
+                        If String.Equals(candidate.DeviceName, MonitorName, StringComparison.OrdinalIgnoreCase) Then Return candidate
+                    Next
+                    Throw New InvalidOperationException("Der konfigurierte Zielmonitor wurde nicht gefunden.")
+                Case Else
+                    Throw New InvalidOperationException("Die konfigurierte Monitorauswahl ist ungültig.")
+            End Select
+        End Function
 
         ''' <summary>Ermittelt einen vollständig sichtbaren und mit Abstand freien Stapelplatz.</summary>
         ''' <param name="workingArea">Arbeitsbereich in Bildschirmkoordinaten.</param>
@@ -355,11 +432,22 @@ Namespace NotifyFormControl
         ''' <param name="occupied">Bereits reservierte Fensterbereiche.</param>
         ''' <returns>Freier Bereich oder Rectangle.Empty bei Platzmangel.</returns>
         Private Shared Function FindAvailableBounds(workingArea As Rectangle, size As Size, occupied As IEnumerable(Of Rectangle)) As Rectangle
+            Return FindAvailableBounds(workingArea, size, occupied, NotifyFormPosition.BottomRight)
+        End Function
+
+        ''' <summary>Ermittelt einen freien Platz relativ zur angegebenen Ecke.</summary>
+        ''' <param name="workingArea">Arbeitsbereich in Bildschirmkoordinaten.</param>
+        ''' <param name="size">Größe des Fensters.</param>
+        ''' <param name="occupied">Bereits reservierte Fensterbereiche.</param>
+        ''' <param name="position">Ecke für Ausrichtung und Stapelrichtung.</param>
+        ''' <returns>Freier Bereich oder Rectangle.Empty bei Platzmangel.</returns>
+        Private Shared Function FindAvailableBounds(workingArea As Rectangle, size As Size, occupied As IEnumerable(Of Rectangle), position As NotifyFormPosition) As Rectangle
             Const gap As Int32 = 10
             If size.Width <= 0 OrElse size.Height <= 0 OrElse size.Width > workingArea.Width OrElse size.Height > workingArea.Height Then Return Rectangle.Empty
-            Dim x As Int32 = workingArea.Right - size.Width
-            Dim y As Int32 = workingArea.Bottom - size.Height
-            While y >= workingArea.Top
+            Dim x As Int32 = If(position = NotifyFormPosition.TopLeft OrElse position = NotifyFormPosition.BottomLeft, workingArea.Left, workingArea.Right - size.Width)
+            Dim y As Int32 = If(position = NotifyFormPosition.TopLeft OrElse position = NotifyFormPosition.TopRight, workingArea.Top, workingArea.Bottom - size.Height)
+            Dim stepY As Int32 = If(position = NotifyFormPosition.TopLeft OrElse position = NotifyFormPosition.TopRight, size.Height + gap, -(size.Height + gap))
+            While y >= workingArea.Top AndAlso y + size.Height <= workingArea.Bottom
                 Dim candidate As New Rectangle(x, y, size.Width, size.Height)
                 Dim collision As Boolean = False
                 For Each item As Rectangle In occupied
@@ -371,7 +459,7 @@ Namespace NotifyFormControl
                     End If
                 Next
                 If Not collision Then Return candidate
-                y -= size.Height + gap
+                y += stepY
             End While
             Return Rectangle.Empty
         End Function
@@ -380,7 +468,11 @@ Namespace NotifyFormControl
         Private Sub ReleasePosition()
             SyncLock _positionLock
                 If Me._monitorName Is Nothing Then Return
-                Dim occupied As List(Of Rectangle) = _positions.Item(Me._monitorName)
+                Dim occupied As List(Of Rectangle) = Nothing
+                If Not _positions.TryGetValue(Me._monitorName, occupied) Then
+                    Me._monitorName = Nothing
+                    Return
+                End If
                 Dim unused = occupied.Remove(Me._reservedBounds)
                 If occupied.Count = 0 Then
                     Dim unused2 = _positions.Remove(Me._monitorName)
@@ -392,8 +484,8 @@ Namespace NotifyFormControl
         Private Sub SlideTimer_Tick(sender As Object, e As EventArgs)
             If Me._animationState <> AnimationState.Entering AndAlso Me._animationState <> AnimationState.Visible Then Return
             Dim stepSize As Int32 = 20
-            Dim x As Int32 = Me.Location.X - stepSize
-            If x <= Me._slideTargetX Then
+            Dim x As Int32 = Me.Location.X + (stepSize * Me._slideDirection)
+            If (Me._slideDirection < 0 AndAlso x <= Me._slideTargetX) OrElse (Me._slideDirection > 0 AndAlso x >= Me._slideTargetX) Then
                 x = Me._slideTargetX
                 Me._slideTimer.Stop()
                 RemoveHandler Me._slideTimer.Tick, AddressOf Me.SlideTimer_Tick

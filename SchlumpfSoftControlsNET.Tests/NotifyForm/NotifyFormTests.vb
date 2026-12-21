@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: NotifyFormTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -215,7 +215,10 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
         Public Sub Positioning_UsesWorkingAreaAndReusesFreeSlots()
             Dim template As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
             Assert.IsNotNull(template)
-            Dim find As MethodInfo = template.GetMethod("FindAvailableBounds", BindingFlags.NonPublic Or BindingFlags.Static)
+            Dim find As MethodInfo = Nothing
+            For Each candidate As MethodInfo In template.GetMethods(BindingFlags.NonPublic Or BindingFlags.Static)
+                If candidate.Name = "FindAvailableBounds" AndAlso candidate.GetParameters().Length = 3 Then find = candidate
+            Next
             Assert.IsNotNull(find)
             Dim area As New Rectangle(-1200, -200, 800, 500)
             Dim size As New Size(300, 150)
@@ -238,6 +241,43 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
             Assert.AreEqual(Rectangle.Empty, tooWide)
         End Sub
 
+        ''' <summary>Prüft die Ausrichtung und Stapelrichtung aller unterstützten Ecken.</summary>
+        <TestMethod>
+        Public Sub Positioning_SupportsAllCorners()
+            Dim template As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
+            Assert.IsNotNull(template)
+            Dim find As MethodInfo = Nothing
+            For Each candidate As MethodInfo In template.GetMethods(BindingFlags.NonPublic Or BindingFlags.Static)
+                If candidate.Name = "FindAvailableBounds" AndAlso candidate.GetParameters().Length = 4 Then find = candidate
+            Next
+            Assert.IsNotNull(find)
+            Dim area As New Rectangle(100, 50, 800, 500)
+            Dim size As New Size(300, 150)
+            Dim occupied As New List(Of Rectangle)
+            Dim topLeft As Rectangle = DirectCast(find.Invoke(Nothing, New Object() {area, size, occupied, NotifyFormPosition.TopLeft}), Rectangle)
+            Dim topRight As Rectangle = DirectCast(find.Invoke(Nothing, New Object() {area, size, occupied, NotifyFormPosition.TopRight}), Rectangle)
+            Dim bottomLeft As Rectangle = DirectCast(find.Invoke(Nothing, New Object() {area, size, occupied, NotifyFormPosition.BottomLeft}), Rectangle)
+            Dim bottomRight As Rectangle = DirectCast(find.Invoke(Nothing, New Object() {area, size, occupied, NotifyFormPosition.BottomRight}), Rectangle)
+            Assert.AreEqual(New Rectangle(100, 50, 300, 150), topLeft)
+            Assert.AreEqual(New Rectangle(600, 50, 300, 150), topRight)
+            Assert.AreEqual(New Rectangle(100, 400, 300, 150), bottomLeft)
+            Assert.AreEqual(New Rectangle(600, 400, 300, 150), bottomRight)
+            occupied.Add(topLeft)
+            Dim nextTopLeft As Rectangle = DirectCast(find.Invoke(Nothing, New Object() {area, size, occupied, NotifyFormPosition.TopLeft}), Rectangle)
+            Assert.AreEqual(New Rectangle(100, 210, 300, 150), nextTopLeft)
+        End Sub
+
+        ''' <summary>Prüft, dass ein nicht vorhandener benannter Monitor als Konfigurationsfehler gemeldet wird.</summary>
+        <STATestMethod>
+        Public Sub Show_NamedMonitorMustExist()
+            Using notify As New NotifyForm()
+                notify.ShowTime = 0
+                notify.Monitor = NotifyFormMonitor.Named
+                notify.MonitorName = "\\.\DISPLAY_DOES_NOT_EXIST"
+                Dim unused = Assert.ThrowsExactly(Of InvalidOperationException)(Sub() notify.Show())
+            End Using
+        End Sub
+
         ''' <summary>Prüft, dass ein vollständig belegter Zielmonitor durch Show ausdrücklich gemeldet wird.</summary>
         <STATestMethod>
         Public Sub Show_FullMonitorThrowsAndCanRetryAfterRelease()
@@ -248,10 +288,11 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
             Dim positions = DirectCast(field.GetValue(Nothing), Dictionary(Of String, List(Of Rectangle)))
             Dim screen As Screen = Screen.FromPoint(Cursor.Position)
             Dim occupied As List(Of Rectangle) = Nothing
-            Dim created As Boolean = Not positions.TryGetValue(screen.DeviceName, occupied)
+            Dim reservationKey As String = $"{screen.DeviceName}|3"
+            Dim created As Boolean = Not positions.TryGetValue(reservationKey, occupied)
             If created Then
                 occupied = New List(Of Rectangle)()
-                positions.Add(screen.DeviceName, occupied)
+                positions.Add(reservationKey, occupied)
             End If
             occupied.Add(screen.WorkingArea)
             Using notify As New NotifyForm()
@@ -261,7 +302,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
                 Finally
                     Dim unused = occupied.Remove(screen.WorkingArea)
                     If created Then
-                        Dim unused2 = positions.Remove(screen.DeviceName)
+                        Dim unused2 = positions.Remove(reservationKey)
                     End If
                 End Try
                 notify.Show()

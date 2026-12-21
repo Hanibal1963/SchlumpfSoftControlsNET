@@ -186,15 +186,7 @@
 
 **Umsetzung:** Action-Collection mit Callback-Ereignissen.
 
-### 5.3. Positionierungsoptionen
-
-**Status:** &#x1F4A1; offen.
-
-**Vorschlag:** Ecke/Monitor frei wählbar (`TopRight`, `BottomLeft`, ...).
-
-**Umsetzung:** Enum + Berechnung relativ zur WorkingArea.
-
-### 5.4. Vorlagen und Themes
+### 5.3. Vorlagen und Themes
 
 **Status:** &#x1F4A1; offen.
 
@@ -202,7 +194,7 @@
 
 **Umsetzung:** Theme-Objekte für Farben, Schrift, Icon-Sets.
 
-### 5.5. Fortschritts-Notification
+### 5.4. Fortschritts-Notification
 
 **Status:** &#x1F4A1; offen.
 

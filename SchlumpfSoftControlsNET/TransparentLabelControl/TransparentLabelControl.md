@@ -19,37 +19,21 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 ## 3. Eigenschaften
 
 - `BackColor` (Override): Ausgeblendet; `Color.Transparent` und `Color.Empty` werden akzeptiert und als transparent gesetzt. Andere Werte lösen `ArgumentException` aus.
-
 - `BackgroundImage` (Override): Ausgeblendet, da für dieses Control nicht relevant.
-
 - `BackgroundImageLayout` (Override): Ausgeblendet, da für dieses Control nicht relevant.
-
 - `TextAlign`: Horizontale und vertikale Ausrichtung des Texts; Standard ist `ContentAlignment.TopLeft`. Ungültige Werte lösen `InvalidEnumArgumentException` aus.
-
 - `AutoEllipsis`: Kürzt bei begrenzter Größe überlaufenden Text mit einem Auslassungszeichen und zeigt beim Überfahren den vollständigen Text als Tooltip; Standard ist `False`. Bei `AutoSize` wird nicht gekürzt.
-
 - `AutoFitMode`: Optionaler Modus `None`, `AutoSize`, `Wrap`, `Ellipsis` oder `ScaleToBounds`; `None` erhält das bisherige Zusammenspiel von `AutoSize` und `AutoEllipsis`.
-
 - `Rotation`: Drehwinkel des Texts (`None`, `QuarterTurn`, `HalfTurn` oder `ThreeQuarterTurn`); Standard ist `None`.
-
 - `ShadowColor` und `ShadowOffset`: Optionaler Schattenpass; eine transparente Farbe deaktiviert ihn.
-
 - `OutlineColor` und `OutlineWidth`: Optionaler Outlinepass; `OutlineWidth = 0` deaktiviert ihn und Werte über 8 Pixel werden abgelehnt.
-
 - `UseMnemonic`: Verarbeitet `&` als Tastaturkürzelmarkierung und `&&` als sichtbares Und-Zeichen; Standard ist `True`.
-
 - `FormatedText` (ReadOnly): Sichtbarer formatierter Textwert. Die Property kann nur gelesen werden; Änderungen erfolgen ausschließlich über `TransparentLabelFormattedTextEditor`, der im Designer den textorientierten Editor mit Live-Vorschau öffnet. Unterstützt werden derzeit Text, Fett, Kursiv, Unterstrichen und Vordergrundfarbe.
-
 - `Segments` (ReadOnly, ausgeblendet): Intern verwaltete und für die Designer-Serialisierung benötigte Sammlung von Textsegmenten. Sie ist nicht als öffentliche Bearbeitungsoberfläche vorgesehen.
-
 - Design-Time-Bearbeitung: Der textorientierte Editor ist zusätzlich über das Smart-Tag und über den Designer-Kontextmenübefehl `Text und Formatierung bearbeiten ...` erreichbar. Diese Zugänge umgehen die direkte Bearbeitung der Collection-Eigenschaft und verwenden dieselbe Live-Vorschau.
-
 - `Text` (Override, ausgeblendet): Interner Klartextspiegel für die Windows-Forms-Basisklasse, Accessibility und Ereignisse. Für Textänderungen ist ausschließlich `FormatedText` vorgesehen; eine Zuweisung an `Text` ersetzt keine vorhandene Formatierung.
-
 - `Font`, `ForeColor`, `Enabled`, `Padding` und `RightToLeft` (geerbt): Beeinflussen Schrift, Standardtextfarbe, deaktivierte Darstellung, Inhaltsbereich und Leserichtung des DirectWrite-Layouts.
-
 - `AutoSize` (geerbt): Passt die Controlgröße an die bevorzugte Größe an. Alternativ übernimmt `AutoFitMode.AutoSize` diese Funktion opt-in, ohne die geerbte Eigenschaft zu setzen.
-
 - `CreateParams` (Protected Override, ReadOnly): Liefert angepasste Erstellungsparameter und aktiviert `WS_EX_TRANSPARENT`, damit der Hintergrund durchscheinen kann.
 
 ---
@@ -63,13 +47,9 @@ Es eignet sich besonders für Oberflächen, bei denen der Hintergrund durchschei
 ## 5. Hilfstypen/Strukturen
 
 - `TransparentLabelSegment`: Ein Textlauf mit `Text`, optionalem `Style` (`FontStyle?`) und optionaler `ForeColor`. `Nothing` als Text wird zu einer leeren Zeichenfolge; `Nothing` für `Style` und `Color.Empty` für `ForeColor` bedeuten, dass die Werte des Controls verwendet werden sollen. `New()` erstellt ein leeres Segment ohne eigene Formatierung.
-
 - `TransparentLabelSegmentCollection`: Geordnete Sammlung von Segmenten. `Nothing` als Element wird mit `ArgumentNullException` abgelehnt; Änderungen an enthaltenen Segmenten werden an das zugehörige Control weitergemeldet.
-
 - `TransparentLabelFormattedTextEditor`: Modal geöffneter Designer-Editor für die formatierte Bearbeitung von `FormatedText`. Der Dialog übernimmt Änderungen erst nach `OK`; `Abbrechen` verwirft sie.
-
 - `AutoFitMode`: Enum mit `None`, `AutoSize`, `Wrap`, `Ellipsis` und `ScaleToBounds`. Der Standardwert `None` verändert das bisherige Verhalten nicht.
-
 - `TransparentLabelRotation`: Enum mit `None`, `QuarterTurn`, `HalfTurn` und `ThreeQuarterTurn` für 0, 90, 180 und 270 Grad.
 
 Beispiel für den sichtbaren formatierten Text:
@@ -116,110 +96,47 @@ Dim label As New TransparentLabel With {
 ## 6. Hinweise
 
 - Die Darstellung nutzt `WS_EX_TRANSPARENT` und ist für überlagerte Texte auf bereits gezeichnetem Hintergrund vorgesehen. Die tatsächliche Darstellung hängt von Zeichenreihenfolge und übergeordnetem Steuerelement ab.
-
 - `TransparentLabel` verwaltet keine eigenen Parent-Ereignisabonnements; die Behandlung von Parent-Wechseln und transparentem Hintergrund erfolgt durch die WinForms-Basisklasse.
-
 - `TransparentLabel` leitet sich von `Control` statt `Label` ab. Die frühere Zuweisung an Variablen vom Typ `Label` sowie nicht nachgebildete `Label`-Eigenschaften wie `FlatStyle` sind nicht mehr verfügbar. Textmessung und -darstellung verwenden DirectWrite und Direct2D und können optisch vom früheren WinForms-Label abweichen.
-
 - Mehrere Änderungen können durch `SuspendLayout()` und ein im `Finally`-Block aufgerufenes `ResumeLayout(True)` am Parent hinsichtlich des Parent-Layouts gebündelt werden. Eigenschaftsereignisse und Größenänderungen des Labels bleiben dabei unmittelbar wirksam.
-
 - `ScaleToBounds` verwendet eine DirectWrite-basierte binäre Suche zwischen 6 und der ursprünglichen Schriftgröße.
 
 ---
 
 ## 7. bereits umgesetzte Optimierungen
 
-### 7.1. Gemeinsame DirectWrite-Messung
-
-- **Status** &#x2705; Umgesetzt:
-
-- **Umsetzung**
-  - Text und Segmente werden gemeinsam mit DirectWrite gemessen.
-
+- Text und Segmente werden gemeinsam mit DirectWrite gemessen.
   - `GetPreferredSize` berücksichtigt `Padding` und DPI.
-
   - Vorhandene AutoSize-, Umbruch- und Ellipsis-Regeln verwenden dieselbe Layoutgrundlage wie die Darstellung.
-
-- **Nutzen**
   - Messung und sichtbare Darstellung bleiben konsistent.
-
-### 7.2. Parent-Layoutbündelung
-
-- **Status** &#x2705; Umgesetzt:
-
-- **Umsetzung**
-  - Parent-Layoutänderungen können mit `SuspendLayout()` und `ResumeLayout(True)` gebündelt werden.
-
+- Parent-Layoutänderungen können mit `SuspendLayout()` und `ResumeLayout(True)` gebündelt werden.
   - Das Control verwaltet keine zusätzlichen Parent-Ereignisabonnements.
-
-- **Nutzen**
   - Layoutkosten werden reduziert, ohne Eigenschaftsänderungen oder Größenänderungen des Controls zu verzögern.
 
 ---
 
 ## 8. bereits umgesetzte Erweiterungen
 
-### 8.1. Rich-Text-Light
-
-- **Status** &#x2705; Umgesetzt:
-
-- **Umsetzung**
-  - `TransparentLabelSegment` unterstützt optionalen Schriftschnitt und optionale Vordergrundfarbe.
-
+- `TransparentLabelSegment` unterstützt optionalen Schriftschnitt und optionale Vordergrundfarbe.
   - Die Segmentsammlung synchronisiert die verketteten Segmenttexte mit dem internen Klartextspiegel; Änderungen erfolgen über den Formatierungseditor von `FormatedText`.
-
   - Segmentgrenzen, Mnemonics, deaktivierte Darstellung und Designer-Serialisierung werden im gemeinsamen Layout berücksichtigt.
-
-- **Nutzen**
   - Einzelne Textbereiche können ohne einen separaten Rich-Text-Renderer hervorgehoben werden.
-
-### 8.2. AutoFit-Modi
-
-- **Status** &#x2705; Umgesetzt:
-
-- **Umsetzung**
-  - `AutoFitMode` stellt `None`, `AutoSize`, `Wrap`, `Ellipsis` und `ScaleToBounds` bereit.
-
+- `AutoFitMode` stellt `None`, `AutoSize`, `Wrap`, `Ellipsis` und `ScaleToBounds` bereit.
   - `None` erhält das bisherige Zusammenspiel von `AutoSize` und `AutoEllipsis`.
-
   - `ScaleToBounds` ermittelt die größte passende Schriftgröße per DirectWrite-basierter binärer Suche zwischen 6 und der ursprünglichen Schriftgröße.
-
-- **Nutzen**
   - Text kann abhängig vom Anwendungsfall automatisch umgebrochen, gekürzt, skaliert oder auf seine bevorzugte Größe angepasst werden.
-
-### 8.3. Drehung und Transformation
-
-- **Status** &#x2705; Umgesetzt:
-
-- **Umsetzung**
-  - `TransparentLabelRotation` unterstützt `None`, `QuarterTurn`, `HalfTurn` und `ThreeQuarterTurn`.
-
+- `TransparentLabelRotation` unterstützt `None`, `QuarterTurn`, `HalfTurn` und `ThreeQuarterTurn`.
   - Der Text wird um die Controlmitte gedreht.
-
   - Die bevorzugte Größe berücksichtigt bei 90 und 270 Grad vertauschte Dimensionen.
-
   - Der Graphics-Zustand wird nach dem Zeichnen wiederhergestellt.
-
-- **Nutzen**
   - Beschriftungen können für vertikale oder gedrehte Oberflächen verwendet werden.
-
-### 8.4. Textschatten und Outline
-
-- **Status** &#x2705; Umgesetzt:
-
-- **Umsetzung**
-  - `ShadowColor` und `ShadowOffset` aktivieren einen optionalen Schattenpass.
-
+- `ShadowColor` und `ShadowOffset` aktivieren einen optionalen Schattenpass.
   - `OutlineColor` und `OutlineWidth` aktivieren einen optionalen Outlinepass.
-
   - Transparente Farben beziehungsweise `OutlineWidth = 0` deaktivieren die Effekte.
-
   - `OutlineWidth` ist auf 8 Pixel begrenzt.
-
-- **Nutzen**
   - Die Lesbarkeit kann auf kontrastreichen oder unruhigen Hintergründen verbessert werden.
 
-Anwendungsbeispiel für die umgesetzten Erweiterungen:
+**Anwendungsbeispiel für die umgesetzten Erweiterungen:**
 
 ```vb
 Dim label As New TransparentLabel With {

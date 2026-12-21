@@ -78,9 +78,9 @@ Namespace TransparentLabelControl
             Me.RichTextBox_Editor.SelectionColor = Me._baseColor
             Dim allText As New System.Text.StringBuilder()
             For Each segment As TransparentLabelSegment In segments
-                allText.Append(segment.Text)
-            Next
-            Me.RichTextBox_Editor.Text = allText.ToString()
+					Dim unused = allText.Append(segment.Text)
+				Next
+				Me.RichTextBox_Editor.Text = allText.ToString()
 
             Dim index As Int32 = 0
             For Each segment As TransparentLabelSegment In segments

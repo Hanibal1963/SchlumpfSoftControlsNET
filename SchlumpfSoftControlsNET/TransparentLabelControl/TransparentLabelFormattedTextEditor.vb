@@ -34,7 +34,7 @@ Namespace TransparentLabelControl
 			Dim label As TransparentLabel = TryCast(context?.Instance, TransparentLabel)
 			If label Is Nothing Then Return value
 
-			EditSegments(label, provider)
+			Dim unused = EditSegments(label, provider)
 			Return value
 		End Function
 

@@ -540,8 +540,14 @@ Namespace TransparentLabelControl
 			Return (Me.Segments Is Nothing OrElse Me.Segments.Count = 0) AndAlso Me.Text.Length > 0
 		End Function
 
-		''' <summary>Synchronisiert den Klartext nach Änderungen an Segmenten oder deren Reihenfolge.</summary>
-		Private Sub SegmentsChanged()
+        ''' <summary>Verhindert die Serialisierung einer leeren Segmentsammlung.</summary>
+        ''' <returns>True, wenn mindestens ein Textsegment vorhanden ist.</returns>
+        Private Function ShouldSerializeSegments() As Boolean
+            Return Me.Segments IsNot Nothing AndAlso Me.Segments.Count > 0
+        End Function
+
+        ''' <summary>Synchronisiert den Klartext nach Änderungen an Segmenten oder deren Reihenfolge.</summary>
+        Private Sub SegmentsChanged()
 			Dim textBuilder As New StringBuilder()
 			For Each segment As TransparentLabelSegment In Me._segments
 				Dim builder As StringBuilder = textBuilder.Append(segment.Text)

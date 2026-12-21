@@ -153,6 +153,33 @@ Da die Downloads auf der Seite nicht mehr zu funktionieren scheinen und die Besc
 
 ---
 
+### Beispiel
+
+Das folgende Beispiel richtet einen Fortschrittsbalken mit Schwellenwertfarben, Prozentanzeige, Segmenten und animierten Wertänderungen ein. Die Reihenfolge der Einträge in `Thresholds` ist relevant, wenn sich Bereiche überlappen.
+
+```vb
+Dim progressBar As New ColorProgressBarControl.ColorProgressBar With {
+    .ProgressMaximumValue = 100,
+    .ShowText = True,
+    .TextFormat = ColorProgressBarControl.ColorProgressBarTextFormat.Percentage,
+    .ShowSegments = True,
+    .SegmentCount = 20,
+    .SegmentSpacing = 2,
+    .AnimateValueChanges = True,
+    .ProgressStyle = ColorProgressBarControl.ColorProgressBarStyle.Gradient
+}
+
+progressBar.Thresholds.Add(New ColorProgressBarControl.ColorProgressBarThreshold(0, 49, Color.Red))
+progressBar.Thresholds.Add(New ColorProgressBarControl.ColorProgressBarThreshold(50, 79, Color.Gold))
+progressBar.Thresholds.Add(New ColorProgressBarControl.ColorProgressBarThreshold(80, 100, Color.Green))
+progressBar.Value = 75
+Controls.Add(progressBar)
+```
+
+Für eine unabhängige Lauflichtdarstellung kann `ProgressStyle` auf `Marquee` gesetzt werden. In diesem Modus bewegt sich die Anzeige unabhängig von `Value`; die optionale Beschriftung und die Accessibility-Werte beziehen sich weiterhin auf den tatsächlichen Fortschrittswert.
+
+---
+
 ## 7. bereits umgesetzte Optimierungen
 
 Die Fortschrittsanzeige zeichnet Füllung, Leerbereich und Glanz selbst und nutzt Double Buffering. Begrenzte Fortschrittswerte lösen nur bei Änderungen eine Invalidierung aus; die benötigte Geometrie wird zwischengespeichert und bei relevanten Änderungen neu berechnet. Zeichen-Brushes werden wiederverwendet, bei Farbänderungen aktualisiert und beim Entsorgen freigegeben. Das Maximum beträgt mindestens 1, das Minimum bleibt bei 0. Die Accessibility-Unterstützung stellt den Fortschritt schreibgeschützt über MSAA und UI Automation bereit und meldet Änderungen; ein Text-Overlay wurde nicht hinzugefügt.

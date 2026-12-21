@@ -157,6 +157,39 @@ DriveWatcher1.SynchronizingObject = Me
 
 ---
 
+### Beispiel
+
+Das folgende Beispiel filtert auf Wechselmedien, stellt die Ereignisse auf dem UI-Thread zu und verwendet Polling anstelle der nativen Geräteereignisse. `PollingEnabled` und `PollingInterval` müssen auf dem Thread des Empfangsfensters gesetzt werden; deshalb erfolgt die Konfiguration im `Shown`-Ereignis.
+
+```vb
+Private Sub Form1_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+    AddHandler DriveWatcher1.DriveAdded, AddressOf DriveWatcher1_DriveAdded
+
+    DriveWatcher1.SynchronizingObject = Me
+    DriveWatcher1.IncludeDriveTypes = {IO.DriveType.Removable}
+    DriveWatcher1.PollingInterval = 2000
+    DriveWatcher1.PollingEnabled = True
+End Sub
+
+Private Sub DriveWatcher1_DriveAdded(sender As Object, e As DriveWatcherAddedEventArgs)
+    If e.IsReady Then
+        DriveLabel.Text = $"{e.DriveName}: {e.VolumeLabel} ({e.TotalSize} Bytes)"
+    Else
+        DriveLabel.Text = $"{e.DriveName} ist noch nicht bereit."
+    End If
+End Sub
+```
+
+Für eine einmalige, synchrone Übersicht ohne Ereignisüberwachung steht `DriveWatcher.GetCurrentDrives()` zur Verfügung. Feldbezogene Lesefehler werden in `ReadErrors` des jeweiligen `DriveWatcherDriveSnapshot` abgelegt.
+
+```vb
+For Each drive In DriveWatcher.GetCurrentDrives()
+    Debug.WriteLine($"{drive.DriveName}: {drive.DriveType}, bereit={drive.IsReady}")
+Next
+```
+
+---
+
 ## 7. bereits umgesetzte Optimierungen
 
 Gleiche Laufwerksereignisse werden je Laufwerk und Ereignistyp innerhalb von 200 ms dedupliziert; entgegengesetzte Zustandswechsel geben sie wieder frei. Das optionale `SynchronizingObject` ermöglicht die asynchrone Zustellung auf dessen Thread; ohne dieses erfolgen Geräteereignisse auf dem Thread des Empfangsfensters. Bei `Dispose` werden noch nicht begonnene Zustellungen verworfen. Laufwerksinformationen werden unabhängig abgefragt, erwartete Fehler über `ReadErrors` bereitgestellt und ungültige Win32-Nachrichten diagnostiziert; WMI wird nicht verwendet. Pro Instanz wird ein Empfangsfenster kontrolliert angelegt und freigegeben. Das standardmäßig deaktivierte `TraceLevel` ermöglicht abgestufte Diagnoseausgaben.

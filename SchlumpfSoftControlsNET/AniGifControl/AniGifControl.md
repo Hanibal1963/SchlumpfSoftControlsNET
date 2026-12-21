@@ -212,6 +212,31 @@ Die Wiedergabesteuerungsmethoden bleiben nach `Dispose()` ohne Wirkung; `GetPlay
 
 ---
 
+### Beispiel
+
+Das folgende Beispiel lädt eine GIF-Datei, spielt die Frames 2 bis 8 zweimal ab und reagiert auf den Abschluss der Wiedergabe. `LoadGif` kopiert die Bilddaten; der Dateipfad muss nach dem Aufruf nicht weiter vorgehalten werden.
+
+```vb
+Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+    AddHandler AniGif1.PlaybackCompleted, AddressOf AniGif1_PlaybackCompleted
+
+    AniGif1.GifSizeMode = ImageSizeMode.Zoom
+    AniGif1.PlayRangeStart = 2
+    AniGif1.PlayRangeEnd = 8
+    AniGif1.LoopCount = 2
+    AniGif1.LoadGif("C:\Bilder\animation.gif")
+    AniGif1.StartAnimation()
+End Sub
+
+Private Sub AniGif1_PlaybackCompleted(sender As Object, e As EventArgs)
+    StatusLabel.Text = "Die Wiedergabe ist abgeschlossen."
+End Sub
+```
+
+Für eine Wiedergabesteuerung ohne Änderung von `AutoPlay` können `PauseAnimation`, `ResumeAnimation`, `StopAnimation` und `SeekFrame` verwendet werden. `SeekFrame` akzeptiert nullbasierte Frameindizes.
+
+---
+
 ## 7. bereits umgesetzte Optimierungen
 
 Die GIF-Wiedergabe wurde für geringere CPU-Last, zuverlässiges Timing und eine sichere Ressourcenverwaltung optimiert:

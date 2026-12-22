@@ -62,15 +62,20 @@ Der ursprüngliche Code zu diesem Projekt stammt aus einer nicht mehr verfügbar
 
 ## 7. bereits umgesetzte Optimierungen
 
-Ein Zustandsautomat verhindert konkurrierende Animationen und weist verschachtelte `Show()`-Aufrufe während der Initialisierung ab. Animations- und Auto-Close-Timer laufen auf dem Formularthread und werden beim Entsorgen freigegeben. Benachrichtigungen werden innerhalb des Arbeitsbereichs des Mausmonitors gestapelt; Platzmangel wird gemeldet. Icons werden je Fenster skaliert und zwischengespeichert, das Layout wird anhand der Fenster-DPI angepasst und die Anwendungsschrift vor der Textmessung wiederhergestellt. Tests auf Monitoren mit 96 und 144 DPI decken ausgewählte .NET- und DPI-Konfigurationen ab; weitere Hosts und ältere Windows-Versionen sind nicht vollständig geprüft. Der simulierte Rückfall auf System-DPI belegt keine monitorbezogene Skalierung bei unterschiedlichen Monitor-DPI. `Nothing` wird als leerer Nachrichtentext angezeigt; lange Texte werden umgebrochen und bleiben scrollbar. Weitere Grenzen stehen in Abschnitt 6.
+- Ein Zustandsautomat verhindert konkurrierende Animationen und weist verschachtelte `Show()`-Aufrufe während der Initialisierung ab.
+- Animations- und Auto-Close-Timer laufen auf dem Formularthread und werden beim Entsorgen freigegeben.
+- Benachrichtigungen werden innerhalb des Arbeitsbereichs des Mausmonitors gestapelt; Platzmangel wird gemeldet.
+- Icons werden je Fenster skaliert und zwischengespeichert, das Layout wird anhand der Fenster-DPI angepasst und die Anwendungsschrift vor der Textmessung wiederhergestellt.
+- Tests auf Monitoren mit 96 und 144 DPI decken ausgewählte .NET- und DPI-Konfigurationen ab; weitere Hosts und ältere Windows-Versionen sind nicht vollständig geprüft.
+- Der simulierte Rückfall auf System-DPI belegt keine monitorbezogene Skalierung bei unterschiedlichen Monitor-DPI.
+- `Nothing` wird als leerer Nachrichtentext angezeigt; lange Texte werden umgebrochen und bleiben scrollbar.
+- Weitere Grenzen stehen in Abschnitt 6.
 
 ---
 
 ## 8. bereits umgesetzte Erweiterungen
 
-### Positionierung
-
-Die Positionierung unterstützt die vier Ecken der Arbeitsfläche sowie die Auswahl des Mausmonitors, des primären Monitors und eines benannten Monitors. Die Standardeinstellung bleibt die bisherige Anzeige unten rechts auf dem Mausmonitor.
+- Die Positionierung unterstützt die vier Ecken der Arbeitsfläche sowie die Auswahl des Mausmonitors, des primären Monitors und eines benannten Monitors. Die Standardeinstellung bleibt die bisherige Anzeige unten rechts auf dem Mausmonitor.
 
 ```vb
 Using notify As New NotifyForm()
@@ -80,9 +85,7 @@ Using notify As New NotifyForm()
 End Using
 ```
 
-### Theme mit benutzerdefinierten Farben und Icons
-
-Wiederverwendbare Design-Presets mit konsistenter Darstellung und austauschbaren Icon-Sets.
+- Wiederverwendbare Design-Presets mit konsistenter Darstellung und austauschbaren Icon-Sets.
 
 ```vb
 Dim icons As New NotifyFormIconSet(infoImage, questionImage, errorImage, warningImage)
@@ -95,4 +98,30 @@ Using notify As New NotifyForm()
 End Using
 ```
 
-Bei der Verwendung benutzerdefinierter Bilder bleibt deren Lebensdauer beim Aufrufer. Das Popup erzeugt für die Anzeige eine eigene skalierte Kopie.
+- Bei der Verwendung benutzerdefinierter Bilder bleibt deren Lebensdauer beim Aufrufer. Das Popup erzeugt für die Anzeige eine eigene skalierte Kopie.
+
+## 9. geplante Erweiterungen
+
+### 9.1. Queue-Manager für Benachrichtigungen
+
+**Status:** &#x1F4A1; offen.
+
+**Vorschlag:** Mehrere Meldungen seriell/parallel verwalten.
+
+**Umsetzung:** `NotificationManager` mit Priorität und Ablaufsteuerung.
+
+### 9.2. Interaktive Aktionen
+
+**Status:** &#x1F4A1; offen.
+
+**Vorschlag:** Buttons/Links im Notification-Fenster.
+
+**Umsetzung:** Action-Collection mit Callback-Ereignissen.
+
+### 9.3. Fortschritts-Notification
+
+**Status:** &#x1F4A1; offen.
+
+**Vorschlag:** Optionaler Progressbalken innerhalb der Benachrichtigung.
+
+**Umsetzung:** Property `ProgressValue` + animiertes Repaint.

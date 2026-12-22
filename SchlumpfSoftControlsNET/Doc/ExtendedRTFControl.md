@@ -189,7 +189,6 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 ## 6. Hinweise
 
 - Die Konstante `MIN_FONT_SIZE` ist in `ExtendedRTFConstants` mit dem Wert `8.0F` definiert.
-
 - Die manuelle Undo-Gruppierung verwendet das Text Object Model des Windows-Rich-Edit-Controls und dessen vorhandenen Undo-/Redo-Verlauf. `ExecuteBatch` unterdrückt weiterhin unabhängig davon das Neuzeichnen; ein eigener Undo-Stapel wird nicht eingeführt. Der Bereich garantiert keinen Rollback und darf nicht über einen Handle-Wechsel hinaus für weitere Änderungen verwendet werden.
 - Der Import verwendet den Windows-Rich-Edit-Parser; dessen Akzeptanz ist keine vollständige RTF-Syntaxvalidierung. Nicht unterstützte oder bereits fehlerhaft dekodierte Eingaben können nicht automatisch repariert werden. Die geerbten APIs `Rtf`, `SelectedRtf` und `LoadFile` behalten ihr bisheriges Verhalten; der Klartext-Fallback ist nur über `LoadRtfOrPlainText` verfügbar.
 - Die Exportmethoden verwenden das vollständige Dokument, nicht nur `SelectedRtf`, und benötigen einen STA-Thread. Klartext enthält keine Bilder oder Formatierung. HTML und Markdown betten PNG- und JPEG-Bilder als Data-URI ein; andere erkannte Bildformate lösen `NotSupportedException` aus. Nicht alle RTF-Konstrukte werden von RtfPipe unterstützt.
@@ -205,7 +204,11 @@ Erweiterte RichTextBox für Windows Forms mit komfortablen Formatierungs- und Ab
 
 ## 7. bereits umgesetzte Optimierungen
 
-Die Redraw-Suppression wurde vereinheitlicht. Eine gemeinsame Font-Hilfsfunktion vermeidet unveränderte Zuweisungen; bei Auswahltransformationen werden Fonts wiederverwendet und anschließend freigegeben. Native Formatabfragen ersetzen Selektionsscans und halten Ergebnisse nur für die jeweilige Abfrage. Der explizite RTF-Import bietet bei Ablehnung einen Klartext-Fallback, erhält bei Byte-Eingaben die RTF-Codepage und dekodiert Klartext streng. Die API-Dokumentation wurde präzisiert.
+- Die Redraw-Suppression wurde vereinheitlicht.
+- Eine gemeinsame Font-Hilfsfunktion vermeidet unveränderte Zuweisungen, bei Auswahltransformationen werden Fonts wiederverwendet und anschließend freigegeben.
+- Native Formatabfragen ersetzen Selektionsscans und halten Ergebnisse nur für die jeweilige Abfrage.
+- Der explizite RTF-Import bietet bei Ablehnung einen Klartext-Fallback, erhält bei Byte-Eingaben die RTF-Codepage und dekodiert Klartext streng.
+- Die API-Dokumentation wurde präzisiert.
 
 ---
 
@@ -216,3 +219,5 @@ Die Redraw-Suppression wurde vereinheitlicht. Eine gemeinsame Font-Hilfsfunktion
 - Bilder, Links mit frei wählbarem Anzeigetext und tabellarischer Text lassen sich validiert an Auswahl oder Caret einfügen; Linkziele werden ohne automatisches Öffnen gemeldet.
 - Der bestehende Gesamtdokumentexport für Klartext, HTML und Markdown ist für eingefügte Bilder und Links durch Regressionstests abgesichert; Inhalt und Auswahl bleiben erhalten. Zusätzliche Exportformate oder Optionen wurden nicht eingeführt.
 - `FormattingChanged` meldet Änderungen durch eigene Formatierungsoperationen; `SelectionStyleChanged` bündelt Auswahl- und Formatierungsbenachrichtigungen auf dem UI-Thread für die Editorintegration.
+
+## 9. geplante Erweiterungen

@@ -45,6 +45,10 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
                     graphics.Clear(Color.White)
                     shape.PaintOn(graphics)
                 End Using
+                If shape.ShapeModus >= ShapeModes.Polygon Then
+                    Assert.IsTrue(ContainsNonWhitePixel(actual), $"Keine Darstellung für {shape.ShapeModus}.")
+                    Return
+                End If
                 Dim pixelWidth As Single = CSng(Math.Round(CDbl(shape.LineWidth), MidpointRounding.AwayFromZero))
                 Using graphics As Graphics = Graphics.FromImage(expected), pen As New Pen(shape.LineColor, pixelWidth), brush As New SolidBrush(shape.FillColor)
                     graphics.Clear(Color.White)
@@ -81,6 +85,18 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
                 Next
             End Using
         End Sub
+
+        ''' <summary>Prüft, ob ein Bild mindestens einen gezeichneten Bildpunkt enthält.</summary>
+        ''' <param name="image">Das zu prüfende Bild.</param>
+        ''' <returns>True, wenn ein Bildpunkt von Weiß abweicht.</returns>
+        Private Shared Function ContainsNonWhitePixel(image As Bitmap) As Boolean
+            For y As Int32 = 0 To image.Height - 1
+                For x As Int32 = 0 To image.Width - 1
+                    If image.GetPixel(x, y).ToArgb() <> Color.White.ToArgb() Then Return True
+                Next
+            Next
+            Return False
+        End Function
 
         ''' <summary>Stellt den geschützten Zeichenpfad für einen kontrollierten Grafikvergleich bereit.</summary>
         Private NotInheritable Class PaintableShape

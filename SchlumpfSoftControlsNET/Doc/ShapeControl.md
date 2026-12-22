@@ -1,6 +1,6 @@
 ﻿# ShapeControl
 
-Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
+Steuerelement zum Darstellen von Linien, Rechtecken, Ellipsen, Polygonen, abgerundeten Rechtecken, Pfeilen und Sternen.
 
 `ShapeControl` ist ein leichtgewichtiges WinForms-Control zur Darstellung einfacher Vektorformen mit Zeichenoperationen aus `System.Drawing`. Es eignet sich für UI-Trennlinien, einfache Markierungen, Status-Indikatoren oder visuelle Gruppierungen.
 
@@ -25,6 +25,12 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 - `LineColor`: Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.
 - `FillColor`: Legt die Füllfarbe für die Form fest oder gibt diese zurück.
 - `DiagonalLineModus`: Legt fest, in welcher Richtung eine diagonale Linie gezeichnet wird.
+- `PolygonPointCount`: Legt die Anzahl der Polygonecken beziehungsweise Sternzacken fest. Werte werden auf den Bereich 3 bis 32 begrenzt; Standardwert ist 6.
+- `CornerRadius`: Legt den Eckradius abgerundeter Rechtecke fest. Negative Werte werden auf 0 gesetzt; der effektive Radius wird an die Controlgröße angepasst. Standardwert ist 8.
+- `ArrowDirection`: Legt die Pfeilrichtung (`Up`, `Right`, `Down` oder `Left`) fest; Standardwert ist `Right`.
+- `ArrowHeadRatio`: Legt den Anteil der Pfeillänge für die Pfeilspitze fest. Werte werden auf den Bereich 0,1 bis 0,9 begrenzt; Standardwert ist 0,35.
+- `StarPointCount`: Legt die Anzahl der äußeren Sternzacken fest. Werte werden auf den Bereich 3 bis 32 begrenzt; Standardwert ist 5.
+- `StarInnerRadiusRatio`: Legt das Verhältnis des inneren zum äußeren Sternradius fest. Werte werden auf den Bereich 0,1 bis 0,9 begrenzt; Standardwert ist 0,5.
 - `BackColor`: Im Designer ausgeblendet, da für dieses Steuerelement nicht relevant.
 - `BackgroundImage`: Im Designer ausgeblendet, da für dieses Steuerelement nicht relevant.
 - `BackgroundImageLayout`: Im Designer ausgeblendet, da für dieses Steuerelement nicht relevant.
@@ -44,26 +50,28 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 
 ## 5. Hilfstypen/Strukturen
 
-- `ShapeModes`: Horizontale, vertikale und diagonale Linie sowie Rechteck und Ellipse, letztere auch gefüllt.
+- `ShapeModes`: Horizontale, vertikale und diagonale Linie sowie Rechteck, Ellipse, Polygon, abgerundetes Rechteck, Pfeil und Stern, jeweils auch gefüllt.
 - `DiagonalLineModes`: Diagonale von links oben nach rechts unten oder von links unten nach rechts oben.
+- `ArrowDirections`: Pfeilrichtung nach oben, rechts, unten oder links.
 
 ---
 
 ## 6. Hinweise
 
-- Das Steuerelement zeichnet ausschließlich einfache Formen (Linie, Rechteck, Ellipse) und ist für leichte UI-Dekorationen ausgelegt.
-- Die Koordinaten für Linien, Rahmen und Füllungen werden pro Control zwischengespeichert und beim nächsten Zeichnen nach einer Änderung von Größe oder Linienbreite neu berechnet. Formtyp, Diagonalrichtung und Farben wählen die bereits vorbereitete Geometrie beziehungsweise Zeichenmittel aus; es werden keine `GraphicsPath`-Objekte angelegt.
-- Zeichenstift und Füllpinsel werden pro Control wiederverwendet. Bei abweichender Linienfarbe oder Linienbreite beziehungsweise Füllfarbe wird das jeweilige Objekt beim nächsten Zeichnen ersetzt und freigegeben. `Dispose` gibt verbleibende Zeichenmittel frei; das Control muss wie andere WinForms-Steuerelemente nach der Verwendung entsorgt werden.
-- Änderungen an `ShapeModus`, `LineWidth`, `LineColor`, `FillColor` und `DiagonalLineModus` lösen nur bei tatsächlicher Änderung eine Neuzeichnung aus. Bei vorhandenem Handle wird für den transparenten Hintergrund der betreffende Elternbereich samt untergeordneten Controls invalidiert. Andere geerbte Eigenschaften, Größenänderungen und externe Neuzeichnungsanforderungen werden durch `BeginUpdate()` nicht unterdrückt.
+- Das Steuerelement ist für leichte UI-Dekorationen ausgelegt und zeichnet Linien, Rechtecke, Ellipsen, Polygone, abgerundete Rechtecke, Pfeile und Sterne.
+- Die Koordinaten der Grundformen sowie die `GraphicsPath`-Geometrien der neuen Formen werden pro Control zwischengespeichert und nach Änderungen von Größe, Linienbreite oder Formparametern neu berechnet.
+- Zeichenstift, Füllpinsel und komplexer Geometriepfad werden pro Control wiederverwendet. Bei Änderungen werden die betroffenen Objekte beim nächsten Zeichnen ersetzt und freigegeben. `Dispose` gibt verbleibende Zeichenmittel frei; das Control muss wie andere WinForms-Steuerelemente nach der Verwendung entsorgt werden.
+- Änderungen an Shape-Modi, Farben, Linienbreite und Formparametern lösen nur bei tatsächlicher Änderung eine Neuzeichnung aus. Bei vorhandenem Handle wird für den transparenten Hintergrund der betreffende Elternbereich samt untergeordneten Controls invalidiert. Andere geerbte Eigenschaften, Größenänderungen und externe Neuzeichnungsanforderungen werden durch `BeginUpdate()` nicht unterdrückt.
 - **Verhaltensänderung:** Die fünf Shape-Setter erstellen bei Änderungen das Fensterhandle nicht mehr neu. Anwendungen dürfen sich daher nicht mehr auf dadurch ausgelöste Handle-Zerstörungs- und Erstellungsereignisse verlassen.
-- **Verhaltensänderung:** Linienbreiten werden für den normalen WinForms-Zeichenkontext auf ganze Pixel gerundet. Horizontale und vertikale Linien sowie Rechtecke werden ohne Kantenglättung gezeichnet; Diagonalen und Ellipsen werden geglättet. Der Grafikzustand wird nach dem Zeichnen wiederhergestellt. Bei zusätzlichen Grafiktransformationen durch Aufrufer ist eine Ausrichtung auf physische Gerätepixel nicht garantiert.
-- Die Designer-Standardwerte sind `HorizontalLine`, Linienbreite `2`, Linienfarbe `Black`, Füllfarbe `Transparent` und Diagonalrichtung `TopLeftToBottomRight`. Formtyp, Linienbreite und Diagonalrichtung verwenden `DefaultValue`; Linien- und Füllfarbe verwenden stattdessen jeweils `ShouldSerialize` und `Reset`. Dadurch werden keine widersprüchlichen Designer-Metadaten für dieselbe Eigenschaft kombiniert.
+- **Verhaltensänderung:** Linienbreiten werden für den normalen WinForms-Zeichenkontext auf ganze Pixel gerundet. Horizontale und vertikale Linien sowie Rechtecke werden ohne Kantenglättung gezeichnet; Diagonalen, Ellipsen und komplexe Pfade werden geglättet. Der Grafikzustand wird nach dem Zeichnen wiederhergestellt. Bei zusätzlichen Grafiktransformationen durch Aufrufer ist eine Ausrichtung auf physische Gerätepixel nicht garantiert.
+- Die Designer-Standardwerte sind `HorizontalLine`, Linienbreite `2`, Linienfarbe `Black`, Füllfarbe `Transparent`, Diagonalrichtung `TopLeftToBottomRight`, sechs Polygonecken, Eckradius `8`, Pfeilrichtung `Right`, Pfeilspitzenanteil `0,35`, fünf Sternzacken und ein inneres Sternradiusverhältnis von `0,5`.
 
 ---
 
 ## 7. bereits umgesetzte Optimierungen
 
 - Geometrie für Rechtecke, Ellipsen und Linien wird abhängig von Größe und Linienbreite zwischengespeichert.
+- Polygon-, abgerundete Rechteck-, Pfeil- und Sternpfade werden abhängig von Größe, Linienbreite und Formparametern zwischengespeichert.
 - Zeichenstift und Füllpinsel werden wiederverwendet und bei Bedarf ersetzt oder freigegeben.
 - Im normalen WinForms-Zeichenkontext werden Linienbreiten auf ganze Pixel gerundet und Konturen formabhängig geglättet; Grenzen bei Transformationen stehen in Abschnitt 6. Setter invalidieren nur bei Änderungen, und verschachtelte `BeginUpdate`-/`EndUpdate`-Blöcke bündeln Neuzeichnungen.
 - Typgerechte Designer-Standardwerte sowie `ShouldSerialize` und `Reset` verbessern die Serialisierung.
@@ -72,28 +80,21 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 
 ## 8. bereits umgesetzte Erweiterungen
 
+- Die zusätzlichen Formen Polygon, abgerundetes Rechteck, Pfeil und Stern sind jeweils in ungefüllter und gefüllter Variante verfügbar.
+- Formparameter werden auf dokumentierte Mindest- und Höchstwerte begrenzt und lösen bei Änderungen eine Neuberechnung der Geometrie aus.
+- Polygon, abgerundetes Rechteck, Pfeil und Stern, jeweils ungefüllt und gefüllt.
+- Die neuen Modi und Parameter in `ShapeModes`, `ArrowDirections` und `Shape` ergänzen.
+- Die Geometrien mit `GraphicsPath` erzeugen und abhängig von Größe, Linienbreite und Parametern zwischenspeichern.
+- Gefüllte und ungefüllte Varianten mit den bestehenden Zeichenmitteln und Grafikzustandsregeln zeichnen.
+- Parameter auf dokumentierte Grenzen begrenzen und Änderungen gezielt invalidieren.
+- Tests für Modi, Parametergrenzen, Darstellung und Grafikzustand ergänzen.
+- Unit-Tests für jeden neuen `ShapeModes`-Wert, Grenzwerte, Füllung, Rahmen, Größenänderungen und die Wiederverwendung beziehungsweise Invalidierung der Geometrie ergänzen.
+- `ShapeControl.md` und die XML-Kommentare um die neuen Formen, Eigenschaften, Parametergrenzen und Anwendungsbeispiele erweitern.
+- Das Steuerelement kann zusätzliche UI-Symbole und Markierungen ohne separate Zeichenlogik in Anwendungen darstellen. Die zentrale Geometrieberechnung hält Rendering, Designer-Unterstützung und Tests konsistent.
+
 ## 9. geplante Erweiterungen
 
-### 9.1. Zusätzliche Formen
-
-**Status:** &#x1F4A1; offen.
-
-**Vorschlag:** Polygon, abgerundetes Rechteck, Pfeil, Stern.
-
-**Umsetzung:**
-
-1. Die Anforderungen an die Geometrie, die Mindestgröße und das Verhalten bei kleinen Steuerelementabmessungen für Polygon, abgerundetes Rechteck, Pfeil und Stern festlegen.
-2. `ShapeModes` um die neuen Formen erweitern und die XML-Dokumentation der Enum-Werte ergänzen.
-3. Die formabhängige Geometrieberechnung aus `Shape.vb` in einen internen Geometrie-Builder überführen oder dort klar abgrenzen, damit die bestehende Cache-Strategie für Größe und Linienbreite erhalten bleibt.
-4. Formparameter als minimal erforderliche Eigenschaften ergänzen, insbesondere Eckradius, Pfeilrichtung beziehungsweise Pfeilspitzenanteil sowie die Anzahl und Tiefe der Sternzacken.
-5. Die Geometrien mit `GraphicsPath` erzeugen, Innen- und Außenbereiche für gefüllte beziehungsweise ungefüllte Formen konsistent behandeln und ungültige Parameter auf dokumentierte Grenzen begrenzen.
-6. Designer-Standardwerte, `ShouldSerialize`- und `Reset`-Methoden sowie die Neuzeichnungslogik für alle neuen Eigenschaften ergänzen.
-7. Unit-Tests für jeden neuen `ShapeModes`-Wert, Grenzwerte, Füllung, Rahmen, Größenänderungen und die Wiederverwendung beziehungsweise Invalidierung der Geometrie ergänzen.
-8. `ShapeControl.md` und die XML-Kommentare um die neuen Formen, Eigenschaften, Parametergrenzen und Anwendungsbeispiele erweitern.
-
-**Nutzen:** Das Steuerelement kann zusätzliche UI-Symbole und Markierungen ohne separate Zeichenlogik in Anwendungen darstellen. Die zentrale Geometrieberechnung hält Rendering, Designer-Unterstützung und Tests konsistent.
-
-### 9.2. Linienarten
+### 9.1. Linienarten
 
 **Status:** &#x1F4A1; offen.
 
@@ -112,7 +113,7 @@ Steuerelement zum Darstellen einer Linie, eines Rechtecks oder einer Ellipse.
 
 **Nutzen:** Anwendungen können Konturen und Linien visuell differenzieren, ohne auf eigene Zeichenroutinen ausweichen zu müssen. Der bestehende Zeichenstift-Cache bleibt auch bei häufigen Neuzeichnungen effizient.
 
-### 9.3. Gradientenfüllung
+### 9.2. Gradientenfüllung
 
 **Status:** &#x1F4A1; offen.
 

@@ -11,12 +11,14 @@
 *.sln.docstates
 *.env
 /session-state
+/SchlumpfSoftControlsNET.sln.vsdoc
 /ResXManager.config.xml
 /Links.md
 /Symole für Markdown.md
 /Windows Forms Steuerelemente für NET.md
 /VS 2008 Beispiele.zip
 /.github/copilot-instructions.md
+/SchlumpfSoftControlsNET/SchlumpfSoftControlsNET.vsdoc
 
 # Benutzerspezifische Dateien (MonoDevelop/Xamarin Studio)
 *.userprefs

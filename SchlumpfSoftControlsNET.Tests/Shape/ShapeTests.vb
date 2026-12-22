@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: ShapeTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -20,6 +20,27 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
                 control.LineWidth = 0.25F
 
                 Assert.AreEqual(1.0F, control.LineWidth)
+            End Using
+        End Sub
+
+        <TestMethod>
+        Public Sub AdditionalShapeProperties_ClampAndStoreValues()
+            Using control As New Shape()
+                control.ShapeModus = ShapeModes.FilledStar
+                control.PolygonPointCount = 2
+                control.CornerRadius = -1.0F
+                control.ArrowDirection = ArrowDirections.Up
+                control.ArrowHeadRatio = 2.0F
+                control.StarPointCount = 40
+                control.StarInnerRadiusRatio = 0.0F
+
+                Assert.AreEqual(ShapeModes.FilledStar, control.ShapeModus)
+                Assert.AreEqual(3, control.PolygonPointCount)
+                Assert.AreEqual(0.0F, control.CornerRadius)
+                Assert.AreEqual(ArrowDirections.Up, control.ArrowDirection)
+                Assert.AreEqual(0.9F, control.ArrowHeadRatio)
+                Assert.AreEqual(32, control.StarPointCount)
+                Assert.AreEqual(0.1F, control.StarInnerRadiusRatio)
             End Using
         End Sub
 

@@ -7,6 +7,7 @@
 Imports System
 Imports System.ComponentModel
 Imports System.Drawing
+Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
 
 Namespace ShapeControl
@@ -36,26 +37,53 @@ Namespace ShapeControl
         ''' <summary>Speichert die über <see cref="DiagonalLineModus"/> festgelegte Richtung diagonaler Linien; standardmäßig verläuft sie von links oben nach rechts unten.</summary>
         Private _DiagonalLineModus As DiagonalLineModes
 
+        ''' <summary>Speichert die Anzahl der Ecken für Polygone; standardmäßig werden sechs Ecken verwendet.</summary>
+        Private _PolygonPointCount As Int32
+
+        ''' <summary>Speichert den Radius der Ecken abgerundeter Rechtecke in Pixeln.</summary>
+        Private _CornerRadius As Single
+
+        ''' <summary>Speichert die Ausrichtung von Pfeilen; standardmäßig zeigt die Spitze nach rechts.</summary>
+        Private _ArrowDirection As ArrowDirections
+
+        ''' <summary>Speichert den Anteil der Pfeillänge, der für die Pfeilspitze verwendet wird.</summary>
+        Private _ArrowHeadRatio As Single
+
+        ''' <summary>Speichert die Anzahl der äußeren Zacken von Sternen.</summary>
+        Private _StarPointCount As Int32
+
+        ''' <summary>Speichert das Verhältnis des inneren zum äußeren Sternradius.</summary>
+        Private _StarInnerRadiusRatio As Single
+
         ''' <summary>Verschachtelungstiefe zusammengefasster Darstellungsänderungen.</summary>
         Private _updateDepth As Int32
 
         ''' <summary>Kennzeichnet eine während einer Aktualisierung vorgemerkte Neuzeichnung.</summary>
         Private _updatePending As Boolean
 
-        ''' <summary>Zuletzt berechnete Abmessungen und Linienbreite für die Zeichengeometrie.</summary>
-        Private _geometrySize As Size
-        ''' <summary>Linienbreite, für die die gespeicherten Rechtecke berechnet wurden.</summary>
-        Private _geometryLineWidth As Single
-        ''' <summary>Kennzeichnet eine bereits berechnete Geometrie.</summary>
-        Private _geometryValid As Boolean
-        ''' <summary>Gespeicherte Rechtecke für Rahmen und Füllung.</summary>
-        Private _outlineBounds As RectangleF
-        ''' <summary>Gespeicherter Innenbereich der gefüllten Formen.</summary>
-        Private _fillBounds As RectangleF
-        ''' <summary>Gespeicherte Mittelpunkte für horizontale und vertikale Linien.</summary>
-        Private _center As Point
-        ''' <summary>Gespeicherte Endpunkte der beiden diagonalen Linien.</summary>
-        Private _diagonalEnd As Point
+		''' <summary>Zuletzt berechnete Abmessungen und Linienbreite für die Zeichengeometrie.</summary>
+		Private _geometrySize As Size
+
+		''' <summary>Linienbreite, für die die gespeicherten Rechtecke berechnet wurden.</summary>
+		Private _geometryLineWidth As Single
+
+		''' <summary>Kennzeichnet eine bereits berechnete Geometrie.</summary>
+		Private _geometryValid As Boolean
+
+		''' <summary>Gespeicherte Rechtecke für Rahmen und Füllung.</summary>
+		Private _outlineBounds As RectangleF
+
+		''' <summary>Gespeicherter Innenbereich der gefüllten Formen.</summary>
+		Private _fillBounds As RectangleF
+
+		''' <summary>Gespeicherte Mittelpunkte für horizontale und vertikale Linien.</summary>
+		Private _center As Point
+
+		''' <summary>Gespeicherte Endpunkte der beiden diagonalen Linien.</summary>
+		Private _diagonalEnd As Point
+
+        ''' <summary>Zwischengespeicherter Pfad für Polygon, abgerundetes Rechteck, Pfeil und Stern.</summary>
+        Private _complexPath As GraphicsPath
 
         ''' <summary>Wiederverwendeter Zeichenstift; wird bei Farb- oder Breitenänderung ersetzt.</summary>
         Private _cachedPen As Pen
@@ -92,6 +120,125 @@ Namespace ShapeControl
                 End If
 
                 Me._ShapeModus = value
+                Me.InvalidateGeometry()
+                Me.RequestRepaint()
+            End Set
+        End Property
+
+        ''' <summary>Legt die Anzahl der Ecken für reguläre Polygone und Sterne fest oder gibt diese zurück.</summary>
+        ''' <value>Eine ganze Zahl zwischen 3 und 32.</value>
+        <Browsable(True)>
+        <Category("Appearance")>
+        <Description("Legt die Anzahl der Ecken für Polygone und Sterne fest.")>
+        <DefaultValue(6)>
+        Public Property PolygonPointCount() As Int32
+            Get
+                Return Me._PolygonPointCount
+            End Get
+            Set(value As Int32)
+                value = Math.Max(3, Math.Min(32, value))
+                If Me._PolygonPointCount = value Then Return
+                Me._PolygonPointCount = value
+                Me.InvalidateGeometry()
+                Me.RequestRepaint()
+            End Set
+        End Property
+
+        ''' <summary>Legt den Eckradius abgerundeter Rechtecke in Pixeln fest oder gibt diesen zurück.</summary>
+        ''' <value>Ein nicht negativer Radius in Pixeln; der effektive Radius wird an die Controlgröße angepasst.</value>
+        <Browsable(True)>
+        <Category("Appearance")>
+        <Description("Legt den Eckradius abgerundeter Rechtecke in Pixeln fest.")>
+        <DefaultValue(8.0F)>
+        Public Property CornerRadius() As Single
+            Get
+                Return Me._CornerRadius
+            End Get
+            Set(value As Single)
+                If Single.IsNaN(value) OrElse value < 0.0F Then value = 0.0F
+                If Single.IsPositiveInfinity(value) Then value = Single.MaxValue
+                If Me._CornerRadius.Equals(value) Then Return
+                Me._CornerRadius = value
+                Me.InvalidateGeometry()
+                Me.RequestRepaint()
+            End Set
+        End Property
+
+        ''' <summary>Legt die Richtung von Pfeilen fest oder gibt diese zurück.</summary>
+        ''' <value>Ein Wert aus <see cref="ArrowDirections"/>.</value>
+        <Browsable(True)>
+        <Category("Appearance")>
+        <Description("Legt die Richtung von Pfeilen fest.")>
+        <DefaultValue(GetType(ArrowDirections), "Right")>
+        Public Property ArrowDirection() As ArrowDirections
+            Get
+                Return Me._ArrowDirection
+            End Get
+            Set(value As ArrowDirections)
+                If Me._ArrowDirection = value Then Return
+                Me._ArrowDirection = value
+                Me.InvalidateGeometry()
+                Me.RequestRepaint()
+            End Set
+        End Property
+
+        ''' <summary>Legt den Anteil der Pfeillänge für die Pfeilspitze fest oder gibt diesen zurück.</summary>
+        ''' <value>Ein Wert zwischen 0,1 und 0,9.</value>
+        <Browsable(True)>
+        <Category("Appearance")>
+        <Description("Legt den Anteil der Pfeillänge für die Pfeilspitze fest.")>
+        <DefaultValue(0.35F)>
+        Public Property ArrowHeadRatio() As Single
+            Get
+                Return Me._ArrowHeadRatio
+            End Get
+            Set(value As Single)
+                If Single.IsNaN(value) Then value = 0.35F
+                If Single.IsInfinity(value) Then value = If(value > 0.0F, 0.9F, 0.1F)
+                value = Math.Max(0.1F, Math.Min(0.9F, value))
+                If Me._ArrowHeadRatio.Equals(value) Then Return
+                Me._ArrowHeadRatio = value
+                Me.InvalidateGeometry()
+                Me.RequestRepaint()
+            End Set
+        End Property
+
+        ''' <summary>Legt die Anzahl der Zacken eines Sterns fest oder gibt diese zurück.</summary>
+        ''' <value>Eine ganze Zahl zwischen 3 und 32.</value>
+        <Browsable(True)>
+        <Category("Appearance")>
+        <Description("Legt die Anzahl der Zacken eines Sterns fest.")>
+        <DefaultValue(5)>
+        Public Property StarPointCount() As Int32
+            Get
+                Return Me._StarPointCount
+            End Get
+            Set(value As Int32)
+                value = Math.Max(3, Math.Min(32, value))
+                If Me._StarPointCount = value Then Return
+                Me._StarPointCount = value
+                Me.InvalidateGeometry()
+                Me.RequestRepaint()
+            End Set
+        End Property
+
+        ''' <summary>Legt das Verhältnis des inneren zum äußeren Sternradius fest oder gibt dieses zurück.</summary>
+        ''' <value>Ein Wert zwischen 0,1 und 0,9.</value>
+        <Browsable(True)>
+        <Category("Appearance")>
+        <Description("Legt das Verhältnis des inneren zum äußeren Sternradius fest.")>
+        <DefaultValue(0.5F)>
+        Public Property StarInnerRadiusRatio() As Single
+            Get
+                Return Me._StarInnerRadiusRatio
+            End Get
+            Set(value As Single)
+                If Single.IsNaN(value) Then value = 0.5F
+                If Single.IsInfinity(value) Then value = If(value > 0.0F, 0.9F, 0.1F)
+                value = Math.Max(0.1F, Math.Min(0.9F, value))
+                If Me._StarInnerRadiusRatio.Equals(value) Then Return
+                Me._StarInnerRadiusRatio = value
+                Me.InvalidateGeometry()
                 Me.RequestRepaint()
             End Set
         End Property
@@ -310,6 +457,8 @@ Namespace ShapeControl
                     If Me._cachedBrush IsNot Nothing Then Me._cachedBrush.Dispose()
                 Finally
                     Me._cachedBrush = Nothing
+                    If Me._complexPath IsNot Nothing Then Me._complexPath.Dispose()
+                    Me._complexPath = Nothing
                 End Try
             End Try
         End Sub
@@ -325,10 +474,135 @@ Namespace ShapeControl
             Me._fillBounds = New RectangleF(pixelWidth, pixelWidth, Math.Max(0.0F, Me.Width - (2.0F * pixelWidth)), Math.Max(0.0F, Me.Height - (2.0F * pixelWidth)))
             Me._center = New Point(CInt(Me.Width / 2), CInt(Me.Height / 2))
             Me._diagonalEnd = New Point(Me.Width, Me.Height)
+            Dim newPath As GraphicsPath = Me.CreateComplexPath()
+            If Me._complexPath IsNot Nothing Then Me._complexPath.Dispose()
+            Me._complexPath = newPath
             Me._geometrySize = Me.Size
             Me._geometryLineWidth = pixelWidth
             Me._geometryValid = True
         End Sub
+
+        ''' <summary>Markiert die zwischengespeicherte Zeichengeometrie als veraltet.</summary>
+        Private Sub InvalidateGeometry()
+            Me._geometryValid = False
+        End Sub
+
+        ''' <summary>Erzeugt den Pfad für eine der neuen komplexen Shape-Formen.</summary>
+        ''' <returns>Der neue Zeichenpfad oder Nothing für eine bestehende Grundform.</returns>
+        Private Function CreateComplexPath() As GraphicsPath
+            Select Case Me._ShapeModus
+                Case ShapeModes.Polygon, ShapeModes.FilledPolygon
+                    Return Me.CreateRegularPolygonPath(Me._PolygonPointCount)
+                Case ShapeModes.RoundedRectangle, ShapeModes.FilledRoundedRectangle
+                    Return Me.CreateRoundedRectanglePath()
+                Case ShapeModes.Arrow, ShapeModes.FilledArrow
+                    Return Me.CreateArrowPath()
+                Case ShapeModes.Star, ShapeModes.FilledStar
+                    Return Me.CreateStarPath(Me._StarPointCount)
+                Case Else
+                    Return Nothing
+            End Select
+        End Function
+
+        ''' <summary>Erzeugt einen zentrierten regulären Polygonpfad.</summary>
+        ''' <param name="pointCount">Anzahl der Ecken.</param>
+        ''' <returns>Der Polygonpfad.</returns>
+        Private Function CreateRegularPolygonPath(pointCount As Int32) As GraphicsPath
+            Dim path As New GraphicsPath()
+            Dim points(pointCount - 1) As PointF
+            Dim centerX As Single = Me.Width / 2.0F
+            Dim centerY As Single = Me.Height / 2.0F
+			Dim radius As Single = Math.Max(0.0F, (Math.Min(Me.Width, Me.Height) / 2.0F) - Me.GetPixelLineWidth())
+			For index As Int32 = 0 To pointCount - 1
+				Dim angle As Double = (-Math.PI / 2.0) + (2.0 * Math.PI * index / pointCount)
+				points(index) = New PointF(centerX + (CSng(Math.Cos(angle)) * radius), centerY + (CSng(Math.Sin(angle)) * radius))
+			Next
+			path.AddPolygon(points)
+			Return path
+		End Function
+
+		''' <summary>Erzeugt einen abgerundeten Rechteckpfad mit an die Controlgröße angepasstem Radius.</summary>
+		''' <returns>Der Pfad des abgerundeten Rechtecks.</returns>
+		Private Function CreateRoundedRectanglePath() As GraphicsPath
+			Dim path As New GraphicsPath()
+			Dim bounds As RectangleF = Me._outlineBounds
+			Dim radius As Single = Math.Min(Me._CornerRadius, Math.Min(bounds.Width, bounds.Height) / 2.0F)
+			If radius <= 0.0F Then
+				path.AddRectangle(bounds)
+				Return path
+			End If
+			Dim diameter As Single = radius * 2.0F
+			path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180.0F, 90.0F)
+			path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270.0F, 90.0F)
+			path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0.0F, 90.0F)
+			path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90.0F, 90.0F)
+			path.CloseFigure()
+			Return path
+		End Function
+
+		''' <summary>Erzeugt einen nach rechts ausgerichteten Pfeil und dreht ihn in die konfigurierte Richtung.</summary>
+		''' <returns>Der Pfeilpfad.</returns>
+		Private Function CreateArrowPath() As GraphicsPath
+			Dim path As New GraphicsPath()
+			Dim inset As Single = Me.GetPixelLineWidth()
+			Dim axisLength As Single = If(Me._ArrowDirection = ArrowDirections.Up OrElse Me._ArrowDirection = ArrowDirections.Down, Me.Height, Me.Width) - (2.0F * inset)
+			Dim crossLength As Single = If(Me._ArrowDirection = ArrowDirections.Up OrElse Me._ArrowDirection = ArrowDirections.Down, Me.Width, Me.Height) - (2.0F * inset)
+			Dim halfBody As Single = Math.Max(1.0F, crossLength * (1.0F - Me._ArrowHeadRatio) / 2.0F)
+			Dim tipLength As Single = Math.Max(1.0F, axisLength * Me._ArrowHeadRatio)
+			Dim centerX As Single = Me.Width / 2.0F
+			Dim centerY As Single = Me.Height / 2.0F
+			Dim startAxis As Single = inset
+			Dim endAxis As Single = inset + axisLength
+			Dim shoulderAxis As Single = If(Me._ArrowDirection = ArrowDirections.Left OrElse Me._ArrowDirection = ArrowDirections.Up, startAxis + tipLength, endAxis - tipLength)
+			Dim points() As PointF
+			Select Case Me._ArrowDirection
+				Case ArrowDirections.Up
+					points = {
+						New PointF(centerX - halfBody, endAxis), New PointF(centerX + halfBody, endAxis),
+						New PointF(centerX + halfBody, shoulderAxis), New PointF(centerX + (crossLength / 2.0F), shoulderAxis),
+						New PointF(centerX, startAxis), New PointF(centerX - (crossLength / 2.0F), shoulderAxis),
+						New PointF(centerX - halfBody, shoulderAxis)}
+				Case ArrowDirections.Down
+					points = {
+						New PointF(centerX - halfBody, startAxis), New PointF(centerX + halfBody, startAxis),
+						New PointF(centerX + halfBody, shoulderAxis), New PointF(centerX + (crossLength / 2.0F), shoulderAxis),
+						New PointF(centerX, endAxis), New PointF(centerX - (crossLength / 2.0F), shoulderAxis),
+						New PointF(centerX - halfBody, shoulderAxis)}
+				Case ArrowDirections.Left
+					points = {
+						New PointF(endAxis, centerY - halfBody), New PointF(endAxis, centerY + halfBody),
+						New PointF(shoulderAxis, centerY + halfBody), New PointF(shoulderAxis, centerY + (crossLength / 2.0F)),
+						New PointF(startAxis, centerY), New PointF(shoulderAxis, centerY - (crossLength / 2.0F)),
+						New PointF(shoulderAxis, centerY - halfBody)}
+				Case Else
+					points = {
+						New PointF(startAxis, centerY - halfBody), New PointF(startAxis, centerY + halfBody),
+						New PointF(shoulderAxis, centerY + halfBody), New PointF(shoulderAxis, centerY + (crossLength / 2.0F)),
+						New PointF(endAxis, centerY), New PointF(shoulderAxis, centerY - (crossLength / 2.0F)),
+						New PointF(shoulderAxis, centerY - halfBody)}
+			End Select
+			path.AddPolygon(points)
+			Return path
+		End Function
+
+		''' <summary>Erzeugt einen zentrierten Sternpfad mit abwechselndem Außen- und Innenradius.</summary>
+		''' <param name="pointCount">Anzahl der äußeren Zacken.</param>
+		''' <returns>Der Sternpfad.</returns>
+		Private Function CreateStarPath(pointCount As Int32) As GraphicsPath
+			Dim path As New GraphicsPath()
+			Dim points((pointCount * 2) - 1) As PointF
+			Dim centerX As Single = Me.Width / 2.0F
+			Dim centerY As Single = Me.Height / 2.0F
+			Dim outerRadius As Single = Math.Max(0.0F, (Math.Min(Me.Width, Me.Height) / 2.0F) - Me.GetPixelLineWidth())
+			Dim innerRadius As Single = outerRadius * Me._StarInnerRadiusRatio
+			For index As Int32 = 0 To points.Length - 1
+				Dim angle As Double = (-Math.PI / 2.0) + (Math.PI * index / pointCount)
+				Dim radius As Single = If(index Mod 2 = 0, outerRadius, innerRadius)
+				points(index) = New PointF(centerX + (CSng(Math.Cos(angle)) * radius), centerY + (CSng(Math.Sin(angle)) * radius))
+			Next
+            path.AddPolygon(points)
+            Return path
+        End Function
 
         ''' <summary>Beendet eine Aktualisierung und fordert nach der äußersten Änderung eine Neuzeichnung an.</summary>
         ''' <exception cref="InvalidOperationException">Wenn kein entsprechender BeginUpdate-Aufruf offen ist.</exception>
@@ -395,6 +669,12 @@ Namespace ShapeControl
         Private Sub InitializeDefaults()
             Me._ShapeModus = ShapeModes.HorizontalLine ' Standardform: horizontale Linie
             Me._DiagonalLineModus = DiagonalLineModes.TopLeftToBottomRight ' Standardrichtung der diagonalen Linie
+            Me._PolygonPointCount = 6 ' Standardanzahl der Polygonecken
+            Me._CornerRadius = 8.0F ' Standardradius für abgerundete Rechtecke
+            Me._ArrowDirection = ArrowDirections.Right ' Standardrichtung der Pfeilspitze
+            Me._ArrowHeadRatio = 0.35F ' Standardanteil der Pfeilspitze
+            Me._StarPointCount = 5 ' Standardanzahl der Sternzacken
+            Me._StarInnerRadiusRatio = 0.5F ' Standardverhältnis des inneren Sternradius
             Me._LineColor = Color.Black ' Standardfarbe für Linien und Rahmen
             Me._LineWidth = 2 ' Standard-Linienbreite in Pixeln
             Me._FillColor = Color.Transparent ' Standardfüllung für gefüllte Formen
@@ -426,7 +706,7 @@ Namespace ShapeControl
             ' Kantenglättung nur bei schrägen oder gekrümmten Konturen; der Grafikzustand gehört dem Aufrufer.
             Dim graphicsState As Drawing2D.GraphicsState = g.Save()
             Try
-                g.SmoothingMode = If(Me._ShapeModus = ShapeModes.DiagonalLine OrElse Me._ShapeModus = ShapeModes.Ellipse OrElse Me._ShapeModus = ShapeModes.FilledEllipse, Drawing2D.SmoothingMode.AntiAlias, Drawing2D.SmoothingMode.None)
+                g.SmoothingMode = If(Me._ShapeModus = ShapeModes.DiagonalLine OrElse Me._ShapeModus = ShapeModes.Ellipse OrElse Me._ShapeModus = ShapeModes.FilledEllipse OrElse Me.IsComplexShape(), Drawing2D.SmoothingMode.AntiAlias, Drawing2D.SmoothingMode.None)
                 g.PixelOffsetMode = Drawing2D.PixelOffsetMode.Default
                 Select Case Me._ShapeModus
                     Case ShapeModes.HorizontalLine  ' horizontale Linie zeichnen (mittig im Rahmen des Controls)
@@ -459,11 +739,26 @@ Namespace ShapeControl
                         g.DrawEllipse(pen, Me._outlineBounds)
                         g.FillEllipse(brush, Me._fillBounds)
 
+                    Case ShapeModes.Polygon, ShapeModes.RoundedRectangle, ShapeModes.Arrow, ShapeModes.Star
+                        If Me._complexPath IsNot Nothing Then g.DrawPath(pen, Me._complexPath)
+
+                    Case ShapeModes.FilledPolygon, ShapeModes.FilledRoundedRectangle, ShapeModes.FilledArrow, ShapeModes.FilledStar
+                        If Me._complexPath IsNot Nothing Then
+                            g.FillPath(brush, Me._complexPath)
+                            g.DrawPath(pen, Me._complexPath)
+                        End If
+
                 End Select
             Finally
                 g.Restore(graphicsState)
             End Try
         End Sub
+
+        ''' <summary>Gibt an, ob der aktuelle Modus einen gecachten GraphicsPath verwendet.</summary>
+        ''' <returns>True für Polygon, abgerundetes Rechteck, Pfeil oder Stern; andernfalls False.</returns>
+        Private Function IsComplexShape() As Boolean
+            Return Me._ShapeModus >= ShapeModes.Polygon
+        End Function
 
         ''' <summary>Legt spezielle Parameter für das ShapeControl fest.</summary>
         ''' <remarks><para>Das Setzen von <c>WS_EX_TRANSPARENT</c> sorgt dafür, dass der Hintergrund des Eltern-Steuerelements durchscheint.</para><para>Weitere Informationen: <see href="https://stackoverflow.com/questions/511320/transparent-control-backgrounds-on-a-vb-net-gradient-filled-form"/> und <see href="https://learn.microsoft.com/de-de/windows/win32/winmsg/extended-window-styles"/>.</para></remarks>

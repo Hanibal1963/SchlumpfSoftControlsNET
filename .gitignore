@@ -11,6 +11,7 @@
 *.sln.docstates
 *.env
 /session-state
+/ResXManager.config.xml
 /Links.md
 /Symole für Markdown.md
 /Windows Forms Steuerelemente für NET.md

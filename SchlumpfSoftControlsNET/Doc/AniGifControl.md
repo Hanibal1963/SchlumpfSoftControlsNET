@@ -198,4 +198,10 @@ Tests sichern unter anderem Timing und Metadaten, Sichtbarkeit und Elternwechsel
 
 ## 8. bereits umgesetzte Erweiterungen
 
-Die Wiedergabe kann pausiert, fortgesetzt und gezielt positioniert werden. `LoopCount`, `PlayRangeStart` und `PlayRangeEnd` steuern die Segmentwiedergabe. Ereignisse melden Framewechsel, regulären Abschluss und Fehler. `LoadGif(...)` unterstützt Streams, Bytearrays und Dateien. Eine `DesignerActionList` stellt Wiedergabe- und Darstellungsoptionen im klassischen und im Out-of-Process-Designer für .NET 8 bis .NET 10 bereit.
+- Die Wiedergabe kann pausiert, fortgesetzt und gezielt positioniert werden.
+- `LoopCount`, `PlayRangeStart` und `PlayRangeEnd` steuern die Segmentwiedergabe.
+- Ereignisse melden Framewechsel, regulären Abschluss und Fehler.
+- `LoadGif(...)` unterstützt Streams, Bytearrays und Dateien.
+- Eine `DesignerActionList` stellt Wiedergabe- und Darstellungsoptionen im klassischen und im Out-of-Process-Designer für .NET 10 bereit.
+
+## 9. geplante Erweiterungen

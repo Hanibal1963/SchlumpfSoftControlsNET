@@ -184,10 +184,19 @@ Next
 
 ## 7. bereits umgesetzte Optimierungen
 
-Gleiche Laufwerksereignisse werden je Laufwerk und Ereignistyp innerhalb von 200 ms dedupliziert; entgegengesetzte Zustandswechsel geben sie wieder frei. Das optionale `SynchronizingObject` ermöglicht die asynchrone Zustellung auf dessen Thread; ohne dieses erfolgen Geräteereignisse auf dem Thread des Empfangsfensters. Bei `Dispose` werden noch nicht begonnene Zustellungen verworfen. Laufwerksinformationen werden unabhängig abgefragt, erwartete Fehler über `ReadErrors` bereitgestellt und ungültige Win32-Nachrichten diagnostiziert; WMI wird nicht verwendet. Pro Instanz wird ein Empfangsfenster kontrolliert angelegt und freigegeben. Das standardmäßig deaktivierte `TraceLevel` ermöglicht abgestufte Diagnoseausgaben.
+- Gleiche Laufwerksereignisse werden je Laufwerk und Ereignistyp innerhalb von 200 ms dedupliziert; entgegengesetzte Zustandswechsel geben sie wieder frei.
+- Das optionale `SynchronizingObject` ermöglicht die asynchrone Zustellung auf dessen Thread, ohne dieses erfolgen Geräteereignisse auf dem Thread des Empfangsfensters.
+- Bei `Dispose` werden noch nicht begonnene Zustellungen verworfen. Laufwerksinformationen werden unabhängig abgefragt, erwartete Fehler über `ReadErrors` bereitgestellt und ungültige Win32-Nachrichten diagnostiziert, WMI wird nicht verwendet.
+- Pro Instanz wird ein Empfangsfenster kontrolliert angelegt und freigegeben. Das standardmäßig deaktivierte `TraceLevel` ermöglicht abgestufte Diagnoseausgaben.
 
 ---
 
 ## 8. bereits umgesetzte Erweiterungen
 
-`IncludeDriveTypes` und `IncludeLetters` filtern Ereignisse; `GetCurrentDrives()` liefert Laufwerkssnapshots mit Metadaten und Lesefehlern. Erweiterte Ereignisdaten enthalten eine optionale Volumeseriennummer und `IsNetwork`. Der Polling-Modus meldet Zustandsänderungen über die vorhandenen Mechanismen; `DiagnosticMode` stellt zusätzlich kopierte native Rohereignisdaten bereit.
+- `IncludeDriveTypes` und `IncludeLetters` filtern Ereignisse
+- `GetCurrentDrives()` liefert Laufwerkssnapshots mit Metadaten und Lesefehlern.
+- Erweiterte Ereignisdaten enthalten eine optionale Volumeseriennummer und `IsNetwork`.
+- Der Polling-Modus meldet Zustandsänderungen über die vorhandenen Mechanismen
+- `DiagnosticMode` stellt zusätzlich kopierte native Rohereignisdaten bereit.
+
+## 9. geplante Erweiterungen

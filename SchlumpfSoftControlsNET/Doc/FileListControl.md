@@ -5,15 +5,10 @@ FileList ist ein benutzerdefiniertes Control, das Dateien und Verzeichnisse in e
 Die folgenden Informationen werden angezeigt:
 
 - Name der Datei oder des Ordners
-
 - Typ der Datei (txt, pdf, ...)
-
 - Die Größe der Datei oder des Ordners (bei der Ordnergröße wird nur der Inhalt dieses Ordners berücksichtigt, nicht die Größe der Unterordner)
-
 - Das Erstelldatum der Datei oder des Ordners
-
 - Das Datum des letzten Zugriffs auf die Datei oder den Ordner
-
 - Das Datum der letzten Änderung der Datei oder des Ordners
 
 Wenn in den Spaltenheader geklickt wird, ändert sich die Sortierung der Liste nach der aktuellen Spalte.
@@ -37,11 +32,8 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 ## 3. Eigenschaften
 
 - `StartFolder`: Ruft den Pfad des Startordners ab oder legt ihn fest.
-
 - `AutoResizeColumnsEnabled`: Gibt an, ob die automatische Größenanpassung von Spalten aktiviert ist.
-
 - `VirtualModeEnabled`: Aktiviert die bedarfsgerechte Darstellung über den virtuellen ListView-Modus. Standardmäßig ist die Eigenschaft `False`. Ein Wechsel übernimmt die vorhandenen Einträge und die Auswahl ohne erneutes Laden.
-
 - `ColumnOrderState`: Ruft die Spaltenreihenfolge im Format `v1;Name;Type;Size;Created;LastAccess;LastWrite` ab oder legt sie fest. Frühere unversionierte Listen werden übernommen und beim Speichern auf `v1` umgestellt. Ungültige, unvollständige, doppelte oder nicht unterstützte Zustände lassen die aktuelle Reihenfolge unverändert; beim erstmaligen Laden bleibt gegebenenfalls die Standardreihenfolge erhalten. `Nothing` und leere Zeichenfolgen werden ignoriert. Ungültige nichtleere Zustände werden über `System.Diagnostics.Trace` gemeldet.
 
 ---
@@ -61,20 +53,61 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 ## 6. Hinweise
 
 - Die Sortierung verwendet für Größe und Datum die ursprünglichen Byte- beziehungsweise Zeitwerte, für Name und Typ kulturabhängige Textvergleiche ohne Beachtung der Groß-/Kleinschreibung. Bei gleichem Spaltenwert folgt eine aufsteigende Namenssortierung; bei gleichem Namen entscheidet zusätzlich der ordinale Vergleich. Unbekannte Ordnergrößen stehen bei beiden Sortierrichtungen zuletzt. Nach Abschluss der Größenberechnungen wird erneut sortiert.
-
 - Ordnergrößen werden nach der Anzeige der Einträge asynchron berechnet; bis dahin erscheint „Wird berechnet…“. Bei einem Fehler erscheint „Nicht verfügbar“ und der Fehler wird über `System.Diagnostics.Trace` gemeldet. Ein Ordnerwechsel oder die Freigabe des Controls bricht die laufende Berechnung ab.
 - Dateien und Ordner werden getrennt aufgezählt. Nicht lesbare oder zwischenzeitlich entfernte Einträge werden übersprungen; bei einem Aufzählungsfehler bleiben bis dahin gelesene Einträge erhalten. Fehler und ungültige Startpfade werden über `System.Diagnostics.Trace` gemeldet. Eine fehlgeschlagene Aufzählung kann keine danach liegenden Einträge liefern.
-
 - Im virtuellen Modus werden die Anzeigedaten im Speicher gehalten und ListView-Einträge bei Bedarf erzeugt. Die Sortierregeln entsprechen denen des normalen Modus.
-
 - Die Spaltenreihenfolge wird nach einer Benutzerumordnung und beim Freigeben in den Benutzereinstellungen gespeichert. Lade- und Speicherfehler werden über `System.Diagnostics.Trace` gemeldet.
 
 ---
 
 ## 7. bereits umgesetzte Optimierungen
 
-Für große Verzeichnisse wurden der virtuelle ListView-Modus und eine entkoppelte Ordnergrößenberechnung umgesetzt. Sortierung und Persistenz wurden stabilisiert; Dateisystemfehler werden für eine robuste Anzeige auch bei geschützten Pfaden behandelt.
+- Für große Verzeichnisse wurden der virtuelle ListView-Modus und eine entkoppelte Ordnergrößenberechnung umgesetzt.
+- Sortierung und Persistenz wurden stabilisiert
+- Dateisystemfehler werden für eine robuste Anzeige auch bei geschützten Pfaden behandelt.
 
 ---
 
 ## 8. bereits umgesetzte Erweiterungen
+
+## 9. geplante Erweiterungen
+
+### 9.1. Spaltenkonfiguration erweitern
+
+**Status:** &#x1F4A1; offen.
+
+**Vorschlag:** Ein-/Ausblenden, Reihenfolge, benutzerdefinierte Spalten.
+
+**Umsetzung:** Column-Descriptor-Modell mit Persistenz.
+
+### 9.2. Dateivorschau
+
+**Status:** &#x1F4A1; offen
+
+**Vorschlag:** Optionales Vorschaupanel für Bilder/Text/PDF-Metadaten.
+
+**Umsetzung:** Ereignisbasiertes Preview-Provider-Interface.
+
+### 9.3. Filter und Suche
+
+**Status:** &#x1F4A1; offen.
+
+**Vorschlag:** Live-Filter nach Name, Typ, Größe, Datum.
+
+**Umsetzung:** In-Memory-Query oder serverseitige Provider-Schnittstelle.
+
+### 9.4. Dateioperationen
+
+**Status:** &#x1F4A1; offen.
+
+**Vorschlag:** Copy/Move/Delete/Rename als optionales API.
+
+**Umsetzung:** Kommandos mit Confirm-Callbacks und Fehlerkanal.
+
+### 9.5. Watcher-basierte Aktualisierung
+
+**Status:** &#x1F4A1; offen.
+
+**Vorschlag:** Auto-Refresh bei Änderungen im Startordner.
+
+**Umsetzung:** `FileSystemWatcher` mit Debounce und Teilupdates.

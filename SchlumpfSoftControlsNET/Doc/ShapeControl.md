@@ -19,9 +19,7 @@ Steuerelement zum Darstellen von Linien, Rechtecken, Ellipsen, Polygonen, abgeru
 ## 3. Eigenschaften
 
 - `ShapeModus`: Legt die anzuzeigende Form fest oder gibt diese zurück.
-
 - `LineWidth`: Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück. Werte kleiner als 1 werden auf 1 gesetzt; der Standardwert ist 2. Endliche Bruchteile werden für die Darstellung auf ganze Pixel gerundet (Mittelpunkte aufwärts); der gespeicherte Wert bleibt unverändert.
-
 - `LineColor`: Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.
 - `FillColor`: Legt die Füllfarbe für die Form fest oder gibt diese zurück.
 - `DiagonalLineModus`: Legt fest, in welcher Richtung eine diagonale Linie gezeichnet wird.

@@ -15,6 +15,7 @@
 /Symole für Markdown.md
 /Windows Forms Steuerelemente für NET.md
 /VS 2008 Beispiele.zip
+/.github/copilot-instructions.md
 
 # Benutzerspezifische Dateien (MonoDevelop/Xamarin Studio)
 *.userprefs
@@ -431,4 +432,3 @@ FodyWeavers.xsd
 
 # Offizieller Ausschluss für die VS Code C# Dev Kit-Erweiterung
 #*.lscache
-

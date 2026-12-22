@@ -286,7 +286,18 @@
 
 **Vorschlag:** Polygon, abgerundetes Rechteck, Pfeil, Stern.
 
-**Umsetzung:** `ShapeModes` erweitern und Geometrie-Builder ergänzen.
+**Umsetzung:**
+
+1. Die Anforderungen an die Geometrie, die Mindestgröße und das Verhalten bei kleinen Steuerelementabmessungen für Polygon, abgerundetes Rechteck, Pfeil und Stern festlegen.
+2. `ShapeModes` um die neuen Formen erweitern und die XML-Dokumentation der Enum-Werte ergänzen.
+3. Die formabhängige Geometrieberechnung aus `Shape.vb` in einen internen Geometrie-Builder überführen oder dort klar abgrenzen, damit die bestehende Cache-Strategie für Größe und Linienbreite erhalten bleibt.
+4. Formparameter als minimal erforderliche Eigenschaften ergänzen, insbesondere Eckradius, Pfeilrichtung beziehungsweise Pfeilspitzenanteil sowie die Anzahl und Tiefe der Sternzacken.
+5. Die Geometrien mit `GraphicsPath` erzeugen, Innen- und Außenbereiche für gefüllte beziehungsweise ungefüllte Formen konsistent behandeln und ungültige Parameter auf dokumentierte Grenzen begrenzen.
+6. Designer-Standardwerte, `ShouldSerialize`- und `Reset`-Methoden sowie die Neuzeichnungslogik für alle neuen Eigenschaften ergänzen.
+7. Unit-Tests für jeden neuen `ShapeModes`-Wert, Grenzwerte, Füllung, Rahmen, Größenänderungen und die Wiederverwendung beziehungsweise Invalidierung der Geometrie ergänzen.
+8. `ShapeControl.md` und die XML-Kommentare um die neuen Formen, Eigenschaften, Parametergrenzen und Anwendungsbeispiele erweitern.
+
+**Nutzen:** Das Steuerelement kann zusätzliche UI-Symbole und Markierungen ohne separate Zeichenlogik in Anwendungen darstellen. Die zentrale Geometrieberechnung hält Rendering, Designer-Unterstützung und Tests konsistent.
 
 ### 8.2. Linienarten
 
@@ -294,7 +305,18 @@
 
 **Vorschlag:** Gestrichelt, punktiert, benutzerdefinierte Dash-Patterns.
 
-**Umsetzung:** Neue Properties für `DashStyle`/`DashPattern`.
+**Umsetzung:**
+
+1. Das öffentliche Modell für Linienarten festlegen: vordefinierte Werte über `DashStyle` und ein optionales benutzerdefiniertes `DashPattern` als unveränderliche beziehungsweise defensiv kopierte Wertfolge.
+2. Eigenschaften für Linienart, Dash-Pattern und bei Bedarf Dash-Offset ergänzen und die Priorität zwischen vordefinierter Linienart und benutzerdefiniertem Pattern eindeutig dokumentieren.
+3. Die Eigenschaften in den Zeichenstift-Cache einbeziehen, damit ein `Pen` bei jeder relevanten Änderung korrekt neu erzeugt und das bisherige Objekt freigegeben wird.
+4. Die Linienart auf Linien, Rahmen und die Konturen aller unterstützten Formen anwenden; Füllungen dürfen davon nicht beeinflusst werden.
+5. Validierung für leere, negative, unendliche oder zu kurze Pattern-Werte implementieren und für ungültige Eingaben ein einheitliches, dokumentiertes Verhalten festlegen.
+6. Designer-Serialisierung mit `ShouldSerialize` und `Reset` ergänzen und sicherstellen, dass Arraywerte nicht unbeabsichtigt durch den Aufrufer verändert werden können.
+7. Unit-Tests für alle vordefinierten Stile, benutzerdefinierte Patterns, Setter-Invalidierung, Cache-Erneuerung, Reset-Verhalten und die Anwendung auf unterschiedliche Shape-Modi ergänzen.
+8. `ShapeControl.md` und die XML-Kommentare um Beispiele, Einschränkungen bei sehr kurzen Linien sowie das Verhalten von `DashPattern` und `DashStyle` erweitern.
+
+**Nutzen:** Anwendungen können Konturen und Linien visuell differenzieren, ohne auf eigene Zeichenroutinen ausweichen zu müssen. Der bestehende Zeichenstift-Cache bleibt auch bei häufigen Neuzeichnungen effizient.
 
 ### 8.3. Gradientenfüllung
 
@@ -302,7 +324,19 @@
 
 **Vorschlag:** Linear/Radial statt nur Vollton.
 
-**Umsetzung:** Fill-Strategie mit Brush-Factory.
+**Umsetzung:**
+
+1. Das öffentliche Füllmodell definieren: Vollton, linearer Gradient und radialer Gradient mit gemeinsamem Füllmodus sowie dokumentierten Standardwerten.
+2. Eigenschaften für Füllmodus, zweite beziehungsweise weitere Gradientfarben, linearen Winkel, Mittelpunkt und Radius des radialen Gradienten vorsehen; Wertebereiche und Koordinatensystem festlegen.
+3. Eine interne Brush-Factory einführen, die abhängig von Füllmodus und Formgrenzen einen `SolidBrush`, `LinearGradientBrush` oder eine geeignete Pfadfüllung erzeugt.
+4. Die Brush-Cache-Strategie um alle füllrelevanten Eigenschaften, die Formgrenzen und die Größe des Steuerelements erweitern; nicht mehr benötigte GDI+-Ressourcen zuverlässig freigeben.
+5. Die Füllung ausschließlich auf gefüllte Shape-Modi anwenden und für ungefüllte Formen sowie Linien das bisherige Verhalten beibehalten.
+6. Das Verhalten bei transparenten Farben, identischen Gradientfarben, ungültigen Winkeln sowie sehr kleinen oder nicht rechteckigen Geometrien festlegen und testen.
+7. Designer-Standardwerte, `ShouldSerialize`- und `Reset`-Methoden sowie gebündelte Neuzeichnungen über `BeginUpdate()` und `EndUpdate()` ergänzen.
+8. Unit-Tests für jeden Füllmodus, Farbtransparenz, Größenänderung, Cache-Invalidierung, Ressourcenfreigabe und das Zusammenspiel mit Rahmen und Linienarten ergänzen.
+9. `ShapeControl.md` und die XML-Kommentare um die Füllstrategie, Koordinaten, Parametergrenzen und ein Beispiel für lineare und radiale Verläufe erweitern.
+
+**Nutzen:** Gefüllte Formen können ohne zusätzliche Controls oder manuelle GDI+-Zeichenlogik moderne visuelle Hervorhebungen darstellen. Die Brush-Factory kapselt die Ressourcenverwaltung und ermöglicht eine spätere Erweiterung um weitere Füllstrategien.
 
 ### 8.4. Interaktionsereignisse
 

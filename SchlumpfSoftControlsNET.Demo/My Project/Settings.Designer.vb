@@ -15,7 +15,7 @@ Option Explicit On
 Namespace My
     
     <Global.System.Runtime.CompilerServices.CompilerGeneratedAttribute(),  _
-     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "18.12.0.0"),  _
+     Global.System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "18.13.0.0"),  _
      Global.System.ComponentModel.EditorBrowsableAttribute(Global.System.ComponentModel.EditorBrowsableState.Advanced)>  _
     Partial Friend NotInheritable Class MySettings
         Inherits Global.System.Configuration.ApplicationSettingsBase
@@ -75,6 +75,102 @@ Namespace My
             End Get
             Set
                 Me("IniFile_IniPath") = value
+            End Set
+        End Property
+        
+        <Global.System.Configuration.UserScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Black")>  _
+        Public Property Shape_LineColor() As Global.System.Drawing.Color
+            Get
+                Return CType(Me("Shape_LineColor"),Global.System.Drawing.Color)
+            End Get
+            Set
+                Me("Shape_LineColor") = value
+            End Set
+        End Property
+        
+        <Global.System.Configuration.UserScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("Silver")>  _
+        Public Property Shape_FillColor() As Global.System.Drawing.Color
+            Get
+                Return CType(Me("Shape_FillColor"),Global.System.Drawing.Color)
+            End Get
+            Set
+                Me("Shape_FillColor") = value
+            End Set
+        End Property
+        
+        <Global.System.Configuration.UserScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("2")>  _
+        Public Property Shape_LineWidth() As Single
+            Get
+                Return CType(Me("Shape_LineWidth"),Single)
+            End Get
+            Set
+                Me("Shape_LineWidth") = value
+            End Set
+        End Property
+        
+        <Global.System.Configuration.UserScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("6")>  _
+        Public Property Shape_PolygonPointCount() As Integer
+            Get
+                Return CType(Me("Shape_PolygonPointCount"),Integer)
+            End Get
+            Set
+                Me("Shape_PolygonPointCount") = value
+            End Set
+        End Property
+        
+        <Global.System.Configuration.UserScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("8")>  _
+        Public Property Shape_CornerRadius() As Single
+            Get
+                Return CType(Me("Shape_CornerRadius"),Single)
+            End Get
+            Set
+                Me("Shape_CornerRadius") = value
+            End Set
+        End Property
+        
+        <Global.System.Configuration.UserScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("5")>  _
+        Public Property Shape_StarPointCount() As Integer
+            Get
+                Return CType(Me("Shape_StarPointCount"),Integer)
+            End Get
+            Set
+                Me("Shape_StarPointCount") = value
+            End Set
+        End Property
+        
+        <Global.System.Configuration.UserScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("5")>  _
+        Public Property Shape_StarInnerRadiusRatio() As Single
+            Get
+                Return CType(Me("Shape_StarInnerRadiusRatio"),Single)
+            End Get
+            Set
+                Me("Shape_StarInnerRadiusRatio") = value
+            End Set
+        End Property
+        
+        <Global.System.Configuration.UserScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("35")>  _
+        Public Property Shape_ArrowHeadRatio() As Single
+            Get
+                Return CType(Me("Shape_ArrowHeadRatio"),Single)
+            End Get
+            Set
+                Me("Shape_ArrowHeadRatio") = value
             End Set
         End Property
     End Class

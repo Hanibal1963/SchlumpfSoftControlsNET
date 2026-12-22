@@ -17,6 +17,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Projektmappenelemente", "Pr
 		Links.md = Links.md
 		README.md = README.md
 		ResXManager.config.xml = ResXManager.config.xml
+		SchlumpfSoftControlsNET.sln.vsdoc = SchlumpfSoftControlsNET.sln.vsdoc
 		Symole für Markdown.md = Symole für Markdown.md
 		VS 2008 Beispiele.zip = VS 2008 Beispiele.zip
 		Windows Forms Steuerelemente für NET.md = Windows Forms Steuerelemente für NET.md

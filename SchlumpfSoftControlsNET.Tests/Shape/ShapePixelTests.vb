@@ -22,6 +22,9 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 
         ''' <summary>Geglättete Konturen für die Darstellungsprüfung.</summary>
         Private Shared ReadOnly _smoothModes As ShapeModes() = {ShapeModes.DiagonalLine, ShapeModes.Ellipse}
+
+        ''' <summary>Neue komplexe Formen, die über einen GraphicsPath gezeichnet werden.</summary>
+        Private Shared ReadOnly _complexModes As ShapeModes() = {ShapeModes.Polygon, ShapeModes.FilledPolygon, ShapeModes.RoundedRectangle, ShapeModes.FilledRoundedRectangle, ShapeModes.Arrow, ShapeModes.FilledArrow, ShapeModes.Star, ShapeModes.FilledStar}
         ''' <summary>Prüft die gezeichnete Breite horizontaler und vertikaler Linien in Bildpunkten.</summary>
         ''' <param name="lineWidth">Die konfigurierte Linienbreite.</param>
         ''' <param name="expectedWidth">Die erwartete Breite nach Rundung.</param>
@@ -47,6 +50,39 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
                 Next
             End Using
         End Sub
+
+        ''' <summary>Prüft, dass alle neuen komplexen Formen sichtbar gezeichnet werden und den Grafikzustand erhalten.</summary>
+        <TestMethod>
+        Public Sub ComplexShapes_RenderAndRestoreGraphicsState()
+            Using shape As New PaintableShape With {.Size = New Size(100, 80), .LineColor = Color.Black, .FillColor = Color.Gold}
+                For Each mode As ShapeModes In _complexModes
+                    shape.ShapeModus = mode
+                    Using image As New Bitmap(shape.Width, shape.Height), graphics As Graphics = Graphics.FromImage(image)
+                        graphics.Clear(Color.White)
+                        graphics.SmoothingMode = SmoothingMode.HighSpeed
+                        graphics.PixelOffsetMode = PixelOffsetMode.Half
+                        Dim originalSmoothing As SmoothingMode = graphics.SmoothingMode
+                        Dim originalOffset As PixelOffsetMode = graphics.PixelOffsetMode
+                        shape.PaintOn(graphics)
+                        Assert.AreEqual(originalSmoothing, graphics.SmoothingMode)
+                        Assert.AreEqual(originalOffset, graphics.PixelOffsetMode)
+                        Assert.IsTrue(ContainsNonWhitePixel(image), $"Keine Darstellung für {mode}.")
+                    End Using
+                Next
+            End Using
+        End Sub
+
+        ''' <summary>Ermittelt, ob ein Bild mindestens einen von Weiß abweichenden Bildpunkt enthält.</summary>
+        ''' <param name="image">Das zu prüfende Bild.</param>
+        ''' <returns>True, wenn ein gezeichneter Bildpunkt gefunden wurde.</returns>
+        Private Shared Function ContainsNonWhitePixel(image As Bitmap) As Boolean
+            For y As Int32 = 0 To image.Height - 1
+                For x As Int32 = 0 To image.Width - 1
+                    If image.GetPixel(x, y).ToArgb() <> Color.White.ToArgb() Then Return True
+                Next
+            Next
+            Return False
+        End Function
 
         ''' <summary>Prüft geglättete diagonale Konturen und unveränderten Grafikzustand nach dem Zeichnen.</summary>
         <TestMethod>

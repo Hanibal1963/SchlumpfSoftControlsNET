@@ -131,7 +131,7 @@ Das Set beinhaltet die folgenden Controls:
 
 ## 9. geplante Erweiterungen
 
-### 9.1. Schema-/Validierungsregeln
+### Schema-/Validierungsregeln
 
 **Status:** &#x1F4A1; offen.
 
@@ -139,7 +139,7 @@ Das Set beinhaltet die folgenden Controls:
 
 **Umsetzung:** Validierungs-Engine mit Ergebnisobjekt (Fehler/Warnungen).
 
-### 9.2. Include- und Merge-Unterstützung
+### Include- und Merge-Unterstützung
 
 **Status:** &#x1F4A1; offen.
 
@@ -147,7 +147,7 @@ Das Set beinhaltet die folgenden Controls:
 
 **Umsetzung:** Resolver mit Prioritätsregeln und Konfliktstrategie.
 
-### 9.3. Historie und Undo/Redo
+### Historie und Undo/Redo
 
 **Status:** &#x1F4A1; offen.
 
@@ -155,7 +155,7 @@ Das Set beinhaltet die folgenden Controls:
 
 **Umsetzung:** Kommandomodell über Add/Rename/Delete/SetValue.
 
-### 9.4. Vergleichsansicht
+### Vergleichsansicht
 
 **Status:** &#x1F4A1; offen.
 
@@ -163,7 +163,7 @@ Das Set beinhaltet die folgenden Controls:
 
 **Umsetzung:** Diff-API plus optionale Visualisierung in `ContentView`.
 
-### 9.5. Erweiterte Suche
+### Erweiterte Suche
 
 **Status:** &#x1F4A1; offen.
 

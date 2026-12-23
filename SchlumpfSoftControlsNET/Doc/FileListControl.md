@@ -72,7 +72,7 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 
 ## 9. geplante Erweiterungen
 
-### 9.1. Spaltenkonfiguration erweitern
+### Spaltenkonfiguration erweitern
 
 **Status:** &#x1F4A1; offen.
 
@@ -80,7 +80,7 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 
 **Umsetzung:** Column-Descriptor-Modell mit Persistenz.
 
-### 9.2. Dateivorschau
+### Dateivorschau
 
 **Status:** &#x1F4A1; offen
 
@@ -88,7 +88,7 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 
 **Umsetzung:** Ereignisbasiertes Preview-Provider-Interface.
 
-### 9.3. Filter und Suche
+### Filter und Suche
 
 **Status:** &#x1F4A1; offen.
 
@@ -96,7 +96,7 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 
 **Umsetzung:** In-Memory-Query oder serverseitige Provider-Schnittstelle.
 
-### 9.4. Dateioperationen
+### Dateioperationen
 
 **Status:** &#x1F4A1; offen.
 
@@ -104,7 +104,7 @@ Die Breite der Spalten passt sich automatisch an den Inhalt an.
 
 **Umsetzung:** Kommandos mit Confirm-Callbacks und Fehlerkanal.
 
-### 9.5. Watcher-basierte Aktualisierung
+### Watcher-basierte Aktualisierung
 
 **Status:** &#x1F4A1; offen.
 

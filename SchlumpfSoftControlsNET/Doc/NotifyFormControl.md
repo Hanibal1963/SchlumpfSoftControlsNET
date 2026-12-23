@@ -102,7 +102,7 @@ End Using
 
 ## 9. geplante Erweiterungen
 
-### 9.1. Queue-Manager für Benachrichtigungen
+### Queue-Manager für Benachrichtigungen
 
 **Status:** &#x1F4A1; offen.
 
@@ -110,7 +110,7 @@ End Using
 
 **Umsetzung:** `NotificationManager` mit Priorität und Ablaufsteuerung.
 
-### 9.2. Interaktive Aktionen
+### Interaktive Aktionen
 
 **Status:** &#x1F4A1; offen.
 
@@ -118,7 +118,7 @@ End Using
 
 **Umsetzung:** Action-Collection mit Callback-Ereignissen.
 
-### 9.3. Fortschritts-Notification
+### Fortschritts-Notification
 
 **Status:** &#x1F4A1; offen.
 

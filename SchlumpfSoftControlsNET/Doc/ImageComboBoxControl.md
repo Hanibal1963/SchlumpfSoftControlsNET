@@ -102,7 +102,7 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 ## 9. geplante Erweiterungen
 
-### 9.1. Datenbindung verbessern
+### Datenbindung verbessern
 
 **Status:** &#x1F4A1; offen.
 
@@ -110,7 +110,7 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 **Umsetzung:** Interne Mapping-Schicht zwischen Datenobjekt und `ImageComboBoxItem`.
 
-### 9.2. Async-Bildladen
+### Async-Bildladen
 
 **Status:** &#x1F4A1; offen.
 
@@ -118,7 +118,7 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 **Umsetzung:** Platzhalterbild, CancellationToken und Cache.
 
-### 9.3. Gruppierte Einträge
+### Gruppierte Einträge
 
 **Status:** &#x1F4A1; offen.
 
@@ -126,7 +126,7 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 **Umsetzung:** Virtuelle Gruppeneinträge mit eigener Zeichenlogik.
 
-### 9.4. AutoComplete mit Symbolen
+### AutoComplete mit Symbolen
 
 **Status:** &#x1F4A1; offen.
 
@@ -134,7 +134,7 @@ Anregungen zu diesem Control stammen unter anderem aus folgenden Webseiten:
 
 **Umsetzung:** Benutzerdefiniertes Popup mit gefilterten Items.
 
-### 9.5. Theme-Unterstützung
+### Theme-Unterstützung
 
 **Status:** &#x1F4A1; offen.
 

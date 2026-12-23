@@ -27,6 +27,10 @@ Public Class FormShape
 	Private Shared ReadOnly LineStyleStrings() As String = New String() _
 		{"durchgezogen", "gestrichelt", "gepunktet", "Strich-Punkt", "Strich-Punkt-Punkt"}
 
+	' Einträge für Auswahlbox Füllmodus
+	Private Shared ReadOnly FillModeStrings() As String = New String() _
+		{"Vollton", "Linearer Gradient", "Radialer Gradient"}
+
 	Public Sub New()
 		Me.InitializeComponent()
 		Me.InitializeComboBoxes()
@@ -45,6 +49,8 @@ Public Class FormShape
 		Me.ComboBox_ArrowDirection.SelectedIndex = 0
 		Me.ComboBox_DashStyle.Items.AddRange(LineStyleStrings)
 		Me.ComboBox_DashStyle.SelectedIndex = 0
+		Me.ComboBox_FillMode.Items.AddRange(FillModeStrings)
+		Me.ComboBox_FillMode.SelectedIndex = 0
 	End Sub
 
 	''' <summary>
@@ -55,6 +61,7 @@ Public Class FormShape
 		Me.Shape.ShapeModus = CType(Me.ComboBox_ShapeMode.SelectedIndex, ShapeControl.ShapeModes)
 		Me.Shape.DiagonalLineModus = CType(Me.ComboBox_DiagonalLineMode.SelectedIndex, ShapeControl.DiagonalLineModes)
 		Me.Shape.ArrowDirection = CType(Me.ComboBox_ArrowDirection.SelectedIndex, ShapeControl.ArrowDirections)
+		Me.Shape.FillMode = CType(Me.ComboBox_FillMode.SelectedIndex, ShapeControl.FillModes)
 	End Sub
 
 	''' <summary>
@@ -94,6 +101,7 @@ Public Class FormShape
 		Me.NumericUpDown_StarInnerRadiusRatio.Enabled = False
 		Me.ComboBox_ArrowDirection.Enabled = False
 		Me.NumericUpDown_ArrowHeadRatio.Enabled = False
+		Me.ComboBox_FillMode.Enabled = False
 
 		Dim selindex As Int32 = CType(sender, ComboBox).SelectedIndex
 		' Ausgewählten Index auf den zugehörigen Shape-Modus abbilden.
@@ -115,6 +123,7 @@ Public Class FormShape
 			Case 4 ' gefülltes Rechteck
 				Me.Shape.ShapeModus = ShapeControl.ShapeModes.FilledRectangle
 				Me.Button_FillColor.Enabled = True
+				Me.ComboBox_FillMode.Enabled = True
 
 			Case 5 ' Ellipse
 				Me.Shape.ShapeModus = ShapeControl.ShapeModes.Ellipse
@@ -122,6 +131,7 @@ Public Class FormShape
 			Case 6 ' gefüllte Ellipse
 				Me.Shape.ShapeModus = ShapeControl.ShapeModes.FilledEllipse
 				Me.Button_FillColor.Enabled = True
+				Me.ComboBox_FillMode.Enabled = True
 
 			Case 7 ' Polygon
 				Me.Shape.ShapeModus = ShapeControl.ShapeModes.Polygon
@@ -133,6 +143,7 @@ Public Class FormShape
 				Me.Button_FillColor.Enabled = True
 				Me.NumericUpDown_PolygonPointCount.Value = Me.Shape.PolygonPointCount
 				Me.NumericUpDown_PolygonPointCount.Enabled = True
+				Me.ComboBox_FillMode.Enabled = True
 
 			Case 9 ' abgerundetes Rechteck
 				Me.Shape.ShapeModus = ShapeControl.ShapeModes.RoundedRectangle
@@ -144,6 +155,7 @@ Public Class FormShape
 				Me.Button_FillColor.Enabled = True
 				Me.NumericUpDown_CornerRadius.Value = Me.Shape.CornerRadius
 				Me.NumericUpDown_CornerRadius.Enabled = True
+				Me.ComboBox_FillMode.Enabled = True
 
 			Case 11 ' Pfeil
 				Me.Shape.ShapeModus = ShapeControl.ShapeModes.Arrow
@@ -157,6 +169,7 @@ Public Class FormShape
 				Me.ComboBox_ArrowDirection.Enabled = True
 				Me.NumericUpDown_ArrowHeadRatio.Value = Me.Shape.ArrowHeadRatio * 100
 				Me.NumericUpDown_ArrowHeadRatio.Enabled = True
+				Me.ComboBox_FillMode.Enabled = True
 
 			Case 13 ' Stern
 				Me.Shape.ShapeModus = ShapeControl.ShapeModes.Star
@@ -172,6 +185,7 @@ Public Class FormShape
 				Me.NumericUpDown_StarPointCount.Enabled = True
 				Me.NumericUpDown_StarInnerRadiusRatio.Value = Me.Shape.StarInnerRadiusRatio * 10
 				Me.NumericUpDown_StarInnerRadiusRatio.Enabled = True
+				Me.ComboBox_FillMode.Enabled = True
 
 		End Select
 
@@ -258,6 +272,45 @@ Public Class FormShape
 	End Sub
 
 	''' <summary>
+	''' Reagiert auf Änderungen des Füllmodus und setzt den gewünschten Füllmodus.
+	''' </summary>
+	''' <param name="sender">Die auslösende <see cref="ComboBox"/>.</param>
+	''' <param name="e">Ereignisdaten der Auswahländerung.</param>
+	Private Sub ComboBox_FillMode_SelectedIndexChanged(sender As Object, e As EventArgs) Handles _
+		ComboBox_FillMode.SelectedIndexChanged
+
+		' Zusatzoptionen standardmäßig deaktivieren und nur bei Bedarf einschalten.
+		Me.Button_GradientColor.Enabled = False
+		Me.Button_TransparentGradientColor.Enabled = False
+		Me.NumericUpDown_GradientAngle.Enabled = False
+		Me.NumericUpDown_GradientRadius.Enabled = False
+		Me.NumericUpDown_GradientCenter.Enabled = False
+
+		Dim selindex As Int32 = CType(sender, ComboBox).SelectedIndex
+		' Gewählten Füllmodus übernehmen
+		Select Case selindex
+
+			Case 0 ' Vollton
+				Me.Shape.FillMode = ShapeControl.FillModes.Solid
+
+			Case 1 ' Linearer Gradient
+				Me.Shape.FillMode = ShapeControl.FillModes.LinearGradient
+				Me.Button_GradientColor.Enabled = True
+				Me.Button_TransparentGradientColor.Enabled = True
+				Me.NumericUpDown_GradientAngle.Enabled = True
+
+			Case 2 ' Radialer Gradient
+				Me.Shape.FillMode = ShapeControl.FillModes.RadialGradient
+				Me.Button_GradientColor.Enabled = True
+				Me.Button_TransparentGradientColor.Enabled = True
+				Me.NumericUpDown_GradientRadius.Enabled = True
+				Me.NumericUpDown_GradientCenter.Enabled = True
+
+		End Select
+
+	End Sub
+
+	''' <summary>
 	''' Reagiert auf Änderungen der Werte der NumericUpDown-Steuerelemente und setzt die entsprechenden Eigenschaften der FormShape.
 	''' </summary>
 	''' <param name="sender">Das auslösende <see cref="System.Windows.Forms.NumericUpDown"/>-Steuerelement.</param>
@@ -268,7 +321,10 @@ Public Class FormShape
 		NumericUpDown_CornerRadius.ValueChanged,
 		NumericUpDown_StarPointCount.ValueChanged,
 		NumericUpDown_StarInnerRadiusRatio.ValueChanged,
-		NumericUpDown_ArrowHeadRatio.ValueChanged
+		NumericUpDown_ArrowHeadRatio.ValueChanged,
+		NumericUpDown_GradientAngle.ValueChanged,
+		NumericUpDown_GradientRadius.ValueChanged,
+		NumericUpDown_GradientCenter.ValueChanged
 
 		Dim value = CType(sender, NumericUpDown).Value
 		Select Case True
@@ -290,6 +346,15 @@ Public Class FormShape
 
 			Case sender Is Me.NumericUpDown_ArrowHeadRatio ' Verhältnis Pfeilspitze zur Pfeillänge
 				Me.Shape.ArrowHeadRatio = value / 100
+
+			Case sender Is Me.NumericUpDown_GradientAngle ' Winkel des Farbverlaufs
+				Me.Shape.GradientAngle = value / 10
+
+			Case sender Is Me.NumericUpDown_GradientRadius ' Radius des Farbverlaufs
+				Me.Shape.GradientRadius = value
+
+			Case sender Is Me.NumericUpDown_GradientCenter ' Mittelpunkt des Farbverlaufs
+				Me.Shape.GradientCenter = New PointF(value / 100, value / 100)
 
 		End Select
 
@@ -328,6 +393,36 @@ Public Class FormShape
 		If result = DialogResult.OK Then
 			Me.Shape.FillColor = Me.ColorDialog.Color
 		End If
+
+	End Sub
+
+	''' <summary>
+	''' Öffnet den Farbdialog zur Auswahl der zweiten Farbe für den Farbverlauf und übernimmt die Auswahl bei Bestätigung.
+	''' </summary>
+	''' <param name="sender">Das auslösende Schaltflächen-Steuerelement.</param>
+	''' <param name="e">Ereignisdaten des Klicks.</param>
+	Private Sub Button_GradientColor_Click(sender As Object, e As EventArgs) Handles Button_GradientColor.Click
+
+		' Aktuelle zweite Farbe vorbelegen, damit der Dialog den Ist-Zustand zeigt.
+		Me.ColorDialog.Color = Me.Shape.GradientColor
+
+		Dim result As DialogResult = Me.ColorDialog.ShowDialog(Me)
+		' Nur bestätigte Auswahl übernehmen.
+		If result = DialogResult.OK Then
+			Me.Shape.GradientColor = Me.ColorDialog.Color
+		End If
+
+	End Sub
+
+	''' <summary>
+	''' Setzt die zweite Farbe auf Transparent .
+	''' </summary>
+	''' <param name="sender">Das auslösende Schaltflächen-Steuerelement.</param>
+	''' <param name="e">Ereignisdaten des Klicks.</param>
+	Private Sub Button_TransparentGradientColor_Click(sender As Object, e As EventArgs) Handles _
+		Button_TransparentGradientColor.Click
+
+		Me.Shape.GradientColor = Color.Transparent
 
 	End Sub
 

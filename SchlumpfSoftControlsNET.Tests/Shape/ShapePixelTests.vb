@@ -51,6 +51,20 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
             End Using
         End Sub
 
+        ''' <summary>Prüft die Darstellung gestrichelter Konturen bei Linien, Grundformen und komplexen Formen.</summary>
+        <TestMethod>
+        Public Sub DashPatterns_RenderAcrossSupportedContourShapes()
+            Dim modes() As ShapeModes = {ShapeModes.HorizontalLine, ShapeModes.Rectangle, ShapeModes.FilledEllipse, ShapeModes.FilledStar}
+            Using shape As New PaintableShape With {.Size = New Size(100, 80), .LineColor = Color.Black, .FillColor = Color.Gold, .DashPattern = New Single() {4.0F, 2.0F}}
+                For Each mode As ShapeModes In modes
+                    shape.ShapeModus = mode
+                    Using image As Bitmap = shape.Render()
+                        Assert.IsTrue(ContainsNonWhitePixel(image), $"Keine Darstellung für {mode}.")
+                    End Using
+                Next
+            End Using
+        End Sub
+
         ''' <summary>Prüft, dass alle neuen komplexen Formen sichtbar gezeichnet werden und den Grafikzustand erhalten.</summary>
         <TestMethod>
         Public Sub ComplexShapes_RenderAndRestoreGraphicsState()

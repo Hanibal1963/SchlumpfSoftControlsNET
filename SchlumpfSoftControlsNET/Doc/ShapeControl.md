@@ -84,6 +84,8 @@ Steuerelement zum Darstellen von Linien, Rechtecken, Ellipsen, Polygonen, abgeru
 
 ## 8. bereits umgesetzte Erweiterungen
 
+### zusätzliche Formen
+
 - Die zusätzlichen Formen Polygon, abgerundetes Rechteck, Pfeil und Stern sind jeweils in ungefüllter und gefüllter Variante verfügbar.
 - Formparameter werden auf dokumentierte Mindest- und Höchstwerte begrenzt und lösen bei Änderungen eine Neuberechnung der Geometrie aus.
 - Polygon, abgerundetes Rechteck, Pfeil und Stern, jeweils ungefüllt und gefüllt.
@@ -96,23 +98,16 @@ Steuerelement zum Darstellen von Linien, Rechtecken, Ellipsen, Polygonen, abgeru
 - `ShapeControl.md` und die XML-Kommentare um die neuen Formen, Eigenschaften, Parametergrenzen und Anwendungsbeispiele erweitern.
 - Das Steuerelement kann zusätzliche UI-Symbole und Markierungen ohne separate Zeichenlogik in Anwendungen darstellen. Die zentrale Geometrieberechnung hält Rendering, Designer-Unterstützung und Tests konsistent.
 
-## 9. geplante Erweiterungen
+### Linienarten
 
-### 9.1. Linienarten
-
-**Status:** umgesetzt.
-
-**Umgesetzt:** Gestrichelte, punktierte und weitere vordefinierte Linienarten sowie benutzerdefinierte Dash-Patterns.
-
-**Umsetzung:**
-
-1. Das öffentliche Modell mit `DashStyle`, `DashPattern` und `DashOffset` festlegen.
-2. Defensive Kopien für `DashPattern` sowie Vorrang des Patterns gegenüber `DashStyle` implementieren.
-3. Den Zeichenstift-Cache bei Änderungen der Linienart erneuern und alte GDI+-Ressourcen freigeben.
-4. Linienarten auf Linien, Rahmen und Konturen aller unterstützten Formen anwenden; Füllungen unverändert lassen.
-5. Leere, negative, unendliche und zu kurze Pattern-Werte ablehnen und das Verhalten dokumentieren.
-6. Designer-Serialisierung, `ShouldSerialize`, `Reset` und Unit-Tests ergänzen.
-7. Beispiele und den Hinweis auf die begrenzte Sichtbarkeit bei sehr kurzen Linien dokumentieren.
+- Gestrichelte, punktierte und weitere vordefinierte Linienarten sowie benutzerdefinierte Dash-Patterns.
+- Das öffentliche Modell mit `DashStyle`, `DashPattern` und `DashOffset` festlegen.
+- Defensive Kopien für `DashPattern` sowie Vorrang des Patterns gegenüber `DashStyle` implementieren.
+- Den Zeichenstift-Cache bei Änderungen der Linienart erneuern und alte GDI+-Ressourcen freigeben.
+- Linienarten auf Linien, Rahmen und Konturen aller unterstützten Formen anwenden; Füllungen unverändert lassen.
+- Leere, negative, unendliche und zu kurze Pattern-Werte ablehnen und das Verhalten dokumentieren.
+- Designer-Serialisierung, `ShouldSerialize`, `Reset` und Unit-Tests ergänzen.
+- Beispiele und den Hinweis auf die begrenzte Sichtbarkeit bei sehr kurzen Linien dokumentieren.
 
 Beispiel für eine benutzerdefinierte Kontur:
 
@@ -124,9 +119,13 @@ Using shape As New Shape()
 End Using
 ```
 
-**Nutzen:** Anwendungen können Konturen und Linien visuell differenzieren, ohne auf eigene Zeichenroutinen ausweichen zu müssen. Der bestehende Zeichenstift-Cache bleibt auch bei häufigen Neuzeichnungen effizient.
+Anwendungen können Konturen und Linien visuell differenzieren, ohne auf eigene Zeichenroutinen ausweichen zu müssen. Der bestehende Zeichenstift-Cache bleibt auch bei häufigen Neuzeichnungen effizient.
 
-### 9.2. Gradientenfüllung
+---
+
+## 9. geplante Erweiterungen
+
+### Gradientenfüllung
 
 **Status:** &#x1F4A1; offen.
 
@@ -146,7 +145,7 @@ End Using
 
 **Nutzen:** Gefüllte Formen können ohne zusätzliche Controls oder manuelle GDI+-Zeichenlogik moderne visuelle Hervorhebungen darstellen. Die Brush-Factory kapselt die Ressourcenverwaltung und ermöglicht eine spätere Erweiterung um weitere Füllstrategien.
 
-### 9.4. Interaktionsereignisse
+### Interaktionsereignisse
 
 **Status:** &#x1F4A1; offen.
 
@@ -154,7 +153,7 @@ End Using
 
 **Umsetzung:** Punkt-in-Form-Prüfung und Eventauslösung.
 
-### 9.5. Transformationsoptionen
+### Transformationsoptionen
 
 **Status:** &#x1F4A1; offen.
 

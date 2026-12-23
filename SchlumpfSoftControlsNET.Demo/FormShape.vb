@@ -23,6 +23,10 @@ Public Class FormShape
 	Private Shared ReadOnly ArrowDirectionStrings() As String = New String() _
 		{"nach oben", "nach rechts", "nach unten", "nach links"}
 
+	' Einträge für Auswahlbox Linienart
+	Private Shared ReadOnly LineStyleStrings() As String = New String() _
+		{"durchgezogen", "gestrichelt", "gepunktet", "Strich-Punkt", "Strich-Punkt-Punkt"}
+
 	Public Sub New()
 		Me.InitializeComponent()
 		Me.InitializeComboBoxes()
@@ -39,6 +43,8 @@ Public Class FormShape
 		Me.ComboBox_DiagonalLineMode.SelectedIndex = 0
 		Me.ComboBox_ArrowDirection.Items.AddRange(ArrowDirectionStrings)
 		Me.ComboBox_ArrowDirection.SelectedIndex = 0
+		Me.ComboBox_DashStyle.Items.AddRange(LineStyleStrings)
+		Me.ComboBox_DashStyle.SelectedIndex = 0
 	End Sub
 
 	''' <summary>
@@ -76,7 +82,8 @@ Public Class FormShape
 	''' </summary>
 	''' <param name="sender">Die auslösende <see cref="ComboBox"/>.</param>
 	''' <param name="e">Ereignisdaten der Auswahländerung.</param>
-	Private Sub ComboBox_ShapeMode_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ComboBox_ShapeMode.SelectedIndexChanged
+	Private Sub ComboBox_ShapeMode_SelectedIndexChanged(sender As Object, e As EventArgs) Handles _
+		ComboBox_ShapeMode.SelectedIndexChanged
 
 		' Zusatzoptionen standardmäßig deaktivieren und nur bei Bedarf einschalten.
 		Me.ComboBox_DiagonalLineMode.Enabled = False
@@ -175,7 +182,8 @@ Public Class FormShape
 	''' </summary>
 	''' <param name="sender">Die auslösende <see cref="ComboBox"/>.</param>
 	''' <param name="e">Ereignisdaten der Auswahländerung.</param>
-	Private Sub ComboBox_DiagonalLineMode_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ComboBox_DiagonalLineMode.SelectedIndexChanged
+	Private Sub ComboBox_DiagonalLineMode_SelectedIndexChanged(sender As Object, e As EventArgs) Handles _
+		ComboBox_DiagonalLineMode.SelectedIndexChanged
 
 		Dim selindex As Int32 = CType(sender, ComboBox).SelectedIndex
 		' Gewählte Richtung für die diagonale Linie übernehmen.
@@ -196,7 +204,8 @@ Public Class FormShape
 	''' </summary>
 	''' <param name="sender">Die auslösende <see cref="ComboBox"/>.</param>
 	''' <param name="e">Ereignisdaten der Auswahländerung.</param>
-	Private Sub ComboBox_ArrowDirection_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ComboBox_ArrowDirection.SelectedIndexChanged
+	Private Sub ComboBox_ArrowDirection_SelectedIndexChanged(sender As Object, e As EventArgs) Handles _
+		ComboBox_ArrowDirection.SelectedIndexChanged
 
 		Dim selindex As Int32 = CType(sender, ComboBox).SelectedIndex
 		' gewählte Richtung für den pfeil übernehmen
@@ -215,6 +224,37 @@ Public Class FormShape
 				Me.Shape.ArrowDirection = ShapeControl.ArrowDirections.Left
 
 		End Select
+	End Sub
+
+
+	''' <summary>
+	''' Reagiert auf Änderungen der Linienart und setzt die gewünschte Linienart.
+	''' </summary>
+	''' <param name="sender">Die auslösende <see cref="ComboBox"/>.</param>
+	''' <param name="e">Ereignisdaten der Auswahländerung.</param>
+	Private Sub ComboBox_DashStyle_SelectedIndexChanged(sender As Object, e As EventArgs) Handles _
+		ComboBox_DashStyle.SelectedIndexChanged
+
+		Dim selindex As Int32 = CType(sender, ComboBox).SelectedIndex
+		' Gewählte Linienart übernehmen
+		Select Case selindex
+			Case 0 ' durchgezogen
+				Me.Shape.DashStyle = Drawing2D.DashStyle.Solid
+
+			Case 1 ' gestrichelt
+				Me.Shape.DashStyle = Drawing2D.DashStyle.Dash
+
+			Case 2 ' gepunktet
+				Me.Shape.DashStyle = Drawing2D.DashStyle.Dot
+
+			Case 3 ' Strich-Punkt
+				Me.Shape.DashStyle = Drawing2D.DashStyle.DashDot
+
+			Case 4 ' Strich-Punkt-Punkt
+				Me.Shape.DashStyle = Drawing2D.DashStyle.DashDotDot
+
+		End Select
+
 	End Sub
 
 	''' <summary>

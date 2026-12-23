@@ -5,25 +5,65 @@
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System.Drawing
+Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
+
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
+
 Imports SchlumpfSoft.ControlsNET.ShapeControl
 
 Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
-        <TestClass>
-        <OSCondition(OperatingSystems.Windows)>
-    Public Class ShapeTests
+	<TestClass>
+	<OSCondition(OperatingSystems.Windows)>
+	Public Class ShapeTests
 
-        <TestMethod>
-        Public Sub LineWidth_IsClampedToMinimumOne()
-            Using control As New Shape()
-                control.LineWidth = 0.25F
+		<TestMethod>
+		Public Sub LineWidth_IsClampedToMinimumOne()
+			Using control As New Shape()
+				control.LineWidth = 0.25F
 
-                Assert.AreEqual(1.0F, control.LineWidth)
-            End Using
-        End Sub
+				Assert.AreEqual(1.0F, control.LineWidth)
+			End Using
+		End Sub
 
-        <TestMethod>
+		''' <summary>Prüft Standardwerte, defensive Kopien und die Priorität eines benutzerdefinierten Linienmusters.</summary>
+		<TestMethod>
+		Public Sub DashProperties_UseDefaultsAndDefensiveCopies()
+			Using control As New Shape()
+				Assert.AreEqual(DashStyle.Solid, control.DashStyle)
+				Assert.IsNull(control.DashPattern)
+				Assert.AreEqual(0.0F, control.DashOffset)
+
+				Dim pattern() As Single = {4.0F, 2.0F}
+				control.DashStyle = DashStyle.Dot
+				control.DashPattern = pattern
+				pattern(0) = 99.0F
+				Dim returnedPattern() As Single = control.DashPattern
+				returnedPattern(1) = 99.0F
+
+				Assert.AreEqual(4.0F, control.DashPattern(0))
+				Assert.AreEqual(2.0F, control.DashPattern(1))
+				Assert.AreEqual(DashStyle.Dot, control.DashStyle)
+
+				control.DashPattern = Nothing
+				Assert.IsNull(control.DashPattern)
+			End Using
+		End Sub
+
+		''' <summary>Prüft die Ablehnung ungültiger Linienarten, Musterwerte und Musterlängen.</summary>
+		<TestMethod>
+		Public Sub DashProperties_RejectInvalidValues()
+			Using control As New Shape()
+				Dim unusedStyle = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.DashStyle = DirectCast(99, DashStyle))
+				Dim unusedShort = Assert.ThrowsExactly(Of ArgumentException)(Sub() control.DashPattern = New Single() {1.0F})
+				Dim unusedZero = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.DashPattern = New Single() {1.0F, 0.0F})
+				Dim unusedNegative = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.DashPattern = New Single() {-1.0F, 1.0F})
+				Dim unusedNan = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.DashPattern = New Single() {Single.NaN, 1.0F})
+				Dim unusedInfinity = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.DashOffset = Single.PositiveInfinity)
+			End Using
+		End Sub
+
+		<TestMethod>
         Public Sub AdditionalShapeProperties_ClampAndStoreValues()
             Using control As New Shape()
                 control.ShapeModus = ShapeModes.FilledStar

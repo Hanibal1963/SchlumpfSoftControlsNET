@@ -54,12 +54,30 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 		<TestMethod>
 		Public Sub DashProperties_RejectInvalidValues()
 			Using control As New Shape()
-				Dim unusedStyle = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.DashStyle = DirectCast(99, DashStyle))
-				Dim unusedShort = Assert.ThrowsExactly(Of ArgumentException)(Sub() control.DashPattern = New Single() {1.0F})
-				Dim unusedZero = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.DashPattern = New Single() {1.0F, 0.0F})
-				Dim unusedNegative = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.DashPattern = New Single() {-1.0F, 1.0F})
-				Dim unusedNan = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.DashPattern = New Single() {Single.NaN, 1.0F})
-				Dim unusedInfinity = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.DashOffset = Single.PositiveInfinity)
+				Dim unusedStyle = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+					Sub()
+						control.DashStyle = DirectCast(99, DashStyle)
+					End Sub)
+				Dim unusedShort = Assert.ThrowsExactly(Of ArgumentException)(
+					Sub()
+						control.DashPattern = New Single() {1.0F}
+					End Sub)
+				Dim unusedZero = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+					Sub()
+						control.DashPattern = New Single() {1.0F, 0.0F}
+					End Sub)
+				Dim unusedNegative = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+					Sub()
+						control.DashPattern = New Single() {-1.0F, 1.0F}
+					End Sub)
+				Dim unusedNan = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+					Sub()
+						control.DashPattern = New Single() {Single.NaN, 1.0F}
+					End Sub)
+				Dim unusedInfinity = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+					Sub()
+						control.DashOffset = Single.PositiveInfinity
+					End Sub)
 			End Using
 		End Sub
 

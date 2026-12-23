@@ -26,6 +26,8 @@ Partial Class FormShape
 		Me.ComboBox_ShapeMode = New ComboBox()
 		Me.Label_ShapeMode = New Label()
 		Me.GroupBox_Options = New GroupBox()
+		Me.NumericUpDown_ArrowHeadRatio = New NumericUpDown()
+		Me.Label_ArrowHeadRatio = New Label()
 		Me.ComboBox_ArrowDirection = New ComboBox()
 		Me.Label_ArrowDirection = New Label()
 		Me.NumericUpDown_StarInnerRadiusRatio = New NumericUpDown()
@@ -44,16 +46,16 @@ Partial Class FormShape
 		Me.ComboBox_DiagonalLineMode = New ComboBox()
 		Me.Shape = New Shape()
 		Me.ColorDialog = New ColorDialog()
-		Me.Label_ArrowHeadRatio = New Label()
-		Me.NumericUpDown_ArrowHeadRatio = New NumericUpDown()
+		Me.Label_DashStyle = New Label()
+		Me.ComboBox_DashStyle = New ComboBox()
 		CType(Me.PictureBox, ComponentModel.ISupportInitialize).BeginInit()
 		Me.GroupBox_Options.SuspendLayout()
+		CType(Me.NumericUpDown_ArrowHeadRatio, ComponentModel.ISupportInitialize).BeginInit()
 		CType(Me.NumericUpDown_StarInnerRadiusRatio, ComponentModel.ISupportInitialize).BeginInit()
 		CType(Me.NumericUpDown_StarPointCount, ComponentModel.ISupportInitialize).BeginInit()
 		CType(Me.NumericUpDown_CornerRadius, ComponentModel.ISupportInitialize).BeginInit()
 		CType(Me.NumericUpDown_PolygonPointCount, ComponentModel.ISupportInitialize).BeginInit()
 		CType(Me.NumericUpDown_LineWidth, ComponentModel.ISupportInitialize).BeginInit()
-		CType(Me.NumericUpDown_ArrowHeadRatio, ComponentModel.ISupportInitialize).BeginInit()
 		Me.SuspendLayout()
 		' 
 		' PictureBox
@@ -88,6 +90,8 @@ Partial Class FormShape
 		' 
 		' GroupBox_Options
 		' 
+		Me.GroupBox_Options.Controls.Add(Me.ComboBox_DashStyle)
+		Me.GroupBox_Options.Controls.Add(Me.Label_DashStyle)
 		Me.GroupBox_Options.Controls.Add(Me.NumericUpDown_ArrowHeadRatio)
 		Me.GroupBox_Options.Controls.Add(Me.Label_ArrowHeadRatio)
 		Me.GroupBox_Options.Controls.Add(Me.ComboBox_ArrowDirection)
@@ -112,15 +116,37 @@ Partial Class FormShape
 		Me.GroupBox_Options.Margin = New Padding(4, 3, 4, 3)
 		Me.GroupBox_Options.Name = "GroupBox_Options"
 		Me.GroupBox_Options.Padding = New Padding(4, 3, 4, 3)
-		Me.GroupBox_Options.Size = New Size(391, 377)
+		Me.GroupBox_Options.Size = New Size(391, 410)
 		Me.GroupBox_Options.TabIndex = 4
 		Me.GroupBox_Options.TabStop = False
 		Me.GroupBox_Options.Text = "Optionen"
 		' 
+		' NumericUpDown_ArrowHeadRatio
+		' 
+		Me.NumericUpDown_ArrowHeadRatio.Increment = New Decimal(New Integer() {5, 0, 0, 0})
+		Me.NumericUpDown_ArrowHeadRatio.Location = New Point(313, 265)
+		Me.NumericUpDown_ArrowHeadRatio.Margin = New Padding(4, 3, 4, 3)
+		Me.NumericUpDown_ArrowHeadRatio.Maximum = New Decimal(New Integer() {90, 0, 0, 0})
+		Me.NumericUpDown_ArrowHeadRatio.Minimum = New Decimal(New Integer() {10, 0, 0, 0})
+		Me.NumericUpDown_ArrowHeadRatio.Name = "NumericUpDown_ArrowHeadRatio"
+		Me.NumericUpDown_ArrowHeadRatio.Size = New Size(62, 23)
+		Me.NumericUpDown_ArrowHeadRatio.TabIndex = 21
+		Me.NumericUpDown_ArrowHeadRatio.Value = New Decimal(New Integer() {35, 0, 0, 0})
+		' 
+		' Label_ArrowHeadRatio
+		' 
+		Me.Label_ArrowHeadRatio.AutoSize = True
+		Me.Label_ArrowHeadRatio.Location = New Point(19, 267)
+		Me.Label_ArrowHeadRatio.Margin = New Padding(4, 0, 4, 0)
+		Me.Label_ArrowHeadRatio.Name = "Label_ArrowHeadRatio"
+		Me.Label_ArrowHeadRatio.Size = New Size(187, 15)
+		Me.Label_ArrowHeadRatio.TabIndex = 20
+		Me.Label_ArrowHeadRatio.Text = "Anteil der Pfeillänge für die Spitze:" & vbCrLf
+		' 
 		' ComboBox_ArrowDirection
 		' 
 		Me.ComboBox_ArrowDirection.FormattingEnabled = True
-		Me.ComboBox_ArrowDirection.Location = New Point(105, 87)
+		Me.ComboBox_ArrowDirection.Location = New Point(105, 116)
 		Me.ComboBox_ArrowDirection.Margin = New Padding(4, 3, 4, 3)
 		Me.ComboBox_ArrowDirection.Name = "ComboBox_ArrowDirection"
 		Me.ComboBox_ArrowDirection.Size = New Size(270, 23)
@@ -129,7 +155,7 @@ Partial Class FormShape
 		' Label_ArrowDirection
 		' 
 		Me.Label_ArrowDirection.AutoSize = True
-		Me.Label_ArrowDirection.Location = New Point(19, 90)
+		Me.Label_ArrowDirection.Location = New Point(19, 119)
 		Me.Label_ArrowDirection.Margin = New Padding(4, 0, 4, 0)
 		Me.Label_ArrowDirection.Name = "Label_ArrowDirection"
 		Me.Label_ArrowDirection.Size = New Size(78, 15)
@@ -138,7 +164,7 @@ Partial Class FormShape
 		' 
 		' NumericUpDown_StarInnerRadiusRatio
 		' 
-		Me.NumericUpDown_StarInnerRadiusRatio.Location = New Point(313, 207)
+		Me.NumericUpDown_StarInnerRadiusRatio.Location = New Point(313, 236)
 		Me.NumericUpDown_StarInnerRadiusRatio.Margin = New Padding(4, 3, 4, 3)
 		Me.NumericUpDown_StarInnerRadiusRatio.Maximum = New Decimal(New Integer() {9, 0, 0, 0})
 		Me.NumericUpDown_StarInnerRadiusRatio.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
@@ -150,7 +176,7 @@ Partial Class FormShape
 		' Label_StarInnerRadiusRatio
 		' 
 		Me.Label_StarInnerRadiusRatio.AutoSize = True
-		Me.Label_StarInnerRadiusRatio.Location = New Point(19, 209)
+		Me.Label_StarInnerRadiusRatio.Location = New Point(19, 238)
 		Me.Label_StarInnerRadiusRatio.Margin = New Padding(4, 0, 4, 0)
 		Me.Label_StarInnerRadiusRatio.Name = "Label_StarInnerRadiusRatio"
 		Me.Label_StarInnerRadiusRatio.Size = New Size(243, 15)
@@ -159,7 +185,7 @@ Partial Class FormShape
 		' 
 		' NumericUpDown_StarPointCount
 		' 
-		Me.NumericUpDown_StarPointCount.Location = New Point(313, 178)
+		Me.NumericUpDown_StarPointCount.Location = New Point(313, 207)
 		Me.NumericUpDown_StarPointCount.Margin = New Padding(4, 3, 4, 3)
 		Me.NumericUpDown_StarPointCount.Maximum = New Decimal(New Integer() {32, 0, 0, 0})
 		Me.NumericUpDown_StarPointCount.Minimum = New Decimal(New Integer() {3, 0, 0, 0})
@@ -171,7 +197,7 @@ Partial Class FormShape
 		' Label_StarPointCount
 		' 
 		Me.Label_StarPointCount.AutoSize = True
-		Me.Label_StarPointCount.Location = New Point(19, 180)
+		Me.Label_StarPointCount.Location = New Point(19, 209)
 		Me.Label_StarPointCount.Margin = New Padding(4, 0, 4, 0)
 		Me.Label_StarPointCount.Name = "Label_StarPointCount"
 		Me.Label_StarPointCount.Size = New Size(163, 15)
@@ -180,7 +206,7 @@ Partial Class FormShape
 		' 
 		' NumericUpDown_CornerRadius
 		' 
-		Me.NumericUpDown_CornerRadius.Location = New Point(313, 149)
+		Me.NumericUpDown_CornerRadius.Location = New Point(313, 178)
 		Me.NumericUpDown_CornerRadius.Margin = New Padding(4, 3, 4, 3)
 		Me.NumericUpDown_CornerRadius.Maximum = New Decimal(New Integer() {20, 0, 0, 0})
 		Me.NumericUpDown_CornerRadius.Minimum = New Decimal(New Integer() {5, 0, 0, 0})
@@ -192,7 +218,7 @@ Partial Class FormShape
 		' Label_CornerRadius
 		' 
 		Me.Label_CornerRadius.AutoSize = True
-		Me.Label_CornerRadius.Location = New Point(19, 151)
+		Me.Label_CornerRadius.Location = New Point(19, 180)
 		Me.Label_CornerRadius.Margin = New Padding(4, 0, 4, 0)
 		Me.Label_CornerRadius.Name = "Label_CornerRadius"
 		Me.Label_CornerRadius.Size = New Size(176, 15)
@@ -201,7 +227,7 @@ Partial Class FormShape
 		' 
 		' NumericUpDown_PolygonPointCount
 		' 
-		Me.NumericUpDown_PolygonPointCount.Location = New Point(313, 120)
+		Me.NumericUpDown_PolygonPointCount.Location = New Point(313, 149)
 		Me.NumericUpDown_PolygonPointCount.Margin = New Padding(4, 3, 4, 3)
 		Me.NumericUpDown_PolygonPointCount.Maximum = New Decimal(New Integer() {32, 0, 0, 0})
 		Me.NumericUpDown_PolygonPointCount.Minimum = New Decimal(New Integer() {3, 0, 0, 0})
@@ -213,7 +239,7 @@ Partial Class FormShape
 		' Label_PolygonPointCount
 		' 
 		Me.Label_PolygonPointCount.AutoSize = True
-		Me.Label_PolygonPointCount.Location = New Point(19, 122)
+		Me.Label_PolygonPointCount.Location = New Point(19, 151)
 		Me.Label_PolygonPointCount.Margin = New Padding(4, 0, 4, 0)
 		Me.Label_PolygonPointCount.Name = "Label_PolygonPointCount"
 		Me.Label_PolygonPointCount.Size = New Size(173, 15)
@@ -222,7 +248,7 @@ Partial Class FormShape
 		' 
 		' Button_FillColor
 		' 
-		Me.Button_FillColor.Location = New Point(19, 331)
+		Me.Button_FillColor.Location = New Point(19, 360)
 		Me.Button_FillColor.Margin = New Padding(4, 3, 4, 3)
 		Me.Button_FillColor.Name = "Button_FillColor"
 		Me.Button_FillColor.Size = New Size(356, 30)
@@ -232,7 +258,7 @@ Partial Class FormShape
 		' 
 		' Button_LineColor
 		' 
-		Me.Button_LineColor.Location = New Point(19, 294)
+		Me.Button_LineColor.Location = New Point(19, 323)
 		Me.Button_LineColor.Margin = New Padding(4, 3, 4, 3)
 		Me.Button_LineColor.Name = "Button_LineColor"
 		Me.Button_LineColor.Size = New Size(356, 30)
@@ -243,7 +269,7 @@ Partial Class FormShape
 		' Label_LineWidth
 		' 
 		Me.Label_LineWidth.AutoSize = True
-		Me.Label_LineWidth.Location = New Point(19, 267)
+		Me.Label_LineWidth.Location = New Point(19, 296)
 		Me.Label_LineWidth.Margin = New Padding(4, 0, 4, 0)
 		Me.Label_LineWidth.Name = "Label_LineWidth"
 		Me.Label_LineWidth.Size = New Size(180, 15)
@@ -252,7 +278,7 @@ Partial Class FormShape
 		' 
 		' NumericUpDown_LineWidth
 		' 
-		Me.NumericUpDown_LineWidth.Location = New Point(313, 265)
+		Me.NumericUpDown_LineWidth.Location = New Point(313, 294)
 		Me.NumericUpDown_LineWidth.Margin = New Padding(4, 3, 4, 3)
 		Me.NumericUpDown_LineWidth.Maximum = New Decimal(New Integer() {10, 0, 0, 0})
 		Me.NumericUpDown_LineWidth.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
@@ -292,33 +318,30 @@ Partial Class FormShape
 		' 
 		Me.ColorDialog.AllowFullOpen = False
 		' 
-		' Label_ArrowHeadRatio
+		' Label_DashStyle
 		' 
-		Me.Label_ArrowHeadRatio.AutoSize = True
-		Me.Label_ArrowHeadRatio.Location = New Point(19, 238)
-		Me.Label_ArrowHeadRatio.Margin = New Padding(4, 0, 4, 0)
-		Me.Label_ArrowHeadRatio.Name = "Label_ArrowHeadRatio"
-		Me.Label_ArrowHeadRatio.Size = New Size(187, 15)
-		Me.Label_ArrowHeadRatio.TabIndex = 20
-		Me.Label_ArrowHeadRatio.Text = "Anteil der Pfeillänge für die Spitze:" & vbCrLf
+		Me.Label_DashStyle.AutoSize = True
+		Me.Label_DashStyle.Location = New Point(19, 90)
+		Me.Label_DashStyle.Margin = New Padding(4, 0, 4, 0)
+		Me.Label_DashStyle.Name = "Label_DashStyle"
+		Me.Label_DashStyle.Size = New Size(56, 15)
+		Me.Label_DashStyle.TabIndex = 22
+		Me.Label_DashStyle.Text = "Linienart:"
 		' 
-		' NumericUpDown_ArrowHeadRatio
+		' ComboBox_DashStyle
 		' 
-		Me.NumericUpDown_ArrowHeadRatio.Increment = New Decimal(New Integer() {5, 0, 0, 0})
-		Me.NumericUpDown_ArrowHeadRatio.Location = New Point(313, 236)
-		Me.NumericUpDown_ArrowHeadRatio.Margin = New Padding(4, 3, 4, 3)
-		Me.NumericUpDown_ArrowHeadRatio.Maximum = New Decimal(New Integer() {90, 0, 0, 0})
-		Me.NumericUpDown_ArrowHeadRatio.Minimum = New Decimal(New Integer() {10, 0, 0, 0})
-		Me.NumericUpDown_ArrowHeadRatio.Name = "NumericUpDown_ArrowHeadRatio"
-		Me.NumericUpDown_ArrowHeadRatio.Size = New Size(62, 23)
-		Me.NumericUpDown_ArrowHeadRatio.TabIndex = 21
-		Me.NumericUpDown_ArrowHeadRatio.Value = New Decimal(New Integer() {35, 0, 0, 0})
+		Me.ComboBox_DashStyle.FormattingEnabled = True
+		Me.ComboBox_DashStyle.Location = New Point(105, 87)
+		Me.ComboBox_DashStyle.Margin = New Padding(4, 3, 4, 3)
+		Me.ComboBox_DashStyle.Name = "ComboBox_DashStyle"
+		Me.ComboBox_DashStyle.Size = New Size(270, 23)
+		Me.ComboBox_DashStyle.TabIndex = 23
 		' 
 		' FormShape
 		' 
 		Me.AutoScaleDimensions = New SizeF(7F, 15F)
 		Me.AutoScaleMode = AutoScaleMode.Font
-		Me.ClientSize = New Size(646, 424)
+		Me.ClientSize = New Size(646, 459)
 		Me.Controls.Add(Me.GroupBox_Options)
 		Me.Controls.Add(Me.Shape)
 		Me.Controls.Add(Me.PictureBox)
@@ -332,12 +355,12 @@ Partial Class FormShape
 		CType(Me.PictureBox, ComponentModel.ISupportInitialize).EndInit()
 		Me.GroupBox_Options.ResumeLayout(False)
 		Me.GroupBox_Options.PerformLayout()
+		CType(Me.NumericUpDown_ArrowHeadRatio, ComponentModel.ISupportInitialize).EndInit()
 		CType(Me.NumericUpDown_StarInnerRadiusRatio, ComponentModel.ISupportInitialize).EndInit()
 		CType(Me.NumericUpDown_StarPointCount, ComponentModel.ISupportInitialize).EndInit()
 		CType(Me.NumericUpDown_CornerRadius, ComponentModel.ISupportInitialize).EndInit()
 		CType(Me.NumericUpDown_PolygonPointCount, ComponentModel.ISupportInitialize).EndInit()
 		CType(Me.NumericUpDown_LineWidth, ComponentModel.ISupportInitialize).EndInit()
-		CType(Me.NumericUpDown_ArrowHeadRatio, ComponentModel.ISupportInitialize).EndInit()
 		Me.ResumeLayout(False)
 
 	End Sub
@@ -365,4 +388,6 @@ Partial Class FormShape
 	Private WithEvents Label_ArrowDirection As Label
 	Private WithEvents NumericUpDown_ArrowHeadRatio As NumericUpDown
 	Private WithEvents Label_ArrowHeadRatio As Label
+	Private WithEvents ComboBox_DashStyle As ComboBox
+	Private WithEvents Label_DashStyle As Label
 End Class

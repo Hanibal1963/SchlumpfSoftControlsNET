@@ -155,10 +155,10 @@ Namespace ShapeControl
 				Return Me._DashStyle
 			End Get
 			Set(value As DashStyle)
-				If Not [Enum].IsDefined(GetType(DashStyle), value) Then
-					Throw New ArgumentOutOfRangeException(NameOf(value), value, "Die Linienart ist ungültig.")
-				End If
-				If Me._DashStyle = value Then Return
+                If Not [Enum].IsDefined(Of DashStyle)(value) Then
+                    Throw New ArgumentOutOfRangeException(NameOf(value), value, "Die Linienart ist ungültig.")
+                End If
+                If Me._DashStyle = value Then Return
 				Me._DashStyle = value
 				Me.RequestRepaint()
 			End Set

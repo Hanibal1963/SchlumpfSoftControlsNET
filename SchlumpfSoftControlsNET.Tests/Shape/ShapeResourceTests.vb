@@ -5,6 +5,7 @@
 ' --------------------------------------------------------------------------------------------------------
 
 Imports System.Drawing
+Imports System.Drawing.Drawing2D
 Imports System.Reflection
 Imports System.Windows.Forms
 
@@ -23,7 +24,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
             Using shape As New PaintableShape With {.Size = New Size(100, 80), .ShapeModus = ShapeModes.FilledRectangle}
                 shape.PaintOnce()
                 Dim pen As Pen = GetResource(Of Pen)(shape, "_cachedPen")
-                Dim brush As SolidBrush = GetResource(Of SolidBrush)(shape, "_cachedBrush")
+                Dim brush As Brush = GetResource(Of Brush)(shape, "_cachedBrush")
                 shape.PaintOnce()
                 Assert.AreSame(pen, GetResource(Of Pen)(shape, "_cachedPen"))
                 Assert.AreSame(brush, GetResource(Of SolidBrush)(shape, "_cachedBrush"))
@@ -42,14 +43,36 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
                 unused = Assert.ThrowsExactly(Of ArgumentException)(Sub() DrawWithPen(changedPen))
                 shape.FillColor = Color.Blue
                 shape.PaintOnce()
-                Dim changedBrush As SolidBrush = GetResource(Of SolidBrush)(shape, "_cachedBrush")
+                Dim changedBrush As Brush = GetResource(Of Brush)(shape, "_cachedBrush")
                 Assert.AreNotSame(brush, changedBrush)
-                Assert.AreEqual(Color.Blue, changedBrush.Color)
+                Dim unusedBrush = Assert.IsInstanceOfType(Of SolidBrush)(changedBrush)
+                Assert.AreEqual(Color.Blue, DirectCast(changedBrush, SolidBrush).Color)
                 Assert.AreSame(widerPen, GetResource(Of Pen)(shape, "_cachedPen"))
                 unused = Assert.ThrowsExactly(Of ArgumentException)(Sub() DrawWithBrush(brush))
+
+                shape.FillMode = FillModes.LinearGradient
+                shape.GradientColor = Color.White
+                shape.PaintOnce()
+                Dim gradientBrush As Brush = GetResource(Of Brush)(shape, "_cachedBrush")
+                Dim unusedGradientBrush = Assert.IsInstanceOfType(Of LinearGradientBrush)(gradientBrush)
+                Assert.AreNotSame(changedBrush, gradientBrush)
+                unused = Assert.ThrowsExactly(Of ArgumentException)(Sub() DrawWithBrush(changedBrush))
+
+                shape.FillMode = FillModes.RadialGradient
+                shape.PaintOnce()
+                Dim radialBrush As Brush = GetResource(Of Brush)(shape, "_cachedBrush")
+                Dim unusedRadialBrush = Assert.IsInstanceOfType(Of PathGradientBrush)(radialBrush)
+                Assert.AreNotSame(gradientBrush, radialBrush)
+                unused = Assert.ThrowsExactly(Of ArgumentException)(Sub() DrawWithBrush(gradientBrush))
+
+				shape.Size = New Size(120, 90)
+                shape.PaintOnce()
+                Dim resizedBrush As Brush = GetResource(Of Brush)(shape, "_cachedBrush")
+                Assert.AreNotSame(radialBrush, resizedBrush)
+                unused = Assert.ThrowsExactly(Of ArgumentException)(Sub() DrawWithBrush(radialBrush))
                 shape.Dispose()
                 unused = Assert.ThrowsExactly(Of ArgumentException)(Sub() DrawWithPen(widerPen))
-                unused = Assert.ThrowsExactly(Of ArgumentException)(Sub() DrawWithBrush(changedBrush))
+                unused = Assert.ThrowsExactly(Of ArgumentException)(Sub() DrawWithBrush(resizedBrush))
             End Using
         End Sub
 
@@ -76,7 +99,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 
         ''' <summary>Zeichnet mit einem Pinsel, um dessen native Freigabe zu prüfen.</summary>
         ''' <param name="brush">Der zu prüfende Pinsel.</param>
-        Private Shared Sub DrawWithBrush(brush As SolidBrush)
+        Private Shared Sub DrawWithBrush(brush As Brush)
             Using bitmap As New Bitmap(2, 2), graphics As Graphics = Graphics.FromImage(bitmap)
                 graphics.FillRectangle(brush, 0, 0, 1, 1)
             End Using

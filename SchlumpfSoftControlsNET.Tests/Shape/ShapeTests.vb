@@ -4,6 +4,7 @@
 ' Datum: 15.11.2026
 ' --------------------------------------------------------------------------------------------------------
 
+Imports System
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
@@ -24,15 +25,63 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 
         <TestMethod>
         Public Sub LineWidth_IsClampedToMinimumOne()
-			Using control As New Shape()
-				control.LineWidth = 0.25F
+            Using control As New Shape()
+                control.LineWidth = 0.25F
 
-				Assert.AreEqual(1.0F, control.LineWidth)
-			End Using
-		End Sub
+                Assert.AreEqual(1.0F, control.LineWidth)
+            End Using
+        End Sub
 
-		''' <summary>Prüft Standardwerte, defensive Kopien und die Priorität eines benutzerdefinierten Linienmusters.</summary>
-		<TestMethod>
+        ''' <summary>Prüft die Standardwerte und die gültigen Füllstrategien.</summary>
+        <TestMethod>
+        Public Sub FillProperties_UseDefaultsAndSupportAllModes()
+            Using control As New Shape()
+                Assert.AreEqual(FillModes.Solid, control.FillMode)
+                Assert.AreEqual(Color.Transparent, control.FillColor)
+                Assert.AreEqual(Color.Transparent, control.GradientColor)
+                Assert.AreEqual(0.0F, control.GradientAngle)
+                Assert.AreEqual(New PointF(0.5F, 0.5F), control.GradientCenter)
+                Assert.AreEqual(0.5F, control.GradientRadius)
+
+                control.FillMode = FillModes.LinearGradient
+                Assert.AreEqual(FillModes.LinearGradient, control.FillMode)
+                control.FillMode = FillModes.RadialGradient
+                Assert.AreEqual(FillModes.RadialGradient, control.FillMode)
+            End Using
+        End Sub
+
+        ''' <summary>Prüft die Normalisierung des Winkels sowie die Begrenzung von Mittelpunkt und Radius.</summary>
+        <TestMethod>
+        Public Sub FillProperties_NormalizeAndClampValues()
+            Using control As New Shape()
+                control.GradientAngle = -90.0F
+                Assert.AreEqual(270.0F, control.GradientAngle)
+                control.GradientAngle = 450.0F
+                Assert.AreEqual(90.0F, control.GradientAngle)
+                control.GradientCenter = New PointF(-1.0F, 2.0F)
+                Assert.AreEqual(New PointF(0.0F, 1.0F), control.GradientCenter)
+                control.GradientRadius = 2.0F
+                Assert.AreEqual(1.0F, control.GradientRadius)
+            End Using
+        End Sub
+
+        ''' <summary>Prüft die Ablehnung ungültiger Füllmodi und nicht endlicher Verlaufswerte.</summary>
+        <TestMethod>
+        Public Sub FillProperties_RejectInvalidValues()
+            Using control As New Shape()
+                Dim unusedMode = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+                    Sub() control.FillMode = DirectCast(99, FillModes))
+                Dim unusedAngle = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+                    Sub() control.GradientAngle = Single.NaN)
+                Dim unusedCenter = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+                    Sub() control.GradientCenter = New PointF(Single.PositiveInfinity, 0.5F))
+                Dim unusedRadius = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+                    Sub() control.GradientRadius = 0.0F)
+            End Using
+        End Sub
+
+        ''' <summary>Prüft Standardwerte, defensive Kopien und die Priorität eines benutzerdefinierten Linienmusters.</summary>
+        <TestMethod>
 		Public Sub DashProperties_UseDefaultsAndDefensiveCopies()
 			Using control As New Shape()
 				Assert.AreEqual(DashStyle.Solid, control.DashStyle)

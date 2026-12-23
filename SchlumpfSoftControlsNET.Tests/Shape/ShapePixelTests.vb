@@ -51,6 +51,28 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
             End Using
         End Sub
 
+        ''' <summary>Prüft sichtbare lineare und radiale Farbverläufe in gefüllten Formen.</summary>
+        <TestMethod>
+        Public Sub GradientFills_RenderConfiguredColorTransitions()
+            Using shape As New PaintableShape With {.Size = New Size(100, 80), .ShapeModus = ShapeModes.FilledRectangle, .LineColor = Color.Transparent, .FillColor = Color.Red, .GradientColor = Color.Blue}
+                shape.FillMode = FillModes.LinearGradient
+                Using image As Bitmap = shape.Render()
+                    Dim leftPixel As Color = image.GetPixel(25, 40)
+                    Dim rightPixel As Color = image.GetPixel(75, 40)
+                    Assert.AreNotEqual(leftPixel.ToArgb(), rightPixel.ToArgb())
+                End Using
+
+                shape.FillMode = FillModes.RadialGradient
+                shape.GradientCenter = New PointF(0.5F, 0.5F)
+                shape.GradientRadius = 0.5F
+                Using image As Bitmap = shape.Render()
+                    Dim centerPixel As Color = image.GetPixel(50, 40)
+                    Dim edgePixel As Color = image.GetPixel(10, 40)
+                    Assert.AreNotEqual(centerPixel.ToArgb(), edgePixel.ToArgb())
+                End Using
+            End Using
+        End Sub
+
         ''' <summary>Prüft die Darstellung gestrichelter Konturen bei Linien, Grundformen und komplexen Formen.</summary>
         <TestMethod>
         Public Sub DashPatterns_RenderAcrossSupportedContourShapes()

@@ -22,6 +22,9 @@ Steuerelement zum Darstellen von Linien, Rechtecken, Ellipsen, Polygonen, abgeru
 - `LineWidth`: Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück. Werte kleiner als 1 werden auf 1 gesetzt; der Standardwert ist 2. Endliche Bruchteile werden für die Darstellung auf ganze Pixel gerundet (Mittelpunkte aufwärts); der gespeicherte Wert bleibt unverändert.
 - `LineColor`: Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.
 - `FillColor`: Legt die Füllfarbe für die Form fest oder gibt diese zurück.
+- `DashStyle`: Legt die vordefinierte Linienart für Linien und Rahmen fest. Unterstützt unter anderem `Solid`, `Dash`, `Dot`, `DashDot` und `DashDotDot`; Standardwert ist `Solid`.
+- `DashPattern`: Legt ein optionales benutzerdefiniertes Muster aus abwechselnden Strich- und Lückenlängen fest. `Nothing` aktiviert `DashStyle`; ein gesetztes Muster hat Vorrang. Das Muster muss mindestens zwei strikt positive, endliche Werte enthalten und wird beim Setzen sowie Lesen defensiv kopiert.
+- `DashOffset`: Verschiebt den Beginn des Linienmusters entlang der Kontur. Der Wert muss endlich sein; Standardwert ist `0`.
 - `DiagonalLineModus`: Legt fest, in welcher Richtung eine diagonale Linie gezeichnet wird.
 - `PolygonPointCount`: Legt die Anzahl der Polygonecken beziehungsweise Sternzacken fest. Werte werden auf den Bereich 3 bis 32 begrenzt; Standardwert ist 6.
 - `CornerRadius`: Legt den Eckradius abgerundeter Rechtecke fest. Negative Werte werden auf 0 gesetzt; der effektive Radius wird an die Controlgröße angepasst. Standardwert ist 8.
@@ -58,11 +61,13 @@ Steuerelement zum Darstellen von Linien, Rechtecken, Ellipsen, Polygonen, abgeru
 
 - Das Steuerelement ist für leichte UI-Dekorationen ausgelegt und zeichnet Linien, Rechtecke, Ellipsen, Polygone, abgerundete Rechtecke, Pfeile und Sterne.
 - Die Koordinaten der Grundformen sowie die `GraphicsPath`-Geometrien der neuen Formen werden pro Control zwischengespeichert und nach Änderungen von Größe, Linienbreite oder Formparametern neu berechnet.
-- Zeichenstift, Füllpinsel und komplexer Geometriepfad werden pro Control wiederverwendet. Bei Änderungen werden die betroffenen Objekte beim nächsten Zeichnen ersetzt und freigegeben. `Dispose` gibt verbleibende Zeichenmittel frei; das Control muss wie andere WinForms-Steuerelemente nach der Verwendung entsorgt werden.
-- Änderungen an Shape-Modi, Farben, Linienbreite und Formparametern lösen nur bei tatsächlicher Änderung eine Neuzeichnung aus. Bei vorhandenem Handle wird für den transparenten Hintergrund der betreffende Elternbereich samt untergeordneten Controls invalidiert. Andere geerbte Eigenschaften, Größenänderungen und externe Neuzeichnungsanforderungen werden durch `BeginUpdate()` nicht unterdrückt.
+- Zeichenstift, Füllpinsel und komplexer Geometriepfad werden pro Control wiederverwendet. Bei Änderungen an Farbe, Breite oder Linienart werden die betroffenen Objekte beim nächsten Zeichnen ersetzt und freigegeben. `Dispose` gibt verbleibende Zeichenmittel frei; das Control muss wie andere WinForms-Steuerelemente nach der Verwendung entsorgt werden.
+- Änderungen an Shape-Modi, Farben, Linienbreite, Linienart und Formparametern lösen nur bei tatsächlicher Änderung eine Neuzeichnung aus. Bei vorhandenem Handle wird für den transparenten Hintergrund der betreffende Elternbereich samt untergeordneten Controls invalidiert. Andere geerbte Eigenschaften, Größenänderungen und externe Neuzeichnungsanforderungen werden durch `BeginUpdate()` nicht unterdrückt.
 - **Verhaltensänderung:** Die fünf Shape-Setter erstellen bei Änderungen das Fensterhandle nicht mehr neu. Anwendungen dürfen sich daher nicht mehr auf dadurch ausgelöste Handle-Zerstörungs- und Erstellungsereignisse verlassen.
 - **Verhaltensänderung:** Linienbreiten werden für den normalen WinForms-Zeichenkontext auf ganze Pixel gerundet. Horizontale und vertikale Linien sowie Rechtecke werden ohne Kantenglättung gezeichnet; Diagonalen, Ellipsen und komplexe Pfade werden geglättet. Der Grafikzustand wird nach dem Zeichnen wiederhergestellt. Bei zusätzlichen Grafiktransformationen durch Aufrufer ist eine Ausrichtung auf physische Gerätepixel nicht garantiert.
-- Die Designer-Standardwerte sind `HorizontalLine`, Linienbreite `2`, Linienfarbe `Black`, Füllfarbe `Transparent`, Diagonalrichtung `TopLeftToBottomRight`, sechs Polygonecken, Eckradius `8`, Pfeilrichtung `Right`, Pfeilspitzenanteil `0,35`, fünf Sternzacken und ein inneres Sternradiusverhältnis von `0,5`.
+- Die Designer-Standardwerte sind `HorizontalLine`, Linienbreite `2`, Linienfarbe `Black`, Füllfarbe `Transparent`, `DashStyle.Solid`, kein `DashPattern`, `DashOffset 0`, Diagonalrichtung `TopLeftToBottomRight`, sechs Polygonecken, Eckradius `8`, Pfeilrichtung `Right`, Pfeilspitzenanteil `0,35`, fünf Sternzacken und ein inneres Sternradiusverhältnis von `0,5`.
+- Ein benutzerdefiniertes Linienmuster beeinflusst ausschließlich Linien und Konturen. Füllungen gefüllter Formen bleiben unabhängig von `DashStyle`, `DashPattern` und `DashOffset` vollflächig.
+- Bei sehr kurzen Linien kann ein gültiges Muster vollständig oder weitgehend unsichtbar bleiben, wenn kein Strichabschnitt in die verfügbare Konturlänge passt.
 
 ---
 
@@ -71,6 +76,7 @@ Steuerelement zum Darstellen von Linien, Rechtecken, Ellipsen, Polygonen, abgeru
 - Geometrie für Rechtecke, Ellipsen und Linien wird abhängig von Größe und Linienbreite zwischengespeichert.
 - Polygon-, abgerundete Rechteck-, Pfeil- und Sternpfade werden abhängig von Größe, Linienbreite und Formparametern zwischengespeichert.
 - Zeichenstift und Füllpinsel werden wiederverwendet und bei Bedarf ersetzt oder freigegeben.
+- Der Zeichenstift-Cache berücksichtigt Farbe, Breite, `DashStyle`, `DashPattern` und `DashOffset`; bei Änderungen wird der bisherige Zeichenstift freigegeben.
 - Im normalen WinForms-Zeichenkontext werden Linienbreiten auf ganze Pixel gerundet und Konturen formabhängig geglättet; Grenzen bei Transformationen stehen in Abschnitt 6. Setter invalidieren nur bei Änderungen, und verschachtelte `BeginUpdate`-/`EndUpdate`-Blöcke bündeln Neuzeichnungen.
 - Typgerechte Designer-Standardwerte sowie `ShouldSerialize` und `Reset` verbessern die Serialisierung.
 
@@ -94,20 +100,29 @@ Steuerelement zum Darstellen von Linien, Rechtecken, Ellipsen, Polygonen, abgeru
 
 ### 9.1. Linienarten
 
-**Status:** &#x1F4A1; offen.
+**Status:** umgesetzt.
 
-**Vorschlag:** Gestrichelt, punktiert, benutzerdefinierte Dash-Patterns.
+**Umgesetzt:** Gestrichelte, punktierte und weitere vordefinierte Linienarten sowie benutzerdefinierte Dash-Patterns.
 
 **Umsetzung:**
 
-1. Das öffentliche Modell für Linienarten festlegen: vordefinierte Werte über `DashStyle` und ein optionales benutzerdefiniertes `DashPattern` als unveränderliche beziehungsweise defensiv kopierte Wertfolge.
-2. Eigenschaften für Linienart, Dash-Pattern und bei Bedarf Dash-Offset ergänzen und die Priorität zwischen vordefinierter Linienart und benutzerdefiniertem Pattern eindeutig dokumentieren.
-3. Die Eigenschaften in den Zeichenstift-Cache einbeziehen, damit ein `Pen` bei jeder relevanten Änderung korrekt neu erzeugt und das bisherige Objekt freigegeben wird.
-4. Die Linienart auf Linien, Rahmen und die Konturen aller unterstützten Formen anwenden; Füllungen dürfen davon nicht beeinflusst werden.
-5. Validierung für leere, negative, unendliche oder zu kurze Pattern-Werte implementieren und für ungültige Eingaben ein einheitliches, dokumentiertes Verhalten festlegen.
-6. Designer-Serialisierung mit `ShouldSerialize` und `Reset` ergänzen und sicherstellen, dass Arraywerte nicht unbeabsichtigt durch den Aufrufer verändert werden können.
-7. Unit-Tests für alle vordefinierten Stile, benutzerdefinierte Patterns, Setter-Invalidierung, Cache-Erneuerung, Reset-Verhalten und die Anwendung auf unterschiedliche Shape-Modi ergänzen.
-8. `ShapeControl.md` und die XML-Kommentare um Beispiele, Einschränkungen bei sehr kurzen Linien sowie das Verhalten von `DashPattern` und `DashStyle` erweitern.
+1. Das öffentliche Modell mit `DashStyle`, `DashPattern` und `DashOffset` festlegen.
+2. Defensive Kopien für `DashPattern` sowie Vorrang des Patterns gegenüber `DashStyle` implementieren.
+3. Den Zeichenstift-Cache bei Änderungen der Linienart erneuern und alte GDI+-Ressourcen freigeben.
+4. Linienarten auf Linien, Rahmen und Konturen aller unterstützten Formen anwenden; Füllungen unverändert lassen.
+5. Leere, negative, unendliche und zu kurze Pattern-Werte ablehnen und das Verhalten dokumentieren.
+6. Designer-Serialisierung, `ShouldSerialize`, `Reset` und Unit-Tests ergänzen.
+7. Beispiele und den Hinweis auf die begrenzte Sichtbarkeit bei sehr kurzen Linien dokumentieren.
+
+Beispiel für eine benutzerdefinierte Kontur:
+
+```vb
+Using shape As New Shape()
+    shape.ShapeModus = ShapeModes.Rectangle
+    shape.DashPattern = New Single() {6.0F, 2.0F, 1.0F, 2.0F}
+    shape.DashOffset = 1.0F
+End Using
+```
 
 **Nutzen:** Anwendungen können Konturen und Linien visuell differenzieren, ohne auf eigene Zeichenroutinen ausweichen zu müssen. Der bestehende Zeichenstift-Cache bleibt auch bei häufigen Neuzeichnungen effizient.
 

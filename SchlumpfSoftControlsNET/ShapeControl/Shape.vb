@@ -34,32 +34,41 @@ Namespace ShapeControl
         ''' <summary>Speichert die über <see cref="FillColor"/> festgelegte Füllfarbe für gefüllte Rechtecke und Ellipsen; standardmäßig ist sie transparent.</summary>
         Private _FillColor As Color
 
-        ''' <summary>Speichert die über <see cref="DiagonalLineModus"/> festgelegte Richtung diagonaler Linien; standardmäßig verläuft sie von links oben nach rechts unten.</summary>
-        Private _DiagonalLineModus As DiagonalLineModes
+		''' <summary>Speichert die vordefinierte Linienart für Konturen, sofern kein benutzerdefiniertes Muster gesetzt ist.</summary>
+		Private _DashStyle As DashStyle
 
-        ''' <summary>Speichert die Anzahl der Ecken für Polygone; standardmäßig werden sechs Ecken verwendet.</summary>
-        Private _PolygonPointCount As Int32
+		''' <summary>Speichert eine defensive Kopie des benutzerdefinierten Strichmusters oder Nothing für die Verwendung von <see cref="DashStyle"/>.</summary>
+		Private _DashPattern As Single()
 
-        ''' <summary>Speichert den Radius der Ecken abgerundeter Rechtecke in Pixeln.</summary>
-        Private _CornerRadius As Single
+		''' <summary>Speichert die Verschiebung des Strichmusters entlang der Kontur.</summary>
+		Private _DashOffset As Single
 
-        ''' <summary>Speichert die Ausrichtung von Pfeilen; standardmäßig zeigt die Spitze nach rechts.</summary>
-        Private _ArrowDirection As ArrowDirections
+		''' <summary>Speichert die über <see cref="DiagonalLineModus"/> festgelegte Richtung diagonaler Linien; standardmäßig verläuft sie von links oben nach rechts unten.</summary>
+		Private _DiagonalLineModus As DiagonalLineModes
 
-        ''' <summary>Speichert den Anteil der Pfeillänge, der für die Pfeilspitze verwendet wird.</summary>
-        Private _ArrowHeadRatio As Single
+		''' <summary>Speichert die Anzahl der Ecken für Polygone; standardmäßig werden sechs Ecken verwendet.</summary>
+		Private _PolygonPointCount As Int32
 
-        ''' <summary>Speichert die Anzahl der äußeren Zacken von Sternen.</summary>
-        Private _StarPointCount As Int32
+		''' <summary>Speichert den Radius der Ecken abgerundeter Rechtecke in Pixeln.</summary>
+		Private _CornerRadius As Single
 
-        ''' <summary>Speichert das Verhältnis des inneren zum äußeren Sternradius.</summary>
-        Private _StarInnerRadiusRatio As Single
+		''' <summary>Speichert die Ausrichtung von Pfeilen; standardmäßig zeigt die Spitze nach rechts.</summary>
+		Private _ArrowDirection As ArrowDirections
 
-        ''' <summary>Verschachtelungstiefe zusammengefasster Darstellungsänderungen.</summary>
-        Private _updateDepth As Int32
+		''' <summary>Speichert den Anteil der Pfeillänge, der für die Pfeilspitze verwendet wird.</summary>
+		Private _ArrowHeadRatio As Single
 
-        ''' <summary>Kennzeichnet eine während einer Aktualisierung vorgemerkte Neuzeichnung.</summary>
-        Private _updatePending As Boolean
+		''' <summary>Speichert die Anzahl der äußeren Zacken von Sternen.</summary>
+		Private _StarPointCount As Int32
+
+		''' <summary>Speichert das Verhältnis des inneren zum äußeren Sternradius.</summary>
+		Private _StarInnerRadiusRatio As Single
+
+		''' <summary>Verschachtelungstiefe zusammengefasster Darstellungsänderungen.</summary>
+		Private _updateDepth As Int32
+
+		''' <summary>Kennzeichnet eine während einer Aktualisierung vorgemerkte Neuzeichnung.</summary>
+		Private _updatePending As Boolean
 
 		''' <summary>Zuletzt berechnete Abmessungen und Linienbreite für die Zeichengeometrie.</summary>
 		Private _geometrySize As Size
@@ -82,436 +91,539 @@ Namespace ShapeControl
 		''' <summary>Gespeicherte Endpunkte der beiden diagonalen Linien.</summary>
 		Private _diagonalEnd As Point
 
-        ''' <summary>Zwischengespeicherter Pfad für Polygon, abgerundetes Rechteck, Pfeil und Stern.</summary>
-        Private _complexPath As GraphicsPath
+		''' <summary>Zwischengespeicherter Pfad für Polygon, abgerundetes Rechteck, Pfeil und Stern.</summary>
+		Private _complexPath As GraphicsPath
 
-        ''' <summary>Wiederverwendeter Zeichenstift; wird bei Farb- oder Breitenänderung ersetzt.</summary>
-        Private _cachedPen As Pen
+		''' <summary>Wiederverwendeter Zeichenstift; wird bei Änderungen an Farbe, Breite oder Linienart ersetzt.</summary>
+		Private _cachedPen As Pen
 
-        ''' <summary>Wiederverwendeter Füllpinsel; wird bei Änderung der Füllfarbe ersetzt.</summary>
-        Private _cachedBrush As SolidBrush
+		''' <summary>Wiederverwendeter Füllpinsel; wird bei Änderung der Füllfarbe ersetzt.</summary>
+		Private _cachedBrush As SolidBrush
 
-        ''' <summary>Farbe und Breite, für die der aktuelle Zeichenstift erstellt wurde.</summary>
-        Private _penColor As Color
+		''' <summary>Farbe, für die der aktuelle Zeichenstift erstellt wurde.</summary>
+		Private _penColor As Color
 
-        ''' <summary>Linienbreite des zwischengespeicherten Zeichenstifts.</summary>
-        Private _penWidth As Single
+		''' <summary>Linienbreite des zwischengespeicherten Zeichenstifts.</summary>
+		Private _penWidth As Single
 
-        ''' <summary>Füllfarbe, für die der zwischengespeicherte Pinsel erstellt wurde.</summary>
-        Private _brushColor As Color
+		''' <summary>Vordefinierte Linienart, für die der aktuelle Zeichenstift erstellt wurde.</summary>
+		Private _penDashStyle As DashStyle
+
+		''' <summary>Strichmuster, für das der aktuelle Zeichenstift erstellt wurde.</summary>
+		Private _penDashPattern As Single()
+
+		''' <summary>Versatz des Strichmusters, für den der aktuelle Zeichenstift erstellt wurde.</summary>
+		Private _penDashOffset As Single
+
+		''' <summary>Füllfarbe, für die der zwischengespeicherte Pinsel erstellt wurde.</summary>
+		Private _brushColor As Color
 
 #End Region
 
 #Region "Öffentliche Eigenschaften"
 
-        ''' <summary>Legt die anzuzeigende Form fest oder gibt diese zurück.</summary>
-        ''' <value>Ein Wert aus <see cref="ShapeModes"/>, der die Form bestimmt.</value>
-        <Browsable(True)>
-        <Category("Appearance")>
-        <Description("Legt die anzuzeigende Form fest oder gibt diese zurück.")>
-        <DefaultValue(GetType(ShapeModes), "HorizontalLine")>
-        Public Property ShapeModus() As ShapeModes
-            Get
-                Return Me._ShapeModus
-            End Get
-            Set(value As ShapeModes)
-                If Me._ShapeModus = value Then
-                    Return
-                End If
+		''' <summary>Legt die anzuzeigende Form fest oder gibt diese zurück.</summary>
+		''' <value>Ein Wert aus <see cref="ShapeModes"/>, der die Form bestimmt.</value>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt die anzuzeigende Form fest oder gibt diese zurück.")>
+		<DefaultValue(GetType(ShapeModes), "HorizontalLine")>
+		Public Property ShapeModus() As ShapeModes
+			Get
+				Return Me._ShapeModus
+			End Get
+			Set(value As ShapeModes)
+				If Me._ShapeModus = value Then
+					Return
+				End If
 
-                Me._ShapeModus = value
-                Me.InvalidateGeometry()
-                Me.RequestRepaint()
-            End Set
-        End Property
+				Me._ShapeModus = value
+				Me.InvalidateGeometry()
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-        ''' <summary>Legt die Anzahl der Ecken für reguläre Polygone und Sterne fest oder gibt diese zurück.</summary>
-        ''' <value>Eine ganze Zahl zwischen 3 und 32.</value>
-        <Browsable(True)>
-        <Category("Appearance")>
-        <Description("Legt die Anzahl der Ecken für Polygone und Sterne fest.")>
-        <DefaultValue(6)>
-        Public Property PolygonPointCount() As Int32
-            Get
-                Return Me._PolygonPointCount
-            End Get
-            Set(value As Int32)
-                value = Math.Max(3, Math.Min(32, value))
-                If Me._PolygonPointCount = value Then Return
-                Me._PolygonPointCount = value
-                Me.InvalidateGeometry()
-                Me.RequestRepaint()
-            End Set
-        End Property
+		''' <summary>Legt die vordefinierte Linienart für Linien und Rahmen fest oder gibt diese zurück.</summary>
+		''' <value>Ein gültiger Wert aus <see cref="System.Drawing.Drawing2D.DashStyle"/>; der Standardwert ist <see cref="System.Drawing.Drawing2D.DashStyle.Solid"/>.</value>
+		''' <remarks>Ein gesetztes <see cref="DashPattern"/> hat Vorrang vor dieser Eigenschaft.</remarks>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt die vordefinierte Linienart für Linien und Rahmen fest.")>
+		<DefaultValue(GetType(DashStyle), "Solid")>
+		Public Property DashStyle() As DashStyle
+			Get
+				Return Me._DashStyle
+			End Get
+			Set(value As DashStyle)
+				If Not [Enum].IsDefined(GetType(DashStyle), value) Then
+					Throw New ArgumentOutOfRangeException(NameOf(value), value, "Die Linienart ist ungültig.")
+				End If
+				If Me._DashStyle = value Then Return
+				Me._DashStyle = value
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-        ''' <summary>Legt den Eckradius abgerundeter Rechtecke in Pixeln fest oder gibt diesen zurück.</summary>
-        ''' <value>Ein nicht negativer Radius in Pixeln; der effektive Radius wird an die Controlgröße angepasst.</value>
-        <Browsable(True)>
-        <Category("Appearance")>
-        <Description("Legt den Eckradius abgerundeter Rechtecke in Pixeln fest.")>
-        <DefaultValue(8.0F)>
-        Public Property CornerRadius() As Single
-            Get
-                Return Me._CornerRadius
-            End Get
-            Set(value As Single)
-                If Single.IsNaN(value) OrElse value < 0.0F Then value = 0.0F
-                If Single.IsPositiveInfinity(value) Then value = Single.MaxValue
-                If Me._CornerRadius.Equals(value) Then Return
-                Me._CornerRadius = value
-                Me.InvalidateGeometry()
-                Me.RequestRepaint()
-            End Set
-        End Property
+		''' <summary>Legt ein benutzerdefiniertes Strich- und Lückenmuster fest oder gibt eine defensive Kopie zurück.</summary>
+		''' <value>Nothing für die Verwendung von <see cref="DashStyle"/> oder mindestens zwei strikt positive, endliche Längen.</value>
+		''' <remarks>Die Werte wechseln ab zwischen Strich- und Lückenlängen. Änderungen am übergebenen oder zurückgegebenen Array beeinflussen das Control nicht.</remarks>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt ein benutzerdefiniertes Strich- und Lückenmuster für Linien und Rahmen fest.")>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)>
+		Public Property DashPattern() As Single()
+			Get
+				If Me._DashPattern Is Nothing Then Return Nothing
+				Return DirectCast(Me._DashPattern.Clone(), Single())
+			End Get
+			Set(value As Single())
+				ValidateDashPattern(value)
+				If AreDashPatternsEqual(Me._DashPattern, value) Then Return
+				Me._DashPattern = If(value Is Nothing, Nothing, DirectCast(value.Clone(), Single()))
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-        ''' <summary>Legt die Richtung von Pfeilen fest oder gibt diese zurück.</summary>
-        ''' <value>Ein Wert aus <see cref="ArrowDirections"/>.</value>
-        <Browsable(True)>
-        <Category("Appearance")>
-        <Description("Legt die Richtung von Pfeilen fest.")>
-        <DefaultValue(GetType(ArrowDirections), "Right")>
-        Public Property ArrowDirection() As ArrowDirections
-            Get
-                Return Me._ArrowDirection
-            End Get
-            Set(value As ArrowDirections)
-                If Me._ArrowDirection = value Then Return
-                Me._ArrowDirection = value
-                Me.InvalidateGeometry()
-                Me.RequestRepaint()
-            End Set
-        End Property
+		''' <summary>Legt den Versatz des Linienmusters entlang der Kontur fest oder gibt diesen zurück.</summary>
+		''' <value>Ein endlicher Wert in Zeichenstift-Einheiten; der Standardwert ist 0.</value>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt den Versatz des Linienmusters entlang der Kontur fest.")>
+		<DefaultValue(0.0F)>
+		Public Property DashOffset() As Single
+			Get
+				Return Me._DashOffset
+			End Get
+			Set(value As Single)
+				If Single.IsNaN(value) OrElse Single.IsInfinity(value) Then
+					Throw New ArgumentOutOfRangeException(NameOf(value), value, "Der Linienmuster-Versatz muss endlich sein.")
+				End If
+				If Me._DashOffset.Equals(value) Then Return
+				Me._DashOffset = value
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-        ''' <summary>Legt den Anteil der Pfeillänge für die Pfeilspitze fest oder gibt diesen zurück.</summary>
-        ''' <value>Ein Wert zwischen 0,1 und 0,9.</value>
-        <Browsable(True)>
-        <Category("Appearance")>
-        <Description("Legt den Anteil der Pfeillänge für die Pfeilspitze fest.")>
-        <DefaultValue(0.35F)>
-        Public Property ArrowHeadRatio() As Single
-            Get
-                Return Me._ArrowHeadRatio
-            End Get
-            Set(value As Single)
-                If Single.IsNaN(value) Then value = 0.35F
-                If Single.IsInfinity(value) Then value = If(value > 0.0F, 0.9F, 0.1F)
-                value = Math.Max(0.1F, Math.Min(0.9F, value))
-                If Me._ArrowHeadRatio.Equals(value) Then Return
-                Me._ArrowHeadRatio = value
-                Me.InvalidateGeometry()
-                Me.RequestRepaint()
-            End Set
-        End Property
+		''' <summary>Legt die Anzahl der Ecken für reguläre Polygone und Sterne fest oder gibt diese zurück.</summary>
+		''' <value>Eine ganze Zahl zwischen 3 und 32.</value>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt die Anzahl der Ecken für Polygone und Sterne fest.")>
+		<DefaultValue(6)>
+		Public Property PolygonPointCount() As Int32
+			Get
+				Return Me._PolygonPointCount
+			End Get
+			Set(value As Int32)
+				value = Math.Max(3, Math.Min(32, value))
+				If Me._PolygonPointCount = value Then Return
+				Me._PolygonPointCount = value
+				Me.InvalidateGeometry()
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-        ''' <summary>Legt die Anzahl der Zacken eines Sterns fest oder gibt diese zurück.</summary>
-        ''' <value>Eine ganze Zahl zwischen 3 und 32.</value>
-        <Browsable(True)>
-        <Category("Appearance")>
-        <Description("Legt die Anzahl der Zacken eines Sterns fest.")>
-        <DefaultValue(5)>
-        Public Property StarPointCount() As Int32
-            Get
-                Return Me._StarPointCount
-            End Get
-            Set(value As Int32)
-                value = Math.Max(3, Math.Min(32, value))
-                If Me._StarPointCount = value Then Return
-                Me._StarPointCount = value
-                Me.InvalidateGeometry()
-                Me.RequestRepaint()
-            End Set
-        End Property
+		''' <summary>Legt den Eckradius abgerundeter Rechtecke in Pixeln fest oder gibt diesen zurück.</summary>
+		''' <value>Ein nicht negativer Radius in Pixeln; der effektive Radius wird an die Controlgröße angepasst.</value>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt den Eckradius abgerundeter Rechtecke in Pixeln fest.")>
+		<DefaultValue(8.0F)>
+		Public Property CornerRadius() As Single
+			Get
+				Return Me._CornerRadius
+			End Get
+			Set(value As Single)
+				If Single.IsNaN(value) OrElse value < 0.0F Then value = 0.0F
+				If Single.IsPositiveInfinity(value) Then value = Single.MaxValue
+				If Me._CornerRadius.Equals(value) Then Return
+				Me._CornerRadius = value
+				Me.InvalidateGeometry()
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-        ''' <summary>Legt das Verhältnis des inneren zum äußeren Sternradius fest oder gibt dieses zurück.</summary>
-        ''' <value>Ein Wert zwischen 0,1 und 0,9.</value>
-        <Browsable(True)>
-        <Category("Appearance")>
-        <Description("Legt das Verhältnis des inneren zum äußeren Sternradius fest.")>
-        <DefaultValue(0.5F)>
-        Public Property StarInnerRadiusRatio() As Single
-            Get
-                Return Me._StarInnerRadiusRatio
-            End Get
-            Set(value As Single)
-                If Single.IsNaN(value) Then value = 0.5F
-                If Single.IsInfinity(value) Then value = If(value > 0.0F, 0.9F, 0.1F)
-                value = Math.Max(0.1F, Math.Min(0.9F, value))
-                If Me._StarInnerRadiusRatio.Equals(value) Then Return
-                Me._StarInnerRadiusRatio = value
-                Me.InvalidateGeometry()
-                Me.RequestRepaint()
-            End Set
-        End Property
+		''' <summary>Legt die Richtung von Pfeilen fest oder gibt diese zurück.</summary>
+		''' <value>Ein Wert aus <see cref="ArrowDirections"/>.</value>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt die Richtung von Pfeilen fest.")>
+		<DefaultValue(GetType(ArrowDirections), "Right")>
+		Public Property ArrowDirection() As ArrowDirections
+			Get
+				Return Me._ArrowDirection
+			End Get
+			Set(value As ArrowDirections)
+				If Me._ArrowDirection = value Then Return
+				Me._ArrowDirection = value
+				Me.InvalidateGeometry()
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-        ''' <summary>Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück.</summary>
-        ''' <value>Die Breite der Linie in Pixeln.</value>
-        ''' <remarks>Zum Zeichnen wird eine endliche Breite auf ganze Pixel gerundet; der eingestellte Wert bleibt erhalten.</remarks>
-        <Browsable(True)>
-        <Category("Appearance")>
-        <Description("Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück.")>
-        <DefaultValue(2.0F)>
-        Public Property LineWidth() As Single
-            Get
-                Return Me._LineWidth
-            End Get
-            Set(value As Single)
-                ' Eine Linienbreite kleiner 1 Pixel ist für die Darstellung nicht sinnvoll.
-                If value < 1.0F Then
-                    value = 1.0F
-                End If
+		''' <summary>Legt den Anteil der Pfeillänge für die Pfeilspitze fest oder gibt diesen zurück.</summary>
+		''' <value>Ein Wert zwischen 0,1 und 0,9.</value>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt den Anteil der Pfeillänge für die Pfeilspitze fest.")>
+		<DefaultValue(0.35F)>
+		Public Property ArrowHeadRatio() As Single
+			Get
+				Return Me._ArrowHeadRatio
+			End Get
+			Set(value As Single)
+				If Single.IsNaN(value) Then value = 0.35F
+				If Single.IsInfinity(value) Then value = If(value > 0.0F, 0.9F, 0.1F)
+				value = Math.Max(0.1F, Math.Min(0.9F, value))
+				If Me._ArrowHeadRatio.Equals(value) Then Return
+				Me._ArrowHeadRatio = value
+				Me.InvalidateGeometry()
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-                If Me._LineWidth.Equals(value) Then
-                    Return
-                End If
+		''' <summary>Legt die Anzahl der Zacken eines Sterns fest oder gibt diese zurück.</summary>
+		''' <value>Eine ganze Zahl zwischen 3 und 32.</value>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt die Anzahl der Zacken eines Sterns fest.")>
+		<DefaultValue(5)>
+		Public Property StarPointCount() As Int32
+			Get
+				Return Me._StarPointCount
+			End Get
+			Set(value As Int32)
+				value = Math.Max(3, Math.Min(32, value))
+				If Me._StarPointCount = value Then Return
+				Me._StarPointCount = value
+				Me.InvalidateGeometry()
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-                Me._LineWidth = value
-                Me.RequestRepaint()
-            End Set
-        End Property
+		''' <summary>Legt das Verhältnis des inneren zum äußeren Sternradius fest oder gibt dieses zurück.</summary>
+		''' <value>Ein Wert zwischen 0,1 und 0,9.</value>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt das Verhältnis des inneren zum äußeren Sternradius fest.")>
+		<DefaultValue(0.5F)>
+		Public Property StarInnerRadiusRatio() As Single
+			Get
+				Return Me._StarInnerRadiusRatio
+			End Get
+			Set(value As Single)
+				If Single.IsNaN(value) Then value = 0.5F
+				If Single.IsInfinity(value) Then value = If(value > 0.0F, 0.9F, 0.1F)
+				value = Math.Max(0.1F, Math.Min(0.9F, value))
+				If Me._StarInnerRadiusRatio.Equals(value) Then Return
+				Me._StarInnerRadiusRatio = value
+				Me.InvalidateGeometry()
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-        ''' <summary>Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.</summary>
-        ''' <value>Eine <see cref="Color"/> Instanz für die Linienfarbe.</value>
-        <Browsable(True)>
-        <Category("Appearance")>
-        <Description("Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.")>
-        Public Property LineColor() As Color
-            Get
-                Return Me._LineColor
-            End Get
-            Set(value As Color)
-                If Me._LineColor = value Then
-                    Return
-                End If
+		''' <summary>Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück.</summary>
+		''' <value>Die Breite der Linie in Pixeln.</value>
+		''' <remarks>Zum Zeichnen wird eine endliche Breite auf ganze Pixel gerundet; der eingestellte Wert bleibt erhalten.</remarks>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück.")>
+		<DefaultValue(2.0F)>
+		Public Property LineWidth() As Single
+			Get
+				Return Me._LineWidth
+			End Get
+			Set(value As Single)
+				' Eine Linienbreite kleiner 1 Pixel ist für die Darstellung nicht sinnvoll.
+				If value < 1.0F Then
+					value = 1.0F
+				End If
 
-                Me._LineColor = value
-                Me.RequestRepaint()
-            End Set
-        End Property
+				If Me._LineWidth.Equals(value) Then
+					Return
+				End If
 
-        ''' <summary>Legt die Füllfarbe für die Form fest oder gibt diese zurück.</summary>
-        ''' <value>Eine <see cref="Color"/> Instanz für die Füllung.</value>
-        <Browsable(True)>
-        <Category("Appearance")>
-        <Description("Legt die Füllfarbe für die Form fest oder gibt diese zurück.")>
-        Public Property FillColor() As Color
-            Get
-                Return Me._FillColor
-            End Get
-            Set(value As Color)
-                If Me._FillColor = value Then
-                    Return
-                End If
+				Me._LineWidth = value
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-                Me._FillColor = value
-                Me.RequestRepaint()
-            End Set
-        End Property
+		''' <summary>Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.</summary>
+		''' <value>Eine <see cref="Color"/> Instanz für die Linienfarbe.</value>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt die Farbe der Linie oder Rahmenlinie fest oder gibt diese zurück.")>
+		Public Property LineColor() As Color
+			Get
+				Return Me._LineColor
+			End Get
+			Set(value As Color)
+				If Me._LineColor = value Then
+					Return
+				End If
 
-        ''' <summary>Legt fest, ob eine diagonale Linie von links oben nach rechts unten oder umgekehrt verläuft, oder gibt diesen Wert zurück.</summary>
-        ''' <value>Ein Wert aus <see cref="DiagonalLineModes"/> zur Bestimmung der Richtung.</value>
-        <Browsable(True)>
-        <Category("Appearance")>
-        <Description("Legt fest ob eine diagonale Linie von links oben nach rechts unten oder umgekehrt verläuft oder gibt dies zurück.")>
-        <DefaultValue(GetType(DiagonalLineModes), "TopLeftToBottomRight")>
-        Public Property DiagonalLineModus() As DiagonalLineModes
-            Get
-                Return Me._DiagonalLineModus
-            End Get
-            Set(value As DiagonalLineModes)
-                If Me._DiagonalLineModus = value Then
-                    Return
-                End If
+				Me._LineColor = value
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-                Me._DiagonalLineModus = value
-                Me.RequestRepaint()
-            End Set
-        End Property
+		''' <summary>Legt die Füllfarbe für die Form fest oder gibt diese zurück.</summary>
+		''' <value>Eine <see cref="Color"/> Instanz für die Füllung.</value>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt die Füllfarbe für die Form fest oder gibt diese zurück.")>
+		Public Property FillColor() As Color
+			Get
+				Return Me._FillColor
+			End Get
+			Set(value As Color)
+				If Me._FillColor = value Then
+					Return
+				End If
 
-        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property BackColor As Color
-            Get
-                Return MyBase.BackColor
-            End Get
-            Set(value As Color)
-                MyBase.BackColor = value
-            End Set
-        End Property
+				Me._FillColor = value
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property BackgroundImage As Image
-            Get
-                Return MyBase.BackgroundImage
-            End Get
-            Set(value As Image)
-                MyBase.BackgroundImage = value
-            End Set
-        End Property
+		''' <summary>Legt fest, ob eine diagonale Linie von links oben nach rechts unten oder umgekehrt verläuft, oder gibt diesen Wert zurück.</summary>
+		''' <value>Ein Wert aus <see cref="DiagonalLineModes"/> zur Bestimmung der Richtung.</value>
+		<Browsable(True)>
+		<Category("Appearance")>
+		<Description("Legt fest ob eine diagonale Linie von links oben nach rechts unten oder umgekehrt verläuft oder gibt dies zurück.")>
+		<DefaultValue(GetType(DiagonalLineModes), "TopLeftToBottomRight")>
+		Public Property DiagonalLineModus() As DiagonalLineModes
+			Get
+				Return Me._DiagonalLineModus
+			End Get
+			Set(value As DiagonalLineModes)
+				If Me._DiagonalLineModus = value Then
+					Return
+				End If
 
-        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property BackgroundImageLayout As ImageLayout
-            Get
-                Return MyBase.BackgroundImageLayout
-            End Get
-            Set(value As ImageLayout)
-                MyBase.BackgroundImageLayout = value
-            End Set
-        End Property
+				Me._DiagonalLineModus = value
+				Me.RequestRepaint()
+			End Set
+		End Property
 
-        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property Font As Font
-            Get
-                Return MyBase.Font
-            End Get
-            Set(value As Font)
-                MyBase.Font = value
-            End Set
-        End Property
+		''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property BackColor As Color
+			Get
+				Return MyBase.BackColor
+			End Get
+			Set(value As Color)
+				MyBase.BackColor = value
+			End Set
+		End Property
 
-        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property ForeColor As Color
-            Get
-                Return MyBase.ForeColor
-            End Get
-            Set(value As Color)
-                MyBase.ForeColor = value
-            End Set
-        End Property
+		''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property BackgroundImage As Image
+			Get
+				Return MyBase.BackgroundImage
+			End Get
+			Set(value As Image)
+				MyBase.BackgroundImage = value
+			End Set
+		End Property
 
-        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property RightToLeft As RightToLeft
-            Get
-                Return MyBase.RightToLeft
-            End Get
-            Set(value As RightToLeft)
-                MyBase.RightToLeft = value
-            End Set
-        End Property
+		''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property BackgroundImageLayout As ImageLayout
+			Get
+				Return MyBase.BackgroundImageLayout
+			End Get
+			Set(value As ImageLayout)
+				MyBase.BackgroundImageLayout = value
+			End Set
+		End Property
 
-        ''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property Text As String
-            Get
-                Return MyBase.Text
-            End Get
-            Set(value As String)
-                MyBase.Text = value
-            End Set
-        End Property
+		''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property Font As Font
+			Get
+				Return MyBase.Font
+			End Get
+			Set(value As Font)
+				MyBase.Font = value
+			End Set
+		End Property
+
+		''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property ForeColor As Color
+			Get
+				Return MyBase.ForeColor
+			End Get
+			Set(value As Color)
+				MyBase.ForeColor = value
+			End Set
+		End Property
+
+		''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property RightToLeft As RightToLeft
+			Get
+				Return MyBase.RightToLeft
+			End Get
+			Set(value As RightToLeft)
+				MyBase.RightToLeft = value
+			End Set
+		End Property
+
+		''' <summary>Wird im Designer ausgeblendet, da diese Eigenschaft für dieses Steuerelement nicht relevant ist.</summary>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property Text As String
+			Get
+				Return MyBase.Text
+			End Get
+			Set(value As String)
+				MyBase.Text = value
+			End Set
+		End Property
 
 #End Region
 
 #Region "Öffentliche Methoden"
 
-        ''' <summary>Fasst nachfolgende Änderungen der Shape-Eigenschaften bis zum passenden EndUpdate zusammen.</summary>
-        ''' <remarks>Aufrufe können verschachtelt werden und müssen jeweils mit EndUpdate abgeschlossen werden.</remarks>
-        Public Sub BeginUpdate()
-            Me._updateDepth += 1
-        End Sub
+		''' <summary>Fasst nachfolgende Änderungen der Shape-Eigenschaften bis zum passenden EndUpdate zusammen.</summary>
+		''' <remarks>Aufrufe können verschachtelt werden und müssen jeweils mit EndUpdate abgeschlossen werden.</remarks>
+		Public Sub BeginUpdate()
+			Me._updateDepth += 1
+		End Sub
 
-        ''' <summary>Stellt die für die aktuellen Zeichenparameter passenden GDI-Objekte bereit.</summary>
-        Private Sub EnsureDrawingResources()
-            ' Neue Objekte werden zuerst erstellt, damit ein Fehler den bisherigen Cache nicht beschädigt.
-            Dim pixelWidth As Single = Me.GetPixelLineWidth()
-            If Me._cachedPen Is Nothing OrElse Me._penColor <> Me._LineColor OrElse Not Me._penWidth.Equals(pixelWidth) Then
-                Dim newPen As New Pen(Me._LineColor, pixelWidth)
-                If Me._cachedPen IsNot Nothing Then Me._cachedPen.Dispose()
-                Me._cachedPen = newPen
-                Me._penColor = Me._LineColor
-                Me._penWidth = pixelWidth
-            End If
-            If Me._cachedBrush Is Nothing OrElse Me._brushColor <> Me._FillColor Then
-                Dim newBrush As New SolidBrush(Me._FillColor)
-                If Me._cachedBrush IsNot Nothing Then Me._cachedBrush.Dispose()
-                Me._cachedBrush = newBrush
-                Me._brushColor = Me._FillColor
-            End If
-        End Sub
+		''' <summary>Beendet eine Aktualisierung und fordert nach der äußersten Änderung eine Neuzeichnung an.</summary>
+		''' <exception cref="InvalidOperationException">Wenn kein entsprechender BeginUpdate-Aufruf offen ist.</exception>
+		Public Sub EndUpdate()
+			If Me._updateDepth = 0 Then Throw New InvalidOperationException("EndUpdate erfordert einen vorherigen BeginUpdate-Aufruf.")
+			Me._updateDepth -= 1
+			If Me._updateDepth = 0 AndAlso Me._updatePending Then
+				Me._updatePending = False
+				Me.RequestRepaint()
+			End If
+		End Sub
 
-        ''' <summary>Rundet die konfigurierte Linienbreite für den Zeichenstift auf ganze Gerätepixel.</summary>
-        ''' <returns>Die effektive Breite; nicht endliche Werte werden unverändert an GDI+ weitergegeben.</returns>
-        Private Function GetPixelLineWidth() As Single
-            If Single.IsNaN(Me._LineWidth) OrElse Single.IsInfinity(Me._LineWidth) Then Return Me._LineWidth
-            Return CSng(Math.Round(CDbl(Me._LineWidth), MidpointRounding.AwayFromZero))
-        End Function
+		''' <summary>Initialisiert eine neue Instanz von <see cref="Shape"/>.</summary>
+		''' <remarks>Richtet Standardwerte und Zeichenstile ein.</remarks>
+		Public Sub New()
+			' Dieser Aufruf ist für den Designer erforderlich.
+			Me.InitializeComponent()
+			Me.InitializeStyles()
+			' Eigene Standardwerte und Zeichenstile werden nach der Designer-Initialisierung gesetzt.
+			Me.InitializeDefaults()
+		End Sub
 
-        ''' <summary>Gibt die vom Control verwalteten Zeichenmittel frei.</summary>
-        Private Sub DisposeDrawingResources()
-            Try
-                If Me._cachedPen IsNot Nothing Then Me._cachedPen.Dispose()
-            Finally
-                Me._cachedPen = Nothing
-                Try
-                    If Me._cachedBrush IsNot Nothing Then Me._cachedBrush.Dispose()
-                Finally
-                    Me._cachedBrush = Nothing
-                    If Me._complexPath IsNot Nothing Then Me._complexPath.Dispose()
-                    Me._complexPath = Nothing
-                End Try
-            End Try
-        End Sub
+#End Region
 
-        ''' <summary>Berechnet die Zeichenkoordinaten nur bei geänderter Größe oder Linienbreite neu.</summary>
-        Private Sub EnsureGeometry()
-            Dim pixelWidth As Single = Me.GetPixelLineWidth()
-            If Me._geometryValid AndAlso Me._geometrySize = Me.Size AndAlso Me._geometryLineWidth.Equals(pixelWidth) Then Return
+#Region "Interne Methoden"
 
-            ' Der bisherige Zeichenpfad verwendet dieselben virtuellen Maße für Rechtecke und Ellipsen.
-            Dim halfLineWidth As Single = pixelWidth / 2.0F
-            Me._outlineBounds = New RectangleF(halfLineWidth, halfLineWidth, Math.Max(0.0F, Me.Width - pixelWidth), Math.Max(0.0F, Me.Height - pixelWidth))
-            Me._fillBounds = New RectangleF(pixelWidth, pixelWidth, Math.Max(0.0F, Me.Width - (2.0F * pixelWidth)), Math.Max(0.0F, Me.Height - (2.0F * pixelWidth)))
-            Me._center = New Point(CInt(Me.Width / 2), CInt(Me.Height / 2))
-            Me._diagonalEnd = New Point(Me.Width, Me.Height)
-            Dim newPath As GraphicsPath = Me.CreateComplexPath()
-            If Me._complexPath IsNot Nothing Then Me._complexPath.Dispose()
-            Me._complexPath = newPath
-            Me._geometrySize = Me.Size
-            Me._geometryLineWidth = pixelWidth
-            Me._geometryValid = True
-        End Sub
+		''' <summary>Stellt die für die aktuellen Zeichenparameter passenden GDI-Objekte bereit.</summary>
+		Private Sub EnsureDrawingResources()
+			' Neue Objekte werden zuerst erstellt, damit ein Fehler den bisherigen Cache nicht beschädigt.
+			Dim pixelWidth As Single = Me.GetPixelLineWidth()
+			If Me._cachedPen Is Nothing OrElse Me._penColor <> Me._LineColor OrElse Not Me._penWidth.Equals(pixelWidth) OrElse Me._penDashStyle <> Me._DashStyle OrElse Not AreDashPatternsEqual(Me._penDashPattern, Me._DashPattern) OrElse Not Me._penDashOffset.Equals(Me._DashOffset) Then
+				Dim newPen As New Pen(Me._LineColor, pixelWidth) With {.DashStyle = Me._DashStyle}
+				If Me._DashPattern IsNot Nothing Then
+					newPen.DashPattern = DirectCast(Me._DashPattern.Clone(), Single())
+				End If
+				newPen.DashOffset = Me._DashOffset
+				If Me._cachedPen IsNot Nothing Then Me._cachedPen.Dispose()
+				Me._cachedPen = newPen
+				Me._penColor = Me._LineColor
+				Me._penWidth = pixelWidth
+				Me._penDashStyle = Me._DashStyle
+				If Me._penDashPattern IsNot Nothing Then Me._penDashPattern = Nothing
+				If Me._DashPattern IsNot Nothing Then Me._penDashPattern = DirectCast(Me._DashPattern.Clone(), Single())
+				Me._penDashOffset = Me._DashOffset
+			End If
+			If Me._cachedBrush Is Nothing OrElse Me._brushColor <> Me._FillColor Then
+				Dim newBrush As New SolidBrush(Me._FillColor)
+				If Me._cachedBrush IsNot Nothing Then Me._cachedBrush.Dispose()
+				Me._cachedBrush = newBrush
+				Me._brushColor = Me._FillColor
+			End If
+		End Sub
 
-        ''' <summary>Markiert die zwischengespeicherte Zeichengeometrie als veraltet.</summary>
-        Private Sub InvalidateGeometry()
-            Me._geometryValid = False
-        End Sub
+		''' <summary>Rundet die konfigurierte Linienbreite für den Zeichenstift auf ganze Gerätepixel.</summary>
+		''' <returns>Die effektive Breite; nicht endliche Werte werden unverändert an GDI+ weitergegeben.</returns>
+		Private Function GetPixelLineWidth() As Single
+			If Single.IsNaN(Me._LineWidth) OrElse Single.IsInfinity(Me._LineWidth) Then Return Me._LineWidth
+			Return CSng(Math.Round(CDbl(Me._LineWidth), MidpointRounding.AwayFromZero))
+		End Function
 
-        ''' <summary>Erzeugt den Pfad für eine der neuen komplexen Shape-Formen.</summary>
-        ''' <returns>Der neue Zeichenpfad oder Nothing für eine bestehende Grundform.</returns>
-        Private Function CreateComplexPath() As GraphicsPath
-            Select Case Me._ShapeModus
-                Case ShapeModes.Polygon, ShapeModes.FilledPolygon
-                    Return Me.CreateRegularPolygonPath(Me._PolygonPointCount)
-                Case ShapeModes.RoundedRectangle, ShapeModes.FilledRoundedRectangle
-                    Return Me.CreateRoundedRectanglePath()
-                Case ShapeModes.Arrow, ShapeModes.FilledArrow
-                    Return Me.CreateArrowPath()
-                Case ShapeModes.Star, ShapeModes.FilledStar
-                    Return Me.CreateStarPath(Me._StarPointCount)
-                Case Else
-                    Return Nothing
-            End Select
-        End Function
+		''' <summary>Gibt die vom Control verwalteten Zeichenmittel frei.</summary>
+		Private Sub DisposeDrawingResources()
+			Try
+				If Me._cachedPen IsNot Nothing Then Me._cachedPen.Dispose()
+			Finally
+				Me._cachedPen = Nothing
+				Try
+					If Me._cachedBrush IsNot Nothing Then Me._cachedBrush.Dispose()
+				Finally
+					Me._cachedBrush = Nothing
+					If Me._complexPath IsNot Nothing Then Me._complexPath.Dispose()
+					Me._complexPath = Nothing
+				End Try
+			End Try
+		End Sub
 
-        ''' <summary>Erzeugt einen zentrierten regulären Polygonpfad.</summary>
-        ''' <param name="pointCount">Anzahl der Ecken.</param>
-        ''' <returns>Der Polygonpfad.</returns>
-        Private Function CreateRegularPolygonPath(pointCount As Int32) As GraphicsPath
-            Dim path As New GraphicsPath()
-            Dim points(pointCount - 1) As PointF
-            Dim centerX As Single = Me.Width / 2.0F
-            Dim centerY As Single = Me.Height / 2.0F
+		''' <summary>Berechnet die Zeichenkoordinaten nur bei geänderter Größe oder Linienbreite neu.</summary>
+		Private Sub EnsureGeometry()
+			Dim pixelWidth As Single = Me.GetPixelLineWidth()
+			If Me._geometryValid AndAlso Me._geometrySize = Me.Size AndAlso Me._geometryLineWidth.Equals(pixelWidth) Then Return
+
+			' Der bisherige Zeichenpfad verwendet dieselben virtuellen Maße für Rechtecke und Ellipsen.
+			Dim halfLineWidth As Single = pixelWidth / 2.0F
+			Me._outlineBounds = New RectangleF(halfLineWidth, halfLineWidth, Math.Max(0.0F, Me.Width - pixelWidth), Math.Max(0.0F, Me.Height - pixelWidth))
+			Me._fillBounds = New RectangleF(pixelWidth, pixelWidth, Math.Max(0.0F, Me.Width - (2.0F * pixelWidth)), Math.Max(0.0F, Me.Height - (2.0F * pixelWidth)))
+			Me._center = New Point(CInt(Me.Width / 2), CInt(Me.Height / 2))
+			Me._diagonalEnd = New Point(Me.Width, Me.Height)
+			Dim newPath As GraphicsPath = Me.CreateComplexPath()
+			If Me._complexPath IsNot Nothing Then Me._complexPath.Dispose()
+			Me._complexPath = newPath
+			Me._geometrySize = Me.Size
+			Me._geometryLineWidth = pixelWidth
+			Me._geometryValid = True
+		End Sub
+
+		''' <summary>Markiert die zwischengespeicherte Zeichengeometrie als veraltet.</summary>
+		Private Sub InvalidateGeometry()
+			Me._geometryValid = False
+		End Sub
+
+		''' <summary>Erzeugt den Pfad für eine der neuen komplexen Shape-Formen.</summary>
+		''' <returns>Der neue Zeichenpfad oder Nothing für eine bestehende Grundform.</returns>
+		Private Function CreateComplexPath() As GraphicsPath
+			Select Case Me._ShapeModus
+				Case ShapeModes.Polygon, ShapeModes.FilledPolygon
+					Return Me.CreateRegularPolygonPath(Me._PolygonPointCount)
+				Case ShapeModes.RoundedRectangle, ShapeModes.FilledRoundedRectangle
+					Return Me.CreateRoundedRectanglePath()
+				Case ShapeModes.Arrow, ShapeModes.FilledArrow
+					Return Me.CreateArrowPath()
+				Case ShapeModes.Star, ShapeModes.FilledStar
+					Return Me.CreateStarPath(Me._StarPointCount)
+				Case Else
+					Return Nothing
+			End Select
+		End Function
+
+		''' <summary>Erzeugt einen zentrierten regulären Polygonpfad.</summary>
+		''' <param name="pointCount">Anzahl der Ecken.</param>
+		''' <returns>Der Polygonpfad.</returns>
+		Private Function CreateRegularPolygonPath(pointCount As Int32) As GraphicsPath
+			Dim path As New GraphicsPath()
+			Dim points(pointCount - 1) As PointF
+			Dim centerX As Single = Me.Width / 2.0F
+			Dim centerY As Single = Me.Height / 2.0F
 			Dim radius As Single = Math.Max(0.0F, (Math.Min(Me.Width, Me.Height) / 2.0F) - Me.GetPixelLineWidth())
 			For index As Int32 = 0 To pointCount - 1
 				Dim angle As Double = (-Math.PI / 2.0) + (2.0 * Math.PI * index / pointCount)
@@ -600,88 +712,128 @@ Namespace ShapeControl
 				Dim radius As Single = If(index Mod 2 = 0, outerRadius, innerRadius)
 				points(index) = New PointF(centerX + (CSng(Math.Cos(angle)) * radius), centerY + (CSng(Math.Sin(angle)) * radius))
 			Next
-            path.AddPolygon(points)
-            Return path
-        End Function
+			path.AddPolygon(points)
+			Return path
+		End Function
 
-        ''' <summary>Beendet eine Aktualisierung und fordert nach der äußersten Änderung eine Neuzeichnung an.</summary>
-        ''' <exception cref="InvalidOperationException">Wenn kein entsprechender BeginUpdate-Aufruf offen ist.</exception>
-        Public Sub EndUpdate()
-            If Me._updateDepth = 0 Then Throw New InvalidOperationException("EndUpdate erfordert einen vorherigen BeginUpdate-Aufruf.")
-            Me._updateDepth -= 1
-            If Me._updateDepth = 0 AndAlso Me._updatePending Then
-                Me._updatePending = False
-                Me.RequestRepaint()
-            End If
-        End Sub
+		''' <summary>Gibt an, ob der Designer eine von Schwarz abweichende Linienfarbe speichern muss.</summary>
+		''' <returns>True, wenn die Linienfarbe vom Standardwert abweicht; andernfalls False.</returns>
+		Private Function ShouldSerializeLineColor() As Boolean
+			Return Me._LineColor <> Color.Black
+		End Function
 
-        ''' <summary>Initialisiert eine neue Instanz von <see cref="Shape"/>.</summary>
-        ''' <remarks>Richtet Standardwerte und Zeichenstile ein.</remarks>
-        Public Sub New()
-            ' Dieser Aufruf ist für den Designer erforderlich.
-            Me.InitializeComponent()
-            Me.InitializeStyles()
-            ' Eigene Standardwerte und Zeichenstile werden nach der Designer-Initialisierung gesetzt.
-            Me.InitializeDefaults()
-        End Sub
+		''' <summary>Setzt die Linienfarbe über den Setter auf den Designer-Standard zurück.</summary>
+		Private Sub ResetLineColor()
+			Me.LineColor = Color.Black
+		End Sub
 
-#End Region
+		''' <summary>Gibt an, ob der Designer eine von Transparent abweichende Füllfarbe speichern muss.</summary>
+		''' <returns>True, wenn die Füllfarbe vom Standardwert abweicht; andernfalls False.</returns>
+		Private Function ShouldSerializeFillColor() As Boolean
+			Return Me._FillColor <> Color.Transparent
+		End Function
 
-#Region "Interne Methoden"
+		''' <summary>Setzt die Füllfarbe über den Setter auf den Designer-Standard zurück.</summary>
+		Private Sub ResetFillColor()
+			Me.FillColor = Color.Transparent
+		End Sub
 
-        ''' <summary>Gibt an, ob der Designer eine von Schwarz abweichende Linienfarbe speichern muss.</summary>
-        ''' <returns>True, wenn die Linienfarbe vom Standardwert abweicht; andernfalls False.</returns>
-        Private Function ShouldSerializeLineColor() As Boolean
-            Return Me._LineColor <> Color.Black
-        End Function
+		''' <summary>Gibt an, ob der Designer eine von Solid abweichende vordefinierte Linienart speichern muss.</summary>
+		''' <returns>True, wenn die Linienart vom Standardwert abweicht; andernfalls False.</returns>
+		Private Function ShouldSerializeDashStyle() As Boolean
+			Return Me._DashStyle <> DashStyle.Solid
+		End Function
 
-        ''' <summary>Setzt die Linienfarbe über den Setter auf den Designer-Standard zurück.</summary>
-        Private Sub ResetLineColor()
-            Me.LineColor = Color.Black
-        End Sub
+		''' <summary>Setzt die vordefinierte Linienart über den Setter auf den Designer-Standard zurück.</summary>
+		Private Sub ResetDashStyle()
+			Me.DashStyle = DashStyle.Solid
+		End Sub
 
-        ''' <summary>Gibt an, ob der Designer eine von Transparent abweichende Füllfarbe speichern muss.</summary>
-        ''' <returns>True, wenn die Füllfarbe vom Standardwert abweicht; andernfalls False.</returns>
-        Private Function ShouldSerializeFillColor() As Boolean
-            Return Me._FillColor <> Color.Transparent
-        End Function
+		''' <summary>Gibt an, ob der Designer ein benutzerdefiniertes Linienmuster speichern muss.</summary>
+		''' <returns>True, wenn ein benutzerdefiniertes Muster gesetzt ist; andernfalls False.</returns>
+		Private Function ShouldSerializeDashPattern() As Boolean
+			Return Me._DashPattern IsNot Nothing
+		End Function
 
-        ''' <summary>Setzt die Füllfarbe über den Setter auf den Designer-Standard zurück.</summary>
-        Private Sub ResetFillColor()
-            Me.FillColor = Color.Transparent
-        End Sub
+		''' <summary>Setzt das benutzerdefinierte Linienmuster über den Setter zurück auf Nothing.</summary>
+		Private Sub ResetDashPattern()
+			Me.DashPattern = Nothing
+		End Sub
 
-        ''' <summary>Invalidiert den transparenten Bereich einschließlich des übergeordneten Hintergrunds.</summary>
-        Private Sub RequestRepaint()
-            If Me._updateDepth > 0 Then
-                Me._updatePending = True
-                Return
-            End If
-            If Me.Parent IsNot Nothing AndAlso Me.IsHandleCreated Then
-                ' WS_EX_TRANSPARENT benötigt ein erneutes Zeichnen der darunterliegenden Steuerelemente.
-                Me.Parent.Invalidate(Me.Bounds, True)
-            Else
-                Me.Invalidate()
-            End If
-        End Sub
+		''' <summary>Gibt an, ob der Designer einen von null abweichenden Linienmuster-Versatz speichern muss.</summary>
+		''' <returns>True, wenn der Versatz vom Standardwert abweicht; andernfalls False.</returns>
+		Private Function ShouldSerializeDashOffset() As Boolean
+			Return Not Me._DashOffset.Equals(0.0F)
+		End Function
 
-        ''' <summary>Initialisiert die Standardwerte des Steuerelements.</summary>
-        Private Sub InitializeDefaults()
-            Me._ShapeModus = ShapeModes.HorizontalLine ' Standardform: horizontale Linie
-            Me._DiagonalLineModus = DiagonalLineModes.TopLeftToBottomRight ' Standardrichtung der diagonalen Linie
-            Me._PolygonPointCount = 6 ' Standardanzahl der Polygonecken
-            Me._CornerRadius = 8.0F ' Standardradius für abgerundete Rechtecke
-            Me._ArrowDirection = ArrowDirections.Right ' Standardrichtung der Pfeilspitze
-            Me._ArrowHeadRatio = 0.35F ' Standardanteil der Pfeilspitze
-            Me._StarPointCount = 5 ' Standardanzahl der Sternzacken
-            Me._StarInnerRadiusRatio = 0.5F ' Standardverhältnis des inneren Sternradius
-            Me._LineColor = Color.Black ' Standardfarbe für Linien und Rahmen
-            Me._LineWidth = 2 ' Standard-Linienbreite in Pixeln
-            Me._FillColor = Color.Transparent ' Standardfüllung für gefüllte Formen
-        End Sub
+		''' <summary>Setzt den Linienmuster-Versatz über den Setter auf den Designer-Standard zurück.</summary>
+		Private Sub ResetDashOffset()
+			Me.DashOffset = 0.0F
+		End Sub
 
-        ''' <summary>Initialisiert die Zeichenstile des Steuerelements.</summary>
-        Private Sub InitializeStyles()
+		''' <summary>Prüft ein benutzerdefiniertes Strichmuster vor dessen Übernahme in den Zustand des Controls.</summary>
+		''' <param name="value">Das zu prüfende Muster oder Nothing.</param>
+		''' <exception cref="ArgumentException">Wenn das Muster leer oder kürzer als zwei Werte ist.</exception>
+		''' <exception cref="ArgumentOutOfRangeException">Wenn ein Musterwert nicht endlich oder nicht strikt positiv ist.</exception>
+		Private Shared Sub ValidateDashPattern(value As Single())
+			If value Is Nothing Then Return
+			If value.Length < 2 Then
+				Throw New ArgumentException("Ein Linienmuster muss mindestens einen Strich und eine Lücke enthalten.", NameOf(value))
+			End If
+			For Each patternValue As Single In value
+				If Single.IsNaN(patternValue) OrElse Single.IsInfinity(patternValue) OrElse patternValue <= 0.0F Then
+					Throw New ArgumentOutOfRangeException(NameOf(value), patternValue, "Alle Linienmusterwerte müssen endlich und strikt positiv sein.")
+				End If
+			Next
+		End Sub
+
+		''' <summary>Vergleicht zwei Linienmuster elementweise einschließlich des Nothing-Zustands.</summary>
+		''' <param name="left">Das erste Muster.</param>
+		''' <param name="right">Das zweite Muster.</param>
+		''' <returns>True, wenn beide Muster denselben Inhalt besitzen; andernfalls False.</returns>
+		Private Shared Function AreDashPatternsEqual(left As Single(), right As Single()) As Boolean
+			If left Is Nothing OrElse right Is Nothing Then Return left Is Nothing AndAlso right Is Nothing
+			If left.Length <> right.Length Then Return False
+			For index As Int32 = 0 To left.Length - 1
+				If Not left(index).Equals(right(index)) Then Return False
+			Next
+			Return True
+		End Function
+
+		''' <summary>Invalidiert den transparenten Bereich einschließlich des übergeordneten Hintergrunds.</summary>
+		Private Sub RequestRepaint()
+			If Me._updateDepth > 0 Then
+				Me._updatePending = True
+				Return
+			End If
+			If Me.Parent IsNot Nothing AndAlso Me.IsHandleCreated Then
+				' WS_EX_TRANSPARENT benötigt ein erneutes Zeichnen der darunterliegenden Steuerelemente.
+				Me.Parent.Invalidate(Me.Bounds, True)
+			Else
+				Me.Invalidate()
+			End If
+		End Sub
+
+		''' <summary>Initialisiert die Standardwerte des Steuerelements.</summary>
+		Private Sub InitializeDefaults()
+			Me._ShapeModus = ShapeModes.HorizontalLine ' Standardform: horizontale Linie
+			Me._DiagonalLineModus = DiagonalLineModes.TopLeftToBottomRight ' Standardrichtung der diagonalen Linie
+			Me._PolygonPointCount = 6 ' Standardanzahl der Polygonecken
+			Me._CornerRadius = 8.0F ' Standardradius für abgerundete Rechtecke
+			Me._ArrowDirection = ArrowDirections.Right ' Standardrichtung der Pfeilspitze
+			Me._ArrowHeadRatio = 0.35F ' Standardanteil der Pfeilspitze
+			Me._StarPointCount = 5 ' Standardanzahl der Sternzacken
+			Me._StarInnerRadiusRatio = 0.5F ' Standardverhältnis des inneren Sternradius
+			Me._LineColor = Color.Black ' Standardfarbe für Linien und Rahmen
+			Me._LineWidth = 2 ' Standard-Linienbreite in Pixeln
+			Me._FillColor = Color.Transparent ' Standardfüllung für gefüllte Formen
+			Me._DashStyle = DashStyle.Solid ' Standardmäßig durchgehende Konturen
+			Me._DashPattern = Nothing ' Kein benutzerdefiniertes Muster
+			Me._DashOffset = 0.0F ' Muster beginnt am Anfang der Kontur
+		End Sub
+
+		''' <summary>Initialisiert die Zeichenstile des Steuerelements.</summary>
+		Private Sub InitializeStyles()
 
             Me.SetStyle(ControlStyles.Opaque, True) ' Steuerung übernimmt die komplette Hintergrund-/Vordergrunddarstellung
             Me.SetStyle(ControlStyles.OptimizedDoubleBuffer, False) ' Kein DoubleBuffer wegen Transparenzverhalten (WS_EX_TRANSPARENT)
@@ -700,59 +852,67 @@ Namespace ShapeControl
             Me.EnsureDrawingResources()
 
             Dim pen As Pen = Me._cachedPen ' Für Linien und Umrandungen
+			Dim brush As SolidBrush = Me._cachedBrush ' Für gefüllte Formen
 
-            Dim brush As SolidBrush = Me._cachedBrush ' Für gefüllte Formen
+			' Kantenglättung nur bei schrägen oder gekrümmten Konturen; der Grafikzustand gehört dem Aufrufer.
+			Dim graphicsState As Drawing2D.GraphicsState = g.Save()
 
-            ' Kantenglättung nur bei schrägen oder gekrümmten Konturen; der Grafikzustand gehört dem Aufrufer.
-            Dim graphicsState As Drawing2D.GraphicsState = g.Save()
-            Try
-                g.SmoothingMode = If(Me._ShapeModus = ShapeModes.DiagonalLine OrElse Me._ShapeModus = ShapeModes.Ellipse OrElse Me._ShapeModus = ShapeModes.FilledEllipse OrElse Me.IsComplexShape(), Drawing2D.SmoothingMode.AntiAlias, Drawing2D.SmoothingMode.None)
-                g.PixelOffsetMode = Drawing2D.PixelOffsetMode.Default
-                Select Case Me._ShapeModus
-                    Case ShapeModes.HorizontalLine  ' horizontale Linie zeichnen (mittig im Rahmen des Controls)
-                        g.DrawLine(pen, 0, Me._center.Y, Me._diagonalEnd.X, Me._center.Y)
+			Try
 
-                    Case ShapeModes.VerticalLine ' vertikale Linie zeichnen (mittig im Rahmen des Controls)
-                        g.DrawLine(pen, Me._center.X, 0, Me._center.X, Me._diagonalEnd.Y)
+				g.SmoothingMode = If(Me._ShapeModus = ShapeModes.DiagonalLine OrElse Me._ShapeModus = ShapeModes.Ellipse OrElse Me._ShapeModus = ShapeModes.FilledEllipse OrElse Me.IsComplexShape(), Drawing2D.SmoothingMode.AntiAlias, Drawing2D.SmoothingMode.None)
+				g.PixelOffsetMode = Drawing2D.PixelOffsetMode.Default
 
-                    Case ShapeModes.DiagonalLine ' diagonale Linie zeichnen
+				Select Case Me._ShapeModus
 
-                        Select Case Me._DiagonalLineModus ' konkrete Richtung der Diagonale auswerten
-                            Case DiagonalLineModes.BottomLeftToTopRight
-                                g.DrawLine(pen, 0, Me._diagonalEnd.Y, Me._diagonalEnd.X, 0)
+					Case ShapeModes.HorizontalLine  ' horizontale Linie zeichnen (mittig im Rahmen des Controls)
+						g.DrawLine(pen, 0, Me._center.Y, Me._diagonalEnd.X, Me._center.Y)
 
-                            Case DiagonalLineModes.TopLeftToBottomRight   ' von links oben nach rechts unten
-                                g.DrawLine(pen, 0, 0, Me._diagonalEnd.X, Me._diagonalEnd.Y)
+					Case ShapeModes.VerticalLine ' vertikale Linie zeichnen (mittig im Rahmen des Controls)
+						g.DrawLine(pen, Me._center.X, 0, Me._center.X, Me._diagonalEnd.Y)
 
-                        End Select
-                    Case ShapeModes.Rectangle ' einfaches Rechteck zeichnen
-                        g.DrawRectangle(pen, Me._outlineBounds.X, Me._outlineBounds.Y, Me._outlineBounds.Width, Me._outlineBounds.Height)
+					Case ShapeModes.DiagonalLine ' diagonale Linie zeichnen
 
-                    Case ShapeModes.FilledRectangle  ' einfaches Rechteck zeichnen und ausfüllen
-                        g.DrawRectangle(pen, Me._outlineBounds.X, Me._outlineBounds.Y, Me._outlineBounds.Width, Me._outlineBounds.Height)
-                        g.FillRectangle(brush, Me._fillBounds)
+						Select Case Me._DiagonalLineModus ' konkrete Richtung der Diagonale auswerten
+							Case DiagonalLineModes.BottomLeftToTopRight
+								g.DrawLine(pen, 0, Me._diagonalEnd.Y, Me._diagonalEnd.X, 0)
 
-                    Case ShapeModes.Ellipse ' einfache Ellipse zeichnen
-                        g.DrawEllipse(pen, Me._outlineBounds)
+							Case DiagonalLineModes.TopLeftToBottomRight   ' von links oben nach rechts unten
+								g.DrawLine(pen, 0, 0, Me._diagonalEnd.X, Me._diagonalEnd.Y)
 
-                    Case ShapeModes.FilledEllipse ' einfache Ellipse zeichnen und ausfüllen
-                        g.DrawEllipse(pen, Me._outlineBounds)
-                        g.FillEllipse(brush, Me._fillBounds)
+						End Select
 
-                    Case ShapeModes.Polygon, ShapeModes.RoundedRectangle, ShapeModes.Arrow, ShapeModes.Star
-                        If Me._complexPath IsNot Nothing Then g.DrawPath(pen, Me._complexPath)
+					Case ShapeModes.Rectangle ' einfaches Rechteck zeichnen
+						g.DrawRectangle(pen, Me._outlineBounds.X, Me._outlineBounds.Y, Me._outlineBounds.Width, Me._outlineBounds.Height)
 
-                    Case ShapeModes.FilledPolygon, ShapeModes.FilledRoundedRectangle, ShapeModes.FilledArrow, ShapeModes.FilledStar
-                        If Me._complexPath IsNot Nothing Then
-                            g.FillPath(brush, Me._complexPath)
-                            g.DrawPath(pen, Me._complexPath)
-                        End If
+					Case ShapeModes.FilledRectangle  ' einfaches Rechteck zeichnen und ausfüllen
+						g.DrawRectangle(pen, Me._outlineBounds.X, Me._outlineBounds.Y, Me._outlineBounds.Width, Me._outlineBounds.Height)
+						g.FillRectangle(brush, Me._fillBounds)
 
-                End Select
-            Finally
-                g.Restore(graphicsState)
-            End Try
-        End Sub
+					Case ShapeModes.Ellipse ' einfache Ellipse zeichnen
+						g.DrawEllipse(pen, Me._outlineBounds)
+
+					Case ShapeModes.FilledEllipse ' einfache Ellipse zeichnen und ausfüllen
+						g.DrawEllipse(pen, Me._outlineBounds)
+						g.FillEllipse(brush, Me._fillBounds)
+
+					Case ShapeModes.Polygon, ShapeModes.RoundedRectangle, ShapeModes.Arrow, ShapeModes.Star
+						If Me._complexPath IsNot Nothing Then g.DrawPath(pen, Me._complexPath)
+
+					Case ShapeModes.FilledPolygon, ShapeModes.FilledRoundedRectangle, ShapeModes.FilledArrow, ShapeModes.FilledStar
+						If Me._complexPath IsNot Nothing Then
+							g.FillPath(brush, Me._complexPath)
+							g.DrawPath(pen, Me._complexPath)
+						End If
+
+				End Select
+
+			Finally
+
+				g.Restore(graphicsState)
+
+			End Try
+
+		End Sub
 
         ''' <summary>Gibt an, ob der aktuelle Modus einen gecachten GraphicsPath verwendet.</summary>
         ''' <returns>True für Polygon, abgerundetes Rechteck, Pfeil oder Stern; andernfalls False.</returns>

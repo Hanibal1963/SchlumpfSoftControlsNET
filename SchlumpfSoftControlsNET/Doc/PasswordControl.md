@@ -72,7 +72,7 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 ## 9. geplante Erweiterungen
 
-### 9.1. Passwortregeln konfigurierbar
+### Passwortregeln konfigurierbar
 
 **Status:** &#x1F4A1; offen.
 
@@ -80,7 +80,7 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 **Umsetzung:** `PasswordPolicy`-Klasse und Validierungsereignis.
 
-### 9.2. Stärkeanzeige
+### Stärkeanzeige
 
 **Status:** &#x1F4A1; offen.
 
@@ -88,7 +88,7 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 **Umsetzung:** Entropie- oder regelbasierte Berechnung mit Farbfeedback.
 
-### 9.3. Bestätigungsmodus
+### Bestätigungsmodus
 
 **Status:** &#x1F4A1; offen.
 
@@ -96,7 +96,7 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 **Umsetzung:** Modus-Property und Event `PasswordsMismatch`.
 
-### 9.4. Provider-Modell für Kryptographie
+### Provider-Modell für Kryptographie
 
 **Status:** &#x1F4A1; offen.
 
@@ -104,7 +104,7 @@ Beim Bestätigen mit der Eingabetaste wird für eine nicht leere Eingabe ein PBK
 
 **Umsetzung:** Interface (z. B. `IPasswordCryptoProvider`) und Standardimplementierung.
 
-### 9.5. Sichere Zwischenablage
+### Sichere Zwischenablage
 
 **Status:** &#x1F4A1; offen.
 

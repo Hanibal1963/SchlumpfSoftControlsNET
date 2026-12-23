@@ -83,7 +83,7 @@ Dieses Steuerelement wurde in Anlehnung an den [Wizard](https://marketplace.visu
 
 ## 9. geplante Erweiterungen
 
-### 9.1. Bedingte Seitenflüsse
+### Bedingte Seitenflüsse
 
 **Status:** &#x1F4A1; offen.
 
@@ -91,7 +91,7 @@ Dieses Steuerelement wurde in Anlehnung an den [Wizard](https://marketplace.visu
 
 **Umsetzung:** Navigationsregeln als deklaratives Rule-Set.
 
-### 9.2. Asynchrone Schrittverarbeitung
+### Asynchrone Schrittverarbeitung
 
 **Status:** &#x1F4A1; offen.
 
@@ -99,7 +99,7 @@ Dieses Steuerelement wurde in Anlehnung an den [Wizard](https://marketplace.visu
 
 **Umsetzung:** Async-Events (`BeforeSwitchPagesAsync`) mit Cancel/Progress.
 
-### 9.3. Validierungsframework pro Seite
+### Validierungsframework pro Seite
 
 **Status:** &#x1F4A1; offen.
 
@@ -107,7 +107,7 @@ Dieses Steuerelement wurde in Anlehnung an den [Wizard](https://marketplace.visu
 
 **Umsetzung:** `IWizardPageValidation` mit Ergebnisobjekt.
 
-### 9.4. Persistenter Wizard-State
+### Persistenter Wizard-State
 
 **Status:** &#x1F4A1; offen.
 
@@ -115,7 +115,7 @@ Dieses Steuerelement wurde in Anlehnung an den [Wizard](https://marketplace.visu
 
 **Umsetzung:** Serialisierung von Seitenindex + Eingabedaten.
 
-### 9.5. Lokalisierungsunterstützung ausbauen
+### Lokalisierungsunterstützung ausbauen
 
 **Status:** &#x1F4A1; offen.
 

@@ -87,7 +87,7 @@ Diese Bibliothek enthält zwei Controls:
 
 ## 9. geplante Erweiterungen
 
-### 9.1. Alphanumerische Musterbibliothek
+### Alphanumerische Musterbibliothek
 
 **Status:** &#x1F4A1; offen.
 
@@ -95,7 +95,7 @@ Diese Bibliothek enthält zwei Controls:
 
 **Umsetzung:** Erweiterte Mapping-Tabelle mit Fallback.
 
-### 9.2. Blinking- und Alarmmodus
+### Blinking- und Alarmmodus
 
 **Status:** &#x1F4A1; offen.
 
@@ -103,7 +103,7 @@ Diese Bibliothek enthält zwei Controls:
 
 **Umsetzung:** Timer-gesteuerter Sichtbarkeits- oder Aktivierungswechsel.
 
-### 9.3. Übergangsanimationen
+### Übergangsanimationen
 
 **Status:** &#x1F4A1; offen.
 
@@ -111,7 +111,7 @@ Diese Bibliothek enthält zwei Controls:
 
 **Umsetzung:** Interpolierte Segmenthelligkeit über mehrere Frames.
 
-### 9.4. Formatierungsfunktionen
+### Formatierungsfunktionen
 
 **Status:** &#x1F4A1; offen.
 
@@ -119,7 +119,7 @@ Diese Bibliothek enthält zwei Controls:
 
 **Umsetzung:** `DisplayFormat`-Property mit Parser.
 
-### 9.5. Datenquellenbindung
+### Datenquellenbindung
 
 **Status:** &#x1F4A1; offen.
 

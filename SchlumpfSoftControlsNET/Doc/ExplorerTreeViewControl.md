@@ -70,7 +70,7 @@ Unterstützt Laufwerke, spezielle Benutzerordner (Desktop, Dokumente, Downloads,
 
 ## 9. geplante Erweiterungen
 
-### 9.1. Kontextmenü-Integration
+### Kontextmenü-Integration
 
 **Status:** &#x1F4A1; offen
 
@@ -78,7 +78,7 @@ Unterstützt Laufwerke, spezielle Benutzerordner (Desktop, Dokumente, Downloads,
 
 **Umsetzung:** Ereignis `BuildContextMenu(node, menu)` bereitstellen.
 
-### 9.2. Multi-Selection-Modus
+### Multi-Selection-Modus
 
 **Status:** &#x1F4A1; offen
 
@@ -86,7 +86,7 @@ Unterstützt Laufwerke, spezielle Benutzerordner (Desktop, Dokumente, Downloads,
 
 **Umsetzung:** Interne Selektionsverwaltung plus API `SelectedPaths`.
 
-### 9.3. Such- und Filterfunktion
+### Such- und Filterfunktion
 
 **Status:** &#x1F4A1; offen
 
@@ -94,7 +94,7 @@ Unterstützt Laufwerke, spezielle Benutzerordner (Desktop, Dokumente, Downloads,
 
 **Umsetzung:** In-Memory-Filter mit Highlighting und optionalem „nur Treffer“-Modus.
 
-### 9.4. Drag&Drop-Unterstützung
+### Drag&Drop-Unterstützung
 
 **Status:** &#x1F4A1; offen
 
@@ -102,7 +102,7 @@ Unterstützt Laufwerke, spezielle Benutzerordner (Desktop, Dokumente, Downloads,
 
 **Umsetzung:** `AllowDrop` aktivieren, Zielpfad über Ereignisse validieren.
 
-### 9.5. Bookmark/Favoriten
+### Bookmark/Favoriten
 
 **Status:** &#x1F4A1; offen
 

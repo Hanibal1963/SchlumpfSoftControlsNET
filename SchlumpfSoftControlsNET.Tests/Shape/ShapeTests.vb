@@ -13,12 +13,17 @@ Imports Microsoft.VisualStudio.TestTools.UnitTesting
 Imports SchlumpfSoft.ControlsNET.ShapeControl
 
 Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
-	<TestClass>
-	<OSCondition(OperatingSystems.Windows)>
-	Public Class ShapeTests
+    <TestClass>
+    <OSCondition(OperatingSystems.Windows)>
+    Public Class ShapeTests
 
-		<TestMethod>
-		Public Sub LineWidth_IsClampedToMinimumOne()
+        Private Shared ReadOnly ShortPattern As Single() = {1.0F}
+        Private Shared ReadOnly ZeroPattern As Single() = {1.0F, 0.0F}
+        Private Shared ReadOnly NegativePattern As Single() = {-1.0F, 1.0F}
+        Private Shared ReadOnly NanPattern As Single() = {Single.NaN, 1.0F}
+
+        <TestMethod>
+        Public Sub LineWidth_IsClampedToMinimumOne()
 			Using control As New Shape()
 				control.LineWidth = 0.25F
 
@@ -60,19 +65,19 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 					End Sub)
 				Dim unusedShort = Assert.ThrowsExactly(Of ArgumentException)(
 					Sub()
-						control.DashPattern = New Single() {1.0F}
+						control.DashPattern = ShortPattern
 					End Sub)
 				Dim unusedZero = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
 					Sub()
-						control.DashPattern = New Single() {1.0F, 0.0F}
+						control.DashPattern = ZeroPattern
 					End Sub)
 				Dim unusedNegative = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
 					Sub()
-						control.DashPattern = New Single() {-1.0F, 1.0F}
+						control.DashPattern = NegativePattern
 					End Sub)
 				Dim unusedNan = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
 					Sub()
-						control.DashPattern = New Single() {Single.NaN, 1.0F}
+						control.DashPattern = NanPattern
 					End Sub)
 				Dim unusedInfinity = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
 					Sub()

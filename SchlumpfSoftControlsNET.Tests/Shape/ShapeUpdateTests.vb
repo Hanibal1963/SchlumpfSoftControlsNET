@@ -44,8 +44,32 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 			End Using
 		End Sub
 
-		''' <summary>Prüft die Invalidierung durch Änderungen an Linienart, Muster und Muster-Versatz.</summary>
-		<TestMethod>
+        ''' <summary>Prüft die Invalidierung durch Änderungen an den Füllparametern.</summary>
+        <TestMethod>
+        Public Sub FillProperties_InvalidateOnlyForChanges()
+            Using shape As New Shape()
+                Dim handle As IntPtr = shape.Handle
+                Dim count As Int32 = 0
+                AddHandler shape.Invalidated, Sub(sender, e) count += 1
+                shape.FillMode = shape.FillMode
+                shape.GradientColor = shape.GradientColor
+                shape.GradientAngle = shape.GradientAngle
+                shape.GradientCenter = shape.GradientCenter
+                shape.GradientRadius = shape.GradientRadius
+                Assert.AreEqual(0, count)
+
+                shape.FillMode = FillModes.LinearGradient
+                shape.GradientColor = Color.Blue
+                shape.GradientAngle = 45.0F
+                shape.GradientCenter = New PointF(0.25F, 0.75F)
+                shape.GradientRadius = 0.75F
+                Assert.AreEqual(5, count)
+                Assert.AreEqual(handle, shape.Handle)
+            End Using
+        End Sub
+
+        ''' <summary>Prüft die Invalidierung durch Änderungen an Linienart, Muster und Muster-Versatz.</summary>
+        <TestMethod>
 		Public Sub DashProperties_InvalidateOnlyForChanges()
 			Using shape As New Shape()
                 Dim handle As IntPtr = shape.Handle

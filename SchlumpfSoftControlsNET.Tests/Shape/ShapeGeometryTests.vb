@@ -71,11 +71,11 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
                                 graphics.DrawLine(pen, 0, 0, shape.Width, shape.Height)
                             End If
                         Case ShapeModes.Rectangle, ShapeModes.FilledRectangle
-                            graphics.DrawRectangle(pen, half, half, width, height)
                             If shape.ShapeModus = ShapeModes.FilledRectangle Then graphics.FillRectangle(brush, pixelWidth, pixelWidth, fillWidth, fillHeight)
+                            graphics.DrawRectangle(pen, half, half, width, height)
                         Case ShapeModes.Ellipse, ShapeModes.FilledEllipse
-                            graphics.DrawEllipse(pen, half, half, width, height)
                             If shape.ShapeModus = ShapeModes.FilledEllipse Then graphics.FillEllipse(brush, pixelWidth, pixelWidth, fillWidth, fillHeight)
+                            graphics.DrawEllipse(pen, half, half, width, height)
                     End Select
                 End Using
                 For y As Int32 = 0 To shape.Height - 1

@@ -85,15 +85,33 @@ Diese Bibliothek enthält zwei Controls:
 
 ## 8. bereits umgesetzte Erweiterungen
 
-## 9. geplante Erweiterungen
-
 ### Alphanumerische Musterbibliothek
 
-**Status:** &#x1F4A1; offen.
+Die Musterbibliothek in `CharacterPattern.vb` definiert Bitmuster für Ziffern,
+die Buchstaben `A` bis `F`, weitere darstellbare Buchstaben sowie mehrere
+Sonderzeichen.
 
-**Vorschlag:** Vordefinierte Muster für A-F, Sonderzeichen, Minus.
+`SingleDigit.GetDigitPattern` ordnet Eingabezeichen den entsprechenden
+Segmentmustern zu. Groß- und Kleinbuchstaben werden getrennt behandelt,
+wenn dafür unterschiedliche Segmentmuster erforderlich sind.
 
-**Umsetzung:** Erweiterte Mapping-Tabelle mit Fallback.
+Unterstützt werden unter anderem:
+
+- Buchstaben `A` bis `F`
+- weitere darstellbare Buchstaben wie `G`, `H`, `J`, `L`, `N`, `P`, `Q`, `R`, `T`, `U` und `Y`
+- Kleinbuchstaben mit abweichender Darstellung
+- Minuszeichen, Gleichheitszeichen und Gradzeichen
+- Apostroph und Anführungszeichen
+- eckige und geschweifte Klammern
+- Unterstrich, Identisch-Zeichen und logisches NOT-Zeichen
+
+Nicht unterstützte Zeichen sowie `Nothing` und leere Eingaben führen zum
+Segmentmuster `0`; dadurch bleiben alle Segmente inaktiv.
+
+`MultiDigit` verwendet dieselbe Mapping- und Fallback-Logik über seine
+enthaltenen `SingleDigit`-Instanzen.
+
+## 9. geplante Erweiterungen
 
 ### Blinking- und Alarmmodus
 

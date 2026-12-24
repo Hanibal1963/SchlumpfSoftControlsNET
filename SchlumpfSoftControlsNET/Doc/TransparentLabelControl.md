@@ -148,3 +148,5 @@ Dim label As New TransparentLabel With {
     .OutlineWidth = 1.0F
 }
 ```
+
+## 9. geplante Erweiterungen

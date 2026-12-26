@@ -1,4 +1,3 @@
-﻿# Suppress: EC112 EC114
 # Entfernen Sie die folgende Zeile, wenn Sie EDITORCONFIG-Einstellungen von höheren Verzeichnissen vererben möchten.
 root = true
 
@@ -18,12 +17,8 @@ insert_final_newline = false
 #### .NET Codeaktionen ####
 
 # Typmitglied
-dotnet_hide_advanced_members = true
-dotnet_member_insertion_location = with_other_members_of_the_same_kind
-dotnet_property_generation_behavior = prefer_throwing_properties
 
 # Symbolsuche
-dotnet_search_reference_assemblies = true
 
 #### .NET-Codierungskonventionen ####
 
@@ -89,13 +84,10 @@ dotnet_style_allow_statement_immediately_after_block_experimental = true:suggest
 #### VB-Codierungskonvention ####
 
 # Einstellungen für Modifizierer
-visual_basic_preferred_modifier_order = partial,default,private,protected,public,friend,notoverridable,overridable,mustoverride,overloads,overrides,mustinherit,notinheritable,static,shared,shadows,readonly,writeonly,dim,const,withevents,widening,narrowing,custom,async,iterator
 
 # Einstellungen für Ausdrucksebene
 visual_basic_style_prefer_isnot_expression = true
 visual_basic_style_prefer_simplified_object_creation = true
-visual_basic_style_unused_value_assignment_preference = unused_local_variable
-visual_basic_style_unused_value_expression_statement_preference = unused_local_variable:suggestion
 
 #### Benennungsstile ####
 
@@ -104,3 +96,74 @@ visual_basic_style_unused_value_expression_statement_preference = unused_local_v
 # Symbolspezifikationen
 
 # Benennungsstile
+
+[*]
+charset = utf-8-bom
+indent_size = unset
+trim_trailing_whitespace = true
+spelling_language = unset
+rulers = unset
+razor_code_block_brace_on_next_line = false
+razor_attribute_indent_style = align_with_first
+razor_ignore_indentation_in_script_or_style_blocks_with_complex_razor = true
+spelling_languages = de-de
+spelling_checkable_types = comments,strings
+spelling_use_default_exclusion_dictionary = true
+spelling_error_severity = information
+commentsvs_enabled = true
+custom_anchor_tag_prefixes = @, $
+
+[*.md]
+md_heading_increment = true:warning
+md_heading_style = consistent:warning
+md_ul_style = consistent:warning
+md_list_indent = true:warning
+md_ul_indent = 2:warning
+md_no_trailing_spaces = true:warning
+md_no_hard_tabs = true:warning
+md_no_reversed_links = true:warning
+md_no_multiple_blanks = true:warning
+md_line_length = false
+md_commands_show_output = true:warning
+md_no_missing_space_atx = true:warning
+md_no_multiple_space_atx = true:warning
+md_no_missing_space_closed_atx = true:warning
+md_no_multiple_space_closed_atx = true:warning
+md_blanks_around_headings = true:warning
+md_heading_start_left = true:warning
+md_no_duplicate_heading = siblings_only:warning
+md_single_title = true:warning
+md_no_trailing_punctuation = false
+md_no_multiple_space_blockquote = true:warning
+md_no_blanks_blockquote = true:warning
+md_ol_prefix = one_or_ordered:warning
+md_list_marker_space = true:warning
+md_blanks_around_fences = true:warning
+md_blanks_around_lists = true:warning
+md_no_inline_html = true:warning
+md_no_bare_urls = true:warning
+md_hr_style = consistent:warning
+md_no_emphasis_as_heading = true:warning
+md_no_space_in_emphasis = true:warning
+md_no_space_in_code = true:warning
+md_no_space_in_links = true:warning
+md_fenced_code_language = true:warning
+md_first_line_heading = false:warning
+md_no_empty_links = true:warning
+md_no_alt_text = true:warning
+md_code_block_style = consistent:warning
+md_single_trailing_newline = false:warning
+md_code_fence_style = consistent:warning
+md_emphasis_style = consistent:warning
+md_strong_style = consistent:warning
+md_link_fragments = true:warning
+md_reference_links_images = true:warning
+md_link_image_reference_definitions = true:warning
+md_link_image_style = true:warning
+md_table_pipe_style = consistent:warning
+md_table_column_count = true:warning
+md_blanks_around_tables = true:warning
+md_descriptive_link_text = true:warning
+md_table_column_style = true:warning
+md_file_links_exist = true:warning
+md_image_links_exist = true:warning

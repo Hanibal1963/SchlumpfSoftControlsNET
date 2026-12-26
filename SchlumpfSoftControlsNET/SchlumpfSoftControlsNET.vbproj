@@ -3,15 +3,16 @@
   <PropertyGroup>
     <TargetFrameworks>net10.0-windows</TargetFrameworks>
     <UseWindowsForms>true</UseWindowsForms>
+	<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+	<PackageId>SchlumpfSoft.ControlsNET</PackageId>
+    <Version>1.2026.1246</Version>
     <AssemblyTitle>SchlumpfSoft ControlsNET</AssemblyTitle>
     <AssemblyName>SchlumpfSoftControlsNET</AssemblyName>
     <RootNamespace>SchlumpfSoft.ControlsNET</RootNamespace>
     <NuGetAuditMode>all</NuGetAuditMode>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <OptionStrict>On</OptionStrict>
-    <PackageId>SchlumpfSoft.ControlsNET</PackageId>
     <Authors>Andreas Sauer</Authors>
-    <Version>1.2026.1246</Version>
     <Company>SchlumpfSoft</Company>
     <Product>SchlumpfSoftControlsNET</Product>
     <Description>Eine Sammlung verschiedener Controls.</Description>
@@ -25,14 +26,13 @@
     <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Title>SchlumpfSoft ControlsNET</Title>
-    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 	<PackageOutputPath>D:\MyNuget</PackageOutputPath>
     <AutoGenerateBindingRedirects>True</AutoGenerateBindingRedirects>
     <RepositoryUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</PackageProjectUrl>
-    <AssemblyVersion>1.2026.1221.9</AssemblyVersion>
-    <FileVersion>1.2026.1221.9</FileVersion>
+    <AssemblyVersion>1.2026.1226.0</AssemblyVersion>
+    <FileVersion>1.2026.1226.0</FileVersion>
   </PropertyGroup>
 	
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -198,7 +198,7 @@
     <EmbeddedResource Include="WizardControl\WizardControl.WelcomeImage.jpg" />
     <EmbeddedResource Include="WizardControl\WizardControl.Wizard.bmp" />
   </ItemGroup>
-
+	
   <ItemGroup>
     <InternalsVisibleTo Include="SchlumpfSoftControlsNET.Tests" />
   </ItemGroup>

@@ -251,7 +251,7 @@ Namespace SchlumpfSoftControlsNET.Tests.ExtendedRTFControl
         ''' <summary>Der Datei-Export schreibt unveränderten Inhalt in UTF-8 ohne BOM.</summary>
         <TestMethod>
         Public Sub ExportToFile_WritesUtf8()
-            Dim path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "rtf-export-test.txt")
+            Dim path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString() & ".txt")
             Try
                 RTFExporter.ExportToFile(Document, RTFExportFormat.PlainText, path)
                 Dim bytes = File.ReadAllBytes(path)

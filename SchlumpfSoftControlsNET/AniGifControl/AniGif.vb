@@ -170,26 +170,34 @@ Namespace AniGifControl
 
 #Region "Öffentliche Ereignisse"
 
-		''' <summary>Wird bei gewünschter Wiedergabe und sichtbarem Control ausgelöst, wenn die Grafik nicht animiert werden kann.</summary>
-		''' <param name="sender">Das auslösende Control.</param>
-		''' <param name="e">Die Ereignisdaten.</param>
+		''' <summary>
+		''' Wird bei gewünschter Wiedergabe und sichtbarem Control ausgelöst, wenn die
+		''' Grafik nicht animiert werden kann.
+		''' </summary>
+		''' <remarks>
+		''' Eine gleichwertige FPS-Zuweisung löst keine erneute Prüfung aus.
+		''' </remarks>
 		<Browsable(True)>
 		<Category("Behavior")>
 		<Description("Wird ausgelöst wenn die Grafik nicht animiert werden kann.")>
 		Public Event NoAnimation(sender As Object, e As EventArgs)
 
-		''' <summary>Wird ausgelöst, wenn sich die Eigenschaft AutoPlay geändert hat.</summary>
-		''' <param name="sender">Das auslösende Control.</param>
-		''' <param name="e">Die Ereignisdaten.</param>
+		''' <summary>
+		''' Wird ausgelöst, wenn sich die Eigenschaft AutoPlay geändert hat.
+		''' </summary>
 		<Browsable(True)>
 		<Category("Behavior")>
 		<Description("Wird ausgelöst wenn sich die Eigenschaft Autoplay geändert hat.")>
 		Public Event AutoPlayChanged(sender As Object, e As EventArgs)
 
-		''' <summary>Wird ausgelöst, wenn die Animation gestartet oder nach einer Unterbrechung fortgesetzt wurde.</summary>
-		''' <param name="sender">Das auslösende Control.</param>
-		''' <param name="e">Die Ereignisdaten.</param>
-		''' <remarks>Änderungen der Geschwindigkeit oder Intervallgrenzen lösen das Ereignis nicht aus, solange die Wiedergabe weiterläuft.</remarks>
+		''' <summary>
+		''' Wird ausgelöst, wenn die Animation gestartet oder nach einer Unterbrechung
+		''' fortgesetzt wurde.
+		''' </summary>
+		''' <remarks>
+		''' Änderungen der Geschwindigkeit oder Intervallgrenzen lösen das Ereignis
+		''' nicht aus, solange die Wiedergabe weiterläuft.
+		''' </remarks>
 		<Browsable(True)>
 		<Category("Behavior")>
 		<Description("Wird ausgelöst wenn die Animation gestartet oder nach einer Unterbrechung fortgesetzt wurde.")>

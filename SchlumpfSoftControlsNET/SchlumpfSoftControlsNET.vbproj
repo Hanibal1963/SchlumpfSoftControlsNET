@@ -3,15 +3,16 @@
   <PropertyGroup>
     <TargetFrameworks>net10.0-windows</TargetFrameworks>
     <UseWindowsForms>true</UseWindowsForms>
+	<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+	<PackageId>SchlumpfSoft.ControlsNET</PackageId>
+    <Version>1.2026.1247-preview-18</Version>
     <AssemblyTitle>SchlumpfSoft ControlsNET</AssemblyTitle>
     <AssemblyName>SchlumpfSoftControlsNET</AssemblyName>
     <RootNamespace>SchlumpfSoft.ControlsNET</RootNamespace>
     <NuGetAuditMode>all</NuGetAuditMode>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <OptionStrict>On</OptionStrict>
-    <PackageId>SchlumpfSoft.ControlsNET</PackageId>
     <Authors>Andreas Sauer</Authors>
-    <Version>1.2026.1246</Version>
     <Company>SchlumpfSoft</Company>
     <Product>SchlumpfSoftControlsNET</Product>
     <Description>Eine Sammlung verschiedener Controls.</Description>
@@ -25,14 +26,13 @@
     <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Title>SchlumpfSoft ControlsNET</Title>
-    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 	<PackageOutputPath>D:\MyNuget</PackageOutputPath>
     <AutoGenerateBindingRedirects>True</AutoGenerateBindingRedirects>
     <RepositoryUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</PackageProjectUrl>
-    <AssemblyVersion>1.2026.1221.9</AssemblyVersion>
-    <FileVersion>1.2026.1221.9</FileVersion>
+    <AssemblyVersion>1.2026.1227.8</AssemblyVersion>
+    <FileVersion>1.2026.1227.8</FileVersion>
   </PropertyGroup>
 	
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -45,58 +45,28 @@
     <GenerateSerializationAssemblies>Auto</GenerateSerializationAssemblies>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net462|AnyCPU'">
+  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-windows|AnyCPU'">
     <ShouldCreateLogs>True</ShouldCreateLogs>
     <AdvancedSettingsExpanded>False</AdvancedSettingsExpanded>
-    <UpdateAssemblyVersion>True</UpdateAssemblyVersion>
-    <UpdateAssemblyFileVersion>True</UpdateAssemblyFileVersion>
+    <UpdateAssemblyVersion>False</UpdateAssemblyVersion>
+    <UpdateAssemblyFileVersion>False</UpdateAssemblyFileVersion>
     <UpdateAssemblyInfoVersion>False</UpdateAssemblyInfoVersion>
-    <AssemblyVersionSettings>None.YearStamp.MMddStamp.IncrementWithResetOnIncrease</AssemblyVersionSettings>
-    <UpdatePackageVersion>False</UpdatePackageVersion>
+    <UpdatePackageVersion>True</UpdatePackageVersion>
+    <PackageVersionSettings>AssemblyVersion.NoneWithAutoReset.Preview</PackageVersionSettings>
     <AssemblyInfoVersionType>SettingsVersion</AssemblyInfoVersionType>
     <InheritWinAppVersionFrom>None</InheritWinAppVersionFrom>
-    <AssemblyFileVersionSettings>None.YearStamp.MMddStamp.IncrementWithResetOnIncrease</AssemblyFileVersionSettings>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net462|AnyCPU'">
+  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net10.0-windows|AnyCPU'">
     <ShouldCreateLogs>True</ShouldCreateLogs>
     <AdvancedSettingsExpanded>False</AdvancedSettingsExpanded>
-    <UpdateAssemblyVersion>True</UpdateAssemblyVersion>
-    <UpdateAssemblyFileVersion>True</UpdateAssemblyFileVersion>
-    <UpdateAssemblyInfoVersion>False</UpdateAssemblyInfoVersion>
-    <AssemblyVersionSettings>None.YearStamp.MMddStamp.IncrementWithResetOnIncrease</AssemblyVersionSettings>
-    <UpdatePackageVersion>False</UpdatePackageVersion>
-    <AssemblyInfoVersionType>SettingsVersion</AssemblyInfoVersionType>
-    <InheritWinAppVersionFrom>None</InheritWinAppVersionFrom>
-    <AssemblyFileVersionSettings>None.YearStamp.MMddStamp.IncrementWithResetOnIncrease</AssemblyFileVersionSettings>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net8.0-windows|AnyCPU'">
-    <ShouldCreateLogs>True</ShouldCreateLogs>
-    <AdvancedSettingsExpanded>False</AdvancedSettingsExpanded>
-    <UpdateAssemblyVersion>True</UpdateAssemblyVersion>
-    <UpdateAssemblyFileVersion>True</UpdateAssemblyFileVersion>
+    <UpdateAssemblyVersion>False</UpdateAssemblyVersion>
+    <UpdateAssemblyFileVersion>False</UpdateAssemblyFileVersion>
     <UpdateAssemblyInfoVersion>False</UpdateAssemblyInfoVersion>
     <UpdatePackageVersion>True</UpdatePackageVersion>
     <PackageVersionSettings>AssemblyVersion.IncrementWithAutoReset.None</PackageVersionSettings>
     <AssemblyInfoVersionType>SettingsVersion</AssemblyInfoVersionType>
     <InheritWinAppVersionFrom>None</InheritWinAppVersionFrom>
-    <AssemblyVersionSettings>None.YearStamp.MMddStamp.IncrementWithResetOnIncrease</AssemblyVersionSettings>
-    <AssemblyFileVersionSettings>None.YearStamp.MMddStamp.IncrementWithResetOnIncrease</AssemblyFileVersionSettings>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net8.0-windows|AnyCPU'">
-    <ShouldCreateLogs>True</ShouldCreateLogs>
-    <AdvancedSettingsExpanded>False</AdvancedSettingsExpanded>
-    <UpdateAssemblyVersion>True</UpdateAssemblyVersion>
-    <UpdateAssemblyFileVersion>True</UpdateAssemblyFileVersion>
-    <UpdateAssemblyInfoVersion>False</UpdateAssemblyInfoVersion>
-    <UpdatePackageVersion>True</UpdatePackageVersion>
-    <PackageVersionSettings>AssemblyVersion.IncrementOnce.Preview</PackageVersionSettings>
-    <AssemblyInfoVersionType>SettingsVersion</AssemblyInfoVersionType>
-    <InheritWinAppVersionFrom>None</InheritWinAppVersionFrom>
-    <AssemblyFileVersionSettings>None.YearStamp.MMddStamp.IncrementWithResetOnIncrease</AssemblyFileVersionSettings>
-    <AssemblyVersionSettings>None.YearStamp.MMddStamp.IncrementWithResetOnIncrease</AssemblyVersionSettings>
   </PropertyGroup>
 
   <ItemGroup>
@@ -198,7 +168,7 @@
     <EmbeddedResource Include="WizardControl\WizardControl.WelcomeImage.jpg" />
     <EmbeddedResource Include="WizardControl\WizardControl.Wizard.bmp" />
   </ItemGroup>
-
+	
   <ItemGroup>
     <InternalsVisibleTo Include="SchlumpfSoftControlsNET.Tests" />
   </ItemGroup>

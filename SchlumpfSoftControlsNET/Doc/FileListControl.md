@@ -92,7 +92,7 @@ Dim removed = fileList.RemoveCustomColumn(column.Key)
 ## 8. bereits umgesetzte Erweiterungen
 
 - Spalten lassen sich über die API oder das Spaltenkopfmenü ein- und ausblenden und in ihrer Reihenfolge verändern. Benutzerdefinierte Spalten werden mit einem Callback registriert; Reihenfolge, Sichtbarkeit und Breite werden versioniert gespeichert. Ein Beispiel steht in Abschnitt 4.
-- Die gezielten FileList-Tests und der Windows-Rebuild mit Analyzern sind bestanden. Im vollständigen Testlauf bestanden zuletzt 732 von 733 Tests; der UI-Automation-Test der `ColorProgressBar` schlug fehl, bestand aber einzeln. Der Designer-Roundtrip und das Kontextmenü wurden nach Rückmeldung des Anwenders manuell ohne Fehler geprüft.
+- Die gezielten FileList-Tests und der Windows-Rebuild mit Analyzern sind bestanden. Im vollständigen Testlauf bestanden zuletzt alle 733 Tests. Der Designer-Roundtrip und das Kontextmenü wurden nach Rückmeldung des Anwenders manuell ohne Fehler geprüft.
 
 ## 9. geplante Erweiterungen
 

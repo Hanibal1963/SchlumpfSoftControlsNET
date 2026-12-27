@@ -28,7 +28,7 @@ Weitere Infos unter:
 - `AutoPlayChanged`: Wird ausgelöst, wenn sich die Eigenschaft `AutoPlay` geändert hat.
 - `AnimationStarted`: Wird ausgelöst, wenn die Animation startet oder nach einer Unterbrechung fortgesetzt wird. Reine Timingänderungen bei weiterlaufender Wiedergabe lösen das Ereignis nicht aus.
 - `AnimationStopped`: Wird ausgelöst, wenn eine laufende Animation angehalten oder gestoppt wird, beispielsweise durch Pause oder Unsichtbarkeit. Reine Timingänderungen bei weiterlaufender Wiedergabe lösen das Ereignis nicht aus.
-- `FrameChanged(sender, e As FrameChangedEventArgs)`: Wird nach einem tatsächlichen Framewechsel durch den Timer oder `SeekFrame()` ausgelöst, auch bei indirekter Frameauswahl durch eine Bereichsänderung oder einen Neustart. `e.PreviousFrame` und `e.CurrentFrame` enthalten die nullbasierten Indizes. Eine Bildzuweisung, ein unveränderter Index und ein Einzelbildsegment ohne Framewechsel lösen das Ereignis nicht aus. Das Ereignis erfolgt nach der Frameauswahl und Timerkonfiguration, vor der Invalidierung; es bestätigt keine Bildschirmdarstellung.
+- `FrameChanged(sender, e As AniGif.FrameChangedEventArgs)`: Wird nach einem tatsächlichen Framewechsel durch den Timer oder `SeekFrame()` ausgelöst, auch bei indirekter Frameauswahl durch eine Bereichsänderung oder einen Neustart. `e.PreviousFrame` und `e.CurrentFrame` enthalten die nullbasierten Indizes. Eine Bildzuweisung, ein unveränderter Index und ein Einzelbildsegment ohne Framewechsel lösen das Ereignis nicht aus. Das Ereignis erfolgt nach der Frameauswahl und Timerkonfiguration, vor der Invalidierung; es bestätigt keine Bildschirmdarstellung.
 - `PlaybackCompleted(sender, e As EventArgs)`: Wird einmal nach dem regulären Abschluss einer begrenzten Wiedergabe ausgelöst, nach `AutoPlayChanged` und dem gegebenenfalls ausgelösten `AnimationStopped`. Pause, manuelles Stoppen, Fehler und unbegrenzte Wiedergabe lösen es nicht aus. Ein vorheriger Ereignishandler kann bereits eine neue Wiedergabe gestartet haben.
 - `PlaybackError(sender, e As System.IO.ErrorEventArgs)`: Meldet `ArgumentException`, `ObjectDisposedException` und `ExternalException` bei der Frameauswahl durch Timer oder `SeekFrame()`. `e.GetException()` liefert die ursprüngliche Ausnahme, die anschließend erneut ausgelöst wird; der Wiedergabezustand wird dadurch nicht automatisch geändert. Validierungsfehler, Bildinitialisierung, Zeichenfehler und Ausnahmen von Ereignishandlern werden nicht als `PlaybackError` gemeldet. Die Ereignisse werden synchron auf dem aufrufenden UI-Thread ausgelöst; Ausnahmen der Handler werden weitergegeben.
 
@@ -83,7 +83,7 @@ Weitere Infos unter:
 - `ResumeAnimation()`: Setzt eine pausierte Wiedergabe beim aktuellen Frame fort. Dessen vollständiges Intervall beginnt neu; bei unsichtbarem Control wird bis zur erneuten Sichtbarkeit gewartet. Ohne vorherige Pause bleibt der Aufruf ohne Wirkung.
 - `SeekFrame(index As Int32)`: Wählt den nullbasierten Frame `index` aus, ohne den Wiedergabezustand zu ändern. Gültig sind Werte von `0` bis zum letzten Frame; bei einem statischen Bild ist nur `0` gültig. Ungültige Werte lösen `ArgumentOutOfRangeException` aus, ein fehlendes Bild löst `InvalidOperationException` aus. Bei laufender Wiedergabe beginnt das Intervall des gewählten Frames neu.
 - `StopAnimation()`: Setzt `AutoPlay` auf `False` und stoppt die Wiedergabe. Der aktuelle Frame bleibt erhalten.
-- `GetPlaybackState() As PlaybackState`: Gibt den gewünschten Wiedergabezustand zurück. Der Anfangszustand ist `Stopped`; bei der Ressourcenfreigabe wird der Zustand auf `Stopped` gesetzt. Die Methode benötigt keine Parameter und löst keine eigenen Ausnahmen aus.
+- `GetPlaybackState() As AniGif.PlaybackState`: Gibt den gewünschten Wiedergabezustand zurück. Der Anfangszustand ist `Stopped`; bei der Ressourcenfreigabe wird der Zustand auf `Stopped` gesetzt. Die Methode benötigt keine Parameter und löst keine eigenen Ausnahmen aus.
 - `ResetDiagnostics()`: Setzt alle Diagnosewerte zurück, ohne den Wiedergabezustand zu ändern. Bei aktivierter Diagnostik beginnt eine neue Messung; nach `Dispose()` bleibt der Aufruf ohne Wirkung.
 
 Die Wiedergabesteuerungsmethoden bleiben nach `Dispose()` ohne Wirkung; `GetPlaybackState()` gibt weiterhin den gespeicherten Zustand zurück. Alle genannten Methoden sollen auf dem UI-Thread des Controls aufgerufen werden.
@@ -91,6 +91,8 @@ Die Wiedergabesteuerungsmethoden bleiben nach `Dispose()` ohne Wirkung; `GetPlay
 ---
 
 ## 5. Hilfstypen/Strukturen
+
+Die folgenden öffentlichen Hilfstypen sind in `SchlumpfSoft.ControlsNET.AniGifControl.AniGif` verschachtelt und werden beispielsweise als `AniGif.ImageSizeMode` angesprochen. Gegenüber früheren Versionen mit eigenständigen Typen im Namespace ändern sich dadurch die öffentlichen Typnamen; vorhandener Aufrufercode muss entsprechend angepasst und neu kompiliert werden.
 
 - `FrameChangedEventArgs`: Unveränderliche Ereignisdaten mit `PreviousFrame` und `CurrentFrame` als `Int32`. Der öffentliche Konstruktor `New(previousFrame As Int32, currentFrame As Int32)` übernimmt die Werte unverändert und führt keine Validierung durch.
 - `ImageSizeMode`: Definiert die Modi `Normal`, `CenterImage`, `Zoom` und `Fill` zur Größenanpassung und Ausrichtung der GIF-Grafik.
@@ -123,7 +125,7 @@ Die Wiedergabesteuerungsmethoden bleiben nach `Dispose()` ohne Wirkung; `GetPlay
 ## 6. Hinweise
 
 - Der Smart-Tag bietet die Einstellungen `AutoPlay`, `CustomDisplaySpeed`, `FramesPerSecond` und `GifSizeMode`. Änderungen erfolgen über die Property-Descriptoren des Controls, damit der Designer sie wie Änderungen im Eigenschaftenfenster behandeln kann. Die Bildrate wirkt unmittelbar nur bei aktivierter benutzerdefinierter Geschwindigkeit.
-- Der Smart-Tag verwendet im klassischen .NET-Framework-Designer die Framework-Designer-API und für .NET 8 bis .NET 10 die Out-of-Process-Designer-API des `Microsoft.WinForms.Designer.SDK`. Die Designerregistrierung wird zur Laufzeit als Typname bereitgestellt und erfordert keinen laufenden Designer-Host.
+- Das aktuelle Projekt zielt auf `net10.0-windows`. Der Smart-Tag verwendet die Out-of-Process-Designer-API des `Microsoft.WinForms.Designer.SDK`. Die Designerregistrierung wird zur Laufzeit als Typname bereitgestellt und erfordert keinen laufenden Designer-Host.
 - Gegenüber der früheren Darstellung berücksichtigen `Zoom` und `Fill` das Seitenverhältnis der Clientfläche. Die Zentrierung erfolgt auch bei `CenterImage` anhand der Clientfläche und nicht anhand der äußeren Control-Größe.
 - Skalierte Zielabmessungen werden auf ganze Pixel gerundet; Halbwerte werden aufgerundet und jede Dimension beträgt bei nicht leerer Clientfläche mindestens ein Pixel. Dadurch kann das Seitenverhältnis bei sehr kleinen Darstellungen geringfügig abweichen.
 - Bei leerer Clientfläche wird kein Bild gezeichnet. Größenänderungen veranlassen eine vollständige Neuzeichnung, auch wenn keine Animation läuft.
@@ -155,7 +157,7 @@ Die Wiedergabesteuerungsmethoden bleiben nach `Dispose()` ohne Wirkung; `GetPlay
 
 ---
 
-### Beispiel
+**Beispiel**
 
 Das folgende Beispiel lädt eine GIF-Datei, spielt die Frames 2 bis 8 zweimal ab und reagiert auf den Abschluss der Wiedergabe. `LoadGif` kopiert die Bilddaten; der Dateipfad muss nach dem Aufruf nicht weiter vorgehalten werden.
 
@@ -163,7 +165,7 @@ Das folgende Beispiel lädt eine GIF-Datei, spielt die Frames 2 bis 8 zweimal ab
 Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
     AddHandler AniGif1.PlaybackCompleted, AddressOf AniGif1_PlaybackCompleted
 
-    AniGif1.GifSizeMode = ImageSizeMode.Zoom
+    AniGif1.GifSizeMode = SchlumpfSoft.ControlsNET.AniGifControl.AniGif.ImageSizeMode.Zoom
     AniGif1.PlayRangeStart = 2
     AniGif1.PlayRangeEnd = 8
     AniGif1.LoopCount = 2
@@ -176,7 +178,7 @@ Private Sub AniGif1_PlaybackCompleted(sender As Object, e As EventArgs)
 End Sub
 ```
 
-Für eine Wiedergabesteuerung ohne Änderung von `AutoPlay` können `PauseAnimation`, `ResumeAnimation`, `StopAnimation` und `SeekFrame` verwendet werden. `SeekFrame` akzeptiert nullbasierte Frameindizes.
+`PauseAnimation`, `ResumeAnimation` und `SeekFrame` verändern `AutoPlay` nicht. `StopAnimation` setzt `AutoPlay` dagegen auf `False`. `SeekFrame` akzeptiert nullbasierte Frameindizes.
 
 ---
 

@@ -20,6 +20,9 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 		''' <summary>Bewahrt die ursprüngliche Benutzereinstellung während eines Tests auf.</summary>
 		Private _originalColumnOrder As String
 
+		''' <summary>Stellt den von MSTest bereitgestellten Testkontext einschließlich des Abbruchtokens bereit.</summary>
+		Public Property TestContext As TestContext
+
 		''' <summary>Erfasst die Einstellung vor jedem Test, da Controls sie beim Freigeben speichern.</summary>
 		<TestInitialize>
 		Public Sub CaptureColumnOrderSetting()
@@ -46,7 +49,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 				Assert.IsFalse(menu.Visible)
 				unused = NativeMethods.SendMessage(header, &H7B, header, New IntPtr(-1))
 				Assert.IsTrue(menu.Visible)
-				Assert.AreEqual(7, menu.Items.Count)
+				Assert.HasCount(7, menu.Items)
 				Dim nameItem As ToolStripMenuItem = DirectCast(menu.Items(0), ToolStripMenuItem)
 				Dim customItem As ToolStripMenuItem = DirectCast(menu.Items(1), ToolStripMenuItem)
 				Assert.IsFalse(nameItem.Enabled)
@@ -101,10 +104,10 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 						Application.DoEvents()
 						Threading.Thread.Sleep(10)
 					End While
-					Assert.AreEqual(1, list.Items.Count)
+					Assert.HasCount(1, list.Items)
 					Dim column As FileListColumn = control.AddCustomColumn("Extension", "Endung", 80, Function(info) info.Extension)
 					Assert.AreEqual(".txt", list.Items(0).SubItems(6).Text)
-					Assert.AreEqual(7, control.Columns.Count)
+					Assert.HasCount(7, control.Columns)
 					control.SetColumnVisible("Extension", False)
 					Assert.IsFalse(column.Visible)
 					Assert.AreEqual(0, list.Columns(6).Width)
@@ -112,7 +115,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 					control.SetColumnVisible("Extension", True)
 					Assert.AreEqual(95, list.Columns(6).Width)
 					Assert.IsTrue(control.RemoveCustomColumn("Extension"))
-					Assert.AreEqual(6, list.Columns.Count)
+					Assert.HasCount(6, list.Columns)
 					Assert.AreEqual("file.txt", list.Items(0).Text)
 				End Using
 			Finally
@@ -124,10 +127,13 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 		<STATestMethod>
 		Public Sub Columns_InvalidConfigurationIsRejected()
 			Using control As New FileList()
-				Dim duplicate = Assert.ThrowsExactly(Of ArgumentException)(Sub() control.AddCustomColumn("Name", "Name", 80, Function(info) info.Name))
+				Dim duplicate = Assert.ThrowsExactly(Of ArgumentException)(
+					Sub()
+						Dim unused = control.AddCustomColumn("Name", "Name", 80, Function(info) info.Name)
+					End Sub)
 				Dim hiddenName = Assert.ThrowsExactly(Of ArgumentException)(Sub() control.SetColumnVisible("Name", False))
 				Dim invalidWidth = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.SetColumnWidth("Type", 0))
-				Assert.AreEqual(6, control.Columns.Count)
+				Assert.HasCount(6, control.Columns)
 			End Using
 		End Sub
 
@@ -154,7 +160,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 						Application.DoEvents()
 						Threading.Thread.Sleep(10)
 					End While
-					Assert.AreEqual(1, list.Items.Count)
+					Assert.HasCount(1, list.Items)
 					Assert.AreEqual("available.txt", list.Items(0).Text)
 				End Using
 			Finally
@@ -208,7 +214,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 				Assert.IsNotNull(lv)
 				Assert.AreEqual(View.Details, lv.View)
 				Assert.IsTrue(lv.AllowColumnReorder)
-				Assert.AreEqual(6, lv.Columns.Count)
+				Assert.HasCount(6, lv.Columns)
 			End Using
 		End Sub
 
@@ -271,14 +277,14 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 						Application.DoEvents()
 						Threading.Thread.Sleep(10)
 					End While
-					Assert.AreEqual(3, list.Items.Count)
+					Assert.HasCount(3, list.Items)
 					Dim onColumnClick = GetType(ListView).GetMethod("OnColumnClick", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
 					Dim unused3 = onColumnClick.Invoke(list, {New ColumnClickEventArgs(2)})
 					Assert.AreSequenceEqual(_expectedBAZ, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
 					list.Items(1).Selected = True
 					Dim unused2 = onColumnClick.Invoke(list, {New ColumnClickEventArgs(2)})
 					Assert.AreSequenceEqual(_expectedAZB, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
-					Assert.AreEqual(1, list.SelectedIndices.Count)
+					Assert.HasCount(1, list.SelectedIndices)
 					Assert.AreEqual("a.txt", list.Items(list.SelectedIndices(0)).Text)
 					Dim unused1 = onColumnClick.Invoke(list, {New ColumnClickEventArgs(5)})
 					Assert.AreSequenceEqual(_expectedBAZ, Enumerable.Range(0, 3).Select(Function(i) list.Items(i).Text).ToArray())
@@ -300,7 +306,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 		Public Sub CustomColumn_SortsCachedValuesAndHandlesFailures(virtualMode As Boolean)
 			Dim root As String = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString())
 			Using messages As New StringWriter(), listener As New Diagnostics.TextWriterTraceListener(messages)
-				Diagnostics.Trace.Listeners.Add(listener)
+				Dim unused1 = Diagnostics.Trace.Listeners.Add(listener)
 				Try
 					Dim unused = Directory.CreateDirectory(root)
 					For Each name As String In _customNameAscending
@@ -318,9 +324,9 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 																		  Dim list As ListView = FindControl(Of ListView)(control, "listViewEntries")
 																		  Dim timer As Diagnostics.Stopwatch = Diagnostics.Stopwatch.StartNew()
 																		  While timer.Elapsed < TimeSpan.FromSeconds(10) AndAlso list.Items.Count <> 5
-																			  Await Threading.Tasks.Task.Delay(10)
+																			  Await Task.Delay(10, Me.TestContext.CancellationToken)
 																		  End While
-																		  Assert.AreEqual(5, list.Items.Count)
+																		  Assert.HasCount(5, list.Items)
 																		  Dim calls As Int32 = 0
 																		  Dim column As FileListColumn = control.AddCustomColumn("CallbackTest", "Test", 100,
 								Function(info)
@@ -358,7 +364,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 																		  control.RefreshEntries()
 																		  timer.Restart()
 																		  While timer.Elapsed < TimeSpan.FromSeconds(10) AndAlso calls <> 10
-																			  Await Threading.Tasks.Task.Delay(10)
+																			  Await Task.Delay(10, Me.TestContext.CancellationToken)
 																		  End While
 																		  Assert.AreEqual(10, calls)
 																		  Assert.AreSequenceEqual(_customDescending, Enumerable.Range(0, 5).Select(Function(i) list.Items(i).Text).ToArray())
@@ -456,16 +462,16 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 					Assert.AreEqual("z.txt", list.FindItemWithText("Z.").Text)
 					Assert.IsNull(list.FindItemWithText("z.", False, 0, False))
 					Assert.AreEqual("z.txt", list.FindItemWithText("z.txt", False, 0, False).Text)
-					Assert.AreEqual(1, list.SelectedIndices.Count)
+					Assert.HasCount(1, list.SelectedIndices)
 					Assert.AreEqual("Ordner", list.Items(list.SelectedIndices(0)).Text)
 
 					control.VirtualModeEnabled = False
-					Assert.AreEqual(3, list.Items.Count)
-					Assert.AreEqual(1, list.SelectedItems.Count)
+					Assert.HasCount(3, list.Items)
+					Assert.HasCount(1, list.SelectedItems)
 					Assert.AreEqual("Ordner", list.SelectedItems(0).Text)
 					control.VirtualModeEnabled = True
 					Assert.AreEqual(3, list.VirtualListSize)
-					Assert.AreEqual(1, list.SelectedIndices.Count)
+					Assert.HasCount(1, list.SelectedIndices)
 					Assert.AreEqual("Ordner", list.Items(list.SelectedIndices(0)).Text)
 					control.StartFolder = String.Empty
 					Assert.AreEqual(0, list.VirtualListSize)
@@ -732,7 +738,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 						Application.DoEvents()
 						Threading.Thread.Sleep(10)
 					End While
-					Assert.AreEqual(1, list.Items.Count)
+					Assert.HasCount(1, list.Items)
 					Assert.IsFalse(restored.Columns(1).Visible)
 					Assert.AreEqual(850, restored.Columns(1).Width)
 					If autoResize Then
@@ -820,7 +826,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 						Application.DoEvents()
 						Threading.Thread.Sleep(10)
 					End While
-					Assert.AreEqual(1, list.Items.Count)
+					Assert.HasCount(1, list.Items)
 					Assert.AreEqual("Ordner", list.Items(0).Text)
 					Assert.AreEqual(expected, list.Items(0).SubItems(2).Text)
 				End Using
@@ -851,11 +857,11 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 						Application.DoEvents()
 						Threading.Thread.Sleep(10)
 					End While
-					Assert.AreEqual(1, list.Items.Count)
+					Assert.HasCount(1, list.Items)
 					Assert.AreEqual("new.txt", list.Items(0).Text)
 					control.StartFolder = String.Empty
 					Application.DoEvents()
-					Assert.AreEqual(0, list.Items.Count)
+					Assert.IsEmpty(list.Items)
 				End Using
 			Finally
 				If Directory.Exists(root) Then Directory.Delete(root, True)

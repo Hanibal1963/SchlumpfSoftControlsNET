@@ -5,7 +5,7 @@
     <UseWindowsForms>true</UseWindowsForms>
 	<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 	<PackageId>SchlumpfSoft.ControlsNET</PackageId>
-    <Version>1.2026.1247-preview-23</Version>
+    <Version>1.2026.1247-preview-24</Version>
     <AssemblyTitle>SchlumpfSoft ControlsNET</AssemblyTitle>
     <AssemblyName>SchlumpfSoftControlsNET</AssemblyName>
     <RootNamespace>SchlumpfSoft.ControlsNET</RootNamespace>
@@ -31,8 +31,8 @@
     <RepositoryUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</PackageProjectUrl>
-    <AssemblyVersion>1.2026.1227.13</AssemblyVersion>
-    <FileVersion>1.2026.1227.13</FileVersion>
+    <AssemblyVersion>1.2026.1227.14</AssemblyVersion>
+    <FileVersion>1.2026.1227.14</FileVersion>
   </PropertyGroup>
 	
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">

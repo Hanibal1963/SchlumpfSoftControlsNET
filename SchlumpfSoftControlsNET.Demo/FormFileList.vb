@@ -9,8 +9,10 @@ Imports SchlumpfSoft.ControlsNET
 Public Class FormFileList
 
     Public Sub New()
-        Me.InitializeComponent()
-    End Sub
+		Me.InitializeComponent()
+		'AddCustomColumn(key, headerText, width, valueProvider)
+		'Me.FileList.AddCustomColumn("attributes", "Attribute", 50, Function(file) file.Attributes.ToString)
+	End Sub
 
     Private Sub Button_SelectPath_Click(sender As Object, e As EventArgs) Handles Button_SelectPath.Click
         Dim selectedPath As String

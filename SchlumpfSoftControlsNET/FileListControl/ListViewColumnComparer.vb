@@ -31,6 +31,9 @@ Namespace FileListControl
         ''' </summary>
         Private ReadOnly _order As SortOrder
 
+        ''' <summary>Bezeichnet bei benutzerdefinierten Spalten den gespeicherten Callback-Wert.</summary>
+        Private ReadOnly _customKey As String
+
 #End Region
 
 #Region "Öffentliche Methoden"
@@ -45,6 +48,14 @@ Namespace FileListControl
             Me._column = column
             Me._order = order
 
+        End Sub
+
+        ''' <summary>Initialisiert einen Vergleich für eine benutzerdefinierte Spalte.</summary>
+        ''' <param name="key">Der stabile Schlüssel des gespeicherten Callback-Werts.</param>
+        ''' <param name="order">Die gewünschte Sortierreihenfolge.</param>
+        Public Sub New(key As String, order As SortOrder)
+            Me._customKey = key
+            Me._order = order
         End Sub
 
         ''' <summary>
@@ -72,20 +83,28 @@ Namespace FileListControl
         Public Function Compare(left As FileList.FileEntry, right As FileList.FileEntry) As Int32 Implements IComparer(Of FileList.FileEntry).Compare
 
             Dim result As Int32
-            Select Case Me._column
-                Case 2
-                    ' Unbekannte Größen bleiben unabhängig von der Sortierrichtung am Ende.
-                    If left.Size.HasValue <> right.Size.HasValue Then Return If(left.Size.HasValue, -1, 1)
-                    result = If(left.Size.HasValue, left.Size.GetValueOrDefault().CompareTo(right.Size.GetValueOrDefault()), 0)
-                Case 3
-                    result = left.Created.CompareTo(right.Created)
-                Case 4
-                    result = left.LastAccess.CompareTo(right.LastAccess)
-                Case 5
-                    result = left.LastWrite.CompareTo(right.LastWrite)
-                Case Else
-                    result = StringComparer.CurrentCultureIgnoreCase.Compare(left.Texts(Me._column), right.Texts(Me._column))
-            End Select
+            If Me._customKey IsNot Nothing Then
+                Dim leftText As String = Nothing
+                Dim rightText As String = Nothing
+                Dim leftFound As Boolean = left.CustomTexts.TryGetValue(Me._customKey, leftText)
+                Dim rightFound As Boolean = right.CustomTexts.TryGetValue(Me._customKey, rightText)
+                result = StringComparer.CurrentCultureIgnoreCase.Compare(If(leftFound, leftText, String.Empty), If(rightFound, rightText, String.Empty))
+            Else
+                Select Case Me._column
+                    Case 2
+                        ' Unbekannte Größen bleiben unabhängig von der Sortierrichtung am Ende.
+                        If left.Size.HasValue <> right.Size.HasValue Then Return If(left.Size.HasValue, -1, 1)
+                        result = If(left.Size.HasValue, left.Size.GetValueOrDefault().CompareTo(right.Size.GetValueOrDefault()), 0)
+                    Case 3
+                        result = left.Created.CompareTo(right.Created)
+                    Case 4
+                        result = left.LastAccess.CompareTo(right.LastAccess)
+                    Case 5
+                        result = left.LastWrite.CompareTo(right.LastWrite)
+                    Case Else
+                        result = StringComparer.CurrentCultureIgnoreCase.Compare(left.Texts(Me._column), right.Texts(Me._column))
+                End Select
+            End If
 
             If result <> 0 Then Return If(Me._order = SortOrder.Descending, -result, result)
             result = StringComparer.CurrentCultureIgnoreCase.Compare(left.Texts(0), right.Texts(0))

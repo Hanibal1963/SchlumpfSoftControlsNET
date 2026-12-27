@@ -17,89 +17,95 @@ Partial Class FormFileList
     'Wird vom Windows Form-Designer benötigt.
     Private components As System.ComponentModel.IContainer
 
-    'Hinweis: Die folgende Prozedur ist für den Windows Form-Designer erforderlich.
-    'Das Bearbeiten ist mit dem Windows Form-Designer möglich.  
-    'Das Bearbeiten mit dem Code-Editor ist nicht möglich.
-    <System.Diagnostics.DebuggerStepThrough()>
-    Private Sub InitializeComponent()
-        Me.FileList = New SchlumpfSoft.ControlsNET.FileListControl.FileList()
-        Me.Button_SelectPath = New System.Windows.Forms.Button()
-        Me.Label_SelectedPath = New System.Windows.Forms.Label()
-        Me.TableLayoutPanel = New System.Windows.Forms.TableLayoutPanel()
-        Me.FolderBrowserDialog = New System.Windows.Forms.FolderBrowserDialog()
-        Me.TableLayoutPanel.SuspendLayout()
-        Me.SuspendLayout()
-        '
-        'FileList
-        '
-        Me.FileList.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D
-        Me.TableLayoutPanel.SetColumnSpan(Me.FileList, 2)
-        Me.FileList.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.FileList.Location = New System.Drawing.Point(4, 41)
-        Me.FileList.Name = "FileList"
-        Me.FileList.Size = New System.Drawing.Size(701, 408)
-        Me.FileList.TabIndex = 0
-        '
-        'Button_SelectPath
-        '
-        Me.Button_SelectPath.Location = New System.Drawing.Point(4, 4)
-        Me.Button_SelectPath.Name = "Button_SelectPath"
-        Me.Button_SelectPath.Size = New System.Drawing.Size(114, 30)
-        Me.Button_SelectPath.TabIndex = 1
-        Me.Button_SelectPath.Text = "Pfad wählen ..."
-        Me.Button_SelectPath.UseVisualStyleBackColor = True
-        '
-        'Label_SelectedPath
-        '
-        Me.Label_SelectedPath.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.Label_SelectedPath.Location = New System.Drawing.Point(125, 1)
-        Me.Label_SelectedPath.Name = "Label_SelectedPath"
-        Me.Label_SelectedPath.Size = New System.Drawing.Size(580, 36)
-        Me.Label_SelectedPath.TabIndex = 2
-        Me.Label_SelectedPath.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
-        '
-        'TableLayoutPanel
-        '
-        Me.TableLayoutPanel.CellBorderStyle = System.Windows.Forms.TableLayoutPanelCellBorderStyle.[Single]
-        Me.TableLayoutPanel.ColumnCount = 2
-        Me.TableLayoutPanel.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
-        Me.TableLayoutPanel.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
-        Me.TableLayoutPanel.Controls.Add(Me.Button_SelectPath, 0, 0)
-        Me.TableLayoutPanel.Controls.Add(Me.Label_SelectedPath, 1, 0)
-        Me.TableLayoutPanel.Controls.Add(Me.FileList, 0, 1)
-        Me.TableLayoutPanel.Location = New System.Drawing.Point(12, 12)
-        Me.TableLayoutPanel.Name = "TableLayoutPanel"
-        Me.TableLayoutPanel.RowCount = 2
-        Me.TableLayoutPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
-        Me.TableLayoutPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
-        Me.TableLayoutPanel.Size = New System.Drawing.Size(709, 453)
-        Me.TableLayoutPanel.TabIndex = 3
-        '
-        'FolderBrowserDialog
-        '
-        Me.FolderBrowserDialog.Description = "Wähle einen Ordner"
-        Me.FolderBrowserDialog.RootFolder = System.Environment.SpecialFolder.MyComputer
-        Me.FolderBrowserDialog.SelectedPath = "d:\Dokumente"
-        Me.FolderBrowserDialog.ShowNewFolderButton = False
-        '
-        'FormFileList
-        '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
-        Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(735, 478)
-        Me.Controls.Add(Me.TableLayoutPanel)
-        Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog
-        Me.MaximizeBox = False
-        Me.MinimizeBox = False
-        Me.Name = "FormFileList"
-        Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent
-        Me.Text = "FileList Demo"
-        Me.TableLayoutPanel.ResumeLayout(False)
-        Me.ResumeLayout(False)
+	'Hinweis: Die folgende Prozedur ist für den Windows Form-Designer erforderlich.
+	'Das Bearbeiten ist mit dem Windows Form-Designer möglich.
+	'Das Bearbeiten mit dem Code-Editor ist nicht möglich.
+	<System.Diagnostics.DebuggerStepThrough()>
+	Private Sub InitializeComponent()
+		Me.FileList = New FileList()
+		Me.Button_SelectPath = New Button()
+		Me.Label_SelectedPath = New Label()
+		Me.TableLayoutPanel = New TableLayoutPanel()
+		Me.FolderBrowserDialog = New FolderBrowserDialog()
+		Me.TableLayoutPanel.SuspendLayout()
+		Me.SuspendLayout()
+		'
+		' FileList
+		'
+		Me.FileList.BorderStyle = BorderStyle.Fixed3D
+		Me.TableLayoutPanel.SetColumnSpan(Me.FileList, 2)
+		Me.FileList.Dock = DockStyle.Fill
+		Me.FileList.Location = New Point(6, 48)
+		Me.FileList.Margin = New Padding(5, 3, 5, 3)
+		Me.FileList.Name = "FileList"
+		Me.FileList.Size = New Size(817, 471)
+		Me.FileList.TabIndex = 0
+		'
+		' Button_SelectPath
+		'
+		Me.Button_SelectPath.Location = New Point(5, 4)
+		Me.Button_SelectPath.Margin = New Padding(4, 3, 4, 3)
+		Me.Button_SelectPath.Name = "Button_SelectPath"
+		Me.Button_SelectPath.Size = New Size(133, 35)
+		Me.Button_SelectPath.TabIndex = 1
+		Me.Button_SelectPath.Text = "Pfad wählen ..."
+		Me.Button_SelectPath.UseVisualStyleBackColor = True
+		'
+		' Label_SelectedPath
+		'
+		Me.Label_SelectedPath.Dock = DockStyle.Fill
+		Me.Label_SelectedPath.Location = New Point(147, 1)
+		Me.Label_SelectedPath.Margin = New Padding(4, 0, 4, 0)
+		Me.Label_SelectedPath.Name = "Label_SelectedPath"
+		Me.Label_SelectedPath.Size = New Size(677, 42)
+		Me.Label_SelectedPath.TabIndex = 2
+		Me.Label_SelectedPath.TextAlign = ContentAlignment.MiddleLeft
+		'
+		' TableLayoutPanel
+		'
+		Me.TableLayoutPanel.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+		Me.TableLayoutPanel.ColumnCount = 2
+		Me.TableLayoutPanel.ColumnStyles.Add(New ColumnStyle())
+		Me.TableLayoutPanel.ColumnStyles.Add(New ColumnStyle())
+		Me.TableLayoutPanel.Controls.Add(Me.Button_SelectPath, 0, 0)
+		Me.TableLayoutPanel.Controls.Add(Me.Label_SelectedPath, 1, 0)
+		Me.TableLayoutPanel.Controls.Add(Me.FileList, 1, 1)
+		Me.TableLayoutPanel.Location = New Point(14, 14)
+		Me.TableLayoutPanel.Margin = New Padding(4, 3, 4, 3)
+		Me.TableLayoutPanel.Name = "TableLayoutPanel"
+		Me.TableLayoutPanel.RowCount = 2
+		Me.TableLayoutPanel.RowStyles.Add(New RowStyle())
+		Me.TableLayoutPanel.RowStyles.Add(New RowStyle())
+		Me.TableLayoutPanel.RowStyles.Add(New RowStyle(SizeType.Absolute, 20.0F))
+		Me.TableLayoutPanel.Size = New Size(827, 523)
+		Me.TableLayoutPanel.TabIndex = 3
+		'
+		' FolderBrowserDialog
+		'
+		Me.FolderBrowserDialog.Description = "Wähle einen Ordner"
+		Me.FolderBrowserDialog.RootFolder = Environment.SpecialFolder.MyComputer
+		Me.FolderBrowserDialog.SelectedPath = "d:\Dokumente"
+		Me.FolderBrowserDialog.ShowNewFolderButton = False
+		'
+		' FormFileList
+		'
+		Me.AutoScaleDimensions = New SizeF(7.0F, 15.0F)
+		Me.AutoScaleMode = AutoScaleMode.Font
+		Me.ClientSize = New Size(858, 552)
+		Me.Controls.Add(Me.TableLayoutPanel)
+		Me.FormBorderStyle = FormBorderStyle.FixedDialog
+		Me.Margin = New Padding(4, 3, 4, 3)
+		Me.MaximizeBox = False
+		Me.MinimizeBox = False
+		Me.Name = "FormFileList"
+		Me.StartPosition = FormStartPosition.CenterParent
+		Me.Text = "FileList Demo"
+		Me.TableLayoutPanel.ResumeLayout(False)
+		Me.ResumeLayout(False)
 
-    End Sub
+	End Sub
 
-    Private WithEvents FileList As SchlumpfSoft.ControlsNET.FileListControl.FileList
+	Private WithEvents FileList As SchlumpfSoft.ControlsNET.FileListControl.FileList
     Private WithEvents TableLayoutPanel As TableLayoutPanel
     Private WithEvents Button_SelectPath As Button
     Private WithEvents Label_SelectedPath As Label

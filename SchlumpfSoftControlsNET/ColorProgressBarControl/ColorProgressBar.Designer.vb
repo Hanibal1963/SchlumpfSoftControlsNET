@@ -21,25 +21,23 @@
         ''' <summary>Enthält die vom Windows Forms-Designer verwalteten Komponenten.</summary>
         Private components As System.ComponentModel.IContainer
 
-        ''' <summary>Initialisiert die vom Windows Forms-Designer festgelegten Eigenschaften.</summary>
-        ''' <remarks>HINWEIS: Die folgende Prozedur wird vom Windows Form-Designer benötigt
-        ''' Sie kann mit dem Windows Form-Designer geändert werden.
-        ''' Nicht mit dem Code-Editor ändern.</remarks>
-        <System.Diagnostics.DebuggerStepThrough()>
-        Private Sub InitializeComponent()
-            Me.SuspendLayout()
-            '
-            ' ColorProgressBar
-            '
-            Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
-            Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-            Me.Name = "ColorProgressBar"
-            Me.Padding = New System.Windows.Forms.Padding(1)
-            Me.Size = New System.Drawing.Size(220, 23)
-            Me.ResumeLayout(False)
-        End Sub
+		''' <summary>Initialisiert die vom Windows Forms-Designer festgelegten Eigenschaften.</summary>
+		''' <remarks>Diese Prozedur wird vom Windows Forms-Designer benötigt und kann mit diesem geändert werden.</remarks>
+		<System.Diagnostics.DebuggerStepThrough()>
+		Private Sub InitializeComponent()
+			Me.SuspendLayout()
+			'
+			' ColorProgressBar
+			'
+			Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
+			Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
+			Me.Name = "ColorProgressBar"
+			Me.Padding = New System.Windows.Forms.Padding(1)
+			Me.Size = New System.Drawing.Size(220, 23)
+			Me.ResumeLayout(False)
+		End Sub
 
-    End Class
+	End Class
 
 End Namespace
 

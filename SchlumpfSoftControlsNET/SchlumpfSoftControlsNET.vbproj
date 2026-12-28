@@ -5,7 +5,7 @@
     <UseWindowsForms>true</UseWindowsForms>
 	<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 	<PackageId>SchlumpfSoft.ControlsNET</PackageId>
-    <Version>1.2026.1247-preview-27</Version>
+    <Version>1.2026.1247-preview-28</Version>
     <AssemblyTitle>SchlumpfSoft ControlsNET</AssemblyTitle>
     <AssemblyName>SchlumpfSoftControlsNET</AssemblyName>
     <RootNamespace>SchlumpfSoft.ControlsNET</RootNamespace>
@@ -31,8 +31,8 @@
     <RepositoryUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Hanibal1963/SchlumpfSoftControlsNET</PackageProjectUrl>
-    <AssemblyVersion>1.2026.1228.2</AssemblyVersion>
-    <FileVersion>1.2026.1228.2</FileVersion>
+    <AssemblyVersion>1.2026.1228.3</AssemblyVersion>
+    <FileVersion>1.2026.1228.3</FileVersion>
   </PropertyGroup>
 	
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -120,53 +120,53 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="AniGifControl\AniGifControl.AniGif.bmp" />
-    <EmbeddedResource Include="AniGifControl\AniGifControl.Standard.gif" />
-    <EmbeddedResource Include="ColorProgressBarControl\ColorProgressBarControl.ColorProgressBar.bmp" />
-    <EmbeddedResource Include="DriveWatcherControl\DriveWatcherControl.DriveWatcher.bmp" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.Computer.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.DriveCDRom.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.DriveDisk.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.DriveFixed.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.DriveNetwork.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.DriveNoRoot.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.DriveRamDisk.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.DriveRemovable.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.DriveSystem.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.DriveUnknown.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.ExplorerTreeView.bmp" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.Folder.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.FolderDesktop.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.FolderDocuments.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.FolderDownloads.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.FolderMusic.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.FolderPictures.png" />
-    <EmbeddedResource Include="ExplorerTreeViewControl\ExplorerTreeViewControl.FolderVideos.png" />
-    <EmbeddedResource Include="ExtendedRTFControl\ExtendedRTFControl.ExtendedRTF.bmp" />
-    <EmbeddedResource Include="FileListControl\FileListControl.FileList.bmp" />
-    <EmbeddedResource Include="ImageComboBoxControl\ImageComboBoxControl.ImageComboBox.bmp" />
-    <EmbeddedResource Include="IniFileControl\IniFileControl.CommentEdit.bmp" />
-    <EmbeddedResource Include="IniFileControl\IniFileControl.ContentView.bmp" />
-    <EmbeddedResource Include="IniFileControl\IniFileControl.EntryValueEdit.bmp" />
-    <EmbeddedResource Include="IniFileControl\IniFileControl.IniFile.bmp" />
-    <EmbeddedResource Include="IniFileControl\IniFileControl.ListEdit.bmp" />
-    <EmbeddedResource Include="NotifyFormControl\NotifyFormControl.CriticalError.png" />
-    <EmbeddedResource Include="NotifyFormControl\NotifyFormControl.Information.png" />
-    <EmbeddedResource Include="NotifyFormControl\NotifyFormControl.NotifyForm.bmp" />
-    <EmbeddedResource Include="NotifyFormControl\NotifyFormControl.Question.png" />
-    <EmbeddedResource Include="NotifyFormControl\NotifyFormControl.Warning.png" />
-    <EmbeddedResource Include="PasswordControl\PasswordControl.noshow.png" />
-    <EmbeddedResource Include="PasswordControl\PasswordControl.noshowgray.png" />
-    <EmbeddedResource Include="PasswordControl\PasswordControl.Password.bmp" />
-    <EmbeddedResource Include="PasswordControl\PasswordControl.show.png" />
-    <EmbeddedResource Include="PasswordControl\PasswordControl.showgray.png" />
-    <EmbeddedResource Include="SevenSegmentControl\SevenSegmentControl.MultiDigit.bmp" />
-    <EmbeddedResource Include="SevenSegmentControl\SevenSegmentControl.SingleDigit.bmp" />
-    <EmbeddedResource Include="ShapeControl\ShapeControl.Shape.bmp" />
-    <EmbeddedResource Include="TransparentLabelControl\TransparentLabelControl.TransparentLabel.bmp" />
-    <EmbeddedResource Include="WizardControl\WizardControl.HeaderImage.jpg" />
-    <EmbeddedResource Include="WizardControl\WizardControl.WelcomeImage.jpg" />
-    <EmbeddedResource Include="WizardControl\WizardControl.Wizard.bmp" />
+    <EmbeddedResource Include="Resources\AniGifControl.AniGif.bmp" />
+    <EmbeddedResource Include="Resources\AniGifControl.Standard.gif" />
+    <EmbeddedResource Include="Resources\ColorProgressBarControl.ColorProgressBar.bmp" />
+    <EmbeddedResource Include="Resources\DriveWatcherControl.DriveWatcher.bmp" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.Computer.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.DriveCDRom.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.DriveDisk.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.DriveFixed.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.DriveNetwork.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.DriveNoRoot.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.DriveRamDisk.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.DriveRemovable.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.DriveSystem.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.DriveUnknown.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.ExplorerTreeView.bmp" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.Folder.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.FolderDesktop.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.FolderDocuments.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.FolderDownloads.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.FolderMusic.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.FolderPictures.png" />
+    <EmbeddedResource Include="Resources\ExplorerTreeViewControl.FolderVideos.png" />
+    <EmbeddedResource Include="Resources\ExtendedRTFControl.ExtendedRTF.bmp" />
+    <EmbeddedResource Include="Resources\FileListControl.FileList.bmp" />
+    <EmbeddedResource Include="Resources\ImageComboBoxControl.ImageComboBox.bmp" />
+    <EmbeddedResource Include="Resources\IniFileControl.CommentEdit.bmp" />
+    <EmbeddedResource Include="Resources\IniFileControl.ContentView.bmp" />
+    <EmbeddedResource Include="Resources\IniFileControl.EntryValueEdit.bmp" />
+    <EmbeddedResource Include="Resources\IniFileControl.IniFile.bmp" />
+    <EmbeddedResource Include="Resources\IniFileControl.ListEdit.bmp" />
+    <EmbeddedResource Include="Resources\NotifyFormControl.CriticalError.png" />
+    <EmbeddedResource Include="Resources\NotifyFormControl.Information.png" />
+    <EmbeddedResource Include="Resources\NotifyFormControl.NotifyForm.bmp" />
+    <EmbeddedResource Include="Resources\NotifyFormControl.Question.png" />
+    <EmbeddedResource Include="Resources\NotifyFormControl.Warning.png" />
+    <EmbeddedResource Include="Resources\PasswordControl.NoShow.png" />
+    <EmbeddedResource Include="Resources\PasswordControl.NoShowGray.png" />
+    <EmbeddedResource Include="Resources\PasswordControl.Password.bmp" />
+    <EmbeddedResource Include="Resources\PasswordControl.Show.png" />
+    <EmbeddedResource Include="Resources\PasswordControl.ShowGray.png" />
+    <EmbeddedResource Include="Resources\SevenSegmentControl.MultiDigit.bmp" />
+    <EmbeddedResource Include="Resources\SevenSegmentControl.SingleDigit.bmp" />
+    <EmbeddedResource Include="Resources\ShapeControl.Shape.bmp" />
+    <EmbeddedResource Include="Resources\TransparentLabelControl.TransparentLabel.bmp" />
+    <EmbeddedResource Include="Resources\WizardControl.HeaderImage.jpg" />
+    <EmbeddedResource Include="Resources\WizardControl.WelcomeImage.jpg" />
+    <EmbeddedResource Include="Resources\WizardControl.Wizard.bmp" />
   </ItemGroup>
 	
   <ItemGroup>
@@ -207,10 +207,6 @@
 
   <ItemGroup>
     <PackageReference Include="RtfPipe" Version="2.0.7677.4303" />
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
   </ItemGroup>
 

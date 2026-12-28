@@ -119,191 +119,191 @@
   </resheader>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="AniGifControl_AniGif" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\AniGifControl\AniGifControl.AniGif.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\AniGifControl.AniGif.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="AniGifControl_Standard" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\AniGifControl\AniGifControl.Standard.gif;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\AniGifControl.Standard.gif;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Standardanimation</comment>
   </data>
   <data name="ColorProgressBarControl_ColorProgressBar" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ColorProgressBarControl\ColorProgressBarControl.ColorProgressBar.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ColorProgressBarControl.ColorProgressBar.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="DriveWatcherControl_DriveWatcher" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\DriveWatcherControl\DriveWatcherControl.DriveWatcher.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\DriveWatcherControl.DriveWatcher.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="ExplorerTreeViewControl.Computer" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.Computer.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.Computer.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Computer</comment>
   </data>
   <data name="ExplorerTreeViewControl.DriveCDRom" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.DriveCDRom.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.DriveCDRom.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für CD Laufwerk</comment>
   </data>
   <data name="ExplorerTreeViewControl.DriveDisk" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.DriveDisk.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.DriveDisk.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Diskettenlaufwerk</comment>
   </data>
   <data name="ExplorerTreeViewControl.DriveFixed" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.DriveFixed.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.DriveFixed.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Festplatte</comment>
   </data>
   <data name="ExplorerTreeViewControl.DriveNetwork" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.DriveNetwork.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.DriveNetwork.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Netzlaufwerk</comment>
   </data>
   <data name="ExplorerTreeViewControl.DriveNoRoot" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.DriveNoRoot.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.DriveNoRoot.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Laufwerk ohne Rootverzeichnis</comment>
   </data>
   <data name="ExplorerTreeViewControl.DriveRamDisk" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.DriveRamDisk.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.DriveRamDisk.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für RAM Laufwerk</comment>
   </data>
   <data name="ExplorerTreeViewControl.DriveRemovable" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.DriveRemovable.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.DriveRemovable.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für USB Sticks oder Laufwerk</comment>
   </data>
   <data name="ExplorerTreeViewControl.DriveSystem" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.DriveSystem.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.DriveSystem.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Systemlaufwerk</comment>
   </data>
   <data name="ExplorerTreeViewControl.DriveUnknown" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.DriveUnknown.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.DriveUnknown.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für unbekanntes Laufwerk</comment>
   </data>
   <data name="ExplorerTreeViewControl.ExplorerTreeView" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.ExplorerTreeView.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.ExplorerTreeView.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="ExplorerTreeViewControl.Folder" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.Folder.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.Folder.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Ordner allgemein</comment>
   </data>
   <data name="ExplorerTreeViewControl.FolderDesktop" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.FolderDesktop.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.FolderDesktop.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Ordner Desktop</comment>
   </data>
   <data name="ExplorerTreeViewControl.FolderDocuments" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.FolderDocuments.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.FolderDocuments.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Ordner Dokumente</comment>
   </data>
   <data name="ExplorerTreeViewControl.FolderDownloads" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.FolderDownloads.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.FolderDownloads.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Ordner Downloads</comment>
   </data>
   <data name="ExplorerTreeViewControl.FolderMusic" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.FolderMusic.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.FolderMusic.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Ordner Musik</comment>
   </data>
   <data name="ExplorerTreeViewControl.FolderPictures" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.FolderPictures.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.FolderPictures.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Ordner Bilder</comment>
   </data>
   <data name="ExplorerTreeViewControl.FolderVideos" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExplorerTreeViewControl\ExplorerTreeViewControl.FolderVideos.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExplorerTreeViewControl.FolderVideos.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Ordner Videos</comment>
   </data>
   <data name="ExtendedRTFControl.ExtendedRTF" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ExtendedRTFControl\ExtendedRTFControl.ExtendedRTF.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ExtendedRTFControl.ExtendedRTF.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="FileListControl.FileList" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\FileListControl\FileListControl.FileList.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\FileListControl.FileList.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="ImageComboBoxControl.ImageComboBox" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ImageComboBoxControl\ImageComboBoxControl.ImageComboBox.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ImageComboBoxControl.ImageComboBox.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="IniFileControl.CommentEdit" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\IniFileControl\IniFileControl.CommentEdit.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\IniFileControl.CommentEdit.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="IniFileControl.ContentView" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\IniFileControl\IniFileControl.ContentView.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\IniFileControl.ContentView.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="IniFileControl.EntryValueEdit" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\IniFileControl\IniFileControl.EntryValueEdit.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\IniFileControl.EntryValueEdit.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="IniFileControl.IniFile" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\IniFileControl\IniFileControl.IniFile.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\IniFileControl.IniFile.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="IniFileControl.ListEdit" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\IniFileControl\IniFileControl.ListEdit.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\IniFileControl.ListEdit.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="NotifyFormControl.CriticalError" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\NotifyFormControl\NotifyFormControl.CriticalError.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\NotifyFormControl.CriticalError.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für kritischen Fehler</comment>
   </data>
   <data name="NotifyFormControl.Information" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\NotifyFormControl\NotifyFormControl.Information.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\NotifyFormControl.Information.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Information</comment>
   </data>
   <data name="NotifyFormControl.NotifyForm" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\NotifyFormControl\NotifyFormControl.NotifyForm.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\NotifyFormControl.NotifyForm.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="NotifyFormControl.Question" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\NotifyFormControl\NotifyFormControl.Question.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\NotifyFormControl.Question.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Frage</comment>
   </data>
   <data name="NotifyFormControl.Warning" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\NotifyFormControl\NotifyFormControl.Warning.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\NotifyFormControl.Warning.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Symbol für Information</comment>
   </data>
   <data name="PasswordControl.noshow" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\PasswordControl\PasswordControl.noshow.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\PasswordControl.NoShow.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Button Symbol aktiv</comment>
   </data>
   <data name="PasswordControl.noshowgray" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\PasswordControl\PasswordControl.noshowgray.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\PasswordControl.NoShowGray.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Button Symbol inaktiv</comment>
   </data>
   <data name="PasswordControl.Password" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\PasswordControl\PasswordControl.Password.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\PasswordControl.Password.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="PasswordControl.show" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\PasswordControl\PasswordControl.show.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\PasswordControl.Show.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Button Symbol aktiv</comment>
   </data>
   <data name="PasswordControl.showgray" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\PasswordControl\PasswordControl.showgray.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\PasswordControl.ShowGray.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Button Symbol inaktiv</comment>
   </data>
   <data name="SevenSegmentControl.MultiDigit" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\SevenSegmentControl\SevenSegmentControl.MultiDigit.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\SevenSegmentControl.MultiDigit.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="SevenSegmentControl.SingleDigit" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\SevenSegmentControl\SevenSegmentControl.SingleDigit.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\SevenSegmentControl.SingleDigit.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="ShapeControl_Shape" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\ShapeControl\ShapeControl.Shape.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\ShapeControl.Shape.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="TransparentLabelControl_TransparentLabel" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\TransparentLabelControl\TransparentLabelControl.TransparentLabel.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\TransparentLabelControl.TransparentLabel.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
   <data name="WizardControl.HeaderImage" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\WizardControl\WizardControl.HeaderImage.jpg;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\WizardControl.HeaderImage.jpg;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Bild für Kopfbereich</comment>
   </data>
   <data name="WizardControl.WelcomeImage" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\WizardControl\WizardControl.WelcomeImage.jpg;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\WizardControl.WelcomeImage.jpg;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>Bild für linke Seite</comment>
   </data>
   <data name="WizardControl.Wizard" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\WizardControl\WizardControl.Wizard.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\WizardControl.Wizard.bmp;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ToolboxBitmap</comment>
   </data>
 </root>

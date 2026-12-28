@@ -255,10 +255,10 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                 Dim added = GetType(ExplorerTreeView).GetMethod("DW_DriveAdded", flags)
                 Dim removed = GetType(ExplorerTreeView).GetMethod("DW_DriveRemoved", flags)
                 Dim pending = DirectCast(GetType(ExplorerTreeView).GetField("_pendingDriveAdds", flags).GetValue(control), Dictionary(Of String, Int64))
-                Dim addArgs As New SchlumpfSoft.ControlsNET.DriveWatcherControl.DriveWatcherAddedEventArgs(drivePath)
-                Dim removeArgs As New SchlumpfSoft.ControlsNET.DriveWatcherControl.DriveWatcherRemovedEventArgs(drivePath)
+				Dim addArgs As New SchlumpfSoft.ControlsNET.DriveWatcherControl.DriveWatcher.DriveWatcherAddedEventArgs(drivePath)
+				Dim removeArgs As New SchlumpfSoft.ControlsNET.DriveWatcherControl.DriveWatcher.DriveWatcherRemovedEventArgs(drivePath)
 
-                Dim ignored = removed.Invoke(control, {Nothing, removeArgs})
+				Dim ignored = removed.Invoke(control, {Nothing, removeArgs})
                 Assert.AreEqual(0, matchingDrives())
                 ignored = added.Invoke(control, {Nothing, addArgs})
                 Assert.AreEqual(0, matchingDrives())
@@ -297,8 +297,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ExplorerTreeViewControl
                 Dim existingDrive As DriveNode = root.Nodes.Cast(Of TreeNode)().OfType(Of DriveNode)().First()
                 Dim previousCount As Int32 = root.Nodes.Count
                 Dim handler = GetType(ExplorerTreeView).GetMethod("DW_DriveAdded", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
-                Dim ignored = handler.Invoke(control, {Nothing, New SchlumpfSoft.ControlsNET.DriveWatcherControl.DriveWatcherAddedEventArgs(existingDrive.FullPath)})
-                Assert.HasCount(previousCount, root.Nodes)
+				Dim ignored = handler.Invoke(control, {Nothing, New SchlumpfSoft.ControlsNET.DriveWatcherControl.DriveWatcher.DriveWatcherAddedEventArgs(existingDrive.FullPath)})
+				Assert.HasCount(previousCount, root.Nodes)
             End Using
         End Sub
 

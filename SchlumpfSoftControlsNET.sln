@@ -14,13 +14,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Projektmappenelemente", "Pr
 		.gitignore = .gitignore
 		.github\copilot-instructions.md = .github\copilot-instructions.md
 		LICENSE.md = LICENSE.md
-		Links.md = Links.md
+		Dokumente\Links.md = Dokumente\Links.md
 		README.md = README.md
 		ResXManager.config.xml = ResXManager.config.xml
 		SchlumpfSoftControlsNET.sln.vsdoc = SchlumpfSoftControlsNET.sln.vsdoc
-		Symole für Markdown.md = Symole für Markdown.md
-		VS 2008 Beispiele.zip = VS 2008 Beispiele.zip
-		Windows Forms Steuerelemente für NET.md = Windows Forms Steuerelemente für NET.md
+		Dokumente\SQLite.md = Dokumente\SQLite.md
+		Dokumente\Symole für Markdown.md = Dokumente\Symole für Markdown.md
+		Dokumente\VS 2008 Beispiele.zip = Dokumente\VS 2008 Beispiele.zip
+		Dokumente\Windows Forms Steuerelemente für NET.md = Dokumente\Windows Forms Steuerelemente für NET.md
 	EndProjectSection
 EndProject
 Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "SchlumpfSoftControlsNET.Demo", "SchlumpfSoftControlsNET.Demo\SchlumpfSoftControlsNET.Demo.vbproj", "{0A2592D8-5902-4762-95E1-5C8F85832B02}"

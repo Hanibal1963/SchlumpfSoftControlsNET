@@ -15,11 +15,15 @@ Public Class FormImageComboBox
     End Sub
 
     Private Sub LoadImageComboboxElements()
-        Dim unused3 = Me.ImageComboBox1.Items.Add(New ImageComboBoxControl.ImageComboBoxItem("Information", My.Resources.ImagecomboBox_Info))
-        Dim unused2 = Me.ImageComboBox1.Items.Add(New ImageComboBoxControl.ImageComboBoxItem("Hilfe", My.Resources.ImagecomboBox_Help))
-        Dim unused1 = Me.ImageComboBox1.Items.Add(New ImageComboBoxControl.ImageComboBoxItem("Warnung", My.Resources.ImagecomboBox_Warning))
-        Dim unused = Me.ImageComboBox1.Items.Add(New ImageComboBoxControl.ImageComboBoxItem("Fehler", My.Resources.ImagecomboBox_Error))
-    End Sub
+		Dim unused3 = Me.ImageComboBox1.Items.Add(
+			New ImageComboBoxControl.ImageComboBox.ImageComboBoxItem("Information", My.Resources.ImagecomboBox_Info))
+		Dim unused2 = Me.ImageComboBox1.Items.Add(
+			New ImageComboBoxControl.ImageComboBox.ImageComboBoxItem("Hilfe", My.Resources.ImagecomboBox_Help))
+		Dim unused1 = Me.ImageComboBox1.Items.Add(
+			New ImageComboBoxControl.ImageComboBox.ImageComboBoxItem("Warnung", My.Resources.ImagecomboBox_Warning))
+		Dim unused = Me.ImageComboBox1.Items.Add(
+			New ImageComboBoxControl.ImageComboBox.ImageComboBoxItem("Fehler", My.Resources.ImagecomboBox_Error))
+	End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
         Me.TextBox1.Clear()

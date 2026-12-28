@@ -35,17 +35,18 @@ Public Class FormColorProgressBar
         Me.CheckBox_ShowGliss.Checked = Me.ColorProgressBar.IsGlossy
         Me.CheckBox_ShowBorder.Checked = Me.ColorProgressBar.ShowBorder
         Me.CheckBox_ShowText.Checked = Me.ColorProgressBar.ShowText
-        Me.CheckBox_TextFormat.Checked = Me.ColorProgressBar.TextFormat = ColorProgressBarControl.ColorProgressBarTextFormat.Percentage
-        Me.CheckBox_AnimateValueChanges.Checked = Me.ColorProgressBar.AnimateValueChanges
+		Me.CheckBox_TextFormat.Checked = Me.ColorProgressBar.TextFormat = ColorProgressBarControl.ColorProgressBar.ColorProgressBarTextFormat.Percentage
+		Me.CheckBox_AnimateValueChanges.Checked = Me.ColorProgressBar.AnimateValueChanges
         Me.CheckBox_ShowSegments.Checked = Me.ColorProgressBar.ShowSegments
     End Sub
 
     Private Sub InitializeComboBoxes()
-        Dim unused = Me.ComboBox_Style.Items.Add(ColorProgressBarControl.ColorProgressBarStyle.Solid.ToString)
-        Dim unused1 = Me.ComboBox_Style.Items.Add(ColorProgressBarControl.ColorProgressBarStyle.Gradient.ToString)
-        Dim unused2 = Me.ComboBox_Style.Items.Add(ColorProgressBarControl.ColorProgressBarStyle.Striped.ToString)
-        Dim unused3 = Me.ComboBox_Style.Items.Add(ColorProgressBarControl.ColorProgressBarStyle.Marquee.ToString)
-        Me.ComboBox_Style.SelectedIndex = 0
+		Me.CheckBox_TextFormat.Checked = Me.ColorProgressBar.TextFormat = ColorProgressBarControl.ColorProgressBar.ColorProgressBarTextFormat.Percentage
+		Dim unused = Me.ComboBox_Style.Items.Add(ColorProgressBarControl.ColorProgressBar.ColorProgressBarStyle.Solid.ToString)
+		Dim unused1 = Me.ComboBox_Style.Items.Add(ColorProgressBarControl.ColorProgressBar.ColorProgressBarStyle.Gradient.ToString)
+		Dim unused2 = Me.ComboBox_Style.Items.Add(ColorProgressBarControl.ColorProgressBar.ColorProgressBarStyle.Striped.ToString)
+		Dim unused3 = Me.ComboBox_Style.Items.Add(ColorProgressBarControl.ColorProgressBar.ColorProgressBarStyle.Marquee.ToString)
+		Me.ComboBox_Style.SelectedIndex = 0
     End Sub
 
     Private Sub CheckBox_CheckedChanged(sender As Object, e As EventArgs) Handles _
@@ -68,11 +69,11 @@ Public Class FormColorProgressBar
                 Me.ColorProgressBar.ShowText = CType(sender, CheckBox).Checked
 
             Case sender Is Me.CheckBox_TextFormat
-                Me.ColorProgressBar.TextFormat = If(CType(sender, CheckBox).Checked,
-                    ColorProgressBarControl.ColorProgressBarTextFormat.Percentage,
-                    ColorProgressBarControl.ColorProgressBarTextFormat.Value)
+				Me.ColorProgressBar.TextFormat = If(CType(sender, CheckBox).Checked,
+					ColorProgressBarControl.ColorProgressBar.ColorProgressBarTextFormat.Percentage,
+					ColorProgressBarControl.ColorProgressBar.ColorProgressBarTextFormat.Value)
 
-            Case sender Is Me.CheckBox_AnimateValueChanges
+			Case sender Is Me.CheckBox_AnimateValueChanges
                 Me.ColorProgressBar.AnimateValueChanges = CType(sender, CheckBox).Checked
 
             Case sender Is Me.CheckBox_ShowSegments
@@ -149,11 +150,11 @@ Public Class FormColorProgressBar
         ComboBox_Style.SelectedIndexChanged
 
         Select Case CType(sender, ComboBox).SelectedIndex
-            Case 0 : Me.ColorProgressBar.ProgressStyle = ColorProgressBarControl.ColorProgressBarStyle.Solid
-            Case 1 : Me.ColorProgressBar.ProgressStyle = ColorProgressBarControl.ColorProgressBarStyle.Gradient
-            Case 2 : Me.ColorProgressBar.ProgressStyle = ColorProgressBarControl.ColorProgressBarStyle.Striped
-            Case 3 : Me.ColorProgressBar.ProgressStyle = ColorProgressBarControl.ColorProgressBarStyle.Marquee
-        End Select
+			Case 0 : Me.ColorProgressBar.ProgressStyle = ColorProgressBarControl.ColorProgressBar.ColorProgressBarStyle.Solid
+			Case 1 : Me.ColorProgressBar.ProgressStyle = ColorProgressBarControl.ColorProgressBar.ColorProgressBarStyle.Gradient
+			Case 2 : Me.ColorProgressBar.ProgressStyle = ColorProgressBarControl.ColorProgressBar.ColorProgressBarStyle.Striped
+			Case 3 : Me.ColorProgressBar.ProgressStyle = ColorProgressBarControl.ColorProgressBar.ColorProgressBarStyle.Marquee
+		End Select
 
     End Sub
 

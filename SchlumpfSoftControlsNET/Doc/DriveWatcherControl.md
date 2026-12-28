@@ -32,7 +32,7 @@ DriveWatcher Control wurde mit folgenden Geräten getestet:
 
 Ohne `SynchronizingObject` werden alle Ereignisse synchron auf dem Thread ausgelöst, der das Empfangsfenster erstellt hat. Bei einem konfigurierten Synchronisierungsobjekt erfolgt die Zustellung auf dessen Thread. Geschützte `On...`-Methoden, die von abgeleiteten Klassen direkt aufgerufen werden, verwenden ohne Synchronisierungsobjekt den jeweiligen aufrufenden Thread.
 
-Bei den sechs Laufwerksereignissen werden gleiche Ereignisse desselben Laufwerks innerhalb von 200 Millisekunden nach der ersten zugelassenen Meldung unterdrückt. Laufwerksnamen werden ohne Beachtung der Groß-/Kleinschreibung verglichen; andere Laufwerke und Ereignistypen besitzen jeweils eigene Einträge. Ein entgegengesetzter Zustandswechsel (hinzugefügt/entfernt beziehungsweise Medium eingelegt/entfernt) hebt den Eintrag seines Ereignispartners auf, sodass beispielsweise Hinzufügen–Entfernen–Hinzufügen vollständig gemeldet wird. Unterdrückte Duplikate verlängern das Zeitfenster nicht. Die Prüfung erfolgt vor einer gegebenenfalls asynchronen Zustellung. Der Rohereignis- Feed wird nicht entprellt.
+Bei den sechs Laufwerksereignissen werden gleiche Ereignisse desselben Laufwerks innerhalb von 200 Millisekunden nach der ersten zugelassenen Meldung unterdrückt. Laufwerksnamen werden ohne Beachtung der Groß-/Kleinschreibung verglichen; andere Laufwerke und Ereignistypen besitzen jeweils eigene Einträge. Ein entgegengesetzter Zustandswechsel (hinzugefügt/entfernt beziehungsweise Medium eingelegt/entfernt) hebt den Eintrag seines Ereignispartners auf, sodass beispielsweise Hinzufügen–Entfernen–Hinzufügen vollständig gemeldet wird. Unterdrückte Duplikate verlängern das Zeitfenster nicht. Die Prüfung erfolgt vor einer gegebenenfalls asynchronen Zustellung. Der Rohereignis-Feed wird nicht entprellt.
 
 - `DriveAdded`: Wird ausgelöst, wenn ein logisches Laufwerk (Volume) hinzugefügt wurde.
 - `DriveRemoved`: Wird ausgelöst, wenn ein logisches Laufwerk (Volume) entfernt wurde.
@@ -42,12 +42,14 @@ Bei den sechs Laufwerksereignissen werden gleiche Ereignisse desselben Laufwerks
 - `NetworkDriveRemoved`: Wird ausgelöst, wenn ein Netzlaufwerk entfernt wurde.
 - `RawDeviceEventReceived`: Wird bei aktiviertem `DiagnosticMode` für jede vom Empfangsfenster empfangene `WM_DEVICECHANGE`-Nachricht ausgelöst, auch bei aktivem Polling, für andere Gerätetypen und für unvollständige Meldungen. Laufwerksfilter und Entprellung gelten nicht. Die kopierten Ereignisdaten sind im Abschnitt [Hilfstypen/Strukturen](#5-hilfstypenstrukturen) unter `DriveWatcherRawDeviceEventArgs` beschrieben. Die Meldung wird vor der normalen Laufwerksverarbeitung zur Zustellung übergeben; bei asynchroner Zustellung hängt die tatsächliche Ausführungsreihenfolge vom Synchronisierungsobjekt ab.
 
+Im nativen Modus wird bei einer gültigen Ankunfts- oder Entfernungsmeldung zunächst `DriveAdded` beziehungsweise `DriveRemoved` ausgelöst. Je nach Volume-Flags folgt zusätzlich das entsprechende Medien- oder Netzlaufwerkereignis. Filter und Entprellung werden für jedes Ereignis getrennt angewendet. Im Polling-Modus wird für eine erkannte Änderung dagegen nur das jeweils passende Laufwerks-, Medien- oder Netzlaufwerkereignis ausgelöst.
+
 ---
 
 ## 3. Eigenschaften
 
 - `IncludeDriveTypes As DriveType()`: Zugelassene Laufwerkstypen. `Nothing` oder ein leeres Array deaktiviert den Typfilter (Standard). Ungültige Enumwerte lösen `InvalidEnumArgumentException` aus. Ein- und Ausgabe sind unabhängige Kopien.
-- `IncludeLetters As Char()`: Zugelassene Laufwerksbuchstaben von `A` bis `Z`, ohne Beachtung der Groß-/Kleinschreibung. `Nothing` oder ein leeres Array deaktiviert den Buchstabenfilter (Standard). Andere Zeichen lösen `ArgumentException` aus. Ein- und Ausgabe sind unabhängige Kopien; zurückgegebene Buchstaben sind großgeschrieben.
+- `IncludeLetters As Char()`: Zugelassene Laufwerksbuchstaben von `A` bis `Z`, ohne Beachtung der Groß-/Kleinschreibung. `Nothing` oder ein leeres Array deaktiviert den Buchstabenfilter (Standard). Jeder Eintrag wird mit `Char.ToUpperInvariant` in Großschreibung umgewandelt; liegt das Ergebnis außerhalb von `A` bis `Z`, wird `ArgumentException` ausgelöst. Ein- und Ausgabe sind unabhängige Kopien; zurückgegebene Buchstaben sind großgeschrieben.
 
 Beide Filter gelten gemeinsam für die sechs Laufwerksereignisse, nicht aber für `RawDeviceEventReceived`, und werden vor der Entprellung und Zustellung geprüft. Das Setzen nach `Dispose()` löst `ObjectDisposedException` aus. Beim Ändern eines Filters wird der Entprellungsspeicher geleert; bereits zur Zustellung vorgemerkte Ereignisse behalten ihre ursprüngliche Filterentscheidung. Die Eigenschaften werden nicht vom Designer serialisiert.
 
@@ -56,14 +58,14 @@ DriveWatcher1.IncludeDriveTypes = {System.IO.DriveType.Removable}
 DriveWatcher1.IncludeLetters = {"E"c, "F"c}
 ```
 
-- `TraceLevel As System.Diagnostics.TraceLevel`: Instanzbezogene Diagnosestufe, standardmäßig `Off`. `Error` meldet Lesefehler mit Ereignistyp, Laufwerk, Feld, Ausnahmetyp und Meldung; `Warning` enthält derzeit dieselben Meldungen. `Info` ergänzt alle verarbeiteten Ereignisse einschließlich ihrer Unterdrückungsentscheidung; `Verbose` ergänzt native Volume-Rohmeldungen mit Windows-Ereigniscode, Laufwerksmaske und Flags. Jeder Eintrag enthält einen UTC-Zeitstempel im Roundtrip-Format. Ungültige Enumwerte lösen `InvalidEnumArgumentException` aus, das Setzen nach `Dispose()` löst `ObjectDisposedException` aus.
+- `TraceLevel As System.Diagnostics.TraceLevel`: Instanzbezogene Diagnosestufe, standardmäßig `Off`. `Error` meldet Lesefehler mit Ereignistyp, Laufwerk, Feld, Ausnahmetyp und Meldung; `Warning` enthält derzeit dieselben Meldungen. `Info` ergänzt alle verarbeiteten Ereignisse einschließlich ihrer Unterdrückungsentscheidung; `Verbose` ergänzt native Volume-Rohmeldungen mit Windows-Ereigniscode, Laufwerksmaske und Flags. Diese instanzbezogenen Einträge enthalten einen UTC-Zeitstempel im Roundtrip-Format. Unabhängig davon ausgegebene Warnungen zu ungültigen Windows-Nachrichten verwenden dieses Format nicht. Ungültige Enumwerte lösen `InvalidEnumArgumentException` aus, das Setzen nach `Dispose()` löst `ObjectDisposedException` aus.
 
 ```vb
 DriveWatcher1.TraceLevel = System.Diagnostics.TraceLevel.Verbose
 ```
 
-- `DiagnosticMode As Boolean`: Aktiviert den Rohereignis- Feed; standardmäßig `False`. Die Einstellung ist unabhängig von `TraceLevel` und `PollingEnabled`. Das Ausschalten betrifft neue Meldungen, nicht bereits vorgemerkte Zustellungen. Nach `Dispose()` löst das Setzen `ObjectDisposedException` aus.
-- `PollingEnabled As Boolean`: Aktiviert den Polling-Fallback; standardmäßig `False`. Beim Einschalten wird synchron ein Ausgangszustand gelesen, ohne Ereignisse auszulösen. Während Polling aktiv ist, ersetzt es die nativen Ereignisse; beim Ausschalten werden diese wieder verwendet. Das Setzen muss auf dem Thread des Empfangsfensters erfolgen; andernfalls wird `InvalidOperationException` ausgelöst. Ein erneutes Aktivieren während einer laufenden Abfrage ist nicht möglich. Das Ausschalten aus einem Ereignishandler ist zulässig. Nach `Dispose()` löst das Setzen `ObjectDisposedException` aus. Ein Fehler der initialen Aufzählung wird weitergegeben und der Modus bleibt ausgeschaltet.
+- `DiagnosticMode As Boolean`: Aktiviert den Rohereignis-Feed; standardmäßig `False`. Die Einstellung ist unabhängig von `TraceLevel` und `PollingEnabled`. Das Ausschalten betrifft neue Meldungen, nicht bereits vorgemerkte Zustellungen. Nach `Dispose()` löst das Setzen `ObjectDisposedException` aus.
+- `PollingEnabled As Boolean`: Aktiviert den Polling-Fallback; standardmäßig `False`. Beim Einschalten wird synchron ein Ausgangszustand gelesen, ohne Ereignisse auszulösen. Während Polling aktiv ist, ersetzt es die nativen Laufwerksereignisse; beim Ausschalten werden diese wieder verwendet. Der Rohereignis-Feed bleibt davon unabhängig. Das Setzen muss auf dem Thread des Empfangsfensters erfolgen; andernfalls wird `InvalidOperationException` ausgelöst. Ein erneutes Aktivieren während einer laufenden Abfrage ist nicht möglich. Das Ausschalten aus einem Ereignishandler ist zulässig. Nach `Dispose()` löst das Setzen `ObjectDisposedException` aus. Ein Fehler der initialen Aufzählung wird weitergegeben und der Modus bleibt ausgeschaltet.
 - `PollingInterval As Integer`: Polling-Abstand in Millisekunden, standardmäßig `2000`. Positive Werte sind zulässig; andere lösen `ArgumentOutOfRangeException` aus. Änderungen erfolgen auf dem Thread des Empfangsfensters und gelten auch bei laufendem Polling. Andere Threads lösen `InvalidOperationException`, das Setzen nach `Dispose()` `ObjectDisposedException` aus.
 
 ```vb
@@ -83,11 +85,13 @@ DriveWatcher1.SynchronizingObject = Me
 ## 4. Funktionen
 
 - `Shared GetCurrentDrives() As IReadOnlyList(Of DriveWatcherDriveSnapshot)`: Ermittelt synchron alle von `DriveInfo.GetDrives()` gemeldeten logischen Laufwerke und liest deren Metadaten. Die Liste und ihre Einträge sind schreibgeschützt. Erwartete Fehler einzelner Felder stehen in `ReadErrors`; Fehler beim Aufzählen und unerwartete Fehler werden weitergegeben. Die Methode benötigt keine Instanz, verwendet keine Ereignisfilter und verändert weder Ereignisse noch deren Typcache.
-- `Dispose()`: Meldet die internen Ereignishandler ab, verwirft noch nicht begonnene vorgemerkte Zustellungen und gibt das Empfangsfenster sowie die verwalteten Komponenten frei. Die Referenz auf das Synchronisierungsobjekt wird entfernt; das Objekt selbst wird nicht freigegeben. Bereits laufende Rückrufe können noch beendet werden. Ein mehrfacher Aufruf ist zulässig. Ein Komponentencontainer gibt die bei ihm angemeldete Instanz ebenfalls frei, wenn er selbst freigegeben wird.
+- `Dispose()`: Die von `Component` geerbte Methode meldet die internen Ereignishandler ab und gibt das Empfangsfenster sowie die verwalteten Komponenten frei. Vorgemerkte Zustellungen werden bei ihrer Ausführung auf Freigabe geprüft und gegebenenfalls verworfen. Da die anschließende Handlerausführung außerhalb der Sperre erfolgt, kann eine Zustellung nach erfolgreicher Prüfung auch während oder nach einer gleichzeitigen Freigabe beginnen oder weiterlaufen. Die Referenz auf das Synchronisierungsobjekt wird entfernt; das Objekt selbst wird nicht freigegeben. Ein mehrfacher Aufruf ist zulässig. Ein Komponentencontainer gibt die bei ihm angemeldete Instanz ebenfalls frei, wenn er selbst freigegeben wird.
 
 ---
 
 ## 5. Hilfstypen/Strukturen
+
+Die folgenden öffentlichen Typen sind in `DriveWatcher` verschachtelt und außerhalb der Klasse beispielsweise als `DriveWatcher.DriveWatcherAddedEventArgs` ansprechbar.
 
 - `DriveWatcherDriveSnapshot`: Unveränderliche Laufwerksinformationen, die von `DriveWatcher.GetCurrentDrives()` ermittelt werden. Jede Instanz enthält den Zustand zum jeweiligen Abfragezeitpunkt und gegebenenfalls feldbezogene Lesefehler.
   - **Konstruktoren:** Es gibt keinen öffentlichen Konstruktor. Instanzen werden durch `DriveWatcher.GetCurrentDrives()` erstellt.
@@ -118,13 +122,17 @@ DriveWatcher1.SynchronizingObject = Me
   - **Hinweise:**
     - Der Feed enthält alle empfangenen `WM_DEVICECHANGE`-Codes, unabhängig von Laufwerksfiltern, Entprellung und Polling. Andere Windows-Nachrichten und rein durch Polling erkannte Änderungen erzeugen keine Rohereignisse.
     - Bei Ankunft und vollständiger Entfernung werden vorhandene Header und Volume-Strukturen nach den Größenprüfungen der Komponente kopiert. Für andere Ereigniscodes werden keine `lParam`-Strukturen ausgewertet. Das Ereignis stellt keine nativen Zeiger oder vollständigen gerätespezifischen Nutzdaten bereit.
-    - `SynchronizingObject` steuert die Zustellung. Ein vorgemerktes Ereignis behält seine kopierten Werte auch nach Rückkehr aus der Fensterprozedur; beim Freigeben der Komponente werden noch nicht begonnene Zustellungen verworfen.
+    - `SynchronizingObject` steuert die Zustellung. Ein vorgemerktes Ereignis behält seine kopierten Werte auch nach Rückkehr aus der Fensterprozedur; die Freigabeprüfung erfolgt wie bei `Dispose()` beschrieben.
     - Die Zustellung vor der normalen Laufwerksverarbeitung erfolgt synchron oder wird asynchron vorgemerkt. Handlerfehler folgen den Zustellungs- und Windows-Forms-Fehlerregeln der Komponente.
-- `DriveWatcherAddedEventArgs`: Enthält `DriveName`, `DriveType`, `IsReady`, `IsNetwork`, `VolumeSerialNumber`, `VolumeLabel`, `DriveFormat`, `AvailableFreeSpace`, `TotalFreeSpace` und `TotalSize`. Neben dem parameterlosen Konstruktor akzeptieren die weiteren Konstruktoren den Laufwerksnamen und optional Typ und Bereitschaft. Sie führen keine Systemabfragen durch. `IsNetwork` wird bei diesen Konstruktoren anhand des Typs initialisiert; beide neuen Eigenschaften sind wie die vorhandenen Eigenschaften veränderbar.
+- `DriveWatcherAddedEventArgs`: Enthält `DriveName`, `DriveType`, `IsReady`, `IsNetwork`, `VolumeSerialNumber`, `VolumeLabel`, `DriveFormat`, `AvailableFreeSpace`, `TotalFreeSpace` und `TotalSize`. Die öffentlichen Konstruktoren sind `New()`, `New(DriveName As String)`, `New(DriveName As String, DriveType As DriveType)` und `New(DriveName As String, DriveType As DriveType, IsReady As Boolean)`. Sie prüfen die Argumente nicht und führen keine Systemabfragen durch. Konstruktoren mit Typ initialisieren `IsNetwork` anhand dieses Typs; die Eigenschaften sind anschließend unabhängig voneinander veränderbar.
 - `VolumeSerialNumber As UInteger?`: Die von Windows gemeldete Volumeseriennummer, nicht die Hardware-Seriennummer. `Nothing` bedeutet, dass sie nicht gelesen wurde oder die Abfrage fehlgeschlagen ist; auch `0` kann eine gültige Seriennummer sein. Sie wird nur bei bereitem Laufwerk abgefragt. Ein Fehler steht unter `VolumeSerialNumber` in `ReadErrors`.
 - `IsNetwork As Boolean`: Bei gelesenen Ereignisdaten anhand von `DriveType.Network` gesetzt; für `NetworkDriveAdded` auch dann `True`, wenn die Typabfrage fehlschlägt. Bei unbekanntem Typ anderer Ereignisse ist der Wert `False`.
 - `DriveWatcherAddedEventArgs.ReadErrors As IReadOnlyDictionary(Of String, Exception)`: Schreibgeschützte Fehlerzuordnung für Systemabfragen. Der Schlüssel ist der Name der betroffenen Eigenschaft; `DriveInfo` bezeichnet einen Fehler beim Erstellen der Abfrage. Bei selbst erstellten Ereignisdaten ist die Zuordnung leer. Fehlgeschlagene Felder behalten ihren neutralen Wert (`Unknown`, `False`, leere Zeichenfolge oder `0`). Bei nicht bereitem Laufwerk werden Detailfelder nicht abgefragt. Ein leeres Wörterbuch bedeutet dabei nicht, dass die Detailwerte gelesen wurden.
-- `DriveWatcherRemovedEventArgs`: Enthält den gemeldeten Laufwerksnamen; beim Entfernen sind keine Metadatenabfragen erforderlich.
+- `DriveWatcherRemovedEventArgs`: Enthält die veränderbare Eigenschaft `DriveName As String`; beim Entfernen sind keine Metadatenabfragen erforderlich. Die öffentlichen Konstruktoren `New()` und `New(DriveName As String)` führen keine Argumentprüfung oder Systemabfrage durch.
+- `DriveWatcherEventType`: Öffentliche Enumeration mit den Werten `Added = 0`, `Removed = 1`, `NetworkAdded = 2`, `NetworkRemoved = 3`, `MediaInserted = 4` und `MediaRemoved = 5`. Sie bezeichnet die intern entprellten Ereignistypen.
+- `DriveWatcherEventDebouncer`: Öffentliche Hilfsklasse mit parameterlosem Konstruktor `New()`. Die für Prüfung und Zurücksetzen verwendeten Methoden sind nicht öffentlich; die Komponente verwaltet ihre eigene Instanz.
+- `DriveWatcherInfoSnapshotReader`: Öffentliche Hilfsklasse ohne öffentlichen Konstruktor oder eigene öffentliche Methoden. Die Laufwerksabfrage wird über `DriveWatcher.GetCurrentDrives()` bereitgestellt.
+- `IDriveWatcherDriveInfoSource`: Öffentliche Schnittstelle für eine Laufwerksdatenquelle mit den schreibgeschützten Eigenschaften `DriveType As DriveType`, `IsReady As Boolean`, `VolumeLabel As String`, `AvailableFreeSpace As Long`, `TotalFreeSpace As Long`, `TotalSize As Long`, `DriveFormat As String` und `VolumeSerialNumber As UInteger`. Die vorhandenen Methoden zur Übergabe einer Datenquelle sind nicht öffentlich.
 
 ---
 
@@ -135,7 +143,7 @@ DriveWatcher1.SynchronizingObject = Me
 - `GetCurrentDrives()` liest Laufwerke und Eigenschaften nacheinander. Das Ergebnis ist daher keine atomare Momentaufnahme; Laufwerke können während der Abfrage verschwinden und Speicherwerte sich ändern. Die synchrone Abfrage kann insbesondere bei Netzlaufwerken dauern.
 - Nur Ankunfts- und vollständige Entfernungsbenachrichtigungen mit gültiger Volume-Struktur werden zu Laufwerksereignissen ausgewertet. Fehlende oder zu kurze Strukturen und ungültige Laufwerksmasken werden über `Trace.TraceWarning` gemeldet. Bei mehreren gesetzten Laufwerksbits wird weiterhin das erste ausgewertet. Der Rohfeed enthält dagegen die vollständige Bitmaske und meldet auch andere `WM_DEVICECHANGE`-Codes. Für andere Codes werden keine `lParam`-Strukturen ausgewertet; die optionalen Strukturfelder sind dann `Nothing`.
 - Jede Instanz besitzt genau ein eigenes unsichtbares Empfangsfenster. Windows sendet die standardmäßigen Volume-Benachrichtigungen an dieses Fenster; eine zusätzliche Geräteanmeldung ist dafür nicht erforderlich.
-- Das Fenster wird auf dem Thread erstellt, der den Konstruktor aufruft. Für den automatischen Empfang muss dieser Thread eine Windows-Nachrichtenschleife betreiben. `Dispose()` sollte auf demselben Thread aufgerufen werden, damit das Fenster unmittelbar zerstört wird; bei einem Aufruf von einem anderen Thread kann sich die Zerstörung bis zur Verarbeitung einer Fensternachricht verzögern.
+- Das Fenster wird auf dem Thread erstellt, der den Konstruktor aufruft. Für den automatischen Empfang muss dieser Thread eine Windows-Nachrichtenschleife betreiben. `Dispose()` sollte auf demselben Thread aufgerufen werden, damit das Fenster unmittelbar zerstört und der dort betriebene Polling-Timer freigegeben wird; bei einem Aufruf von einem anderen Thread kann sich die Zerstörung des Fensters bis zur Verarbeitung einer Fensternachricht verzögern.
 - Der Polling-Timer benötigt ebenfalls die Nachrichtenschleife des Fensterthreads. Die Abfragen laufen dort synchron und können insbesondere bei Netzlaufwerken die Oberfläche blockieren; das Intervall ist kein garantierter Höchstabstand. Zwischen zwei Abfragen vollständig abgeschlossene Zustandswechsel und Medienwechsel ohne erkennbare Bereitschaftsänderung können nicht erkannt werden. Die Momentaufnahmen sind nicht atomar.
 - Polling meldet neue beziehungsweise entfernte Netzwerk- und andere Laufwerke getrennt. Bei bereits vorhandenen Wechsel- und CD-/DVD-Laufwerken wird ein Wechsel der Bereitschaft als Medienwechsel gemeldet; ein neues oder entferntes Laufwerk erzeugt nur das jeweilige Laufwerksereignis. Fehler bei Typ- oder Bereitschaftsabfragen erhalten den letzten bekannten Wert für den Vergleich, statt einen Medienwechsel zu erfinden. `IsReady = False` ohne Lesefehler bleibt eine gültige Beobachtung. Ereignisfilter, Entprellung und `SynchronizingObject` gelten auch im Polling-Modus. Beim Start und beim Ausschalten wird der Entprellungsspeicher geleert; bereits vorgemerkte Zustellungen bleiben bestehen.
 - Ein Fehler bei der Laufwerksaufzählung wird beim Einschalten direkt und bei einem Timer-Tick gemäß der Windows-Forms-Fehlerbehandlung weitergegeben; der letzte erfolgreiche Vergleichszustand bleibt erhalten. Feldbezogene Lesefehler erscheinen in den Ereignisdaten und ab `TraceLevel.Error` bei jedem Polling-Durchlauf in der Diagnose. Beim Ausschalten oder Freigeben wird der Timer beendet und der Vergleichszustand verworfen.
@@ -149,8 +157,6 @@ DriveWatcher1.SynchronizingObject = Me
 
 ---
 
-### Beispiel
-
 Das folgende Beispiel filtert auf Wechselmedien, stellt die Ereignisse auf dem UI-Thread zu und verwendet Polling anstelle der nativen Geräteereignisse. `PollingEnabled` und `PollingInterval` müssen auf dem Thread des Empfangsfensters gesetzt werden; deshalb erfolgt die Konfiguration im `Shown`-Ereignis.
 
 ```vb
@@ -163,7 +169,7 @@ Private Sub Form1_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
     DriveWatcher1.PollingEnabled = True
 End Sub
 
-Private Sub DriveWatcher1_DriveAdded(sender As Object, e As DriveWatcherAddedEventArgs)
+Private Sub DriveWatcher1_DriveAdded(sender As Object, e As DriveWatcher.DriveWatcherAddedEventArgs)
     If e.IsReady Then
         DriveLabel.Text = $"{e.DriveName}: {e.VolumeLabel} ({e.TotalSize} Bytes)"
     Else
@@ -186,7 +192,7 @@ Next
 
 - Gleiche Laufwerksereignisse werden je Laufwerk und Ereignistyp innerhalb von 200 ms dedupliziert; entgegengesetzte Zustandswechsel geben sie wieder frei.
 - Das optionale `SynchronizingObject` ermöglicht die asynchrone Zustellung auf dessen Thread, ohne dieses erfolgen Geräteereignisse auf dem Thread des Empfangsfensters.
-- Bei `Dispose` werden noch nicht begonnene Zustellungen verworfen. Laufwerksinformationen werden unabhängig abgefragt, erwartete Fehler über `ReadErrors` bereitgestellt und ungültige Win32-Nachrichten diagnostiziert, WMI wird nicht verwendet.
+- Bei der Ausführung vorgemerkter Zustellungen wird geprüft, ob `Dispose` bereits erfolgt ist. Laufwerksinformationen werden unabhängig abgefragt, erwartete Fehler über `ReadErrors` bereitgestellt und ungültige Win32-Nachrichten diagnostiziert, WMI wird nicht verwendet.
 - Pro Instanz wird ein Empfangsfenster kontrolliert angelegt und freigegeben. Das standardmäßig deaktivierte `TraceLevel` ermöglicht abgestufte Diagnoseausgaben.
 
 ---
@@ -200,3 +206,5 @@ Next
 - `DiagnosticMode` stellt zusätzlich kopierte native Rohereignisdaten bereit.
 
 ## 9. geplante Erweiterungen
+
+Derzeit sind keine Erweiterungen aufgeführt.

@@ -1328,23 +1328,23 @@ Namespace ExplorerTreeViewControl
             RaiseEvent SelectedPathChanged(Me, New SelectedPathChangedEventArgs(path))
         End Sub
 
-        ''' <summary>
-        ''' Wird aufgerufen, wenn ein neues Laufwerk hinzugefügt wird. Fügt einen neuen DriveNode für das hinzugefügte
-        ''' Laufwerk in die TreeView-Struktur ein.
-        ''' </summary>
-        ''' <param name="sender"></param>
-        ''' <param name="e"></param>
-        Private Sub DW_DriveAdded(sender As Object, e As DriveWatcherControl.DriveWatcherAddedEventArgs) Handles DW.DriveAdded
-            If Not Me._rootLoaded Then
-                Me.RestartRootLoading()
-                Return
-            End If
-            Me.StartDriveAdd(e.DriveName)
-        End Sub
+		''' <summary>
+		''' Wird aufgerufen, wenn ein neues Laufwerk hinzugefügt wird. Fügt einen neuen DriveNode für das hinzugefügte
+		''' Laufwerk in die TreeView-Struktur ein.
+		''' </summary>
+		''' <param name="sender"></param>
+		''' <param name="e"></param>
+		Private Sub DW_DriveAdded(sender As Object, e As DriveWatcherControl.DriveWatcher.DriveWatcherAddedEventArgs) Handles DW.DriveAdded
+			If Not Me._rootLoaded Then
+				Me.RestartRootLoading()
+				Return
+			End If
+			Me.StartDriveAdd(e.DriveName)
+		End Sub
 
-        ''' <summary>Ermittelt die Metadaten eines hinzugefügten Laufwerks im Hintergrund.</summary>
-        ''' <param name="path">Vollständiger Pfad des neuen Laufwerks.</param>
-        Private Sub StartDriveAdd(path As String)
+		''' <summary>Ermittelt die Metadaten eines hinzugefügten Laufwerks im Hintergrund.</summary>
+		''' <param name="path">Vollständiger Pfad des neuen Laufwerks.</param>
+		Private Sub StartDriveAdd(path As String)
             For Each node As TreeNode In Me.TV.Nodes.Item(0).Nodes
                 Dim drive As DriveNode = TryCast(node, DriveNode)
                 If drive IsNot Nothing AndAlso String.Equals(drive.FullPath, path, StringComparison.OrdinalIgnoreCase) Then Return
@@ -1411,31 +1411,31 @@ Namespace ExplorerTreeViewControl
             Next
         End Sub
 
-        ''' <summary>
-        ''' Wird aufgerufen, wenn ein Laufwerk entfernt wird. Entfernt den entsprechenden DriveNode aus der
-        ''' TreeView-Struktur.
-        ''' </summary>
-        ''' <param name="sender"></param>
-        ''' <param name="e"></param>
-        Private Sub DW_DriveRemoved(sender As Object, e As DriveWatcherControl.DriveWatcherRemovedEventArgs) Handles DW.DriveRemoved
-            Dim cancelled = Me._pendingDriveAdds.Remove(e.DriveName)
-            If Not Me._rootLoaded Then
-                Me.RemoveFileSystemWatchers(e.DriveName)
-                Me.RestartRootLoading()
-                Return
-            End If
-            For Each node As TreeNode In Me.TV.Nodes.Item(0).Nodes
-                If TypeOf node Is DriveNode Then
-                    If String.Equals(CType(node, DriveNode).FullPath, e.DriveName, StringComparison.OrdinalIgnoreCase) Then
-                        Me.RemoveFileSystemWatchers(CType(node, DriveNode).FullPath)
-                        CType(node, DriveNode).Remove()
-                    End If
-                End If
-            Next
-        End Sub
+		''' <summary>
+		''' Wird aufgerufen, wenn ein Laufwerk entfernt wird. Entfernt den entsprechenden DriveNode aus der
+		''' TreeView-Struktur.
+		''' </summary>
+		''' <param name="sender"></param>
+		''' <param name="e"></param>
+		Private Sub DW_DriveRemoved(sender As Object, e As DriveWatcherControl.DriveWatcher.DriveWatcherRemovedEventArgs) Handles DW.DriveRemoved
+			Dim cancelled = Me._pendingDriveAdds.Remove(e.DriveName)
+			If Not Me._rootLoaded Then
+				Me.RemoveFileSystemWatchers(e.DriveName)
+				Me.RestartRootLoading()
+				Return
+			End If
+			For Each node As TreeNode In Me.TV.Nodes.Item(0).Nodes
+				If TypeOf node Is DriveNode Then
+					If String.Equals(CType(node, DriveNode).FullPath, e.DriveName, StringComparison.OrdinalIgnoreCase) Then
+						Me.RemoveFileSystemWatchers(CType(node, DriveNode).FullPath)
+						CType(node, DriveNode).Remove()
+					End If
+				End If
+			Next
+		End Sub
 
-        ''' <summary>Startet nach einer Laufwerksänderung eine noch nicht abgeschlossene Wurzelauflistung neu.</summary>
-        Private Sub RestartRootLoading()
+		''' <summary>Startet nach einer Laufwerksänderung eine noch nicht abgeschlossene Wurzelauflistung neu.</summary>
+		Private Sub RestartRootLoading()
             Me._rootGeneration += 1
             Me._rootLoading = False
             Me._pendingDriveAdds.Clear()

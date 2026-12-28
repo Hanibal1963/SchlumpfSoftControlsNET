@@ -8,10 +8,10 @@
     <MyType>WindowsForms</MyType>
     <NeutralLanguage>de-DE</NeutralLanguage>
     <GenerateNeutralResourcesLanguageAttribute>true</GenerateNeutralResourcesLanguageAttribute>
-    <AssemblyVersion>1.2026.1228.0</AssemblyVersion>
+    <AssemblyVersion>1.2026.1228.2</AssemblyVersion>
     <NuGetAuditMode>all</NuGetAuditMode>
     <ImportedNamespaces>SchlumpfSoft.ControlsNET.AniGifControl=False,SchlumpfSoft.ControlsNET.ColorProgressBarControl=False,SchlumpfSoft.ControlsNET.DriveWatcherControl=False,SchlumpfSoft.ControlsNET.ExplorerTreeViewControl=False,SchlumpfSoft.ControlsNET.ExtendedRTFControl=False,SchlumpfSoft.ControlsNET.FileListControl=False,SchlumpfSoft.ControlsNET.ImageComboBoxControl=False,SchlumpfSoft.ControlsNET.IniFileControl=False,SchlumpfSoft.ControlsNET.NotifyFormControl=False,SchlumpfSoft.ControlsNET.PasswordControl=False,SchlumpfSoft.ControlsNET.SevenSegmentControl=False,SchlumpfSoft.ControlsNET.ShapeControl=False,SchlumpfSoft.ControlsNET.TransparentLabelControl=False,SchlumpfSoft.ControlsNET.WizardControl=False,System.Data=False,System.Drawing=False,System.Windows.Forms=False,Microsoft.VisualBasic=True,System=True,System.Collections=True,System.Collections.Generic=True,System.Diagnostics=True,System.Linq=True,System.Xml.Linq=True,System.Threading.Tasks=True,SchlumpfSoftControlsNET.Demo=True</ImportedNamespaces>
-    <FileVersion>1.2026.1228.0</FileVersion>
+    <FileVersion>1.2026.1228.2</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>

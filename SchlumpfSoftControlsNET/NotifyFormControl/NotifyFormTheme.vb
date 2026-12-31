@@ -12,15 +12,15 @@ Namespace NotifyFormControl
     ''' <summary>Beschreibt die wiederverwendbaren Farben, Schriften und Symbole eines Benachrichtigungsthemas.</summary>
     Public NotInheritable Class NotifyFormTheme
 
-        ''' <summary>Initialisiert ein Theme mit den vollständigen Darstellungswerten und dem zugehörigen Icon-Set.</summary>
-        ''' <param name="backgroundColor">Hintergrundfarbe des Popup-Formulars.</param>
-        ''' <param name="textFieldColor">Hintergrundfarbe des Nachrichtentextfeldes.</param>
-        ''' <param name="titleBarColor">Hintergrundfarbe der Titelzeile.</param>
-        ''' <param name="fontColor">Textfarbe für Titel, Nachricht und Schließen-Schaltfläche.</param>
-        ''' <param name="font">Schrift für Titel und Nachricht; die Instanz wird nicht vom Theme freigegeben.</param>
-        ''' <param name="icons">Icon-Set für die vier Werte von <see cref="NotifyFormStyle"/>.</param>
-        ''' <exception cref="ArgumentNullException">Wird ausgelöst, wenn <paramref name="font"/> oder <paramref name="icons"/> fehlt.</exception>
-        Public Sub New(backgroundColor As Color, textFieldColor As Color, titleBarColor As Color, fontColor As Color, font As Font, icons As NotifyFormIconSet)
+		''' <summary>Initialisiert ein Theme mit den vollständigen Darstellungswerten und dem zugehörigen Icon-Set.</summary>
+		''' <param name="backgroundColor">Hintergrundfarbe des Popup-Formulars.</param>
+		''' <param name="textFieldColor">Hintergrundfarbe des Nachrichtentextfeldes.</param>
+		''' <param name="titleBarColor">Hintergrundfarbe der Titelzeile.</param>
+		''' <param name="fontColor">Textfarbe für Titel, Nachricht und Schließen-Schaltfläche.</param>
+		''' <param name="font">Schrift für Titel und Nachricht; die Instanz wird nicht vom Theme freigegeben.</param>
+		''' <param name="icons">Icon-Set für die vier Werte von <see cref="NotifyForm.NotifyFormStyle"/>.</param>
+		''' <exception cref="ArgumentNullException">Wird ausgelöst, wenn <paramref name="font"/> oder <paramref name="icons"/> fehlt.</exception>
+		Public Sub New(backgroundColor As Color, textFieldColor As Color, titleBarColor As Color, fontColor As Color, font As Font, icons As NotifyFormIconSet)
             ArgumentNullException.ThrowIfNull(font)
             ArgumentNullException.ThrowIfNull(icons)
 

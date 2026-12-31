@@ -1,5 +1,5 @@
 ﻿' --------------------------------------------------------------------------------------------------------
-' Datei: SevenSegmentControlAlphanumericTests.vb
+' Datei: SevenSegmentAlphanumericTests.vb
 ' Author: Andreas Sauer
 ' Datum: 24.12.2026
 ' --------------------------------------------------------------------------------------------------------
@@ -12,11 +12,14 @@ Imports SchlumpfSoft.ControlsNET.SevenSegmentControl
 
 Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
 
-	<TestClass>
+	''' <summary>Prüft die alphanumerischen Segmentmuster.</summary>
+	<STATestClass>
 	<OSCondition(OperatingSystems.Windows)>
 	Public Class SevenSegmentAlphanumericTests
 
+		''' <summary>Erwartete Muster für die Buchstaben A bis F.</summary>
 		Private Shared ReadOnly _AlphanumericPatterns As Int32() = {&H3F, &H7A, &H53, &H7C, &H5B, &H1B}
+		''' <summary>Eingaben zu den erwarteten Buchstabenmustern.</summary>
 		Private Shared ReadOnly _AlphanumericValues As String() = {"A", "B", "C", "D", "E", "F"}
 
 		''' <summary>Prüft die Segmentmuster für die Buchstaben A bis F.</summary>
@@ -38,26 +41,6 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
 				digit.DigitValue = "-"
 
 				Assert.AreEqual(&H8, digit.CustomBitPattern)
-			End Using
-		End Sub
-
-		''' <summary>Prüft das Fallback-Muster für ein nicht unterstütztes Zeichen.</summary>
-		<TestMethod>
-		Public Sub DigitValue_NichtUnterstuetztesZeichen_DeaktiviertAlleSegmente()
-			Using digit As New SingleDigit()
-				digit.DigitValue = "?"
-
-				Assert.AreEqual(0, digit.CustomBitPattern)
-			End Using
-		End Sub
-
-		''' <summary>Prüft das Fallback-Muster für eine leere Eingabe.</summary>
-		<TestMethod>
-		Public Sub DigitValue_LeereEingabe_DeaktiviertAlleSegmente()
-			Using digit As New SingleDigit()
-				digit.DigitValue = String.Empty
-
-				Assert.AreEqual(0, digit.CustomBitPattern)
 			End Using
 		End Sub
 

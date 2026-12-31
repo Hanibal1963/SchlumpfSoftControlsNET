@@ -48,9 +48,10 @@ Namespace SchlumpfSoftControlsNET.Tests.SevenSegmentControl
                 Assert.AreSequenceEqual(_decimalInvalidation, counts)
                 Assert.IsTrue(digits(2).DecimalPointActive)
                 Array.Clear(counts, 0, counts.Length)
-                display.Value = "912.35"
-                Assert.AreSequenceEqual(_noInvalidations, counts)
-                Assert.AreEqual("912.35", display.Value)
+				' Das zusätzliche linke Zeichen liegt außerhalb der vier sichtbaren Stellen.
+				display.Value = "912.35"
+				Assert.AreSequenceEqual(_noInvalidations, counts)
+				Assert.AreEqual("912.35", display.Value)
             End Using
         End Sub
 

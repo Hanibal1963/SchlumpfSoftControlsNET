@@ -52,7 +52,7 @@ Namespace NotifyFormControl
 		Public Shared Position As NotifyForm.NotifyFormPosition
 
 		''' <summary>Legt den Zielmonitor für die Anzeige des Fensters fest.</summary>
-		Public Shared Monitor As NotifyFormMonitor
+		Public Shared Monitor As NotifyForm.NotifyFormMonitor
 
 		''' <summary>Gerätename des Zielmonitors für die Auswahl eines benannten Monitors.</summary>
 		Public Shared MonitorName As String
@@ -416,12 +416,12 @@ Namespace NotifyFormControl
 		''' <exception cref="InvalidOperationException">Wenn ein benannter Monitor nicht gefunden wird.</exception>
 		Private Shared Function ResolveMonitor() As Screen
             Select Case Monitor
-                Case NotifyFormMonitor.Mouse
-                    Return Screen.FromPoint(Cursor.Position)
-                Case NotifyFormMonitor.Primary
-                    Return Screen.PrimaryScreen
-                Case NotifyFormMonitor.Named
-                    For Each candidate As Screen In Screen.AllScreens
+				Case NotifyForm.NotifyFormMonitor.Mouse
+					Return Screen.FromPoint(Cursor.Position)
+				Case NotifyForm.NotifyFormMonitor.Primary
+					Return Screen.PrimaryScreen
+				Case NotifyForm.NotifyFormMonitor.Named
+					For Each candidate As Screen In Screen.AllScreens
                         If String.Equals(candidate.DeviceName, MonitorName, StringComparison.OrdinalIgnoreCase) Then Return candidate
                     Next
                     Throw New InvalidOperationException("Der konfigurierte Zielmonitor wurde nicht gefunden.")

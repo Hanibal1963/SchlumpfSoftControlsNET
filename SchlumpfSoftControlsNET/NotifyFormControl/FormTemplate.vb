@@ -49,7 +49,7 @@ Namespace NotifyFormControl
 		Public Shared TitleBarColor As Color
 
 		''' <summary>Ecke der Arbeitsfläche, an der das Fenster angezeigt wird.</summary>
-		Public Shared Position As NotifyFormPosition
+		Public Shared Position As NotifyForm.NotifyFormPosition
 
 		''' <summary>Legt den Zielmonitor für die Anzeige des Fensters fest.</summary>
 		Public Shared Monitor As NotifyFormMonitor
@@ -162,8 +162,8 @@ Namespace NotifyFormControl
             Me.AdjustMessageHeight(screen.WorkingArea.Height)
             Me.ReservePosition(screen.DeviceName, screen.WorkingArea, Position)
             Me._slideTargetX = Me._reservedBounds.Left
-            If Position = NotifyFormPosition.TopLeft OrElse Position = NotifyFormPosition.BottomLeft Then
-                Me._slideDirection = 1
+			If Position = NotifyForm.NotifyFormPosition.TopLeft OrElse Position = NotifyForm.NotifyFormPosition.BottomLeft Then
+				Me._slideDirection = 1
 				Me.Location = New Point(screen.WorkingArea.Left + (Me.Width \ 2) + 1, Me._reservedBounds.Top)
 			Else
 				Me._slideDirection = -1
@@ -382,39 +382,39 @@ Namespace NotifyFormControl
             Me._slideTimer.Start()
         End Sub
 
-        ''' <summary>Reserviert den nächsten freien Platz an der konfigurierten Ecke des Zielmonitors.</summary>
-        ''' <param name="monitorName">Gerätename des Zielmonitors.</param>
-        ''' <param name="workingArea">Arbeitsbereich in Bildschirmkoordinaten.</param>
-        ''' <param name="position">Ecke, an der das Fenster ausgerichtet und gestapelt wird.</param>
-        Private Sub ReservePosition(monitorName As String, workingArea As Rectangle, position As NotifyFormPosition)
-            SyncLock _positionLock
-                Dim reservationKey As String = GetReservationKey(monitorName, position)
-                Dim occupied As List(Of Rectangle) = Nothing
-                Dim existing As Boolean = _positions.TryGetValue(reservationKey, occupied)
-                If Not existing Then
-                    occupied = New List(Of Rectangle)()
-                End If
-                Dim bounds As Rectangle = FindAvailableBounds(workingArea, Me.Size, occupied, position)
-                If bounds.IsEmpty Then Throw New InvalidOperationException("Auf dem Zielmonitor ist kein freier Platz für die Benachrichtigung vorhanden.")
-                If Not existing Then _positions.Add(reservationKey, occupied)
-                occupied.Add(bounds)
-                Me._monitorName = reservationKey
-                Me._reservedBounds = bounds
-            End SyncLock
-        End Sub
+		''' <summary>Reserviert den nächsten freien Platz an der konfigurierten Ecke des Zielmonitors.</summary>
+		''' <param name="monitorName">Gerätename des Zielmonitors.</param>
+		''' <param name="workingArea">Arbeitsbereich in Bildschirmkoordinaten.</param>
+		''' <param name="position">Ecke, an der das Fenster ausgerichtet und gestapelt wird.</param>
+		Private Sub ReservePosition(monitorName As String, workingArea As Rectangle, position As NotifyForm.NotifyFormPosition)
+			SyncLock _positionLock
+				Dim reservationKey As String = GetReservationKey(monitorName, position)
+				Dim occupied As List(Of Rectangle) = Nothing
+				Dim existing As Boolean = _positions.TryGetValue(reservationKey, occupied)
+				If Not existing Then
+					occupied = New List(Of Rectangle)()
+				End If
+				Dim bounds As Rectangle = FindAvailableBounds(workingArea, Me.Size, occupied, position)
+				If bounds.IsEmpty Then Throw New InvalidOperationException("Auf dem Zielmonitor ist kein freier Platz für die Benachrichtigung vorhanden.")
+				If Not existing Then _positions.Add(reservationKey, occupied)
+				occupied.Add(bounds)
+				Me._monitorName = reservationKey
+				Me._reservedBounds = bounds
+			End SyncLock
+		End Sub
 
-        ''' <summary>Erzeugt einen Schlüssel, der Reservierungen nach Monitor und Ecke trennt.</summary>
-        ''' <param name="monitorName">Gerätename des Zielmonitors.</param>
-        ''' <param name="position">Ecke der Reservierung.</param>
-        ''' <returns>Eindeutiger Schlüssel für die Reservierungsgruppe.</returns>
-        Private Shared Function GetReservationKey(monitorName As String, position As NotifyFormPosition) As String
-            Return $"{monitorName}|{CInt(position)}"
-        End Function
+		''' <summary>Erzeugt einen Schlüssel, der Reservierungen nach Monitor und Ecke trennt.</summary>
+		''' <param name="monitorName">Gerätename des Zielmonitors.</param>
+		''' <param name="position">Ecke der Reservierung.</param>
+		''' <returns>Eindeutiger Schlüssel für die Reservierungsgruppe.</returns>
+		Private Shared Function GetReservationKey(monitorName As String, position As NotifyForm.NotifyFormPosition) As String
+			Return $"{monitorName}|{CInt(position)}"
+		End Function
 
-        ''' <summary>Ermittelt den Monitor anhand der konfigurierten Auswahl.</summary>
-        ''' <returns>Den Zielmonitor.</returns>
-        ''' <exception cref="InvalidOperationException">Wenn ein benannter Monitor nicht gefunden wird.</exception>
-        Private Shared Function ResolveMonitor() As Screen
+		''' <summary>Ermittelt den Monitor anhand der konfigurierten Auswahl.</summary>
+		''' <returns>Den Zielmonitor.</returns>
+		''' <exception cref="InvalidOperationException">Wenn ein benannter Monitor nicht gefunden wird.</exception>
+		Private Shared Function ResolveMonitor() As Screen
             Select Case Monitor
                 Case NotifyFormMonitor.Mouse
                     Return Screen.FromPoint(Cursor.Position)
@@ -436,40 +436,40 @@ Namespace NotifyFormControl
         ''' <param name="occupied">Bereits reservierte Fensterbereiche.</param>
         ''' <returns>Freier Bereich oder Rectangle.Empty bei Platzmangel.</returns>
         Private Shared Function FindAvailableBounds(workingArea As Rectangle, size As Size, occupied As IEnumerable(Of Rectangle)) As Rectangle
-            Return FindAvailableBounds(workingArea, size, occupied, NotifyFormPosition.BottomRight)
-        End Function
+			Return FindAvailableBounds(workingArea, size, occupied, NotifyForm.NotifyFormPosition.BottomRight)
+		End Function
 
-        ''' <summary>Ermittelt einen freien Platz relativ zur angegebenen Ecke.</summary>
-        ''' <param name="workingArea">Arbeitsbereich in Bildschirmkoordinaten.</param>
-        ''' <param name="size">Größe des Fensters.</param>
-        ''' <param name="occupied">Bereits reservierte Fensterbereiche.</param>
-        ''' <param name="position">Ecke für Ausrichtung und Stapelrichtung.</param>
-        ''' <returns>Freier Bereich oder Rectangle.Empty bei Platzmangel.</returns>
-        Private Shared Function FindAvailableBounds(workingArea As Rectangle, size As Size, occupied As IEnumerable(Of Rectangle), position As NotifyFormPosition) As Rectangle
-            Const gap As Int32 = 10
-            If size.Width <= 0 OrElse size.Height <= 0 OrElse size.Width > workingArea.Width OrElse size.Height > workingArea.Height Then Return Rectangle.Empty
-            Dim x As Int32 = If(position = NotifyFormPosition.TopLeft OrElse position = NotifyFormPosition.BottomLeft, workingArea.Left, workingArea.Right - size.Width)
-            Dim y As Int32 = If(position = NotifyFormPosition.TopLeft OrElse position = NotifyFormPosition.TopRight, workingArea.Top, workingArea.Bottom - size.Height)
-            Dim stepY As Int32 = If(position = NotifyFormPosition.TopLeft OrElse position = NotifyFormPosition.TopRight, size.Height + gap, -(size.Height + gap))
-            While y >= workingArea.Top AndAlso y + size.Height <= workingArea.Bottom
-                Dim candidate As New Rectangle(x, y, size.Width, size.Height)
-                Dim collision As Boolean = False
-                For Each item As Rectangle In occupied
-                    Dim expanded As Rectangle = item
-                    expanded.Inflate(0, gap)
-                    If candidate.IntersectsWith(expanded) Then
-                        collision = True
-                        Exit For
-                    End If
-                Next
-                If Not collision Then Return candidate
-                y += stepY
-            End While
-            Return Rectangle.Empty
-        End Function
+		''' <summary>Ermittelt einen freien Platz relativ zur angegebenen Ecke.</summary>
+		''' <param name="workingArea">Arbeitsbereich in Bildschirmkoordinaten.</param>
+		''' <param name="size">Größe des Fensters.</param>
+		''' <param name="occupied">Bereits reservierte Fensterbereiche.</param>
+		''' <param name="position">Ecke für Ausrichtung und Stapelrichtung.</param>
+		''' <returns>Freier Bereich oder Rectangle.Empty bei Platzmangel.</returns>
+		Private Shared Function FindAvailableBounds(workingArea As Rectangle, size As Size, occupied As IEnumerable(Of Rectangle), position As NotifyForm.NotifyFormPosition) As Rectangle
+			Const gap As Int32 = 10
+			If size.Width <= 0 OrElse size.Height <= 0 OrElse size.Width > workingArea.Width OrElse size.Height > workingArea.Height Then Return Rectangle.Empty
+			Dim x As Int32 = If(position = NotifyForm.NotifyFormPosition.TopLeft OrElse position = NotifyForm.NotifyFormPosition.BottomLeft, workingArea.Left, workingArea.Right - size.Width)
+			Dim y As Int32 = If(position = NotifyForm.NotifyFormPosition.TopLeft OrElse position = NotifyForm.NotifyFormPosition.TopRight, workingArea.Top, workingArea.Bottom - size.Height)
+			Dim stepY As Int32 = If(position = NotifyForm.NotifyFormPosition.TopLeft OrElse position = NotifyForm.NotifyFormPosition.TopRight, size.Height + gap, -(size.Height + gap))
+			While y >= workingArea.Top AndAlso y + size.Height <= workingArea.Bottom
+				Dim candidate As New Rectangle(x, y, size.Width, size.Height)
+				Dim collision As Boolean = False
+				For Each item As Rectangle In occupied
+					Dim expanded As Rectangle = item
+					expanded.Inflate(0, gap)
+					If candidate.IntersectsWith(expanded) Then
+						collision = True
+						Exit For
+					End If
+				Next
+				If Not collision Then Return candidate
+				y += stepY
+			End While
+			Return Rectangle.Empty
+		End Function
 
-        ''' <summary>Gibt die Fensterreservierung bei Freigabe oder fehlgeschlagener Initialisierung wieder frei.</summary>
-        Private Sub ReleasePosition()
+		''' <summary>Gibt die Fensterreservierung bei Freigabe oder fehlgeschlagener Initialisierung wieder frei.</summary>
+		Private Sub ReleasePosition()
             SyncLock _positionLock
                 If Me._monitorName Is Nothing Then Return
                 Dim occupied As List(Of Rectangle) = Nothing

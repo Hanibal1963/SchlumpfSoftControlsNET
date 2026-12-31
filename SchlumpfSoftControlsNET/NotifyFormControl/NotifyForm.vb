@@ -43,12 +43,12 @@ Namespace NotifyFormControl
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt ein vollständiges Theme für Farben, Schrift und Symbole fest.")>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
-        Public Property Theme As NotifyFormTheme
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
+		Public Property Theme As NotifyFormThemes.NotifyFormTheme
 
-        ''' <summary>Legt die Ecke der Arbeitsfläche fest, an der das Benachrichtigungsfenster angezeigt wird.</summary>
-        ''' <value>Ein Wert aus <see cref="NotifyFormPosition"/>; standardmäßig <see cref="NotifyFormPosition.BottomRight"/>.</value>
-        <Browsable(True)>
+		''' <summary>Legt die Ecke der Arbeitsfläche fest, an der das Benachrichtigungsfenster angezeigt wird.</summary>
+		''' <value>Ein Wert aus <see cref="NotifyFormPosition"/>; standardmäßig <see cref="NotifyFormPosition.BottomRight"/>.</value>
+		<Browsable(True)>
         <Category("Behavior")>
         <Description("Legt die Ecke der Arbeitsfläche für das Benachrichtigungsfenster fest.")>
         <DefaultValue(GetType(NotifyFormPosition), "BottomRight")>
@@ -143,8 +143,8 @@ Namespace NotifyFormControl
             If Me._showInProgress Then Throw New InvalidOperationException("Ein Show-Aufruf dieser Instanz wird bereits initialisiert.")
             Me._showInProgress = True
             Try
-                ' Überträgt die aktuellen Einstellungen in die statischen Anzeigeparameter der Formularvorlage.
-                Dim theme As NotifyFormTheme = Me.ResolveTheme()
+				' Überträgt die aktuellen Einstellungen in die statischen Anzeigeparameter der Formularvorlage.
+				Dim theme As NotifyFormThemes.NotifyFormTheme = Me.ResolveTheme()
 				FormTemplate.Image = Me.SetFormImageForTheme(theme)
 				FormTemplate.Title = Me.Title
 				FormTemplate.Message = Me.Message
@@ -181,7 +181,7 @@ Namespace NotifyFormControl
 		''' Ermittelt das explizite Theme oder das zur <see cref="Design"/> -Eigenschaft passende Preset.
 		''' </summary>
 		''' <returns>Das für die nächste Anzeige zu verwendende Theme.</returns>
-		Private Function ResolveTheme() As NotifyFormTheme
+		Private Function ResolveTheme() As NotifyFormThemes.NotifyFormTheme
 			If Me.Theme IsNot Nothing Then Return Me.Theme
 			Select Case Me.Design
 				Case NotifyFormDesign.Colorful : Return NotifyFormThemes.Colorful
@@ -199,7 +199,7 @@ Namespace NotifyFormControl
 		''' Überträgt die Werte des Themes in die Anzeigeparameter des Popup-Formulars.
 		''' </summary>
 		''' <param name="theme">Das anzuwendende Theme.</param>
-		Private Shared Sub SetFormTheme(theme As NotifyFormTheme)
+		Private Shared Sub SetFormTheme(theme As NotifyFormThemes.NotifyFormTheme)
 			FormTemplate.BackgroundColor = theme.BackgroundColor
 			FormTemplate.TextFieldColor = theme.TextFieldColor
 			FormTemplate.TitleBarColor = theme.TitleBarColor
@@ -212,7 +212,7 @@ Namespace NotifyFormControl
 		''' </summary>
 		''' <param name="theme">Das Theme, aus dessen Icon-Set das Bild ausgewählt wird.</param>
 		''' <returns>Ein Bild aus dem Icon-Set, das dem aktuell gewählten <see cref="Style"/> entspricht.</returns>
-		Private Function SetFormImageForTheme(theme As NotifyFormTheme) As Image
+		Private Function SetFormImageForTheme(theme As NotifyFormThemes.NotifyFormTheme) As Image
 			Dim result As Image = Nothing
 			Select Case Me.Style
 			' Ordnet den ausgewählten Stil dem passenden Ressourcensymbol zu.
@@ -232,7 +232,186 @@ Namespace NotifyFormControl
 
 #End Region
 
+#Region "öffentliche Klassen"
+
+		''' <summary>Stellt die mitgelieferten, wiederverwendbaren Themes des NotifyFormControl bereit.</summary>
+		Public NotInheritable Class NotifyFormThemes
+
+#Region "öffentliche Eigenschaften"
+
+			''' <summary>Helles Theme mit neutraler Titelzeile und schwarzer Schrift.</summary>
+			''' <value>Das gemeinsam verwendete helle Standardtheme.</value>
+			Public Shared ReadOnly Property Bright As NotifyFormTheme = CreateBrightTheme()
+
+			''' <summary>Farbiges Theme mit hellblauem Inhaltsbereich und türkisfarbener Titelzeile.</summary>
+			''' <value>Das gemeinsam verwendete farbige Theme.</value>
+			Public Shared ReadOnly Property Colorful As NotifyFormTheme = CreateColorfulTheme()
+
+			''' <summary>Dunkles Theme mit kontrastreicher weißer Schrift.</summary>
+			''' <value>Das gemeinsam verwendete dunkle Theme.</value>
+			Public Shared ReadOnly Property Dark As NotifyFormTheme = CreateDarkTheme()
+
+#End Region
+
+#Region "öffentliche Methoden"
+
+			''' <summary>Verhindert die Instanziierung der Sammlung statischer Theme-Presets.</summary>
+			Private Sub New()
+			End Sub
+
+#End Region
+
+#Region "interne Methoden"
+
+			''' <summary>Erstellt das helle Standardtheme aus den vorhandenen Ressourcen.</summary>
+			''' <returns>Ein vollständiges helles Theme.</returns>
+			Private Shared Function CreateBrightTheme() As NotifyFormTheme
+				Return New NotifyFormTheme(Color.White, Color.White, Color.Gray, Color.Black, Control.DefaultFont, CreateDefaultIconSet())
+			End Function
+
+			''' <summary>Erstellt das farbige Theme aus den vorhandenen Ressourcen.</summary>
+			''' <returns>Ein vollständiges farbiges Theme.</returns>
+			Private Shared Function CreateColorfulTheme() As NotifyFormTheme
+				Return New NotifyFormTheme(Color.LightBlue, Color.LightBlue, Color.LightSeaGreen, Color.White, Control.DefaultFont, CreateDefaultIconSet())
+			End Function
+
+			''' <summary>Erstellt das dunkle Theme aus den vorhandenen Ressourcen.</summary>
+			''' <returns>Ein vollständiges dunkles Theme.</returns>
+			Private Shared Function CreateDarkTheme() As NotifyFormTheme
+				Dim darkColor As Color = Color.FromArgb(83, 79, 75)
+				Return New NotifyFormTheme(darkColor, darkColor, Color.FromArgb(60, 57, 54), Color.White, Control.DefaultFont, CreateDefaultIconSet())
+			End Function
+
+			''' <summary>Ordnet die vorhandenen Standardressourcen den vier Benachrichtigungsstilen zu.</summary>
+			''' <returns>Ein Icon-Set mit den unveränderten Projektressourcen.</returns>
+			Private Shared Function CreateDefaultIconSet() As NotifyFormIconSet
+				Return New NotifyFormIconSet(
+				My.Resources.NotifyFormControl_Information,
+				My.Resources.NotifyFormControl_Question,
+				My.Resources.NotifyFormControl_CriticalError,
+				My.Resources.NotifyFormControl_Warning)
+			End Function
+
+#End Region
+
+#Region "öffentliche Klassen"
+
+			''' <summary>Ordnet jedem Benachrichtigungsstil ein Icon für ein Theme zu.</summary>
+			Public NotInheritable Class NotifyFormIconSet
+
+				''' <summary>Initialisiert ein vollständiges Icon-Set.</summary>
+				''' <param name="information">Icon für Informationsmeldungen.</param>
+				''' <param name="question">Icon für Rückfragen.</param>
+				''' <param name="criticalError">Icon für kritische Fehler.</param>
+				''' <param name="exclamation">Icon für Warnungen.</param>
+				''' <exception cref="ArgumentNullException">Wird ausgelöst, wenn eines der Icons fehlt.</exception>
+				Public Sub New(information As Image, question As Image, criticalError As Image, exclamation As Image)
+					ArgumentNullException.ThrowIfNull(information)
+					ArgumentNullException.ThrowIfNull(question)
+					ArgumentNullException.ThrowIfNull(criticalError)
+					ArgumentNullException.ThrowIfNull(exclamation)
+
+					Me.Information = information
+					Me.Question = question
+					Me.CriticalError = criticalError
+					Me.Exclamation = exclamation
+				End Sub
+
+				''' <summary>Gibt das Informationsicon zurück.</summary>
+				''' <value>Das nicht vom Icon-Set verwaltete Informationsbild.</value>
+				Public ReadOnly Property Information As Image
+
+				''' <summary>Gibt das Frageicon zurück.</summary>
+				''' <value>Das nicht vom Icon-Set verwaltete Fragebild.</value>
+				Public ReadOnly Property Question As Image
+
+				''' <summary>Gibt das Icon für kritische Fehler zurück.</summary>
+				''' <value>Das nicht vom Icon-Set verwaltete Fehlerbild.</value>
+				Public ReadOnly Property CriticalError As Image
+
+				''' <summary>Gibt das Warnicon zurück.</summary>
+				''' <value>Das nicht vom Icon-Set verwaltete Warnbild.</value>
+				Public ReadOnly Property Exclamation As Image
+
+			End Class
+
+			''' <summary>Beschreibt die wiederverwendbaren Farben, Schriften und Symbole eines Benachrichtigungsthemas.</summary>
+			Public NotInheritable Class NotifyFormTheme
+
+				''' <summary>Initialisiert ein Theme mit den vollständigen Darstellungswerten und dem zugehörigen Icon-Set.</summary>
+				''' <param name="backgroundColor">Hintergrundfarbe des Popup-Formulars.</param>
+				''' <param name="textFieldColor">Hintergrundfarbe des Nachrichtentextfeldes.</param>
+				''' <param name="titleBarColor">Hintergrundfarbe der Titelzeile.</param>
+				''' <param name="fontColor">Textfarbe für Titel, Nachricht und Schließen-Schaltfläche.</param>
+				''' <param name="font">Schrift für Titel und Nachricht; die Instanz wird nicht vom Theme freigegeben.</param>
+				''' <param name="icons">Icon-Set für die vier Werte von <see cref="NotifyForm.NotifyFormStyle"/>.</param>
+				''' <exception cref="ArgumentNullException">Wird ausgelöst, wenn <paramref name="font"/> oder <paramref name="icons"/> fehlt.</exception>
+				Public Sub New(backgroundColor As Color, textFieldColor As Color, titleBarColor As Color, fontColor As Color, font As Font, icons As NotifyFormIconSet)
+					ArgumentNullException.ThrowIfNull(font)
+					ArgumentNullException.ThrowIfNull(icons)
+
+					Me.BackgroundColor = backgroundColor
+					Me.TextFieldColor = textFieldColor
+					Me.TitleBarColor = titleBarColor
+					Me.FontColor = fontColor
+					Me.Font = font
+					Me.Icons = icons
+				End Sub
+
+				''' <summary>Gibt die Hintergrundfarbe des Popup-Formulars zurück.</summary>
+				''' <value>Die Hintergrundfarbe der gesamten Benachrichtigung.</value>
+				Public ReadOnly Property BackgroundColor As Color
+
+				''' <summary>Gibt die Hintergrundfarbe des Nachrichtentextfeldes zurück.</summary>
+				''' <value>Die Hintergrundfarbe der Nachrichtenfläche.</value>
+				Public ReadOnly Property TextFieldColor As Color
+
+				''' <summary>Gibt die Hintergrundfarbe der Titelzeile zurück.</summary>
+				''' <value>Die Farbe von Titelzeile, Trennbereich und Schließen-Schaltfläche.</value>
+				Public ReadOnly Property TitleBarColor As Color
+
+				''' <summary>Gibt die Textfarbe der Benachrichtigung zurück.</summary>
+				''' <value>Die Vordergrundfarbe für Titel, Nachricht und Schließen-Schaltfläche.</value>
+				Public ReadOnly Property FontColor As Color
+
+				''' <summary>Gibt die für Titel und Nachricht vorgesehene Schrift zurück.</summary>
+				''' <value>Eine vom Aufrufer bereitgestellte, wiederverwendbare Schriftinstanz.</value>
+				Public ReadOnly Property Font As Font
+
+				''' <summary>Gibt das zu diesem Theme gehörende Icon-Set zurück.</summary>
+				''' <value>Die vier stilabhängigen Symbole des Themes.</value>
+				Public ReadOnly Property Icons As NotifyFormIconSet
+
+			End Class
+
+#End Region
+
+		End Class
+
+#End Region
+
+#Region "interne Klassen"
+
+
+
+
+#End Region
+
 #Region "Enumerationen"
+
+		''' <summary>Definiert, wie der Zielmonitor eines Benachrichtigungsfensters bestimmt wird.</summary>
+		Public Enum NotifyFormMonitor As Int32
+
+			''' <summary>Verwendet den Monitor, auf dem sich der Mauszeiger beim Aufruf befindet.</summary>
+			Mouse = 0
+
+			''' <summary>Verwendet den primären Monitor.</summary>
+			Primary = 1
+
+			''' <summary>Verwendet den Monitor, dessen Gerätename in <see cref="NotifyForm.MonitorName"/> angegeben ist.</summary>
+			Named = 2
+
+		End Enum
 
 		''' <summary>
 		''' Definiert die verfügbaren Farbschemata des Benachrichtigungsfensters.

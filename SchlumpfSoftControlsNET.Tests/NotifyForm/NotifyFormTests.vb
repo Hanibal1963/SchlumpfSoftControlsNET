@@ -273,7 +273,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		Public Sub Show_NamedMonitorMustExist()
 			Using notify As New NotifyForm()
 				notify.ShowTime = 0
-				notify.Monitor = NotifyFormMonitor.Named
+				notify.Monitor = SchlumpfSoft.ControlsNET.NotifyFormControl.NotifyForm.NotifyFormMonitor.Named
 				notify.MonitorName = "\\.\DISPLAY_DOES_NOT_EXIST"
 				Dim unused = Assert.ThrowsExactly(Of InvalidOperationException)(Sub() notify.Show())
 			End Using
@@ -611,22 +611,22 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 
 		<TestMethod>
 		Public Sub NotifyFormThemes_ProvideExistingDesignValues()
-			Assert.AreEqual(Color.White, NotifyFormThemes.Bright.BackgroundColor)
-			Assert.AreEqual(Color.Gray, NotifyFormThemes.Bright.TitleBarColor)
-			Assert.AreEqual(Color.LightBlue, NotifyFormThemes.Colorful.BackgroundColor)
-			Assert.AreEqual(Color.LightSeaGreen, NotifyFormThemes.Colorful.TitleBarColor)
-			Assert.AreEqual(Color.FromArgb(83, 79, 75), NotifyFormThemes.Dark.BackgroundColor)
-			Assert.AreEqual(Color.FromArgb(60, 57, 54), NotifyFormThemes.Dark.TitleBarColor)
-			Assert.IsNotNull(NotifyFormThemes.Bright.Font)
-			Assert.IsNotNull(NotifyFormThemes.Bright.Icons.Information)
+			Assert.AreEqual(Color.White, NotifyForm.NotifyFormThemes.Bright.BackgroundColor)
+			Assert.AreEqual(Color.Gray, NotifyForm.NotifyFormThemes.Bright.TitleBarColor)
+			Assert.AreEqual(Color.LightBlue, NotifyForm.NotifyFormThemes.Colorful.BackgroundColor)
+			Assert.AreEqual(Color.LightSeaGreen, NotifyForm.NotifyFormThemes.Colorful.TitleBarColor)
+			Assert.AreEqual(Color.FromArgb(83, 79, 75), NotifyForm.NotifyFormThemes.Dark.BackgroundColor)
+			Assert.AreEqual(Color.FromArgb(60, 57, 54), NotifyForm.NotifyFormThemes.Dark.TitleBarColor)
+			Assert.IsNotNull(NotifyForm.NotifyFormThemes.Bright.Font)
+			Assert.IsNotNull(NotifyForm.NotifyFormThemes.Bright.Icons.Information)
 		End Sub
 
 		<TestMethod>
 		Public Sub ExplicitTheme_TakesPrecedenceOverDesign()
 			Using customFont As New Font(Control.DefaultFont.FontFamily, 12.0F, FontStyle.Bold)
 				Using information As New Bitmap(1, 1), question As New Bitmap(1, 1), criticalError As New Bitmap(1, 1), exclamation As New Bitmap(1, 1)
-					Dim icons As New NotifyFormIconSet(information, question, criticalError, exclamation)
-					Dim customTheme As New NotifyFormTheme(Color.Pink, Color.Pink, Color.Purple, Color.Yellow, customFont, icons)
+					Dim icons As New NotifyForm.NotifyFormThemes.NotifyFormIconSet(information, question, criticalError, exclamation)
+					Dim customTheme As New NotifyForm.NotifyFormThemes.NotifyFormTheme(Color.Pink, Color.Pink, Color.Purple, Color.Yellow, customFont, icons)
 					Using notify As New NotifyForm()
 						notify.Design = NotifyForm.NotifyFormDesign.Dark
 						notify.Theme = customTheme

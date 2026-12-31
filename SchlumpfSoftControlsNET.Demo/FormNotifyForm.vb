@@ -26,7 +26,7 @@ Public Class FormNotifyForm
 		Me.NotifyForm.Style = CType(Me.ComboBox_Style.SelectedIndex, NotifyForm.NotifyFormStyle)
 		Me.NotifyForm.Design = CType(Me.ComboBox_Design.SelectedIndex, NotifyForm.NotifyFormDesign)
 		Me.NotifyForm.Position = CType(Me.ComboBox_Position.SelectedIndex, NotifyForm.NotifyFormPosition)
-		Me.NotifyForm.Monitor = CType(Me.ComboBox_Monitor.SelectedIndex, NotifyFormMonitor)
+		Me.NotifyForm.Monitor = CType(Me.ComboBox_Monitor.SelectedIndex, SchlumpfSoft.ControlsNET.NotifyFormControl.NotifyForm.NotifyFormMonitor)
 		Me.NotifyForm.Show()
     End Sub
 

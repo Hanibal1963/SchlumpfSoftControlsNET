@@ -11,7 +11,7 @@ Imports System.Drawing
 
 Namespace SevenSegmentControl
 
-    ''' <summary><para>Dieses Steuerelement stellt ein einzelnes Siebensegment-LED-Display dar, </para><para>das eine Ziffer oder einen Buchstaben anzeigt.</para></summary>
+	''' <summary>Stellt ein einzelnes Siebensegment-LED-Display für eine Ziffer oder ein unterstütztes Zeichen dar.</summary>
     ''' <remarks>Zusätzlich können ein Dezimalpunkt und ein Doppelpunkt dargestellt werden.</remarks>
     <Description("Dieses Steuerelement stellt ein einzelnes Siebensegment-LED-Display dar, das eine Ziffer oder einen Buchstaben anzeigt.")>
     <ToolboxItem(True)>
@@ -129,284 +129,294 @@ Namespace SevenSegmentControl
                 Return Me._qualityMode
             End Get
             Set(value As SegmentQualityMode)
-                ValidateQualityMode(value)
-                If Me._qualityMode = value Then Return
-                Me._qualityMode = value
-                Me.Invalidate()
-            End Set
-        End Property
+				ValidateQualityMode(value)
+				If Me._qualityMode = value Then Return
+				Me._qualityMode = value
+				Me.Invalidate()
+			End Set
+		End Property
 
-        ''' <summary>Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.</summary>
-        ''' <remarks>Bei aktivem AutoInactiveColor wird dieser gespeicherte Wert nicht zum Zeichnen verwendet.</remarks>
-        <Category("Appearance")>
-        <Description("Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.")>
-        <DefaultValue(GetType(Color), "DarkGreen")>
-        Public Property InactiveColor As Color
-            Get
-                Return Me._InactiveColor
-            End Get
-            Set(value As Color)
-                Me._InactiveColor = value
-                Me.Invalidate()
-            End Set
-        End Property
+		''' <summary>Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.</summary>
+		''' <remarks>Bei aktivem AutoInactiveColor wird dieser gespeicherte Wert nicht zum Zeichnen verwendet.</remarks>
+		<Category("Appearance")>
+		<Description("Legt die Farbe inaktiver Segmente fest oder gibt diese zurück.")>
+		<DefaultValue(GetType(Color), "DarkGreen")>
+		Public Property InactiveColor As Color
+			Get
+				Return Me._InactiveColor
+			End Get
+			Set(value As Color)
+				Me._InactiveColor = value
+				Me.Invalidate()
+			End Set
+		End Property
 
-        ''' <summary>Legt die Breite der LED-Segmente fest oder gibt diese zurück.</summary>
-        ''' <remarks>Bei einer Änderung werden die Segmentpunkte neu berechnet.</remarks>
-        <Category("Appearance")>
-        <Description("Legt die Breite der LED-Segmente fest oder gibt diese zurück.")>
-        <DefaultValue(10)>
-        Public Property SegmentWidth As Int32
-            Get
-                Return Me._SegmentWidth
-            End Get
-            Set(value As Int32)
-                If Me._SegmentWidth <> value Then
-                    Me._SegmentWidth = value
-                    CalculatePoints(Me._SegmentPoints, Me._DigitHeight, Me._DigitWidth, Me._SegmentWidth)
-                End If
-                Me.Invalidate()
-            End Set
-        End Property
+		''' <summary>Legt die Breite der LED-Segmente fest oder gibt diese zurück.</summary>
+		''' <remarks>Bei einer Änderung werden die Segmentpunkte neu berechnet.</remarks>
+		<Category("Appearance")>
+		<Description("Legt die Breite der LED-Segmente fest oder gibt diese zurück.")>
+		<DefaultValue(10)>
+		Public Property SegmentWidth As Int32
+			Get
+				Return Me._SegmentWidth
+			End Get
+			Set(value As Int32)
+				If Me._SegmentWidth <> value Then
+					Me._SegmentWidth = value
+					CalculatePoints(Me._SegmentPoints, Me._DigitHeight, Me._DigitWidth, Me._SegmentWidth)
+				End If
+				Me.Invalidate()
+			End Set
+		End Property
 
-        ''' <summary>Scherkoeffizient für die Kursivschrift der Anzeige.</summary>
-        ''' <remarks>Standardwert ist -0,1.</remarks>
-        <Category("Appearance")>
-        <Description("Scherkoeffizient für die Kursivschrift der Anzeige.")>
-        <DefaultValue(-0.1)>
-        Public Property ItalicFactor As Single
-            Get
-                Return Me._ItalicFactor
-            End Get
-            Set(value As Single)
-                If Not Me._ItalicFactor.Equals(value) Then Me._italicTransformDirty = True
-                Me._ItalicFactor = value
-                Me.Invalidate()
-            End Set
-        End Property
+		''' <summary>Scherkoeffizient für die Kursivschrift der Anzeige.</summary>
+		''' <remarks>Standardwert ist -0,1.</remarks>
+		<Category("Appearance")>
+		<Description("Scherkoeffizient für die Kursivschrift der Anzeige.")>
+		<DefaultValue(-0.1)>
+		Public Property ItalicFactor As Single
+			Get
+				Return Me._ItalicFactor
+			End Get
+			Set(value As Single)
+				If Not Me._ItalicFactor.Equals(value) Then Me._italicTransformDirty = True
+				Me._ItalicFactor = value
+				Me.Invalidate()
+			End Set
+		End Property
 
-        ''' <summary>Legt das anzuzeigende Zeichen fest oder gibt dieses zurück.</summary>
-        ''' <remarks>Als Int32 gemäß der aktuellen Kultur lesbare Werte werden auf 0 bis 9 begrenzt. Andernfalls bestimmt das erste Zeichen das Muster; nicht unterstützte, leere oder fehlende Eingaben führen zu einem inaktiven Segmentmuster. Der ursprüngliche Wert bleibt über die Eigenschaft abrufbar.</remarks>
-        <Category("Appearance")>
-        <Description("Legt das anzuzeigende Zeichen fest oder gibt dieses zurück.")>
-        <DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)>
-        Public Property DigitValue As String
-            Get
-                Return Me._DigitValue
-            End Get
-            Set(value As String)
-                Me._CustomBitPattern = 0
-                Me._DigitValue = value
-                Me.Invalidate()
-                Me._CustomBitPattern = GetDigitPattern(value)
-                Me._digitValuePattern = Me._CustomBitPattern
-            End Set
-        End Property
+		''' <summary>Legt das anzuzeigende Zeichen fest oder gibt dieses zurück.</summary>
+		''' <remarks>Als Int32 gemäß der aktuellen Kultur lesbare Werte werden auf 0 bis 9 begrenzt. Andernfalls wird das erste Zeichen als unterstützter Buchstabe oder Sonderzeichen ausgewertet; auch eine führende Ziffer ergibt dabei das inaktive Muster. Der ursprüngliche Wert bleibt abrufbar.</remarks>
+		<Category("Appearance")>
+		<Description("Legt das anzuzeigende Zeichen fest oder gibt dieses zurück.")>
+		<DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)>
+		Public Property DigitValue As String
+			Get
+				Return Me._DigitValue
+			End Get
+			Set(value As String)
+				Me._CustomBitPattern = 0
+				Me._DigitValue = value
+				Me.Invalidate()
+				Me._CustomBitPattern = GetDigitPattern(value)
+				Me._digitValuePattern = Me._CustomBitPattern
+			End Set
+		End Property
 
-        ''' <summary><para>Legt ein benutzerdefiniertes Bitmuster fest, das in den sieben Segmenten angezeigt werden soll.</para><para>Dies ist ein ganzzahliger Wert, bei dem die Bits 0 bis 6 den jeweiligen LED-Segmenten entsprechen.</para></summary>
-        ''' <remarks>Alle Int32-Werte werden unverändert gespeichert; für die Anzeige werden nur die Bits 0 bis 6 berücksichtigt.</remarks>
-        <Category("Appearance")>
-        <Description("Legt ein benutzerdefiniertes Bitmuster fest, das in den sieben Segmenten angezeigt werden soll.")>
-        <DefaultValue(0)>
-        Public Property CustomBitPattern As Int32
-            Get
-                Return Me._CustomBitPattern
-            End Get
-            Set(value As Int32)
-                Me._CustomBitPattern = value
-                Me.Invalidate()
-            End Set
-        End Property
+		''' <summary>Legt ein benutzerdefiniertes Bitmuster für die sieben Segmente fest.</summary>
+		''' <remarks>Alle Int32-Werte werden unverändert gespeichert; für die Anzeige werden nur die Bits 0 bis 6 berücksichtigt.</remarks>
+		<Category("Appearance")>
+		<Description("Legt ein benutzerdefiniertes Bitmuster fest, das in den sieben Segmenten angezeigt werden soll.")>
+		<DefaultValue(0)>
+		Public Property CustomBitPattern As Int32
+			Get
+				Return Me._CustomBitPattern
+			End Get
+			Set(value As Int32)
+				Me._CustomBitPattern = value
+				Me.Invalidate()
+			End Set
+		End Property
 
-        ''' <summary>Gibt an, ob die Dezimalpunkt-LED angezeigt wird.</summary>
-        ''' <remarks>DecimalPointActive bestimmt die Farbe des angezeigten Punkts.</remarks>
-        <Category("Appearance")>
-        <Description("Gibt an, ob die Dezimalpunkt-LED angezeigt wird.")>
-        <DefaultValue(True)>
-        Public Property ShowDecimalPoint As Boolean
-            Get
-                Return Me._ShowDecimalPoint
-            End Get
-            Set(value As Boolean)
-                Me._ShowDecimalPoint = value
-                Me.Invalidate()
-            End Set
-        End Property
+		''' <summary>Gibt an, ob die Dezimalpunkt-LED angezeigt wird.</summary>
+		''' <remarks>DecimalPointActive bestimmt die Farbe des angezeigten Punkts.</remarks>
+		<Category("Appearance")>
+		<Description("Gibt an, ob die Dezimalpunkt-LED angezeigt wird.")>
+		<DefaultValue(True)>
+		Public Property ShowDecimalPoint As Boolean
+			Get
+				Return Me._ShowDecimalPoint
+			End Get
+			Set(value As Boolean)
+				Me._ShowDecimalPoint = value
+				Me.Invalidate()
+			End Set
+		End Property
 
-        ''' <summary>Gibt an, ob die Dezimalpunkt-LED aktiv ist.</summary>
-        ''' <remarks>Der Zustand wirkt sich aus, wenn ShowDecimalPoint aktiviert ist.</remarks>
-        <Category("Appearance")>
-        <Description("Gibt an, ob die Dezimalpunkt-LED aktiv ist.")>
-        <DefaultValue(True)>
-        Public Property DecimalPointActive As Boolean
-            Get
-                Return Me._DecimalPointActive
-            End Get
-            Set(value As Boolean)
-                Me._DecimalPointActive = value
-                Me.Invalidate()
-            End Set
-        End Property
+		''' <summary>Gibt an, ob die Dezimalpunkt-LED aktiv ist.</summary>
+		''' <remarks>Der Zustand wirkt sich aus, wenn ShowDecimalPoint aktiviert ist.</remarks>
+		<Category("Appearance")>
+		<Description("Gibt an, ob die Dezimalpunkt-LED aktiv ist.")>
+		<DefaultValue(False)>
+		Public Property DecimalPointActive As Boolean
+			Get
+				Return Me._DecimalPointActive
+			End Get
+			Set(value As Boolean)
+				Me._DecimalPointActive = value
+				Me.Invalidate()
+			End Set
+		End Property
 
-        ''' <summary>Gibt an, ob die Doppelpunkt-LEDs angezeigt werden.</summary>
-        ''' <remarks>ColonActive bestimmt die Farbe der angezeigten Punkte.</remarks>
-        <Category("Appearance")>
-        <Description("Gibt an, ob die Doppelpunkt-LEDs angezeigt werden.")>
-        <DefaultValue(True)>
-        Public Property ShowColon As Boolean
-            Get
-                Return Me._ShowColon
-            End Get
-            Set(value As Boolean)
-                Me._ShowColon = value
-                Me.Invalidate()
-            End Set
-        End Property
+		''' <summary>Gibt an, ob die Doppelpunkt-LEDs angezeigt werden.</summary>
+		''' <remarks>ColonActive bestimmt die Farbe der angezeigten Punkte.</remarks>
+		<Category("Appearance")>
+		<Description("Gibt an, ob die Doppelpunkt-LEDs angezeigt werden.")>
+		<DefaultValue(False)>
+		Public Property ShowColon As Boolean
+			Get
+				Return Me._ShowColon
+			End Get
+			Set(value As Boolean)
+				Me._ShowColon = value
+				Me.Invalidate()
+			End Set
+		End Property
 
-        ''' <summary>Gibt an, ob die Doppelpunkt-LEDs aktiv sind.</summary>
-        ''' <remarks>Der Zustand wirkt sich aus, wenn ShowColon aktiviert ist.</remarks>
-        <Category("Appearance")>
-        <Description("Gibt an, ob die Doppelpunkt-LEDs aktiv sind.")>
-        <DefaultValue(True)>
-        Public Property ColonActive As Boolean
-            Get
-                Return Me._ColonActive
-            End Get
-            Set(value As Boolean)
-                Me._ColonActive = value
-                Me.Invalidate()
-            End Set
-        End Property
+		''' <summary>Gibt an, ob die Doppelpunkt-LEDs aktiv sind.</summary>
+		''' <remarks>Der Zustand wirkt sich aus, wenn ShowColon aktiviert ist.</remarks>
+		<Category("Appearance")>
+		<Description("Gibt an, ob die Doppelpunkt-LEDs aktiv sind.")>
+		<DefaultValue(False)>
+		Public Property ColonActive As Boolean
+			Get
+				Return Me._ColonActive
+			End Get
+			Set(value As Boolean)
+				Me._ColonActive = value
+				Me.Invalidate()
+			End Set
+		End Property
 
-        ''' <summary>Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.</summary>
-        ''' <remarks>Bei automatischer Farbleitung beeinflusst sie die Farbe inaktiver Segmente.</remarks>
-        ''' <returns>Aktuelle Hintergrundfarbe.</returns>
-        <Category("Appearance")>
-        <Description("Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.")>
-        <DefaultValue(GetType(Color), "Black")>
-        Public Overrides Property BackColor As Color
-            Get
-                Return Me._BackgroundColor
-            End Get
-            Set(value As Color)
-                Me._BackgroundColor = value
-                Me.Invalidate()
-            End Set
-        End Property
+		''' <summary>Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.</summary>
+		''' <remarks>Bei automatischer Farbleitung beeinflusst sie die Farbe inaktiver Segmente.</remarks>
+		''' <returns>Aktuelle Hintergrundfarbe.</returns>
+		<Category("Appearance")>
+		<Description("Legt die Hintergrundfarbe des Controls fest oder gibt diese zurück.")>
+		<DefaultValue(GetType(Color), "Black")>
+		Public Overrides Property BackColor As Color
+			Get
+				Return Me._BackgroundColor
+			End Get
+			Set(value As Color)
+				Me._BackgroundColor = value
+				Me.Invalidate()
+			End Set
+		End Property
 
-        ''' <summary>Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.</summary>
-        ''' <remarks>Bei automatischer Farbleitung beeinflusst sie auch die Farbe inaktiver Segmente.</remarks>
-        ''' <returns>Aktuelle Segment-Vordergrundfarbe.</returns>
-        <Category("Appearance")>
-        <Description("Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.")>
-        <DefaultValue(GetType(Color), "Lime")>
-        Public Overrides Property ForeColor As Color
-            Get
-                Return Me._ForeColor
-            End Get
-            Set(value As Color)
-                Me._ForeColor = value
-                Me.Invalidate()
-            End Set
-        End Property
+		''' <summary>Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.</summary>
+		''' <remarks>Bei automatischer Farbleitung beeinflusst sie auch die Farbe inaktiver Segmente.</remarks>
+		''' <returns>Aktuelle Segment-Vordergrundfarbe.</returns>
+		<Category("Appearance")>
+		<Description("Legt die Vordergrundfarbe der Segmente des Controls fest oder gibt diese zurück.")>
+		<DefaultValue(GetType(Color), "Lime")>
+		Public Overrides Property ForeColor As Color
+			Get
+				Return Me._ForeColor
+			End Get
+			Set(value As Color)
+				Me._ForeColor = value
+				Me.Invalidate()
+			End Set
+		End Property
 
-        ''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
-        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property BackgroundImage As Image
-            Get
-                Return MyBase.BackgroundImage
-            End Get
-            Set(value As Image)
-                MyBase.BackgroundImage = value
-            End Set
-        End Property
+		''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
+		''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property BackgroundImage As Image
+			Get
+				Return MyBase.BackgroundImage
+			End Get
+			Set(value As Image)
+				MyBase.BackgroundImage = value
+			End Set
+		End Property
 
-        ''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
-        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property BackgroundImageLayout As ImageLayout
-            Get
-                Return MyBase.BackgroundImageLayout
-            End Get
-            Set(value As ImageLayout)
-                MyBase.BackgroundImageLayout = value
-            End Set
-        End Property
+		''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
+		''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property BackgroundImageLayout As ImageLayout
+			Get
+				Return MyBase.BackgroundImageLayout
+			End Get
+			Set(value As ImageLayout)
+				MyBase.BackgroundImageLayout = value
+			End Set
+		End Property
 
-        ''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
-        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property Font As Font
-            Get
-                Return MyBase.Font
-            End Get
-            Set(value As Font)
-                MyBase.Font = value
-            End Set
-        End Property
+		''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
+		''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property Font As Font
+			Get
+				Return MyBase.Font
+			End Get
+			Set(value As Font)
+				MyBase.Font = value
+			End Set
+		End Property
 
-        ''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
-        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property Text As String
-            Get
-                Return MyBase.Text
-            End Get
-            Set(value As String)
-                MyBase.Text = value
-            End Set
-        End Property
+		''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
+		''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property Text As String
+			Get
+				Return MyBase.Text
+			End Get
+			Set(value As String)
+				MyBase.Text = value
+			End Set
+		End Property
 
-        ''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
-        ''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
-        <Browsable(False)>
-        <EditorBrowsable(EditorBrowsableState.Never)>
-        Public Overrides Property RightToLeft As RightToLeft
-            Get
-                Return MyBase.RightToLeft
-            End Get
-            Set(value As RightToLeft)
-                MyBase.RightToLeft = value
-            End Set
-        End Property
+		''' <summary>Ausgeblendet da nicht relevant für die Funktion der Anzeige.</summary>
+		''' <remarks>Der Zugriff wird an die gleichnamige Eigenschaft der Basisklasse weitergeleitet.</remarks>
+		<Browsable(False)>
+		<EditorBrowsable(EditorBrowsableState.Never)>
+		Public Overrides Property RightToLeft As RightToLeft
+			Get
+				Return MyBase.RightToLeft
+			End Get
+			Set(value As RightToLeft)
+				MyBase.RightToLeft = value
+			End Set
+		End Property
 
 #End Region
 
 #Region "Öffentliche Methoden"
 
-        ''' <summary>Initialisiert eine neue Instanz der <see cref="SingleDigit"/> -Klasse.</summary>
-        ''' <remarks>Initialisiert die Standardeinstellungen und berechnet die Segmentpolygone.</remarks>
-        Public Sub New()
-            Me.InitializeComponent()
-            Me.SuspendLayout()
-            Me.InitializeDefaults()
-            Me.Name = "SevSegSingleDigit"
-            Me.Size = New Size(32, 64)
-            Me.TabStop = False
-            Me.Padding = New Padding(10, 4, 10, 4)
-            MyBase.DoubleBuffered = True
-            Me._SegmentPoints = New Point(6)() {}
-            For i = 0 To 6
-                Me._SegmentPoints(i) = New Point(5) {}
-            Next
-            CalculatePoints(Me._SegmentPoints, Me._DigitHeight, Me._DigitWidth, Me._SegmentWidth)
-            Me.ResumeLayout(False)
-        End Sub
+		''' <summary>Initialisiert eine neue Instanz der <see cref="SingleDigit"/> -Klasse.</summary>
+		''' <remarks>Initialisiert die Standardeinstellungen und berechnet die Segmentpolygone.</remarks>
+		Public Sub New()
+			Me.InitializeComponent()
+			Me.SuspendLayout()
+			Me.InitializeDefaults()
+			Me.Name = "SevSegSingleDigit"
+			Me.Size = New Size(32, 64)
+			Me.TabStop = False
+			Me.Padding = New Padding(10, 4, 10, 4)
+			MyBase.DoubleBuffered = True
+			Me._SegmentPoints = New Point(6)() {}
+			For i = 0 To 6
+				Me._SegmentPoints(i) = New Point(5) {}
+			Next
+			CalculatePoints(Me._SegmentPoints, Me._DigitHeight, Me._DigitWidth, Me._SegmentWidth)
+			Me.ResumeLayout(False)
+		End Sub
 
 #End Region
 
 #Region "Interne Methoden"
 
-        ''' <summary>Ermittelt das Segmentmuster einer Eingabe mit dem bisherigen leeren Fallback.</summary>
-        ''' <remarks>Zahlen werden auf 0 bis 9 begrenzt; bei anderen Eingaben wird das erste Zeichen ausgewertet.</remarks>
-        ''' <param name="value">Die vollständige Eingabe für die Einzelanzeige.</param>
-        ''' <returns>Das zugehörige Sieben-Bit-Muster oder null bei nicht unterstützter Eingabe.</returns>
-        Private Shared Function GetDigitPattern(value As String) As Int32
+		''' <summary>Lehnt nicht unterstützte Qualitätswerte ab.</summary>
+		''' <remarks>Akzeptiert ausschließlich Performance und HighQuality.</remarks>
+		''' <param name="value">Der zu prüfende Qualitätswert.</param>
+		''' <exception cref="InvalidEnumArgumentException">Wenn der Wert kein unterstützter Qualitätsmodus ist.</exception>
+		Private Shared Sub ValidateQualityMode(value As SegmentQualityMode)
+			If value <> SegmentQualityMode.Performance AndAlso value <> SegmentQualityMode.HighQuality Then
+				Throw New InvalidEnumArgumentException(NameOf(value), CInt(value), GetType(SegmentQualityMode))
+			End If
+		End Sub
+
+		''' <summary>Ermittelt das Segmentmuster einer Eingabe mit dem bisherigen leeren Fallback.</summary>
+		''' <remarks>Als Int32 lesbare Zahlen werden auf 0 bis 9 begrenzt; andernfalls wird das erste Zeichen als Buchstabe oder Sonderzeichen ausgewertet.</remarks>
+		''' <param name="value">Die vollständige Eingabe für die Einzelanzeige.</param>
+		''' <returns>Das zugehörige Sieben-Bit-Muster oder 0 bei nicht unterstützter, leerer oder fehlender Eingabe.</returns>
+		Private Shared Function GetDigitPattern(value As String) As Int32
             If String.IsNullOrEmpty(value) Then Return 0
             Dim number As Int32
             If Int32.TryParse(value, number) Then
@@ -506,7 +516,7 @@ Namespace SevenSegmentControl
             Dim useValue = GetVisiblePattern(Me._CustomBitPattern)
             Dim inactiveColor As Color = If(Me._autoInactiveColor, Me.GetAutomaticInactiveColor(), Me._InactiveColor)
             Using brushLight As Brush = New SolidBrush(Me._ForeColor), brushDark As Brush = New SolidBrush(inactiveColor)
-                ' Das virtuelle Koordinatensystem bleibt unabhängig von Größe und Innenabstand.
+				' Der Grafikcontainer bildet das virtuelle Koordinatensystem auf den verfügbaren Bereich ab.
                 Dim colonWidth As Int32 = CInt(Me._DigitWidth / 4)
                 Dim srcRect As RectangleF = If(Me._ShowColon,
                         New RectangleF(0.0F, 0.0F, Me._DigitWidth + colonWidth, Me._DigitHeight),
@@ -707,11 +717,10 @@ Namespace SevenSegmentControl
         ''' <remarks>Der gesamte Zeichenbereich wird mit der gespeicherten Hintergrundfarbe gefüllt.</remarks>
         ''' <param name="pevent">Paint-Ereignisdaten für das Hintergrundzeichnen.</param>
         Protected Overrides Sub OnPaintBackground(pevent As PaintEventArgs)
-            'MyBase.OnPaintBackground(e)
             pevent.Graphics.Clear(Me._BackgroundColor)
         End Sub
 
-        ''' <summary><para>Gibt nicht verwaltete Ressourcen frei und führt weitere Bereinigungsvorgänge durch, </para><para>bevor <see cref="SingleDigit"/> durch die Garbage Collection zurückgefordert wird.</para></summary>
+		''' <summary>Delegiert die Finalisierung an die Basisklasse.</summary>
         ''' <remarks>Die Implementierung delegiert die Finalisierung an die Basisklasse.</remarks>
         Protected Overrides Sub Finalize()
             MyBase.Finalize()
@@ -719,6 +728,185 @@ Namespace SevenSegmentControl
 
 #End Region
 
-    End Class
+#Region "Enumerationen"
+
+		''' <summary>Dies sind die verschiedenen Bitmuster, die Zeichen auf dem Siebensegment-Display abbilden.</summary>
+		''' <remarks>Die Bits 0 bis 6 entsprechen den einzelnen Segmenten; ein gesetztes Bit aktiviert das jeweilige Segment.</remarks>
+		Friend Enum CharacterPattern
+
+			''' <summary>Leeres Zeichenmuster.</summary>
+			''' <remarks>Kein Segment ist aktiv.</remarks>
+			None = &H0
+
+			''' <summary>Zeichenmuster für 0.</summary>
+			''' <remarks>Aktiviert alle Segmente außer dem mittleren.</remarks>
+			Zero = &H77
+
+			''' <summary>Zeichenmuster für 1.</summary>
+			''' <remarks>Aktiviert die beiden rechten Segmente.</remarks>
+			One = &H24
+
+			''' <summary>Zeichenmuster für 2.</summary>
+			''' <remarks>Die Bitmaske legt die leuchtenden Segmente fest.</remarks>
+			Two = &H5D
+
+			''' <summary>Zeichenmuster für 3.</summary>
+			''' <remarks>Die Bitmaske legt die leuchtenden Segmente fest.</remarks>
+			Three = &H6D
+
+			''' <summary>Zeichenmuster für 4.</summary>
+			''' <remarks>Die Bitmaske legt die leuchtenden Segmente fest.</remarks>
+			Four = &H2E
+
+			''' <summary>Zeichenmuster für 5.</summary>
+			''' <remarks>Wird auch für S und s verwendet.</remarks>
+			Five = &H6B
+
+			''' <summary>Zeichenmuster für 6.</summary>
+			''' <remarks>Die Bitmaske legt die leuchtenden Segmente fest.</remarks>
+			Six = &H7B
+
+			''' <summary>Zeichenmuster für 7.</summary>
+			''' <remarks>Die Bitmaske legt die leuchtenden Segmente fest.</remarks>
+			Seven = &H25
+
+			''' <summary>Zeichenmuster für 8.</summary>
+			''' <remarks>Alle sieben Segmente sind aktiv.</remarks>
+			Eight = &H7F
+
+			''' <summary>Zeichenmuster für 9.</summary>
+			''' <remarks>Die Bitmaske legt die leuchtenden Segmente fest.</remarks>
+			Nine = &H6F
+
+			''' <summary>Zeichenmuster für A.</summary>
+			''' <remarks>Wird auch für a verwendet.</remarks>
+			A = &H3F
+
+			''' <summary>Zeichenmuster für B.</summary>
+			''' <remarks>Wird auch für b verwendet.</remarks>
+			B = &H7A
+
+			''' <summary>Zeichenmuster für C.</summary>
+			''' <remarks>Wird auch für öffnende eckige und geschweifte Klammern verwendet.</remarks>
+			C = &H53
+
+			''' <summary>Zeichenmuster für das kleine c.</summary>
+			''' <remarks>Unterscheidet sich vom Muster des großen C.</remarks>
+			cField = &H58
+
+			''' <summary>Zeichenmuster für D.</summary>
+			''' <remarks>Wird auch für d verwendet.</remarks>
+			D = &H7C
+
+			''' <summary>Zeichenmuster für E.</summary>
+			''' <remarks>Wird auch für e verwendet.</remarks>
+			E = &H5B
+
+			''' <summary>Zeichenmuster für F.</summary>
+			''' <remarks>Wird auch für f verwendet.</remarks>
+			F = &H1B
+
+			''' <summary>Zeichenmuster für G.</summary>
+			''' <remarks>Wird auch für g verwendet.</remarks>
+			G = &H73
+
+			''' <summary>Zeichenmuster für H.</summary>
+			''' <remarks>Unterscheidet sich vom Muster des kleinen h.</remarks>
+			H = &H3E
+
+			''' <summary>Zeichenmuster für das kleine h.</summary>
+			''' <remarks>Unterscheidet sich vom Muster des großen H.</remarks>
+			hField = &H3A
+
+			''' <summary>Zeichenmuster für das kleine i.</summary>
+			''' <remarks>Für das große I wird das Muster der Ziffer 1 verwendet.</remarks>
+			i = &H20
+
+			''' <summary>Zeichenmuster für J.</summary>
+			''' <remarks>Wird auch für j verwendet.</remarks>
+			J = &H74
+
+			''' <summary>Zeichenmuster für L.</summary>
+			''' <remarks>Wird auch für l verwendet.</remarks>
+			L = &H52
+
+			''' <summary>Zeichenmuster für N.</summary>
+			''' <remarks>Wird auch für n verwendet.</remarks>
+			N = &H38
+
+			''' <summary>Zeichenmuster für das kleine o.</summary>
+			''' <remarks>Für das große O wird das Muster der Ziffer 0 verwendet.</remarks>
+			o = &H78
+
+			''' <summary>Zeichenmuster für P.</summary>
+			''' <remarks>Wird auch für p verwendet.</remarks>
+			P = &H1F
+
+			''' <summary>Zeichenmuster für Q.</summary>
+			''' <remarks>Wird auch für q verwendet.</remarks>
+			Q = &H2F
+
+			''' <summary>Zeichenmuster für R.</summary>
+			''' <remarks>Wird auch für r verwendet.</remarks>
+			R = &H18
+
+			''' <summary>Zeichenmuster für T.</summary>
+			''' <remarks>Wird auch für t verwendet.</remarks>
+			T = &H5A
+
+			''' <summary>Zeichenmuster für U.</summary>
+			''' <remarks>Unterscheidet sich vom Muster des kleinen u.</remarks>
+			U = &H76
+
+			''' <summary>Zeichenmuster für das kleine u.</summary>
+			''' <remarks>Wird auch für das Mikrozeichen und den griechischen Buchstaben μ verwendet.</remarks>
+			uField = &H70
+
+			''' <summary>Zeichenmuster für Y.</summary>
+			''' <remarks>Wird auch für y verwendet.</remarks>
+			Y = &H6E
+
+			''' <summary>Zeichenmuster für einen Bindestrich.</summary>
+			''' <remarks>Es leuchtet nur das mittlere Segment.</remarks>
+			Dash = &H8
+
+			''' <summary>Zeichenmuster für das Gleichheitszeichen.</summary>
+			''' <remarks>Das mittlere und das untere Segment sind aktiv.</remarks>
+			Equals = &H48
+
+			''' <summary>Zeichenmuster für das Gradzeichen.</summary>
+			''' <remarks>Die Bitmaske bildet das Zeichen im oberen Anzeigebereich ab.</remarks>
+			Degrees = &HF
+
+			''' <summary>Zeichenmuster für den Apostroph.</summary>
+			''' <remarks>Es leuchtet ein oberes Segment.</remarks>
+			Apostrophe = &H2
+
+			''' <summary>Zeichenmuster für das Anführungszeichen.</summary>
+			''' <remarks>Es leuchten die beiden oberen seitlichen Segmente.</remarks>
+			Quote = &H6
+
+			''' <summary>Zeichenmuster für eine rechte Klammer.</summary>
+			''' <remarks>Wird für schließende eckige und geschweifte Klammern verwendet.</remarks>
+			RBracket = &H65
+
+			''' <summary>Zeichenmuster für den Unterstrich.</summary>
+			''' <remarks>Es leuchtet nur das untere Segment.</remarks>
+			Underscore = &H40
+
+			''' <summary>Zeichenmuster für das Identisch-Zeichen.</summary>
+			''' <remarks>Die drei waagerechten Segmente sind aktiv.</remarks>
+			Identical = &H49
+
+			''' <summary>Zeichenmuster für das logische NOT-Zeichen.</summary>
+			''' <remarks>Die Bitmaske bildet das Zeichen mit zwei Segmenten ab.</remarks>
+			[Not] = &H28
+
+		End Enum
+
+
+#End Region
+
+	End Class
 
 End Namespace

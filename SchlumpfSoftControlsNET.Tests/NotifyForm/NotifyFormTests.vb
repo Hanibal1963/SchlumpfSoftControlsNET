@@ -16,6 +16,7 @@ Imports SchlumpfSoft.ControlsNET.NotifyFormControl
 Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 
 	<TestClass>
+	<DoNotParallelize>
 	<OSCondition(OperatingSystems.Windows)>
 	Public Class NotifyFormTests
 
@@ -29,7 +30,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft die simulierte fehlende Windows-API und die unveränderte Weitergabe sonstiger Fehler.</summary>
 		<TestMethod>
 		Public Sub ResolveWindowDpi_UsesFallbackOnlyForMissingEntryPoint()
-			Dim template As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
+			Dim template As Type = GetTemplateType()
 			Assert.IsNotNull(template)
 			Dim resolve As MethodInfo = template.GetMethod("ResolveWindowDpi", BindingFlags.NonPublic Or BindingFlags.Static)
 			Assert.IsNotNull(resolve)
@@ -57,7 +58,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Simuliert die fehlende API mit der tatsächlichen Gerätekontext-Abfrage eines Formulars.</summary>
 		<STATestMethod>
 		Public Sub ResolveWindowDpi_MissingApiUsesRealGraphicsDpi()
-			Dim template As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
+			Dim template As Type = GetTemplateType()
 			Assert.IsNotNull(template)
 			Dim resolve As MethodInfo = template.GetMethod("ResolveWindowDpi", BindingFlags.NonPublic Or BindingFlags.Static)
 			Dim getSystemDpi As MethodInfo = template.GetMethod("GetSystemDpi", BindingFlags.NonPublic Or BindingFlags.Instance)
@@ -75,16 +76,25 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 			End Using
 		End Sub
 
+		''' <summary>Prüft, dass eine ungültige Monitorauswahl vor der Anzeige abgewiesen wird.</summary>
+		<STATestMethod>
+		Public Sub Show_InvalidMonitor_Throws()
+			Using notify As New NotifyForm()
+				notify.Monitor = CType(99, NotifyForm.NotifyFormMonitor)
+				Dim unused = Assert.ThrowsExactly(Of InvalidOperationException)(Sub() notify.Show())
+			End Using
+		End Sub
+
 		''' <summary>Prüft die Zielmonitorzuordnung und das zur Fenster-DPI passende Layout unmittelbar nach Show.</summary>
 		<STATestMethod>
 		Public Sub Show_UsesWindowDpiBeforeReservingPosition()
-			Using notify As New NotifyForm()
+			Using notify As New NotifyForm(), popupScope As New PopupScope()
 				notify.ShowTime = 0
 				Dim screen As Screen = Screen.FromPoint(Cursor.Position)
 				notify.Show()
 				Dim popup As Form = Nothing
 				For Each candidate As Form In Application.OpenForms
-					If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+					If candidate.GetType() Is GetTemplateType() Then popup = candidate
 				Next
 				Assert.IsNotNull(popup)
 				Try
@@ -111,14 +121,14 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft Leerwerte und die Höhenanpassung samt Platzreservierung langer Nachrichten.</summary>
 		<STATestMethod>
 		Public Sub Message_NullAndLongText_AdjustsHeightAndRetainsText()
-			Using notify As New NotifyForm()
+			Using notify As New NotifyForm(), popupScope As New PopupScope()
 				notify.ShowTime = 0
 				notify.Message = Nothing
 				notify.Title = Nothing
 				notify.Show()
 				Dim emptyPopup As Form = Nothing
 				For Each candidate As Form In Application.OpenForms
-					If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then emptyPopup = candidate
+					If candidate.GetType() Is GetTemplateType() Then emptyPopup = candidate
 				Next
 				Assert.IsNotNull(emptyPopup)
 				Dim flags As BindingFlags = BindingFlags.Instance Or BindingFlags.NonPublic
@@ -133,7 +143,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 				notify.Show()
 				Dim mediumPopup As Form = Nothing
 				For Each candidate As Form In Application.OpenForms
-					If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then mediumPopup = candidate
+					If candidate.GetType() Is GetTemplateType() Then mediumPopup = candidate
 				Next
 				Assert.IsNotNull(mediumPopup)
 				Try
@@ -149,7 +159,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 				notify.Show()
 				Dim popup As Form = Nothing
 				For Each candidate As Form In Application.OpenForms
-					If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+					If candidate.GetType() Is GetTemplateType() Then popup = candidate
 				Next
 				Assert.IsNotNull(popup)
 				Try
@@ -169,12 +179,12 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft Vorschaugröße, Wiederverwendung, Erneuerung und Freigabe ohne Entsorgen des Ressourcenbildes.</summary>
 		<STATestMethod>
 		Public Sub IconPreview_ReusesAndReplacesOwnedBitmap()
-			Using notify As New NotifyForm()
+			Using notify As New NotifyForm(), popupScope As New PopupScope()
 				notify.ShowTime = 0
 				notify.Show()
 				Dim popup As Form = Nothing
 				For Each candidate As Form In Application.OpenForms
-					If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+					If candidate.GetType() Is GetTemplateType() Then popup = candidate
 				Next
 				Assert.IsNotNull(popup)
 				Dim flags As BindingFlags = BindingFlags.Instance Or BindingFlags.NonPublic
@@ -214,7 +224,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft Stapelplätze mit negativem Monitorursprung, Abstand, Platzmangel und freier Lücke.</summary>
 		<TestMethod>
 		Public Sub Positioning_UsesWorkingAreaAndReusesFreeSlots()
-			Dim template As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
+			Dim template As Type = GetTemplateType()
 			Assert.IsNotNull(template)
 			Dim find As MethodInfo = Nothing
 			For Each candidate As MethodInfo In template.GetMethods(BindingFlags.NonPublic Or BindingFlags.Static)
@@ -245,7 +255,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft die Ausrichtung und Stapelrichtung aller unterstützten Ecken.</summary>
 		<TestMethod>
 		Public Sub Positioning_SupportsAllCorners()
-			Dim template As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
+			Dim template As Type = GetTemplateType()
 			Assert.IsNotNull(template)
 			Dim find As MethodInfo = Nothing
 			For Each candidate As MethodInfo In template.GetMethods(BindingFlags.NonPublic Or BindingFlags.Static)
@@ -282,7 +292,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft, dass ein vollständig belegter Zielmonitor durch Show ausdrücklich gemeldet wird.</summary>
 		<STATestMethod>
 		Public Sub Show_FullMonitorThrowsAndCanRetryAfterRelease()
-			Dim template As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
+			Dim template As Type = GetTemplateType()
 			Assert.IsNotNull(template)
 			Dim field As FieldInfo = template.GetField("_positions", BindingFlags.NonPublic Or BindingFlags.Static)
 			Assert.IsNotNull(field)
@@ -296,7 +306,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 				positions.Add(reservationKey, occupied)
 			End If
 			occupied.Add(screen.WorkingArea)
-			Using notify As New NotifyForm()
+			Using notify As New NotifyForm(), popupScope As New PopupScope()
 				notify.ShowTime = 0
 				Try
 					Dim unused = Assert.ThrowsExactly(Of InvalidOperationException)(Sub() notify.Show())
@@ -319,14 +329,14 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft echte Fensterreservierung und Wiederverwendung nach dem Schließen.</summary>
 		<STATestMethod>
 		Public Sub Show_ReservesDistinctPositionsAndReusesClosedSlot()
-			Using notify As New NotifyForm()
+			Using notify As New NotifyForm(), popupScope As New PopupScope()
 				notify.ShowTime = 0
 				Dim popups As New List(Of Form)
 				Try
 					notify.Show()
 					notify.Show()
 					For Each candidate As Form In Application.OpenForms
-						If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popups.Add(candidate)
+						If candidate.GetType() Is GetTemplateType() Then popups.Add(candidate)
 					Next
 					Assert.HasCount(2, popups)
 					Dim field As FieldInfo = popups(0).GetType().GetField("_reservedBounds", BindingFlags.Instance Or BindingFlags.NonPublic)
@@ -355,12 +365,12 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft, dass wiederholtes Ausblenden die Einblendtimer beendet und Ausblendschritte zulässt.</summary>
 		<STATestMethod>
 		Public Sub Animation_RepeatedFadeOutStopsFadeInAndAdvancesOnce()
-			Using notify As New NotifyForm()
+			Using notify As New NotifyForm(), popupScope As New PopupScope()
 				notify.ShowTime = 0
 				notify.Show()
 				Dim popup As Form = Nothing
 				For Each candidate As Form In Application.OpenForms
-					If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+					If candidate.GetType() Is GetTemplateType() Then popup = candidate
 				Next
 				Assert.IsNotNull(popup)
 				Try
@@ -388,12 +398,12 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft, dass ein abgebrochenes Schließen das Popup sichtbar und erneut schließbar lässt.</summary>
 		<STATestMethod>
 		Public Sub Animation_CancelledCloseRestoresVisibleState()
-			Using notify As New NotifyForm()
+			Using notify As New NotifyForm(), popupScope As New PopupScope()
 				notify.ShowTime = 0
 				notify.Show()
 				Dim popup As Form = Nothing
 				For Each candidate As Form In Application.OpenForms
-					If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+					If candidate.GetType() Is GetTemplateType() Then popup = candidate
 				Next
 				Assert.IsNotNull(popup)
 				Dim handler As FormClosingEventHandler = Sub(sender, e) e.Cancel = True
@@ -418,7 +428,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft den Schutz während der Initialisierung sowie mehrere reguläre Fenster derselben Instanz.</summary>
 		<STATestMethod>
 		Public Sub Show_RejectsReentryButAllowsSubsequentWindows()
-			Using notify As New NotifyForm()
+			Using notify As New NotifyForm(), popupScope As New PopupScope()
 				notify.ShowTime = 0
 				Dim field As FieldInfo = GetType(NotifyForm).GetField("_showInProgress", BindingFlags.Instance Or BindingFlags.NonPublic)
 				Assert.IsNotNull(field)
@@ -430,7 +440,7 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 					notify.Show()
 					notify.Show()
 					For Each candidate As Form In Application.OpenForms
-						If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popups.Add(candidate)
+						If candidate.GetType() Is GetTemplateType() Then popups.Add(candidate)
 					Next
 					Assert.HasCount(2, popups)
 					Assert.AreNotSame(popups(0), popups(1))
@@ -445,13 +455,13 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft die Freigabe aller laufenden Timer bei schnellem Öffnen und Schließen.</summary>
 		<STATestMethod>
 		Public Sub Show_ImmediateClose_DisposesAllTimers()
-			Using notify As New NotifyForm()
+			Using notify As New NotifyForm(), popupScope As New PopupScope()
 				notify.ShowTime = 5000
 				For iteration As Int32 = 1 To 3
 					notify.Show()
 					Dim popup As Form = Nothing
 					For Each candidate As Form In Application.OpenForms
-						If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+						If candidate.GetType() Is GetTemplateType() Then popup = candidate
 					Next
 					Assert.IsNotNull(popup)
 					Dim flags As BindingFlags = BindingFlags.Instance Or BindingFlags.NonPublic
@@ -478,12 +488,12 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		''' <summary>Prüft das tatsächliche automatische Schließen über die Windows-Nachrichtenschleife.</summary>
 		<STATestMethod>
 		Public Sub Show_PositiveDuration_ClosesAndDisposesPopup()
-			Using notify As New NotifyForm()
+			Using notify As New NotifyForm(), popupScope As New PopupScope()
 				notify.ShowTime = 50
 				notify.Show()
 				Dim popup As Form = Nothing
 				For Each candidate As Form In Application.OpenForms
-					If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+					If candidate.GetType() Is GetTemplateType() Then popup = candidate
 				Next
 				Assert.IsNotNull(popup)
 				Try
@@ -499,15 +509,18 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 			End Using
 		End Sub
 
-		''' <summary>Prüft, dass ShowTime null keinen automatischen Schließtimer startet.</summary>
+		''' <summary>Prüft, dass nicht positive Anzeigedauern keinen automatischen Schließtimer starten.</summary>
+		''' <param name="duration">Zu prüfende Anzeigedauer in Millisekunden.</param>
 		<STATestMethod>
-		Public Sub Show_ZeroDuration_DoesNotStartAutoClose()
-			Using notify As New NotifyForm()
-				notify.ShowTime = 0
+		<DataRow(0)>
+		<DataRow(-1)>
+		Public Sub Show_NonPositiveDuration_DoesNotStartAutoClose(duration As Int32)
+			Using notify As New NotifyForm(), popupScope As New PopupScope()
+				notify.ShowTime = duration
 				notify.Show()
 				Dim popup As Form = Nothing
 				For Each candidate As Form In Application.OpenForms
-					If candidate.GetType().FullName = "SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate" Then popup = candidate
+					If candidate.GetType() Is GetTemplateType() Then popup = candidate
 				Next
 				Assert.IsNotNull(popup)
 				Try
@@ -529,7 +542,66 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 				Assert.AreEqual(NotifyForm.NotifyFormDesign.Bright, notify.Design)
 				Assert.AreEqual(NotifyForm.NotifyFormStyle.Information, notify.Style)
 				Assert.AreEqual(5000, notify.ShowTime)
+				Assert.AreEqual(NotifyForm.NotifyFormPosition.BottomRight, notify.Position)
+				Assert.AreEqual(NotifyForm.NotifyFormMonitor.Mouse, notify.Monitor)
+				Assert.IsNull(notify.MonitorName)
+				Assert.IsNull(notify.Theme)
 			End Using
+		End Sub
+
+		''' <summary>Prüft die dokumentierten Rückfälle bei nicht definierten Design- und Symbolwerten.</summary>
+		<TestMethod>
+		Public Sub InvalidDesignAndStyle_UseDocumentedFallbacks()
+			Using notify As New NotifyForm()
+				notify.Design = CType(99, NotifyForm.NotifyFormDesign)
+				notify.Style = CType(99, NotifyForm.NotifyFormStyle)
+				Dim theme As NotifyForm.NotifyFormThemes.NotifyFormTheme = DirectCast(InvokePrivateMethod(notify, "ResolveTheme"), NotifyForm.NotifyFormThemes.NotifyFormTheme)
+				Assert.AreSame(NotifyForm.NotifyFormThemes.Bright, theme)
+				Assert.IsNull(InvokePrivateMethod(notify, "SetFormImage"))
+			End Using
+		End Sub
+
+		''' <summary>Prüft, dass alle vier Bilder eines Icon-Sets erforderlich sind.</summary>
+		<TestMethod>
+		Public Sub IconSet_NullImage_ThrowsForEachParameter()
+			Using image As New Bitmap(1, 1)
+				Dim information = Assert.ThrowsExactly(Of ArgumentNullException)(
+					Sub()
+						Dim unused = New NotifyForm.NotifyFormThemes.NotifyFormIconSet(Nothing, image, image, image)
+					End Sub)
+				Dim question = Assert.ThrowsExactly(Of ArgumentNullException)(
+					Sub()
+						Dim unused = New NotifyForm.NotifyFormThemes.NotifyFormIconSet(image, Nothing, image, image)
+					End Sub)
+				Dim criticalError = Assert.ThrowsExactly(Of ArgumentNullException)(
+					Sub()
+						Dim unused = New NotifyForm.NotifyFormThemes.NotifyFormIconSet(image, image, Nothing, image)
+					End Sub)
+				Dim exclamation = Assert.ThrowsExactly(Of ArgumentNullException)(
+					Sub()
+						Dim unused = New NotifyForm.NotifyFormThemes.NotifyFormIconSet(image, image, image, Nothing)
+					End Sub)
+				Assert.AreEqual("information", information.ParamName)
+				Assert.AreEqual("question", question.ParamName)
+				Assert.AreEqual("criticalError", criticalError.ParamName)
+				Assert.AreEqual("exclamation", exclamation.ParamName)
+			End Using
+		End Sub
+
+		''' <summary>Prüft die erforderliche Schrift und das erforderliche Icon-Set eines Themes.</summary>
+		<TestMethod>
+		Public Sub Theme_NullFontOrIcons_Throws()
+			Dim icons As NotifyForm.NotifyFormThemes.NotifyFormIconSet = NotifyForm.NotifyFormThemes.Bright.Icons
+			Dim missingFont = Assert.ThrowsExactly(Of ArgumentNullException)(
+				Sub()
+					Dim unused = New NotifyForm.NotifyFormThemes.NotifyFormTheme(Color.White, Color.White, Color.Black, Color.Black, Nothing, icons)
+				End Sub)
+			Dim missingIcons = Assert.ThrowsExactly(Of ArgumentNullException)(
+				Sub()
+					Dim unused = New NotifyForm.NotifyFormThemes.NotifyFormTheme(Color.White, Color.White, Color.Black, Color.Black, Control.DefaultFont, Nothing)
+				End Sub)
+			Assert.AreEqual("font", missingFont.ParamName)
+			Assert.AreEqual("icons", missingIcons.ParamName)
 		End Sub
 
 		<TestMethod>
@@ -642,12 +714,41 @@ Namespace SchlumpfSoftControlsNET.Tests.NotifyFormControl
 		End Sub
 
 		Private Shared Function GetTemplateField(Of T)(fieldName As String) As T
-			Dim targetType As Type = GetType(NotifyForm).Assembly.GetType("SchlumpfSoft.ControlsNET.NotifyFormControl.FormTemplate")
-			Assert.IsNotNull(targetType, "Typ 'FormTemplate' wurde nicht gefunden.")
+			Dim targetType As Type = GetTemplateType()
 			Dim field As FieldInfo = targetType.GetField(fieldName, BindingFlags.Public Or BindingFlags.NonPublic Or BindingFlags.Static)
 			Assert.IsNotNull(field, $"Feld '{fieldName}' in FormTemplate wurde nicht gefunden.")
 			Return CType(field.GetValue(Nothing), T)
 		End Function
+
+		''' <summary>Ermittelt die in NotifyForm verschachtelte private Formularvorlage.</summary>
+		''' <returns>Der Typ der Formularvorlage.</returns>
+		Private Shared Function GetTemplateType() As Type
+			Dim template As Type = GetType(NotifyForm).GetNestedType("FormTemplate", BindingFlags.NonPublic)
+			Assert.IsNotNull(template, "Typ 'FormTemplate' wurde nicht gefunden.")
+			Return template
+		End Function
+
+		''' <summary>Gibt nur die während eines Tests zusätzlich geöffneten Benachrichtigungsfenster frei.</summary>
+		Private NotInheritable Class PopupScope
+			Implements IDisposable
+
+			''' <summary>Enthält bereits vor dem Test geöffnete Fenster, die nicht verändert werden dürfen.</summary>
+			Private ReadOnly _existing As HashSet(Of Form)
+
+			''' <summary>Merkt sich die vor dem Test vorhandenen Benachrichtigungsfenster.</summary>
+			Public Sub New()
+				Me._existing = New HashSet(Of Form)(Application.OpenForms.Cast(Of Form)().Where(Function(form) form.GetType() Is GetTemplateType()))
+			End Sub
+
+			''' <summary>Gibt auch nach einem Testfehler neu geöffnete Fenster und ihre Reservierungen frei.</summary>
+			Public Sub Dispose() Implements IDisposable.Dispose
+				' Die Sammlung wird vor dem Entsorgen kopiert, da sich OpenForms dabei ändert.
+				Dim opened As List(Of Form) = Application.OpenForms.Cast(Of Form)().Where(Function(form) form.GetType() Is GetTemplateType() AndAlso Not Me._existing.Contains(form)).ToList()
+				For Each popup As Form In opened
+					popup.Dispose()
+				Next
+			End Sub
+		End Class
 
 		Private Shared Function InvokePrivateMethod(target As Object, methodName As String, ParamArray args As Object()) As Object
 			Dim flags As BindingFlags = BindingFlags.Instance Or BindingFlags.NonPublic

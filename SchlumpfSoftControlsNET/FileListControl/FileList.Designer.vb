@@ -4,26 +4,25 @@
     Partial Class FileList
         Inherits System.Windows.Forms.UserControl
 
-        'UserControl1 überschreibt den Löschvorgang, um die Komponentenliste zu bereinigen.
-        <System.Diagnostics.DebuggerNonUserCode()>
-        Protected Overrides Sub Dispose(ByVal disposing As Boolean)
-            Try
-                If disposing AndAlso Not Me.IsDisposed Then Me.SaveColumnOrderToSettings()
-                If disposing AndAlso components IsNot Nothing Then
-                    components.Dispose()
-                    Me._entryImageList?.Dispose()
-                End If
-            Finally
-                MyBase.Dispose(disposing)
-            End Try
-        End Sub
+        ''' <summary>Speichert die Spaltenkonfiguration und gibt bei vorhandener Komponentenliste deren Komponenten und die ImageList frei.</summary>
+        ''' <param name="disposing">True zum Freigeben verwalteter Ressourcen.</param>
+		<System.Diagnostics.DebuggerNonUserCode()>
+		Protected Overrides Sub Dispose(ByVal disposing As Boolean)
+			Try
+				If disposing AndAlso Not Me.IsDisposed Then Me.SaveColumnOrderToSettings()
+				If disposing AndAlso components IsNot Nothing Then
+					components.Dispose()
+					Me._entryImageList?.Dispose()
+				End If
+			Finally
+				MyBase.Dispose(disposing)
+			End Try
+		End Sub
 
-        'Wird vom Windows Form-Designer benötigt.
-        Private components As System.ComponentModel.IContainer
+        ''' <summary>Verwaltet die vom Windows Forms-Designer hinzugefügten Komponenten.</summary>
+		Private components As System.ComponentModel.IContainer
 
-        'Hinweis: Die folgende Prozedur ist für den Windows Form-Designer erforderlich.
-        'Das Bearbeiten ist mit dem Windows Form-Designer möglich.  
-        'Das Bearbeiten mit dem Code-Editor ist nicht möglich.
+        ''' <summary>Initialisiert die vom Windows Forms-Designer verwalteten Steuerelemente und Spalten.</summary>
         <System.Diagnostics.DebuggerStepThrough()>
         Private Sub InitializeComponent()
             Me.listViewEntries = New System.Windows.Forms.ListView()
@@ -90,12 +89,19 @@
             Me.ResumeLayout(False)
 
         End Sub
+        ''' <summary>Zeigt die Einträge und ihre Spalten an.</summary>
         Private WithEvents listViewEntries As System.Windows.Forms.ListView
+        ''' <summary>Definiert die Spalte für den Dateinamen.</summary>
         Private WithEvents HeaderName As System.Windows.Forms.ColumnHeader
+        ''' <summary>Definiert die Spalte für den Erstellungszeitpunkt.</summary>
         Private WithEvents HeaderCreated As System.Windows.Forms.ColumnHeader
+        ''' <summary>Definiert die Spalte für den letzten Zugriffszeitpunkt.</summary>
         Private WithEvents HeaderLastAccess As System.Windows.Forms.ColumnHeader
+        ''' <summary>Definiert die Spalte für den letzten Änderungszeitpunkt.</summary>
         Private WithEvents HeaderLastWrite As System.Windows.Forms.ColumnHeader
+        ''' <summary>Definiert die Spalte für die Dateigröße.</summary>
         Private WithEvents HeaderSize As System.Windows.Forms.ColumnHeader
+        ''' <summary>Definiert die Spalte für den Dateityp.</summary>
         Private WithEvents HeaderType As System.Windows.Forms.ColumnHeader
     End Class
 

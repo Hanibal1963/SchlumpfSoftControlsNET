@@ -6,8 +6,8 @@
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyVersion>1.2027.0101.2</AssemblyVersion>
-    <FileVersion>1.2027.0101.2</FileVersion>
+    <AssemblyVersion>1.2027.0101.5</AssemblyVersion>
+    <FileVersion>1.2027.0101.5</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>

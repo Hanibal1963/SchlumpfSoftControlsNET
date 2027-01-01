@@ -32,12 +32,12 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 				shape.FillColor = shape.FillColor
 				shape.DiagonalLineModus = shape.DiagonalLineModus
 				Assert.AreEqual(0, count)
-				shape.ShapeModus = ShapeModes.Rectangle
+				shape.ShapeModus = Shape.ShapeModes.Rectangle
 				shape.LineWidth = 0
 				shape.LineWidth = -1
 				shape.LineColor = Color.Red
 				shape.FillColor = Color.Blue
-				shape.DiagonalLineModus = DiagonalLineModes.BottomLeftToTopRight
+				shape.DiagonalLineModus = Shape.DiagonalLineModes.BottomLeftToTopRight
 				Assert.AreEqual(5, count)
 				Assert.AreEqual(1.0F, shape.LineWidth)
 				Assert.AreEqual(handle, shape.Handle)
@@ -58,8 +58,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
                 shape.GradientRadius = shape.GradientRadius
                 Assert.AreEqual(0, count)
 
-                shape.FillMode = FillModes.LinearGradient
-                shape.GradientColor = Color.Blue
+				shape.FillMode = Shape.FillModes.LinearGradient
+				shape.GradientColor = Color.Blue
                 shape.GradientAngle = 45.0F
                 shape.GradientCenter = New PointF(0.25F, 0.75F)
                 shape.GradientRadius = 0.75F
@@ -101,8 +101,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
                 shape.BeginUpdate()
                 shape.BeginUpdate()
                 shape.LineColor = Color.Red
-                shape.ShapeModus = ShapeModes.Ellipse
-                shape.EndUpdate()
+				shape.ShapeModus = Shape.ShapeModes.Ellipse
+				shape.EndUpdate()
                 Assert.AreEqual(0, count)
                 shape.EndUpdate()
                 Assert.AreEqual(1, count)
@@ -132,8 +132,8 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
                                                End Sub
                 shape.BeginUpdate()
                 shape.LineWidth = 8
-                shape.ShapeModus = ShapeModes.DiagonalLine
-                Assert.AreEqual(0, count)
+				shape.ShapeModus = Shape.ShapeModes.DiagonalLine
+				Assert.AreEqual(0, count)
                 shape.EndUpdate()
                 Assert.AreEqual(1, count)
                 Assert.AreEqual(shape.Bounds, dirty)

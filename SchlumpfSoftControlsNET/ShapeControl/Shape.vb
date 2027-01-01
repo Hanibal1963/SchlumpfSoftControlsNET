@@ -103,7 +103,7 @@ Namespace ShapeControl
         ''' <summary>Gespeicherte Mittelpunkte für horizontale und vertikale Linien.</summary>
         Private _center As Point
 
-        ''' <summary>Gespeicherte Endpunkte der beiden diagonalen Linien.</summary>
+        ''' <summary>Gespeicherter Punkt aus Breite und Höhe für die Endkoordinaten der Linien.</summary>
         Private _diagonalEnd As Point
 
         ''' <summary>Zwischengespeicherter Pfad für Polygon, abgerundetes Rechteck, Pfeil und Stern.</summary>
@@ -181,6 +181,7 @@ Namespace ShapeControl
 
         ''' <summary>Legt die Füllstrategie für gefüllte Formen fest oder gibt diese zurück.</summary>
         ''' <value>Ein Wert aus <see cref="FillModes"/>; der Standardwert ist <see cref="FillModes.Solid"/>.</value>
+        ''' <exception cref="ArgumentOutOfRangeException">Der zugewiesene Füllmodus ist nicht definiert.</exception>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die Füllstrategie für gefüllte Formen fest.")>
@@ -216,7 +217,8 @@ Namespace ShapeControl
         End Property
 
         ''' <summary>Legt den Winkel eines linearen Verlaufs in Grad fest oder gibt diesen zurück.</summary>
-        ''' <value>Ein endlicher Winkel; Werte werden auf den Bereich von 0 bis kleiner 360 Grad normalisiert.</value>
+        ''' <value>Ein endlicher Winkel; Werte werden modulo 360 normalisiert. Durch Gleitkommarundung kann genau 360 entstehen.</value>
+        ''' <exception cref="ArgumentOutOfRangeException">Der zugewiesene Winkel ist nicht endlich.</exception>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt den Winkel eines linearen Farbverlaufs in Grad fest.")>
@@ -237,11 +239,11 @@ Namespace ShapeControl
         End Property
 
         ''' <summary>Legt den normalisierten Mittelpunkt eines radialen Verlaufs fest oder gibt diesen zurück.</summary>
-        ''' <value>Eine Koordinate relativ zur Füllfläche; beide Komponenten liegen zwischen 0 und 1.</value>
+        ''' <value>Eine Koordinate relativ zur Füllfläche; endliche Komponenten werden auf den Bereich von 0 bis 1 begrenzt.</value>
+        ''' <exception cref="ArgumentOutOfRangeException">Eine zugewiesene Koordinate ist nicht endlich.</exception>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt den normalisierten Mittelpunkt eines radialen Farbverlaufs fest.")>
-        <DefaultValue(GetType(PointF), "0.5, 0.5")>
         Public Property GradientCenter() As PointF
             Get
                 Return Me._GradientCenter
@@ -258,7 +260,8 @@ Namespace ShapeControl
         End Property
 
         ''' <summary>Legt den normalisierten Radius eines radialen Verlaufs fest oder gibt diesen zurück.</summary>
-        ''' <value>Ein endlicher Wert größer als 0 und höchstens 1; der Standardwert ist 0,5.</value>
+        ''' <value>Ein endlicher Wert größer als 0; Werte über 1 werden auf 1 begrenzt. Der Standardwert ist 0,5.</value>
+        ''' <exception cref="ArgumentOutOfRangeException">Der zugewiesene Radius ist nicht endlich oder nicht größer als 0.</exception>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt den normalisierten Radius eines radialen Farbverlaufs fest.")>
@@ -281,6 +284,7 @@ Namespace ShapeControl
         ''' <summary>Legt die vordefinierte Linienart für Linien und Rahmen fest oder gibt diese zurück.</summary>
         ''' <value>Ein gültiger Wert aus <see cref="System.Drawing.Drawing2D.DashStyle"/>; der Standardwert ist <see cref="System.Drawing.Drawing2D.DashStyle.Solid"/>.</value>
         ''' <remarks>Ein gesetztes <see cref="DashPattern"/> hat Vorrang vor dieser Eigenschaft.</remarks>
+        ''' <exception cref="ArgumentOutOfRangeException">Die zugewiesene Linienart ist nicht definiert.</exception>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die vordefinierte Linienart für Linien und Rahmen fest.")>
@@ -302,6 +306,8 @@ Namespace ShapeControl
         ''' <summary>Legt ein benutzerdefiniertes Strich- und Lückenmuster fest oder gibt eine defensive Kopie zurück.</summary>
         ''' <value>Nothing für die Verwendung von <see cref="DashStyle"/> oder mindestens zwei strikt positive, endliche Längen.</value>
         ''' <remarks>Die Werte wechseln ab zwischen Strich- und Lückenlängen. Änderungen am übergebenen oder zurückgegebenen Array beeinflussen das Control nicht.</remarks>
+        ''' <exception cref="ArgumentException">Das zugewiesene Muster enthält weniger als zwei Werte.</exception>
+        ''' <exception cref="ArgumentOutOfRangeException">Ein zugewiesener Musterwert ist nicht endlich oder nicht positiv.</exception>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt ein benutzerdefiniertes Strich- und Lückenmuster für Linien und Rahmen fest.")>
@@ -321,6 +327,7 @@ Namespace ShapeControl
 
         ''' <summary>Legt den Versatz des Linienmusters entlang der Kontur fest oder gibt diesen zurück.</summary>
         ''' <value>Ein endlicher Wert in Zeichenstift-Einheiten; der Standardwert ist 0.</value>
+        ''' <exception cref="ArgumentOutOfRangeException">Der zugewiesene Versatz ist nicht endlich.</exception>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt den Versatz des Linienmusters entlang der Kontur fest.")>
@@ -339,11 +346,11 @@ Namespace ShapeControl
             End Set
         End Property
 
-        ''' <summary>Legt die Anzahl der Ecken für reguläre Polygone und Sterne fest oder gibt diese zurück.</summary>
-        ''' <value>Eine ganze Zahl zwischen 3 und 32.</value>
+        ''' <summary>Legt die Anzahl der Ecken für reguläre Polygone fest oder gibt diese zurück.</summary>
+        ''' <value>Eine ganze Zahl, die auf den Bereich von 3 bis 32 begrenzt wird.</value>
         <Browsable(True)>
         <Category("Appearance")>
-        <Description("Legt die Anzahl der Ecken für Polygone und Sterne fest.")>
+        <Description("Legt die Anzahl der Ecken für Polygone fest.")>
         <DefaultValue(6)>
         Public Property PolygonPointCount() As Int32
             Get
@@ -359,7 +366,7 @@ Namespace ShapeControl
         End Property
 
         ''' <summary>Legt den Eckradius abgerundeter Rechtecke in Pixeln fest oder gibt diesen zurück.</summary>
-        ''' <value>Ein nicht negativer Radius in Pixeln; der effektive Radius wird an die Controlgröße angepasst.</value>
+        ''' <value>Ein Radius in Pixeln; negative Werte und NaN werden auf 0, positive Unendlichkeit auf Single.MaxValue gesetzt. Der effektive Radius wird an die Controlgröße angepasst.</value>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt den Eckradius abgerundeter Rechtecke in Pixeln fest.")>
@@ -396,8 +403,8 @@ Namespace ShapeControl
             End Set
         End Property
 
-        ''' <summary>Legt den Anteil der Pfeillänge für die Pfeilspitze fest oder gibt diesen zurück.</summary>
-        ''' <value>Ein Wert zwischen 0,1 und 0,9.</value>
+        ''' <summary>Legt den Anteil der Pfeillänge für die Pfeilspitze fest oder gibt diesen zurück; der Wert beeinflusst auch die Schaftbreite.</summary>
+        ''' <value>Ein auf 0,1 bis 0,9 begrenzter Wert; NaN wird durch 0,35 ersetzt.</value>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt den Anteil der Pfeillänge für die Pfeilspitze fest.")>
@@ -418,7 +425,7 @@ Namespace ShapeControl
         End Property
 
         ''' <summary>Legt die Anzahl der Zacken eines Sterns fest oder gibt diese zurück.</summary>
-        ''' <value>Eine ganze Zahl zwischen 3 und 32.</value>
+        ''' <value>Eine ganze Zahl, die auf den Bereich von 3 bis 32 begrenzt wird.</value>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die Anzahl der Zacken eines Sterns fest.")>
@@ -437,7 +444,7 @@ Namespace ShapeControl
         End Property
 
         ''' <summary>Legt das Verhältnis des inneren zum äußeren Sternradius fest oder gibt dieses zurück.</summary>
-        ''' <value>Ein Wert zwischen 0,1 und 0,9.</value>
+        ''' <value>Ein auf 0,1 bis 0,9 begrenzter Wert; NaN wird durch 0,5 ersetzt.</value>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt das Verhältnis des inneren zum äußeren Sternradius fest.")>
@@ -458,8 +465,8 @@ Namespace ShapeControl
         End Property
 
         ''' <summary>Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück.</summary>
-        ''' <value>Die Breite der Linie in Pixeln.</value>
-        ''' <remarks>Zum Zeichnen wird eine endliche Breite auf ganze Pixel gerundet; der eingestellte Wert bleibt erhalten.</remarks>
+        ''' <value>Die Breite der Linie in Pixeln; Werte kleiner als 1 werden auf 1 gesetzt.</value>
+        ''' <remarks>Zum Zeichnen wird eine endliche Breite auf ganze Pixel gerundet; der gespeicherte Wert bleibt erhalten. NaN und positive Unendlichkeit werden an GDI+ weitergegeben.</remarks>
         <Browsable(True)>
         <Category("Appearance")>
         <Description("Legt die Breite der Linie oder Rahmenlinie fest oder gibt diese zurück.")>
@@ -724,7 +731,7 @@ Namespace ShapeControl
             Return New LinearGradientBrush(startPoint, endPoint, Me._FillColor, Me._GradientColor)
         End Function
 
-        ''' <summary>Erzeugt einen radialen Verlauf über eine elliptische Pfadgeometrie.</summary>
+        ''' <summary>Erzeugt einen radialen Verlauf über eine kreisförmige Pfadgeometrie.</summary>
         ''' <returns>Der radiale Verlaufsbrush.</returns>
         Private Function CreateRadialGradientBrush() As Brush
             Dim centerPoint As New PointF(Me._fillBounds.X + (Me._fillBounds.Width * Me._GradientCenter.X), Me._fillBounds.Y + (Me._fillBounds.Height * Me._GradientCenter.Y))
@@ -841,7 +848,7 @@ Namespace ShapeControl
             Return path
         End Function
 
-        ''' <summary>Erzeugt einen nach rechts ausgerichteten Pfeil und dreht ihn in die konfigurierte Richtung.</summary>
+        ''' <summary>Erzeugt einen Pfeilpfad in der konfigurierten Richtung.</summary>
         ''' <returns>Der Pfeilpfad.</returns>
         Private Function CreateArrowPath() As GraphicsPath
             Dim path As New GraphicsPath()
@@ -1044,7 +1051,7 @@ Namespace ShapeControl
             Return True
         End Function
 
-        ''' <summary>Normalisiert einen Verlaufswinkel auf den Bereich von 0 bis kleiner 360 Grad.</summary>
+        ''' <summary>Normalisiert einen Verlaufswinkel modulo 360; durch Gleitkommarundung kann genau 360 entstehen.</summary>
         ''' <param name="value">Der zu normalisierende Winkel.</param>
         ''' <returns>Der normalisierte Winkel.</returns>
         Private Shared Function NormalizeGradientAngle(value As Single) As Single
@@ -1060,7 +1067,7 @@ Namespace ShapeControl
             Return Math.Max(0.0F, Math.Min(1.0F, value))
         End Function
 
-        ''' <summary>Invalidiert den transparenten Bereich einschließlich des übergeordneten Hintergrunds.</summary>
+        ''' <summary>Merkt eine Neuzeichnung während einer Aktualisierung vor oder invalidiert den transparenten Bereich einschließlich des übergeordneten Hintergrunds.</summary>
         Private Sub RequestRepaint()
             If Me._updateDepth > 0 Then
                 Me._updatePending = True
@@ -1119,7 +1126,7 @@ Namespace ShapeControl
             Dim pen As Pen = Me._cachedPen ' Für Linien und Umrandungen
             Dim brush As Brush = Me._cachedBrush ' Für gefüllte Formen
 
-            ' Kantenglättung nur bei schrägen oder gekrümmten Konturen; der Grafikzustand gehört dem Aufrufer.
+            ' Diagonalen, Ellipsen und komplexe Pfade werden geglättet; der Grafikzustand gehört dem Aufrufer.
             Dim graphicsState As Drawing2D.GraphicsState = g.Save()
 
 			Try
@@ -1180,7 +1187,7 @@ Namespace ShapeControl
 		End Sub
 
         ''' <summary>Gibt an, ob der aktuelle Modus einen gecachten GraphicsPath verwendet.</summary>
-        ''' <returns>True für Polygon, abgerundetes Rechteck, Pfeil oder Stern; andernfalls False.</returns>
+        ''' <returns>True für Polygon, abgerundetes Rechteck, Pfeil oder Stern einschließlich gefüllter Varianten; andernfalls False.</returns>
         Private Function IsComplexShape() As Boolean
             Return Me._ShapeModus >= ShapeModes.Polygon
         End Function
@@ -1199,6 +1206,119 @@ Namespace ShapeControl
 
 #End Region
 
-    End Class
+#Region "Enumerationen"
+
+        ''' <summary>Legt fest, welche Form vom <see cref="Shape"/>-Steuerelement dargestellt wird.</summary>
+		Public Enum ShapeModes
+
+			''' <summary>Zeichnet eine horizontale Linie in der vertikalen Mitte des Steuerelements.</summary>
+			''' <remarks>Die Linie verläuft von der linken Kante des Steuerelements zur rechten Kante.</remarks>
+			HorizontalLine = 0
+
+			''' <summary>Zeichnet eine vertikale Linie in der horizontalen Mitte des Steuerelements.</summary>
+			''' <remarks>Die Linie verläuft von der oberen Kante des Steuerelements zur unteren Kante.</remarks>
+			VerticalLine = 1
+
+			''' <summary>Zeichnet eine diagonale Linie entsprechend dem Wert von <see cref="DiagonalLineModes"/>.</summary>
+            ''' <remarks>Die Richtung der Linie wird über die Eigenschaft <see cref="Shape.DiagonalLineModus"/> festgelegt.</remarks>
+			DiagonalLine = 2
+
+			''' <summary>Zeichnet ein nicht gefülltes Rechteck.</summary>
+			''' <remarks>Das Rechteck wird nur mit einem Rahmen gezeichnet, der Innenbereich bleibt transparent.</remarks>
+			Rectangle = 3
+
+			''' <summary>Zeichnet ein Rechteck und füllt dessen Innenbereich.</summary>
+            ''' <remarks>Der Innenbereich wird entsprechend <see cref="Shape.FillMode"/> gefüllt und mit einem Rahmen gezeichnet.</remarks>
+			FilledRectangle = 4
+
+			''' <summary>Zeichnet eine nicht gefüllte Ellipse (bei gleichen Seitenlängen ein Kreis).</summary>
+			''' <remarks>Die Ellipse wird nur mit einem Rahmen gezeichnet, der Innenbereich bleibt transparent.</remarks>
+			Ellipse = 5
+
+			''' <summary>Zeichnet eine Ellipse und füllt deren Innenbereich (bei gleichen Seitenlängen ein Kreis).</summary>
+            ''' <remarks>Der Innenbereich wird entsprechend <see cref="Shape.FillMode"/> gefüllt und mit einem Rahmen gezeichnet.</remarks>
+			FilledEllipse = 6
+
+			''' <summary>Zeichnet ein nicht gefülltes reguläres Polygon.</summary>
+            ''' <remarks>Der Innenbereich bleibt transparent. Die Anzahl der Ecken legt <see cref="Shape.PolygonPointCount"/> fest.</remarks>
+			Polygon = 7
+
+			''' <summary>Zeichnet ein reguläres Polygon und füllt dessen Innenbereich.</summary>
+            ''' <remarks>Der Innenbereich wird entsprechend <see cref="Shape.FillMode"/> gefüllt; <see cref="Shape.PolygonPointCount"/> legt die Anzahl der Ecken fest.</remarks>
+			FilledPolygon = 8
+
+            ''' <summary>Zeichnet ein nicht gefülltes Rechteck mit abgerundeten Ecken.</summary>
+            ''' <remarks>Der Innenbereich bleibt transparent. Die Rundung der Ecken legt <see cref="Shape.CornerRadius"/> fest.</remarks>
+			RoundedRectangle = 9
+
+			''' <summary>Zeichnet ein abgerundetes Rechteck und füllt dessen Innenbereich.</summary>
+            ''' <remarks>Der Innenbereich wird entsprechend <see cref="Shape.FillMode"/> gefüllt; <see cref="Shape.CornerRadius"/> legt die Rundung fest.</remarks>
+			FilledRoundedRectangle = 10
+
+            ''' <summary>Zeichnet einen nicht gefüllten Pfeil in der festgelegten Richtung.</summary>
+            ''' <remarks>Der Innenbereich bleibt transparent. Die Richtung legt <see cref="Shape.ArrowDirection"/> fest.</remarks>
+			Arrow = 11
+
+			''' <summary>Zeichnet einen Pfeil in der festgelegten Richtung und füllt dessen Innenbereich.</summary>
+            ''' <remarks>Der Innenbereich wird entsprechend <see cref="Shape.FillMode"/> gefüllt; <see cref="Shape.ArrowDirection"/> legt die Richtung fest.</remarks>
+			FilledArrow = 12
+
+            ''' <summary>Zeichnet einen nicht gefüllten Stern.</summary>
+            ''' <remarks>Der Innenbereich bleibt transparent. Die Anzahl der Spitzen legt <see cref="Shape.StarPointCount"/> fest.</remarks>
+			Star = 13
+
+            ''' <summary>Zeichnet einen Stern und füllt dessen Innenbereich.</summary>
+            ''' <remarks>Der Innenbereich wird entsprechend <see cref="Shape.FillMode"/> gefüllt; <see cref="Shape.StarPointCount"/> legt die Anzahl der Spitzen fest.</remarks>
+			FilledStar = 14
+
+		End Enum
+
+		''' <summary>Legt fest, wie der Innenbereich einer gefüllten Form dargestellt wird.</summary>
+		Public Enum FillModes
+
+			''' <summary>Füllt den Innenbereich gleichmäßig mit <see cref="Shape.FillColor"/>.</summary>
+			Solid = 0
+
+			''' <summary>Füllt den Innenbereich mit einem linearen Verlauf zwischen <see cref="Shape.FillColor"/> und <see cref="Shape.GradientColor"/>.</summary>
+			LinearGradient = 1
+
+			''' <summary>Füllt den Innenbereich mit einem radialen Verlauf um den konfigurierten Mittelpunkt.</summary>
+			RadialGradient = 2
+
+		End Enum
+
+        ''' <summary>Legt fest, in welcher Richtung eine diagonale Linie gezeichnet wird.</summary>
+		Public Enum DiagonalLineModes
+
+            ''' <summary>Zeichnet die diagonale Linie von links oben nach rechts unten.</summary>
+            ''' <remarks>Die Linie verläuft von der oberen linken Ecke des Steuerelements zur unteren rechten Ecke.</remarks>
+			TopLeftToBottomRight = 0
+
+            ''' <summary>Zeichnet die diagonale Linie von links unten nach rechts oben.</summary>
+            ''' <remarks>Die Linie verläuft von der unteren linken Ecke des Steuerelements zur oberen rechten Ecke.</remarks>
+			BottomLeftToTopRight = 1
+
+		End Enum
+
+		''' <summary>Legt die Ausrichtung eines Pfeils im Shape-Steuerelement fest.</summary>
+		Public Enum ArrowDirections
+
+			''' <summary>Richtet die Pfeilspitze nach oben aus.</summary>
+			Up = 0
+
+			''' <summary>Richtet die Pfeilspitze nach rechts aus.</summary>
+			Right = 1
+
+			''' <summary>Richtet die Pfeilspitze nach unten aus.</summary>
+			Down = 2
+
+			''' <summary>Richtet die Pfeilspitze nach links aus.</summary>
+			Left = 3
+
+		End Enum
+
+#End Region
+
+	End Class
 
 End Namespace

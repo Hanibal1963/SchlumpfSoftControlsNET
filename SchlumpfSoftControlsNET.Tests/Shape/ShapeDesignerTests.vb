@@ -11,6 +11,7 @@ Imports System.Drawing.Drawing2D
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
 
 Imports SchlumpfSoft.ControlsNET.ShapeControl
+Imports SchlumpfSoft.ControlsNET.ShapeControl.Shape
 
 Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 
@@ -30,7 +31,18 @@ Namespace SchlumpfSoftControlsNET.Tests.ShapeControl
 				AssertDesignerProperty(shape, "DiagonalLineModus", DiagonalLineModes.TopLeftToBottomRight, DiagonalLineModes.BottomLeftToTopRight, True)
 				AssertDesignerProperty(shape, "LineColor", Color.Black, Color.Red, False)
 				AssertDesignerProperty(shape, "FillColor", Color.Transparent, Color.Blue, False)
-				AssertDesignerProperty(shape, "DashStyle", DashStyle.Solid, DashStyle.Dash, True)
+				AssertDesignerProperty(shape, "FillMode", FillModes.Solid, FillModes.LinearGradient, True)
+				AssertDesignerProperty(shape, "GradientColor", Color.Transparent, Color.Green, False)
+				AssertDesignerProperty(shape, "GradientAngle", 0.0F, 45.0F, True)
+				AssertDesignerProperty(shape, "GradientCenter", New PointF(0.5F, 0.5F), New PointF(0.25F, 0.75F), False)
+				AssertDesignerProperty(shape, "GradientRadius", 0.5F, 0.75F, True)
+				AssertDesignerProperty(shape, "PolygonPointCount", 6, 8, True)
+				AssertDesignerProperty(shape, "CornerRadius", 8.0F, 4.0F, True)
+				AssertDesignerProperty(shape, "ArrowDirection", ArrowDirections.Right, ArrowDirections.Up, True)
+				AssertDesignerProperty(shape, "ArrowHeadRatio", 0.35F, 0.5F, True)
+				AssertDesignerProperty(shape, "StarPointCount", 5, 7, True)
+				AssertDesignerProperty(shape, "StarInnerRadiusRatio", 0.5F, 0.25F, True)
+				AssertDesignerProperty(shape, "DashStyle", Drawing2D.DashStyle.Solid, Drawing2D.DashStyle.Dash, True)
 				AssertDesignerProperty(shape, "DashOffset", 0.0F, 2.0F, True)
 
 				Dim patternProperty As PropertyDescriptor = TypeDescriptor.GetProperties(shape)("DashPattern")

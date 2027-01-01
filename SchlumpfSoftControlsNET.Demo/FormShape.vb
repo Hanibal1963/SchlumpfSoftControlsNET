@@ -58,10 +58,10 @@ Public Class FormShape
 	''' </summary>
 	Private Sub InitializeShapeControl()
 		Me.LoadSettings
-		Me.Shape.ShapeModus = CType(Me.ComboBox_ShapeMode.SelectedIndex, ShapeControl.ShapeModes)
-		Me.Shape.DiagonalLineModus = CType(Me.ComboBox_DiagonalLineMode.SelectedIndex, ShapeControl.DiagonalLineModes)
-		Me.Shape.ArrowDirection = CType(Me.ComboBox_ArrowDirection.SelectedIndex, ShapeControl.ArrowDirections)
-		Me.Shape.FillMode = CType(Me.ComboBox_FillMode.SelectedIndex, ShapeControl.FillModes)
+		Me.Shape.ShapeModus = CType(Me.ComboBox_ShapeMode.SelectedIndex, Shape.ShapeModes)
+		Me.Shape.DiagonalLineModus = CType(Me.ComboBox_DiagonalLineMode.SelectedIndex, Shape.DiagonalLineModes)
+		Me.Shape.ArrowDirection = CType(Me.ComboBox_ArrowDirection.SelectedIndex, Shape.ArrowDirections)
+		Me.Shape.FillMode = CType(Me.ComboBox_FillMode.SelectedIndex, Shape.FillModes)
 	End Sub
 
 	''' <summary>
@@ -108,63 +108,63 @@ Public Class FormShape
 		Select Case selindex
 
 			Case 0 ' horizontale Linie
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.HorizontalLine
+				Me.Shape.ShapeModus = Shape.ShapeModes.HorizontalLine
 
 			Case 1 ' vertikale Linie 
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.VerticalLine
+				Me.Shape.ShapeModus = Shape.ShapeModes.VerticalLine
 
 			Case 2 ' diagonale Linie
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.DiagonalLine
+				Me.Shape.ShapeModus = Shape.ShapeModes.DiagonalLine
 				Me.ComboBox_DiagonalLineMode.Enabled = True
 
 			Case 3 ' Rechteck
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.Rectangle
+				Me.Shape.ShapeModus = Shape.ShapeModes.Rectangle
 
 			Case 4 ' gefülltes Rechteck
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.FilledRectangle
+				Me.Shape.ShapeModus = Shape.ShapeModes.FilledRectangle
 				Me.Button_FillColor.Enabled = True
 				Me.ComboBox_FillMode.Enabled = True
 
 			Case 5 ' Ellipse
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.Ellipse
+				Me.Shape.ShapeModus = Shape.ShapeModes.Ellipse
 
 			Case 6 ' gefüllte Ellipse
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.FilledEllipse
+				Me.Shape.ShapeModus = Shape.ShapeModes.FilledEllipse
 				Me.Button_FillColor.Enabled = True
 				Me.ComboBox_FillMode.Enabled = True
 
 			Case 7 ' Polygon
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.Polygon
+				Me.Shape.ShapeModus = Shape.ShapeModes.Polygon
 				Me.NumericUpDown_PolygonPointCount.Value = Me.Shape.PolygonPointCount
 				Me.NumericUpDown_PolygonPointCount.Enabled = True
 
 			Case 8 ' gefülltes Polygon
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.FilledPolygon
+				Me.Shape.ShapeModus = Shape.ShapeModes.FilledPolygon
 				Me.Button_FillColor.Enabled = True
 				Me.NumericUpDown_PolygonPointCount.Value = Me.Shape.PolygonPointCount
 				Me.NumericUpDown_PolygonPointCount.Enabled = True
 				Me.ComboBox_FillMode.Enabled = True
 
 			Case 9 ' abgerundetes Rechteck
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.RoundedRectangle
+				Me.Shape.ShapeModus = Shape.ShapeModes.RoundedRectangle
 				Me.NumericUpDown_CornerRadius.Value = Me.Shape.CornerRadius
 				Me.NumericUpDown_CornerRadius.Enabled = True
 
 			Case 10 ' gefülltes abgerundetes Rechteck
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.FilledRoundedRectangle
+				Me.Shape.ShapeModus = Shape.ShapeModes.FilledRoundedRectangle
 				Me.Button_FillColor.Enabled = True
 				Me.NumericUpDown_CornerRadius.Value = Me.Shape.CornerRadius
 				Me.NumericUpDown_CornerRadius.Enabled = True
 				Me.ComboBox_FillMode.Enabled = True
 
 			Case 11 ' Pfeil
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.Arrow
+				Me.Shape.ShapeModus = Shape.ShapeModes.Arrow
 				Me.ComboBox_ArrowDirection.Enabled = True
 				Me.NumericUpDown_ArrowHeadRatio.Value = Me.Shape.ArrowHeadRatio * 100
 				Me.NumericUpDown_ArrowHeadRatio.Enabled = True
 
 			Case 12 ' gefüllter Pfeil
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.FilledArrow
+				Me.Shape.ShapeModus = Shape.ShapeModes.FilledArrow
 				Me.Button_FillColor.Enabled = True
 				Me.ComboBox_ArrowDirection.Enabled = True
 				Me.NumericUpDown_ArrowHeadRatio.Value = Me.Shape.ArrowHeadRatio * 100
@@ -172,14 +172,14 @@ Public Class FormShape
 				Me.ComboBox_FillMode.Enabled = True
 
 			Case 13 ' Stern
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.Star
+				Me.Shape.ShapeModus = Shape.ShapeModes.Star
 				Me.NumericUpDown_StarPointCount.Value = Me.Shape.StarPointCount
 				Me.NumericUpDown_StarPointCount.Enabled = True
 				Me.NumericUpDown_StarInnerRadiusRatio.Value = Me.Shape.StarInnerRadiusRatio * 10
 				Me.NumericUpDown_StarInnerRadiusRatio.Enabled = True
 
 			Case 14 ' gefüllter Stern
-				Me.Shape.ShapeModus = ShapeControl.ShapeModes.FilledStar
+				Me.Shape.ShapeModus = Shape.ShapeModes.FilledStar
 				Me.Button_FillColor.Enabled = True
 				Me.NumericUpDown_StarPointCount.Value = Me.Shape.StarPointCount
 				Me.NumericUpDown_StarPointCount.Enabled = True
@@ -204,10 +204,10 @@ Public Class FormShape
 		Select Case selindex
 
 			Case 0 ' links oben nach rechts unten
-				Me.Shape.DiagonalLineModus = ShapeControl.DiagonalLineModes.TopLeftToBottomRight
+				Me.Shape.DiagonalLineModus = Shape.DiagonalLineModes.TopLeftToBottomRight
 
 			Case 1 ' links unten nach rechts oben
-				Me.Shape.DiagonalLineModus = ShapeControl.DiagonalLineModes.BottomLeftToTopRight
+				Me.Shape.DiagonalLineModus = Shape.DiagonalLineModes.BottomLeftToTopRight
 
 		End Select
 
@@ -226,16 +226,16 @@ Public Class FormShape
 		Select Case selindex
 
 			Case 0 ' nach oben
-				Me.Shape.ArrowDirection = ShapeControl.ArrowDirections.Up
+				Me.Shape.ArrowDirection = Shape.ArrowDirections.Up
 
 			Case 1 ' nach rechts
-				Me.Shape.ArrowDirection = ShapeControl.ArrowDirections.Right
+				Me.Shape.ArrowDirection = Shape.ArrowDirections.Right
 
 			Case 2 ' nach unten
-				Me.Shape.ArrowDirection = ShapeControl.ArrowDirections.Down
+				Me.Shape.ArrowDirection = Shape.ArrowDirections.Down
 
 			Case 3 ' nach links
-				Me.Shape.ArrowDirection = ShapeControl.ArrowDirections.Left
+				Me.Shape.ArrowDirection = Shape.ArrowDirections.Left
 
 		End Select
 	End Sub
@@ -291,16 +291,16 @@ Public Class FormShape
 		Select Case selindex
 
 			Case 0 ' Vollton
-				Me.Shape.FillMode = ShapeControl.FillModes.Solid
+				Me.Shape.FillMode = Shape.FillModes.Solid
 
 			Case 1 ' Linearer Gradient
-				Me.Shape.FillMode = ShapeControl.FillModes.LinearGradient
+				Me.Shape.FillMode = Shape.FillModes.LinearGradient
 				Me.Button_GradientColor.Enabled = True
 				Me.Button_TransparentGradientColor.Enabled = True
 				Me.NumericUpDown_GradientAngle.Enabled = True
 
 			Case 2 ' Radialer Gradient
-				Me.Shape.FillMode = ShapeControl.FillModes.RadialGradient
+				Me.Shape.FillMode = Shape.FillModes.RadialGradient
 				Me.Button_GradientColor.Enabled = True
 				Me.Button_TransparentGradientColor.Enabled = True
 				Me.NumericUpDown_GradientRadius.Enabled = True

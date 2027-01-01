@@ -11,6 +11,7 @@ Imports System.Windows.Forms
 Imports Microsoft.VisualStudio.TestTools.UnitTesting
 
 Imports SchlumpfSoft.ControlsNET.FileListControl
+Imports SchlumpfSoft.ControlsNET.FileListControl.FileList
 
 Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 
@@ -80,6 +81,67 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 				Assert.IsTrue(handled)
 				Assert.IsTrue(menu.Visible)
 				menu.Close()
+			End Using
+		End Sub
+
+		''' <summary>Ungültige Schlüssel dürfen keine benutzerdefinierte Spalte registrieren.</summary>
+		''' <param name="key">Der zu prüfende ungültige Schlüssel.</param>
+		<STATestMethod>
+		<DataRow(Nothing)>
+		<DataRow("")>
+		<DataRow(" ")>
+		<DataRow(" Extra")>
+		<DataRow("Extra ")>
+		<DataRow("Ex;tra")>
+		<DataRow("name")>
+		Public Sub AddCustomColumn_InvalidKeyIsRejected(key As String)
+			Using control As New FileList()
+				Dim exception As ArgumentException = Assert.ThrowsExactly(Of ArgumentException)(
+					Sub()
+						Dim unused = control.AddCustomColumn(key, "Extra", 80, Function(info) info.Name)
+					End Sub)
+				Assert.AreEqual("key", exception.ParamName)
+				Assert.HasCount(6, control.Columns)
+			End Using
+		End Sub
+
+		''' <summary>Nullargumente und ungültige Grenzen werden vor einer Spaltenänderung abgelehnt.</summary>
+		<STATestMethod>
+		Public Sub Columns_NullArgumentsAndInvalidBoundsAreRejected()
+			Using control As New FileList()
+				Dim missingHeader = Assert.ThrowsExactly(Of ArgumentNullException)(
+					Sub()
+						Dim unused = control.AddCustomColumn("Extra", Nothing, 80, Function(info) info.Name)
+					End Sub)
+				Dim missingProvider = Assert.ThrowsExactly(Of ArgumentNullException)(
+					Sub()
+						Dim unused = control.AddCustomColumn("Extra", "Extra", 80, Nothing)
+					End Sub)
+				Dim invalidWidth = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(
+					Sub()
+						Dim unused = control.AddCustomColumn("Extra", "Extra", 0, Function(info) info.Name)
+					End Sub)
+				Dim missingRemovalKey = Assert.ThrowsExactly(Of ArgumentNullException)(
+					Sub()
+						Dim unused = control.RemoveCustomColumn(Nothing)
+					End Sub)
+				Dim missingVisibleKey = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() control.SetColumnVisible(Nothing, True))
+				Dim missingWidthKey = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() control.SetColumnWidth(Nothing, 80))
+				Dim missingIndexKey = Assert.ThrowsExactly(Of ArgumentNullException)(Sub() control.SetColumnDisplayIndex(Nothing, 0))
+				Dim negativeIndex = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.SetColumnDisplayIndex("Type", -1))
+				Dim excessiveIndex = Assert.ThrowsExactly(Of ArgumentOutOfRangeException)(Sub() control.SetColumnDisplayIndex("Type", control.Columns.Count))
+				Assert.AreEqual("headerText", missingHeader.ParamName)
+				Assert.AreEqual("valueProvider", missingProvider.ParamName)
+				Assert.AreEqual("width", invalidWidth.ParamName)
+				Assert.AreEqual("key", missingRemovalKey.ParamName)
+				Assert.AreEqual("key", missingVisibleKey.ParamName)
+				Assert.AreEqual("key", missingWidthKey.ParamName)
+				Assert.AreEqual("key", missingIndexKey.ParamName)
+				Assert.AreEqual("displayIndex", negativeIndex.ParamName)
+				Assert.AreEqual("displayIndex", excessiveIndex.ParamName)
+				Assert.IsFalse(control.RemoveCustomColumn("Name"))
+				Assert.IsFalse(control.RemoveCustomColumn("Unknown"))
+				Assert.HasCount(6, control.Columns)
 			End Using
 		End Sub
 
@@ -505,6 +567,7 @@ Namespace SchlumpfSoftControlsNET.Tests.FileListControl
 		<DataRow("TmFtZQ==,1,175;VHlwZQ==,1,60")>
 		<DataRow("!!!!,1,175")>
 		<DataRow("/w==,1,175")>
+		<DataRow("bmFtZQ==,1,175")>
 		Public Sub ColumnConfiguration_InvalidEntriesAreRejectedAtomically(replacement As String)
 			Dim settings = SchlumpfSoft.ControlsNET.My.MySettings.Default
 			Using control As New FileList()

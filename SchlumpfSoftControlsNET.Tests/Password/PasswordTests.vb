@@ -1,4 +1,4 @@
-' --------------------------------------------------------------------------------------------------------
+﻿' --------------------------------------------------------------------------------------------------------
 ' Datei: PasswordTests.vb
 ' Author: Andreas Sauer
 ' Datum: 15.11.2026
@@ -21,6 +21,31 @@ Namespace SchlumpfSoftControlsNET.Tests.PasswordControl
                 Assert.AreEqual(New Drawing.Size(100, 20), control.MinimumSize)
                 Assert.AreEqual(New Drawing.Size(100, 20), control.Size)
                 Assert.IsTrue(tb.UseSystemPasswordChar)
+            End Using
+        End Sub
+
+        <TestMethod>
+        Public Sub TryUpgradePasswordCode_ReturnsNewVerifiableCode()
+            Using control As New Password()
+                Dim textBox As TextBox = FindControl(Of TextBox)(control, "TB")
+                Dim originalCode As String = Nothing
+
+                AddHandler control.PasswortChanged,
+                    Sub(sender, e) originalCode = e.PasswordCode
+
+                textBox.Text = "meinPasswort123"
+                RaiseKeyDownEnter(textBox)
+
+                Dim upgradedCode As String = Nothing
+                Assert.IsTrue(control.TryUpgradePasswordCode(originalCode, upgradedCode))
+                Assert.IsNotNull(upgradedCode)
+                Assert.AreNotEqual(originalCode, upgradedCode)
+                Assert.IsTrue(control.VerifyPasswordCode(upgradedCode))
+
+                textBox.Text = "falsch"
+                Dim unchangedCode As String = Nothing
+                Assert.IsFalse(control.TryUpgradePasswordCode(upgradedCode, unchangedCode))
+                Assert.IsNull(unchangedCode)
             End Using
         End Sub
 
